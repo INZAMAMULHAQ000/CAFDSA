@@ -2,7 +2,7 @@
 @using BlazorApp1.Models
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
-@inject CafmDbContext DbContext
+@inject IDbContextFactory<CafmDbContext> DbFactory
 @inject IJSRuntime JS
 @rendermode InteractiveServer
 
@@ -106,7 +106,8 @@
 
     private async Task LoadData()
     {
-        workOrders = await DbContext.WorkOrders
+        using var context = DbFactory.CreateDbContext();
+        workOrders = await context.WorkOrders
             .Include(w => w.FromBuilding)
             .Include(w => w.FromLocation)
             .Include(w => w.Contract)

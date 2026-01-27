@@ -2,7 +2,7 @@
 @using BlazorApp1.Models
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
-@inject CafmDbContext DbContext
+@inject IDbContextFactory<CafmDbContext> DbFactory
 @inject NavigationManager NavManager
 @inject IJSRuntime JS
 @layout TaskDetailLayout
@@ -380,7 +380,8 @@
 
         if (Id.HasValue)
         {
-            task = await DbContext.WorkOrders.FindAsync(Id.Value) ?? new WorkOrder();
+            using var context = DbFactory.CreateDbContext();
+            task = await context.WorkOrders.FindAsync(Id.Value) ?? new WorkOrder();
         }
         else
         {
@@ -390,9 +391,10 @@
 
     private async Task LoadRefs()
     {
-        buildings = await DbContext.Buildings.ToListAsync();
-        locations = await DbContext.Locations.ToListAsync();
-        contracts = await DbContext.Contracts.ToListAsync();
+        using var context = DbFactory.CreateDbContext();
+        buildings = await context.Buildings.ToListAsync();
+        locations = await context.Locations.ToListAsync();
+        contracts = await context.Contracts.ToListAsync();
     }
 
     private void AddNew()
@@ -413,9 +415,10 @@
     {
         if (!string.IsNullOrWhiteSpace(newBuildingName))
         {
+            using var context = DbFactory.CreateDbContext();
             var b = new Building { Name = newBuildingName };
-            DbContext.Buildings.Add(b);
-            await DbContext.SaveChangesAsync();
+            context.Buildings.Add(b);
+            await context.SaveChangesAsync();
             await LoadRefs();
             task.FromBuildingId = b.Id;
             newBuildingName = "";
@@ -428,9 +431,10 @@
         var buildId = isFrom ? task.FromBuildingId : task.ToBuildingId;
         if (!string.IsNullOrWhiteSpace(newLocationName) && buildId.HasValue)
         {
+            using var context = DbFactory.CreateDbContext();
             var l = new Location { Name = newLocationName, BuildingId = buildId.Value };
-            DbContext.Locations.Add(l);
-            await DbContext.SaveChangesAsync();
+            context.Locations.Add(l);
+            await context.SaveChangesAsync();
             await LoadRefs();
             if (isFrom) task.FromLocationId = l.Id; else task.ToLocationId = l.Id;
             newLocationName = "";
@@ -442,9 +446,10 @@
     {
         if (!string.IsNullOrWhiteSpace(newContractName))
         {
+            using var context = DbFactory.CreateDbContext();
             var c = new Contract { Name = newContractName };
-            DbContext.Contracts.Add(c);
-            await DbContext.SaveChangesAsync();
+            context.Contracts.Add(c);
+            await context.SaveChangesAsync();
             await LoadRefs();
             task.ContractId = c.Id;
             newContractName = "";
@@ -454,16 +459,17 @@
 
     private async Task HandleSave()
     {
+        using var context = DbFactory.CreateDbContext();
         if (task.Id == 0)
         {
-            DbContext.WorkOrders.Add(task);
+            context.WorkOrders.Add(task);
         }
         else
         {
-            DbContext.Entry(task).State = EntityState.Modified;
+            context.Entry(task).State = EntityState.Modified;
         }
 
-        await DbContext.SaveChangesAsync();
+        await context.SaveChangesAsync();
     }
 
     private async Task CloseWindow()
