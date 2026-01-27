@@ -1,0 +1,340 @@
+@page "/tasks"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject CafmDbContext DbContext
+
+<PageTitle>Tasks - Advanced CAFM</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 style="font-weight: 700; color: var(--text-main);">Work Orders</h1>
+    <button class="btn btn-primary" @onclick="ShowCreateForm">
+        <i class="bi bi-plus-lg"></i> Create New Task
+    </button>
+</div>
+
+@if (isCreating)
+{
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Create New Task</h5>
+        </div>
+        <div class="card-body">
+            <EditForm Model="newTask" OnValidSubmit="HandleCreateTask">
+                <DataAnnotationsValidator />
+                
+                <!-- Top Row -->
+                <div class="row g-3 mb-4">
+                    <!-- Left Column -->
+                    <div class="col-md-6 border-end">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Reporter</label>
+                                <InputText @bind-Value="newTask.Reporter" class="form-control" placeholder="Search or create user" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Email</label>
+                                <InputText @bind-Value="newTask.Email" class="form-control" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Building</label>
+                                <InputSelect @bind-Value="newTask.BuildingId" class="form-select">
+                                    <option value="">Select Building</option>
+                                    @foreach (var b in buildings)
+                                    {
+                                        <option value="@b.Id">@b.Name</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Location</label>
+                                <InputText @bind-Value="newTask.Problem" class="form-control" placeholder="Search or Add new" />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Priority</label>
+                                <InputSelect @bind-Value="newTask.Priority" class="form-select">
+                                    <option value="High">High</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Low">Low</option>
+                                </InputSelect>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Contract</label>
+                                <InputSelect @bind-Value="newTask.ContractId" class="form-select">
+                                    <option value="">Select Contract</option>
+                                    @foreach (var c in contracts)
+                                    {
+                                        <option value="@c.Id">@c.Name</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="col-md-6">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Phone No</label>
+                                <InputText @bind-Value="newTask.PhoneNo" class="form-control" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Req. ID</label>
+                                <InputText @bind-Value="newTask.ReqId" class="form-control" readonly />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">From Department</label>
+                                <InputSelect @bind-Value="newTask.FromDepartment" class="form-select">
+                                    <option value="IT">IT</option>
+                                    <option value="Network">Network</option>
+                                    <option value="Hardware">Hardware</option>
+                                    <option value="Software">Software</option>
+                                    <option value="Other">Other</option>
+                                </InputSelect>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Category</label>
+                                <InputSelect @bind-Value="newTask.Category" class="form-select">
+                                    <option value="IT">IT</option>
+                                    <option value="Network">Network</option>
+                                    <option value="Hardware">Hardware</option>
+                                    <option value="Software">Software</option>
+                                    <option value="Other">Other</option>
+                                </InputSelect>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">To Department</label>
+                                <InputSelect @bind-Value="newTask.ToDepartment" class="form-select">
+                                    <option value="IT">IT</option>
+                                    <option value="Network">Network</option>
+                                    <option value="Hardware">Hardware</option>
+                                    <option value="Software">Software</option>
+                                    <option value="Other">Other</option>
+                                </InputSelect>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Item</label>
+                                <InputText @bind-Value="newTask.Item" class="form-control" />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Discipline</label>
+                                <InputSelect @bind-Value="newTask.Discipline" class="form-select">
+                                    <option value="IT">IT</option>
+                                    <option value="Network">Network</option>
+                                    <option value="Hardware">Hardware</option>
+                                    <option value="Software">Software</option>
+                                    <option value="Other">Other</option>
+                                </InputSelect>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">LoC (Level of Completion)</label>
+                                <InputSelect @bind-Value="newTask.LevelOfCompletion" class="form-select">
+                                    <option value="Not Started">Not Started</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Completed">Completed</option>
+                                </InputSelect>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Middle Row -->
+                <div class="row g-3 mb-4 p-3 bg-light rounded shadow-sm">
+                    <div class="col-md-6">
+                        <label class="form-label">Problem</label>
+                        <InputSelect @bind-Value="newTask.TaskType" class="form-select">
+                            <option value="Maintenance">Maintenance</option>
+                            <option value="Repairs">Repairs</option>
+                            <option value="Installation">Installation</option>
+                            <option value="Removal">Removal</option>
+                            <option value="Service">Service</option>
+                            <option value="Other">Other</option>
+                        </InputSelect>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Task Description</label>
+                        <InputTextArea @bind-Value="newTask.Description" class="form-control" rows="2" />
+                    </div>
+                </div>
+
+                <!-- Bottom Row -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6 border-end">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label">Fault Code</label>
+                                <InputSelect @bind-Value="newTask.FaultCode" class="form-select">
+                                    <option value="Fault Code 1">Fault Code 1</option>
+                                    <option value="Fault Code 2">Fault Code 2</option>
+                                    <option value="Fault Code 3">Fault Code 3</option>
+                                </InputSelect>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Cost Centre</label>
+                                <InputSelect @bind-Value="newTask.CostCentre" class="form-select">
+                                    <option value="Cost Centre 1">Cost Centre 1</option>
+                                    <option value="Cost Centre 2">Cost Centre 2</option>
+                                    <option value="Cost Centre 3">Cost Centre 3</option>
+                                </InputSelect>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Asset Code</label>
+                                <InputSelect @bind-Value="newTask.AssetCode" class="form-select">
+                                    <option value="Asset Code 1">Asset Code 1</option>
+                                    <option value="Asset Code 2">Asset Code 2</option>
+                                    <option value="Asset Code 3">Asset Code 3</option>
+                                </InputSelect>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Compliance</label>
+                                <InputSelect @bind-Value="newTask.Compliance" class="form-select">
+                                    <option value="Compliance 1">Compliance 1</option>
+                                    <option value="Compliance 2">Compliance 2</option>
+                                    <option value="Compliance 3">Compliance 3</option>
+                                </InputSelect>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label">Serv.Type</label>
+                                <InputSelect @bind-Value="newTask.ServType" class="form-select">
+                                    <option value="Serv.Type 1">Serv.Type 1</option>
+                                    <option value="Serv.Type 2">Serv.Type 2</option>
+                                    <option value="Serv.Type 3">Serv.Type 3</option>
+                                </InputSelect>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Cost Code</label>
+                                <InputSelect @bind-Value="newTask.CostCode" class="form-select">
+                                    <option value="Cost Code 1">Cost Code 1</option>
+                                    <option value="Cost Code 2">Cost Code 2</option>
+                                    <option value="Cost Code 3">Cost Code 3</option>
+                                </InputSelect>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Source</label>
+                                <InputSelect @bind-Value="newTask.Source" class="form-select">
+                                    <option value="Source 1">Source 1</option>
+                                    <option value="Source 2">Source 2</option>
+                                    <option value="Source 3">Source 3</option>
+                                </InputSelect>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">User Defined</label>
+                                <InputSelect @bind-Value="newTask.UserDefined" class="form-select">
+                                    <option value="user Defined 1">user Defined 1</option>
+                                    <option value="user Defined 2">user Defined 2</option>
+                                    <option value="user Defined 3">user Defined 3</option>
+                                </InputSelect>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-success">Save Work Order</button>
+                    <button type="button" class="btn btn-secondary" @onclick="CancelCreate">Cancel</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div class="cafm-table-container">
+    <table class="cafm-table">
+        <thead>
+            <tr>
+                <th>Task #</th>
+                <th>Task ID</th>
+                <th>Logged By</th>
+                <th>Date</th>
+                <th>Reporter</th>
+                <th>Type</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>LoC</th>
+                <th>Due Date</th>
+                <th>Time Left</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (workOrders == null || !workOrders.Any())
+            {
+                <tr>
+                    <td colspan="12" class="text-center py-4 text-muted">No tasks found. Create a new task to get started.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var task in workOrders)
+                {
+                    <tr>
+                        <td><strong>@task.TaskNumber</strong></td>
+                        <td><small class="text-muted">@task.TaskId</small></td>
+                        <td>@task.LoggedBy</td>
+                        <td>@task.ReportedDate.ToShortDateString()</td>
+                        <td>@task.Reporter</td>
+                        <td><span class="badge bg-info text-dark">@task.TaskType</span></td>
+                        <td>@task.Category</td>
+                        <td>
+                            <span class="badge @(task.Priority == "High" ? "bg-danger" : task.Priority == "Medium" ? "bg-warning text-dark" : "bg-success")">
+                                @task.Priority
+                            </span>
+                        </td>
+                        <td>@task.Status</td>
+                        <td>@task.LevelOfCompletion</td>
+                        <td>@(task.DueDate?.ToShortDateString() ?? "N/A")</td>
+                        <td>@task.TimeLeft</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private List<WorkOrder> workOrders = new();
+    private List<Building> buildings = new();
+    private List<Contract> contracts = new();
+    private bool isCreating = false;
+    private WorkOrder newTask = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        workOrders = await DbContext.WorkOrders.OrderByDescending(w => w.ReportedDate).Take(10).ToListAsync();
+        buildings = await DbContext.Buildings.ToListAsync();
+        contracts = await DbContext.Contracts.ToListAsync();
+    }
+
+    private void ShowCreateForm()
+    {
+        newTask = new WorkOrder { 
+            TaskNumber = $"WO-{DateTime.Now.Ticks.ToString().Substring(10)}",
+            TaskId = Guid.NewGuid().ToString().Substring(0, 8).ToUpper(),
+            ReqId = $"REQ-{new Random().Next(1000, 9999)}",
+            DueDate = DateTime.Now.AddDays(3)
+        };
+        isCreating = true;
+    }
+
+    private void CancelCreate()
+    {
+        isCreating = false;
+    }
+
+    private async Task HandleCreateTask()
+    {
+        DbContext.WorkOrders.Add(newTask);
+        await DbContext.SaveChangesAsync();
+        isCreating = false;
+        await LoadData();
+    }
+}

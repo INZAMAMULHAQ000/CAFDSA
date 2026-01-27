@@ -1,23 +1,85 @@
-﻿@inherits LayoutComponentBase
+﻿@using BlazorApp1.Components.Layout
+@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+<div class="cafm-container">
+    <!-- Left Sidebar -->
+    <aside class="cafm-sidebar">
+        <div class="cafm-logo">
+            <span class="logo-text">Advanced CAFM</span>
+        </div>
+        <nav class="cafm-nav">
+            <NavMenu />
+        </nav>
+    </aside>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+    <!-- Main Section -->
+    <main class="cafm-main">
+        <!-- Top Header -->
+        <header class="cafm-header">
+            <div class="header-left">
+                <h2 class="page-title">Helpdesk Management</h2>
+            </div>
+            <div class="header-right">
+                <div class="header-action">
+                    <i class="bi bi-bell"></i>
+                    <span class="badge">3</span>
+                </div>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff" alt="Profile" />
+                    <span>Admin User</span>
+                </div>
+                <div class="logout-btn">
+                    <a href="/logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <div class="cafm-content">
+            <article class="content-wrapper">
+                @Body
+            </article>
         </div>
 
-        <article class="content px-4">
-            @Body
-        </article>
+        <!-- Footer -->
+        <footer class="cafm-footer">
+            <div class="footer-links">
+                <a href="/about-us">About Us</a>
+                <a href="/contact-us">Contact Us</a>
+                <a href="/privacy-policy">Privacy Policy</a>
+                <a href="/terms-of-service">Terms of Service</a>
+                <a href="/faq">FAQ</a>
+            </div>
+            <div class="footer-copy">
+                &copy; 2024 Advanced CAFM System. All rights reserved.
+            </div>
+        </footer>
     </main>
+
+    <!-- Right Sidebar (Panel) -->
+    <aside class="cafm-right-panel">
+        <h3>Notifications</h3>
+        <div class="notification-list">
+            <div class="notification-item">
+                <p>New task logged: WO-0012</p>
+                <small>2 mins ago</small>
+            </div>
+            <div class="notification-item">
+                <p>Task Overdue: WO-0005</p>
+                <small>1 hour ago</small>
+            </div>
+        </div>
+        <hr />
+        <h3>Quick Profile</h3>
+        <div class="profile-summary">
+            <p><strong>Name:</strong> Admin User</p>
+            <p><strong>Role:</strong> Helpdesk Manager</p>
+        </div>
+    </aside>
 </div>
 
-<div id="blazor-error-ui" data-nosnippet>
+<div id="blazor-error-ui">
     An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+    <a href="" class="reload">Reload</a>
+    <a class="dismiss">🗙</a>
 </div>
