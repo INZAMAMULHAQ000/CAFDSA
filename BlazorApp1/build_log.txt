@@ -1,0 +1,205 @@
+Build started 27/01/2026 1:19:40 PM.
+     1>Project "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj" on node 1 (Restore target(s)).
+     1>_GetAllRestoreProjectPathItems:
+         Determining projects to restore...
+     1>Project "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj" (1) is building "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj" (1:6) on node 1 (_GenerateProjectRestoreGraph target(s)).
+     1>AddPrunePackageReferences:
+         Loading prune package data from PrunePackageData folder
+         Failed to load prune package data from PrunePackageData folder, loading from targeting packs instead
+         Looking for targeting packs in C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref
+         Pack directories found: C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.2
+         Found package overrides file C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.2\data\PackageOverrides.txt
+         Loading prune package data from PrunePackageData folder
+         Failed to load prune package data from PrunePackageData folder, loading from targeting packs instead
+         Looking for targeting packs in C:\Program Files\dotnet\packs\Microsoft.AspNetCore.App.Ref
+         Pack directories found: C:\Program Files\dotnet\packs\Microsoft.AspNetCore.App.Ref\10.0.2
+         Found package overrides file C:\Program Files\dotnet\packs\Microsoft.AspNetCore.App.Ref\10.0.2\data\PackageOverrides.txt
+     1>Done Building Project "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj" (_GenerateProjectRestoreGraph target(s)).
+     1>Restore:
+         X.509 certificate chain validation will use the default trust store selected by .NET for code signing.
+         X.509 certificate chain validation will use the default trust store selected by .NET for timestamping.
+         Assets file has not changed. Skipping assets file writing. Path: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\project.assets.json
+         Restored C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj (in 42 ms).
+         
+         NuGet Config files used:
+             C:\Users\zam02\AppData\Roaming\NuGet\NuGet.Config
+             C:\Program Files (x86)\NuGet\Config\Microsoft.VisualStudio.FallbackLocation.config
+             C:\Program Files (x86)\NuGet\Config\Microsoft.VisualStudio.Offline.config
+         
+         Feeds used:
+             https://api.nuget.org/v3/index.json
+             C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\
+         All projects are up-to-date for restore.
+     1>Done Building Project "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj" (Restore target(s)).
+   1:7>Project "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj" on node 1 (default targets).
+     1>GenerateTargetFrameworkMonikerAttribute:
+       Skipping target "GenerateTargetFrameworkMonikerAttribute" because all output files are up-to-date with respect to the input files.
+       CoreGenerateAssemblyInfo:
+       Skipping target "CoreGenerateAssemblyInfo" because all output files are up-to-date with respect to the input files.
+       _DiscoverMvcApplicationParts:
+       Skipping target "_DiscoverMvcApplicationParts" because all output files are up-to-date with respect to the input files.
+       _GenerateSourceLinkFile:
+         Source Link file 'obj\Debug\net10.0\BlazorApp1.sourcelink.json' is up-to-date.
+       CoreCompile:
+       Skipping target "CoreCompile" because all output files are up-to-date with respect to the input files.
+       _CreateAppHost:
+       Skipping target "_CreateAppHost" because all output files are up-to-date with respect to the input files.
+       _ProcessScopedCssFiles:
+       Skipping target "_ProcessScopedCssFiles" because all output files are up-to-date with respect to the input files.
+       ResolveBuildCompressedStaticWebAssetsConfiguration:
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\6qya1t2u31-{0}-q3u1do3oe4-q3u1do3oe4.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\app.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\tfhfj4k1eg-{0}-t1cqhe9u97-t1cqhe9u97.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\gcsaolbtag-{0}-c2jlpeoesf-c2jlpeoesf.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\pxpaxthkac-{0}-sejl45xvog-sejl45xvog.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\qgq2jlulo0-{0}-aexeepp0ev-aexeepp0ev.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.min.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\sx9c5zf3d6-{0}-xvp3kq03qx-xvp3kq03qx.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\s917ans3uw-{0}-ausgxo2sd3-ausgxo2sd3.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\n99lw2ndm0-{0}-22vffe00uq-22vffe00uq.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\vbwnqly27a-{0}-cosvhxvwiu-cosvhxvwiu.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-grid.rtl.min.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\xo3dnas0oe-{0}-qesaa3a1fm-qesaa3a1fm.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\w2wngesxc9-{0}-fvhpjtyr6v-fvhpjtyr6v.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\bknxwku27y-{0}-tmc1g35s3z-tmc1g35s3z.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\5q7ihyakrw-{0}-fsbi9cje9m-fsbi9cje9m.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.min.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\yw5wnch8t2-{0}-rxsg74s51o-rxsg74s51o.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\dbkvu3f4vp-{0}-ee0r1s7dh0-ee0r1s7dh0.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\pjdcize820-{0}-q9ht133ko3-q9ht133ko3.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\w5tbtn94lt-{0}-jd9uben2k1-jd9uben2k1.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-reboot.rtl.min.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\ugtxzqa44m-{0}-gye83jo8yx-gye83jo8yx.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\94kjzk0ehk-{0}-r4e9w2rdcm-r4e9w2rdcm.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\99i2l7bnzx-{0}-wl58j5mj3v-wl58j5mj3v.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\fqwgc6t4iu-{0}-c2oey78nd0-c2oey78nd0.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.min.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\i099iczd3w-{0}-d4r6k3f320-d4r6k3f320.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\pf7jud98xt-{0}-j5mq2jizvt-j5mq2jizvt.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\qgo0bj5ur1-{0}-keugtjm085-keugtjm085.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\50df48998r-{0}-nvvlpmu67g-nvvlpmu67g.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap-utilities.rtl.min.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\b7j2kdgrhw-{0}-zub09dkrxp-zub09dkrxp.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\0deojhnghh-{0}-pj5nd1wqec-pj5nd1wqec.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\j6kum2dbbc-{0}-43atpzeawx-43atpzeawx.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\mq599a0iji-{0}-v0zj4ognzu-v0zj4ognzu.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap.min.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\zvt01xiysn-{0}-ynyaa8k90p-ynyaa8k90p.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\pqzgg0161y-{0}-hrwsygsryq-hrwsygsryq.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\7fjxyczref-{0}-c63t5i9ira-c63t5i9ira.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\02u5ct0llb-{0}-ft3s53vfgj-ft3s53vfgj.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\css\bootstrap.rtl.min.css.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\lktn8w7xje-{0}-4094rpi4f9-4094rpi4f9.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\ece2w4kp3a-{0}-6pdc2jztkx-6pdc2jztkx.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.js.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\xgdwyrb5uu-{0}-hd3gran6i8-hd3gran6i8.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\5p6pgwpog4-{0}-iovd86k7lj-iovd86k7lj.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\js\bootstrap.bundle.min.js.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\g8fyfqhz7y-{0}-ltid2c489k-ltid2c489k.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\uo8553w8a5-{0}-kbrnm935zg-kbrnm935zg.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.js.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\vle3sz5lgq-{0}-8vyfqsqgz1-8vyfqsqgz1.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\y4rbkhevgm-{0}-y7v9cxd14o-y7v9cxd14o.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\js\bootstrap.esm.min.js.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\cqippxgnau-{0}-u9q1upor1n-u9q1upor1n.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\js\bootstrap.js'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\qscrdbck2h-{0}-h1s4sie4z3-h1s4sie4z3.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\js\bootstrap.js.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\8c0vo78edo-{0}-4d85u1mtcx-4d85u1mtcx.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\kbo6ifbju6-{0}-0j3bgjxly4-0j3bgjxly4.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\wwwroot\lib\bootstrap\dist\js\bootstrap.min.js.map'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\ji2b4vgiux-{0}-abdmv1u4y3-abdmv1u4y3.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\Components\Layout\ReconnectModal.razor.js'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\tefv0zeckk-{0}-2i0r6wwb69-2i0r6wwb69.gz' for 'C:\Users\zam02\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.2\_framework\blazor.web.js'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\knsgek38oy-{0}-iz83ucvm53-iz83ucvm53.gz' for 'C:\Users\zam02\.nuget\packages\microsoft.aspnetcore.app.internal.assets\10.0.2\_framework\blazor.server.js'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\fe95vulehx-{0}-6xwkfz9ola-6xwkfz9ola.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\scopedcss\bundle\BlazorApp1.styles.css'.
+         Accepted compressed asset 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\e76fe7a2nx-{0}-6xwkfz9ola-6xwkfz9ola.gz' for 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\scopedcss\projectbundle\BlazorApp1.bundle.scp.css'.
+         Resolved 50 compressed assets for 50 candidate assets.
+       ResolveBuildCompressedStaticWebAssets:
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\6qya1t2u31-{0}-q3u1do3oe4-q3u1do3oe4.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\tfhfj4k1eg-{0}-t1cqhe9u97-t1cqhe9u97.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\gcsaolbtag-{0}-c2jlpeoesf-c2jlpeoesf.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\pxpaxthkac-{0}-sejl45xvog-sejl45xvog.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\qgq2jlulo0-{0}-aexeepp0ev-aexeepp0ev.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\sx9c5zf3d6-{0}-xvp3kq03qx-xvp3kq03qx.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\s917ans3uw-{0}-ausgxo2sd3-ausgxo2sd3.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\n99lw2ndm0-{0}-22vffe00uq-22vffe00uq.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\vbwnqly27a-{0}-cosvhxvwiu-cosvhxvwiu.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\xo3dnas0oe-{0}-qesaa3a1fm-qesaa3a1fm.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\w2wngesxc9-{0}-fvhpjtyr6v-fvhpjtyr6v.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\bknxwku27y-{0}-tmc1g35s3z-tmc1g35s3z.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\5q7ihyakrw-{0}-fsbi9cje9m-fsbi9cje9m.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\yw5wnch8t2-{0}-rxsg74s51o-rxsg74s51o.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\dbkvu3f4vp-{0}-ee0r1s7dh0-ee0r1s7dh0.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\pjdcize820-{0}-q9ht133ko3-q9ht133ko3.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\w5tbtn94lt-{0}-jd9uben2k1-jd9uben2k1.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\ugtxzqa44m-{0}-gye83jo8yx-gye83jo8yx.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\94kjzk0ehk-{0}-r4e9w2rdcm-r4e9w2rdcm.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\99i2l7bnzx-{0}-wl58j5mj3v-wl58j5mj3v.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\fqwgc6t4iu-{0}-c2oey78nd0-c2oey78nd0.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\i099iczd3w-{0}-d4r6k3f320-d4r6k3f320.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\pf7jud98xt-{0}-j5mq2jizvt-j5mq2jizvt.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\qgo0bj5ur1-{0}-keugtjm085-keugtjm085.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\50df48998r-{0}-nvvlpmu67g-nvvlpmu67g.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\b7j2kdgrhw-{0}-zub09dkrxp-zub09dkrxp.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\0deojhnghh-{0}-pj5nd1wqec-pj5nd1wqec.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\j6kum2dbbc-{0}-43atpzeawx-43atpzeawx.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\mq599a0iji-{0}-v0zj4ognzu-v0zj4ognzu.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\zvt01xiysn-{0}-ynyaa8k90p-ynyaa8k90p.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\pqzgg0161y-{0}-hrwsygsryq-hrwsygsryq.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\7fjxyczref-{0}-c63t5i9ira-c63t5i9ira.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\02u5ct0llb-{0}-ft3s53vfgj-ft3s53vfgj.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\lktn8w7xje-{0}-4094rpi4f9-4094rpi4f9.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\ece2w4kp3a-{0}-6pdc2jztkx-6pdc2jztkx.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\xgdwyrb5uu-{0}-hd3gran6i8-hd3gran6i8.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\5p6pgwpog4-{0}-iovd86k7lj-iovd86k7lj.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\g8fyfqhz7y-{0}-ltid2c489k-ltid2c489k.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\uo8553w8a5-{0}-kbrnm935zg-kbrnm935zg.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\vle3sz5lgq-{0}-8vyfqsqgz1-8vyfqsqgz1.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\y4rbkhevgm-{0}-y7v9cxd14o-y7v9cxd14o.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\cqippxgnau-{0}-u9q1upor1n-u9q1upor1n.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\qscrdbck2h-{0}-h1s4sie4z3-h1s4sie4z3.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\8c0vo78edo-{0}-4d85u1mtcx-4d85u1mtcx.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\kbo6ifbju6-{0}-0j3bgjxly4-0j3bgjxly4.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\ji2b4vgiux-{0}-abdmv1u4y3-abdmv1u4y3.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\tefv0zeckk-{0}-2i0r6wwb69-2i0r6wwb69.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\knsgek38oy-{0}-iz83ucvm53-iz83ucvm53.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\e76fe7a2nx-{0}-6xwkfz9ola-6xwkfz9ola.gz
+         Processing compressed asset: C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\compressed\fe95vulehx-{0}-6xwkfz9ola-6xwkfz9ola.gz
+       _BuildCopyStaticWebAssetsPreserveNewest:
+       Skipping target "_BuildCopyStaticWebAssetsPreserveNewest" because it has no outputs.
+       _CopyOutOfDateSourceItemsToOutputDirectory:
+       Building target "_CopyOutOfDateSourceItemsToOutputDirectory" partially, because some output files are out of date with respect to their input files.
+         Copying file from "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe".
+     1>C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 1 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         Copying file from "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe".
+     1>C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 2 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         Copying file from "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe".
+     1>C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 3 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         Copying file from "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe".
+     1>C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 4 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         Copying file from "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe".
+     1>C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 5 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         Copying file from "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe".
+     1>C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 6 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         Copying file from "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe".
+     1>C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 7 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         Copying file from "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe".
+     1>C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 8 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         Copying file from "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe".
+     1>C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 9 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         Copying file from "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe".
+     1>C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 10 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         Copying file from "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe".
+     1>C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): error MSB3027: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Exceeded retry count of 10. Failed. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+     1>C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): error MSB3021: Unable to copy file "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+     1>Done Building Project "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj" (default targets) -- FAILED.
+
+Build FAILED.
+
+       "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj" (default target) (1:7) ->
+       (_CopyOutOfDateSourceItemsToOutputDirectory target) -> 
+         C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 1 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 2 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 3 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 4 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 5 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 6 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 7 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 8 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 9 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): warning MSB3026: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Beginning retry 10 in 1000ms. The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+
+
+       "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj" (default target) (1:7) ->
+       (_CopyOutOfDateSourceItemsToOutputDirectory target) -> 
+         C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): error MSB3027: Could not copy "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". Exceeded retry count of 10. Failed. The file is locked by: "BlazorApp1 (32328)" [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+         C:\Program Files\dotnet\sdk\10.0.102\Microsoft.Common.CurrentVersion.targets(5381,5): error MSB3021: Unable to copy file "C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\obj\Debug\net10.0\apphost.exe" to "bin\Debug\net10.0\BlazorApp1.exe". The process cannot access the file 'C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\bin\Debug\net10.0\BlazorApp1.exe' because it is being used by another process. [C:\skills2\ccccvvv\OWN_CAFM\BlazorApp1\BlazorApp1.csproj]
+
+    10 Warning(s)
+    2 Error(s)
+
+Time Elapsed 00:00:12.58

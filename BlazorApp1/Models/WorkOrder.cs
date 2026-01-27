@@ -7,50 +7,48 @@ public class WorkOrder
     public int Id { get; set; }
     
     [Display(Name = "Task Number")]
-    public string TaskNumber { get; set; } = string.Empty; // Auto generated
-    
-    [Display(Name = "Task ID")]
-    public string TaskId { get; set; } = string.Empty; // Auto generated
-    
+    public string TaskNumber { get; set; } = string.Empty;
+    public string TaskId { get; set; } = string.Empty;
     public string LoggedBy { get; set; } = "System User";
-    
     public DateTime ReportedDate { get; set; } = DateTime.Now;
     
+    // Reporter Info
     public string Reporter { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string PhoneNo { get; set; } = string.Empty;
     
+    // Details
     public string TaskType { get; set; } = "Maintenance"; 
-    
     public string Description { get; set; } = string.Empty;
-    
-    public string Status { get; set; } = "Open";
+    public string Status { get; set; } = "ACTIVE";
+    public string LockStatus { get; set; } = "Not Applied";
     public string HistoryStatus { get; set; } = "New";
-    
-    public string Category { get; set; } = "IT"; 
+    public string Category { get; set; } = string.Empty; 
     public string Problem { get; set; } = string.Empty; 
     public string Priority { get; set; } = "Medium"; 
-    public string LevelOfCompletion { get; set; } = "Not Started"; 
+    public string LevelOfCompletion { get; set; } = "New Work Order"; 
     
-    public DateTime? DueDate { get; set; }
+    // Buildings & Locations (From/To)
+    public int? FromBuildingId { get; set; }
+    public Building? FromBuilding { get; set; }
+    public int? ToBuildingId { get; set; }
+    public Building? ToBuilding { get; set; }
+    public int? FromLocationId { get; set; }
+    public Location? FromLocation { get; set; }
+    public int? ToLocationId { get; set; }
+    public Location? ToLocation { get; set; }
     
-    public int? BuildingId { get; set; }
-    public Building? Building { get; set; }
-    
-    public int? LocationId { get; set; }
-    public Location? Location { get; set; }
-    
+    // Contract & Departments
     public int? ContractId { get; set; }
     public Contract? Contract { get; set; }
-    
-    public string Discipline { get; set; } = "IT"; 
-    
     public string FromDepartment { get; set; } = string.Empty;
     public string ToDepartment { get; set; } = string.Empty;
+    public string Discipline { get; set; } = string.Empty;
+    public string Item { get; set; } = string.Empty;
     
+    // Codes
     public string AssetCode { get; set; } = string.Empty;
     public string AssetName { get; set; } = string.Empty;
-    
     public string FaultCode { get; set; } = string.Empty;
     public string CostCentre { get; set; } = string.Empty;
     public string Compliance { get; set; } = string.Empty;
@@ -58,12 +56,27 @@ public class WorkOrder
     public string CostCode { get; set; } = string.Empty;
     public string Source { get; set; } = string.Empty;
     public string UserDefined { get; set; } = string.Empty;
-    public string Item { get; set; } = string.Empty;
     public string ReqId { get; set; } = string.Empty;
 
-    public TimeSpan? TimeTaken { get; set; }
-    public string InvoiceStatus { get; set; } = "Pending";
+    // Dates & SLA
+    public DateTime? DueDate { get; set; }
+    public DateTime? ScheduledDate { get; set; }
+    public string EstTime { get; set; } = "00:00";
+    public int NoStaff { get; set; } = 1;
+    public string Appointment { get; set; } = "Not Required";
+    public string SchedStatus { get; set; } = "Never Schedule";
+    public string ContStatus { get; set; } = "Sent to Contractor";
+    public string Supplier { get; set; } = string.Empty;
+    public string ClaimStatus { get; set; } = "Not Required";
+    
+    public DateTime? RespondDate { get; set; }
+    public DateTime? AttendDate { get; set; }
+    public DateTime? ContainDate { get; set; }
+    public DateTime? FinishedDate { get; set; }
 
-    // Calculated field
-    public string TimeLeft => DueDate.HasValue ? (DueDate.Value - DateTime.Now).ToString(@"dd\.hh\:mm") : "N/A";
+    public string TimeLeft => DueDate.HasValue ? 
+        (DueDate.Value > DateTime.Now ? 
+            $"{(int)(DueDate.Value - DateTime.Now).TotalDays}d {(int)(DueDate.Value - DateTime.Now).Hours}h" : 
+            "Overdue") : 
+        "N/A";
 }

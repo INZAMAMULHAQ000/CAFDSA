@@ -88,41 +88,6 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 10,
                             Name = "Building 10"
-                        },
-                        new
-                        {
-                            Id = 11,
-                            Name = "Building 11"
-                        },
-                        new
-                        {
-                            Id = 12,
-                            Name = "Building 12"
-                        },
-                        new
-                        {
-                            Id = 13,
-                            Name = "Building 13"
-                        },
-                        new
-                        {
-                            Id = 14,
-                            Name = "Building 14"
-                        },
-                        new
-                        {
-                            Id = 15,
-                            Name = "Building 15"
-                        },
-                        new
-                        {
-                            Id = 16,
-                            Name = "Building 16"
-                        },
-                        new
-                        {
-                            Id = 17,
-                            Name = "Building 17"
                         });
                 });
 
@@ -192,41 +157,6 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 10,
                             Name = "Contract 10"
-                        },
-                        new
-                        {
-                            Id = 11,
-                            Name = "Contract 11"
-                        },
-                        new
-                        {
-                            Id = 12,
-                            Name = "Contract 12"
-                        },
-                        new
-                        {
-                            Id = 13,
-                            Name = "Contract 13"
-                        },
-                        new
-                        {
-                            Id = 14,
-                            Name = "Contract 14"
-                        },
-                        new
-                        {
-                            Id = 15,
-                            Name = "Contract 15"
-                        },
-                        new
-                        {
-                            Id = 16,
-                            Name = "Contract 16"
-                        },
-                        new
-                        {
-                            Id = 17,
-                            Name = "Contract 17"
                         });
                 });
 
@@ -260,6 +190,10 @@ namespace BlazorApp1.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Appointment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("AssetCode")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -268,16 +202,27 @@ namespace BlazorApp1.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("BuildingId")
-                        .HasColumnType("int");
+                    b.Property<DateTime?>("AttendDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClaimStatus")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Compliance")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ContainDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int?>("ContractId")
                         .HasColumnType("int");
@@ -305,19 +250,28 @@ namespace BlazorApp1.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("EstTime")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("FaultCode")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("FinishedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("FromBuildingId")
+                        .HasColumnType("int");
 
                     b.Property<string>("FromDepartment")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("HistoryStatus")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("FromLocationId")
+                        .HasColumnType("int");
 
-                    b.Property<string>("InvoiceStatus")
+                    b.Property<string>("HistoryStatus")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -329,12 +283,16 @@ namespace BlazorApp1.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("LocationId")
-                        .HasColumnType("int");
+                    b.Property<string>("LockStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LoggedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("NoStaff")
+                        .HasColumnType("int");
 
                     b.Property<string>("PhoneNo")
                         .IsRequired()
@@ -359,6 +317,16 @@ namespace BlazorApp1.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("RespondDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SchedStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ScheduledDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ServType")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -368,6 +336,10 @@ namespace BlazorApp1.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Supplier")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -383,12 +355,15 @@ namespace BlazorApp1.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<TimeSpan?>("TimeTaken")
-                        .HasColumnType("time");
+                    b.Property<int?>("ToBuildingId")
+                        .HasColumnType("int");
 
                     b.Property<string>("ToDepartment")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ToLocationId")
+                        .HasColumnType("int");
 
                     b.Property<string>("UserDefined")
                         .IsRequired()
@@ -396,11 +371,15 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BuildingId");
-
                     b.HasIndex("ContractId");
 
-                    b.HasIndex("LocationId");
+                    b.HasIndex("FromBuildingId");
+
+                    b.HasIndex("FromLocationId");
+
+                    b.HasIndex("ToBuildingId");
+
+                    b.HasIndex("ToLocationId");
 
                     b.ToTable("WorkOrders");
                 });
@@ -418,23 +397,35 @@ namespace BlazorApp1.Migrations
 
             modelBuilder.Entity("BlazorApp1.Models.WorkOrder", b =>
                 {
-                    b.HasOne("BlazorApp1.Models.Building", "Building")
-                        .WithMany()
-                        .HasForeignKey("BuildingId");
-
                     b.HasOne("BlazorApp1.Models.Contract", "Contract")
                         .WithMany()
                         .HasForeignKey("ContractId");
 
-                    b.HasOne("BlazorApp1.Models.Location", "Location")
+                    b.HasOne("BlazorApp1.Models.Building", "FromBuilding")
                         .WithMany()
-                        .HasForeignKey("LocationId");
+                        .HasForeignKey("FromBuildingId");
 
-                    b.Navigation("Building");
+                    b.HasOne("BlazorApp1.Models.Location", "FromLocation")
+                        .WithMany()
+                        .HasForeignKey("FromLocationId");
+
+                    b.HasOne("BlazorApp1.Models.Building", "ToBuilding")
+                        .WithMany()
+                        .HasForeignKey("ToBuildingId");
+
+                    b.HasOne("BlazorApp1.Models.Location", "ToLocation")
+                        .WithMany()
+                        .HasForeignKey("ToLocationId");
 
                     b.Navigation("Contract");
 
-                    b.Navigation("Location");
+                    b.Navigation("FromBuilding");
+
+                    b.Navigation("FromLocation");
+
+                    b.Navigation("ToBuilding");
+
+                    b.Navigation("ToLocation");
                 });
 #pragma warning restore 612, 618
         }

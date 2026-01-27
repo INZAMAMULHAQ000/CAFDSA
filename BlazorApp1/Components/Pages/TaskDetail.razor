@@ -1,0 +1,473 @@
+@page "/task/edit/{Id:int?}"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject CafmDbContext DbContext
+@inject NavigationManager NavManager
+@inject IJSRuntime JS
+@layout TaskDetailLayout
+@rendermode InteractiveServer
+
+<div class="task-form-window">
+    <!-- Top Toolbar -->
+    <div class="toolbar d-flex align-items-center gap-2 p-2 bg-light border-bottom">
+        <button class="btn btn-sm btn-outline-secondary" @onclick="HandleSave"><i class="bi bi-save"></i> Save</button>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="AddNew"><i class="bi bi-plus-lg"></i></button>
+        <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-printer"></i> Print</button>
+        <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-person-plus"></i> Assign</button>
+        <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-check-circle"></i> Mark Task as Complete</button>
+        <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">Actions</button>
+        </div>
+        <div class="ms-auto d-flex align-items-center gap-3">
+             <div class="text-end">
+                <div class="fw-bold text-primary">Status: @task.Status</div>
+                <div class="small text-muted">Lock Status: @task.LockStatus</div>
+            </div>
+            <button class="btn-close" @onclick="CloseWindow"></button>
+        </div>
+    </div>
+
+    <!-- Header Info -->
+    <div class="header-banner p-3 border-bottom bg-white">
+        <h4 class="m-0 text-primary fw-bold">@task.TaskNumber - @task.Description</h4>
+    </div>
+
+    <div class="d-flex flex-grow-1 overflow-hidden">
+        <!-- Inner Sidebar -->
+        <div class="inner-sidebar bg-light border-end" style="width: 180px;">
+            <ul class="nav flex-column p-0">
+                <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-info-circle"></i> General</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-lightning"></i> Actions</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-shield-check"></i> Requirements</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-clock-history"></i> Task Events (4)</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-people"></i> Resources</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-stopwatch"></i> Time Records</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-calendar3"></i> Calendar</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-file-earmark-text"></i> Documents</a></li>
+                <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-box-seam"></i> Stock</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Form Area -->
+        <div class="flex-grow-1 overflow-auto p-0">
+            <EditForm Model="task" OnValidSubmit="HandleSave">
+                <div class="row g-0">
+                    <!-- Left Section: Details & Notes -->
+                    <div class="col-8 border-end">
+                        <div class="tabs-header border-bottom bg-light px-3 py-1">
+                            <button type="button" class="btn btn-sm btn-link text-decoration-none active border-bottom border-primary">Details</button>
+                            <button type="button" class="btn btn-sm btn-link text-decoration-none text-muted">Notes</button>
+                        </div>
+                        <div class="p-3">
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-6 border-end pe-3">
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">Reporter</label>
+                                        <div class="col-8"><InputText @bind-Value="task.Reporter" class="form-control form-control-sm" /></div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">Email</label>
+                                        <div class="col-8"><InputText @bind-Value="task.Email" class="form-control form-control-sm" /></div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">From Building</label>
+                                        <div class="col-8">
+                                            <div class="input-group input-group-sm">
+                                                <InputSelect @bind-Value="task.FromBuildingId" class="form-select">
+                                                    <option value="">No selection</option>
+                                                    @foreach(var b in buildings) { <option value="@b.Id">@b.Name</option> }
+                                                </InputSelect>
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="() => showAddBuilding = true">+</button>
+                                            </div>
+                                            @if (showAddBuilding)
+                                            {
+                                                <div class="mt-1 d-flex gap-1">
+                                                    <input @bind="newBuildingName" class="form-control form-control-sm" placeholder="Name" />
+                                                    <button type="button" class="btn btn-sm btn-success" @onclick="AddNewBuilding">Add</button>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                     <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">From Location</label>
+                                        <div class="col-8">
+                                            <div class="input-group input-group-sm">
+                                                <InputSelect @bind-Value="task.FromLocationId" class="form-select">
+                                                    <option value="">No selection</option>
+                                                    @foreach(var l in locations.Where(x => x.BuildingId == task.FromBuildingId)) { <option value="@l.Id">@l.Name</option> }
+                                                </InputSelect>
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="() => showAddLocation = true">+</button>
+                                            </div>
+                                            @if (showAddLocation)
+                                            {
+                                                <div class="mt-1 d-flex gap-1">
+                                                    <input @bind="newLocationName" class="form-control form-control-sm" placeholder="Name" />
+                                                    <button type="button" class="btn btn-sm btn-success" @onclick="() => AddNewLocation(true)">Add</button>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">To Building</label>
+                                        <div class="col-8">
+                                            <div class="input-group input-group-sm">
+                                                <InputSelect @bind-Value="task.ToBuildingId" class="form-select">
+                                                    <option value="">No selection</option>
+                                                    @foreach(var b in buildings) { <option value="@b.Id">@b.Name</option> }
+                                                </InputSelect>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">To Location</label>
+                                        <div class="col-8">
+                                            <div class="input-group input-group-sm">
+                                                <InputSelect @bind-Value="task.ToLocationId" class="form-select">
+                                                    <option value="">No selection</option>
+                                                    @foreach(var l in locations.Where(x => x.BuildingId == task.ToBuildingId)) { <option value="@l.Id">@l.Name</option> }
+                                                </InputSelect>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">Priority</label>
+                                        <div class="col-8"><InputSelect @bind-Value="task.Priority" class="form-select form-select-sm">
+                                            <option value="High">High</option>
+                                            <option value="Medium">Medium</option>
+                                            <option value="Low">Low</option>
+                                        </InputSelect></div>
+                                    </div>
+                                     <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">Contract</label>
+                                        <div class="col-8">
+                                            <div class="input-group input-group-sm">
+                                                <InputSelect @bind-Value="task.ContractId" class="form-select">
+                                                    <option value="">No selection</option>
+                                                    @foreach(var c in contracts) { <option value="@c.Id">@c.Name</option> }
+                                                </InputSelect>
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="() => showAddContract = true">+</button>
+                                            </div>
+                                            @if (showAddContract)
+                                            {
+                                                <div class="mt-1 d-flex gap-1">
+                                                    <input @bind="newContractName" class="form-control form-control-sm" placeholder="Name" />
+                                                    <button type="button" class="btn btn-sm btn-success" @onclick="AddNewContract">Add</button>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 ps-3">
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">Phone</label>
+                                        <div class="col-8"><InputText @bind-Value="task.PhoneNo" class="form-control form-control-sm" /></div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">Req. ID</label>
+                                        <div class="col-8"><InputText @bind-Value="task.ReqId" class="form-control form-control-sm" readonly /></div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">From Dept</label>
+                                        <div class="col-8"><InputText @bind-Value="task.FromDepartment" class="form-control form-control-sm" /></div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">Category</label>
+                                        <div class="col-8"><InputText @bind-Value="task.Category" class="form-control form-control-sm" /></div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">To Dept</label>
+                                        <div class="col-8"><InputText @bind-Value="task.ToDepartment" class="form-control form-control-sm" /></div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">Item</label>
+                                        <div class="col-8"><InputText @bind-Value="task.Item" class="form-control form-control-sm" /></div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">Discipline</label>
+                                        <div class="col-8"><InputText @bind-Value="task.Discipline" class="form-control form-control-sm" /></div>
+                                    </div>
+                                    <div class="row g-2 align-items-center mb-2">
+                                        <label class="col-4 small">LoC</label>
+                                        <div class="col-8"><InputText @bind-Value="task.LevelOfCompletion" class="form-control form-control-sm" /></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row g-2 align-items-center mb-2 border-top pt-2">
+                                <label class="col-2 small">Problem</label>
+                                <div class="col-10"><InputText @bind-Value="task.Problem" class="form-control form-control-sm" /></div>
+                            </div>
+                            <div class="mb-3">
+                                <InputTextArea @bind-Value="task.Description" class="form-control form-control-sm" rows="5" placeholder="Broken window in Classroom" />
+                            </div>
+
+                            <div class="row g-2 border-top pt-2">
+                                <div class="col-6">
+                                     <div class="row g-2 align-items-center mb-1">
+                                        <label class="col-4 small">Fault Code</label>
+                                        <div class="col-8"><InputText @bind-Value="task.FaultCode" class="form-control form-control-sm" /></div>
+                                    </div>
+                                     <div class="row g-2 align-items-center mb-1">
+                                        <label class="col-4 small">Cost Centre</label>
+                                        <div class="col-8"><InputText @bind-Value="task.CostCentre" class="form-control form-control-sm" /></div>
+                                    </div>
+                                     <div class="row g-2 align-items-center mb-1">
+                                        <label class="col-4 small">Asset Code</label>
+                                        <div class="col-8"><InputText @bind-Value="task.AssetCode" class="form-control form-control-sm" /></div>
+                                    </div>
+                                     <div class="row g-2 align-items-center mb-1">
+                                        <label class="col-4 small">Compliance</label>
+                                        <div class="col-8"><InputText @bind-Value="task.Compliance" class="form-control form-control-sm" /></div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="row g-2 align-items-center mb-1">
+                                        <label class="col-4 small">Serv.Type</label>
+                                        <div class="col-8"><InputText @bind-Value="task.ServType" class="form-control form-control-sm" /></div>
+                                    </div>
+                                     <div class="row g-2 align-items-center mb-1">
+                                        <label class="col-4 small">Cost Code</label>
+                                        <div class="col-8"><InputText @bind-Value="task.CostCode" class="form-control form-control-sm" /></div>
+                                    </div>
+                                     <div class="row g-2 align-items-center mb-1">
+                                        <label class="col-4 small">Source</label>
+                                        <div class="col-8"><InputText @bind-Value="task.Source" class="form-control form-control-sm" /></div>
+                                    </div>
+                                     <div class="row g-2 align-items-center mb-1">
+                                        <label class="col-4 small">User Defined</label>
+                                        <div class="col-8"><InputText @bind-Value="task.UserDefined" class="form-control form-control-sm" /></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Section: Dates & SLA -->
+                    <div class="col-4 bg-light">
+                        <div class="tabs-header border-bottom bg-light px-3 py-1">
+                            <button type="button" class="btn btn-sm btn-link text-decoration-none active border-bottom border-primary">Dates and SLA</button>
+                            <button type="button" class="btn btn-sm btn-link text-decoration-none text-muted">Appointments</button>
+                        </div>
+                        <div class="p-3">
+                            <div class="row g-2 align-items-center mb-1">
+                                <label class="col-4 small font-monospace">Raised</label>
+                                <div class="col-8"><InputDate @bind-Value="task.ReportedDate" class="form-control form-control-sm" /></div>
+                            </div>
+                            <div class="row g-2 align-items-center mb-1">
+                                <label class="col-4 small font-monospace">Due By <i class="bi bi-lock"></i></label>
+                                <div class="col-8"><InputDate @bind-Value="task.DueDate" class="form-control form-control-sm" /></div>
+                            </div>
+                            <div class="row g-2 align-items-center mb-1">
+                                <label class="col-4 small font-monospace text-muted">Scheduled</label>
+                                <div class="col-8"><InputDate @bind-Value="task.ScheduledDate" class="form-control form-control-sm" /></div>
+                            </div>
+                            <div class="row g-2 align-items-center mb-1">
+                                <label class="col-4 small font-monospace">Est Time</label>
+                                <div class="col-8"><InputText @bind-Value="task.EstTime" class="form-control form-control-sm" /></div>
+                            </div>
+                             <div class="row g-2 align-items-center mb-1">
+                                <label class="col-4 small font-monospace">No. Staff</label>
+                                <div class="col-8"><InputNumber @bind-Value="task.NoStaff" class="form-control form-control-sm" /></div>
+                            </div>
+                             <div class="row g-2 align-items-center mb-1">
+                                <label class="col-4 small font-monospace">Appointment</label>
+                                <div class="col-8"><InputText @bind-Value="task.Appointment" class="form-control form-control-sm" /></div>
+                            </div>
+                             <div class="row g-2 align-items-center mb-1">
+                                <label class="col-4 small font-monospace">Sched. Status</label>
+                                <div class="col-8"><InputText @bind-Value="task.SchedStatus" class="form-control form-control-sm" /></div>
+                            </div>
+                             <div class="row g-2 align-items-center mb-1">
+                                <label class="col-4 small font-monospace">Cont. Status</label>
+                                <div class="col-8"><InputText @bind-Value="task.ContStatus" class="form-control form-control-sm" /></div>
+                            </div>
+                             <div class="row g-2 align-items-center mb-1">
+                                <label class="col-4 small font-monospace">Supplier</label>
+                                <div class="col-8"><InputText @bind-Value="task.Supplier" class="form-control form-control-sm" /></div>
+                            </div>
+                             <div class="row g-2 align-items-center mb-2">
+                                <label class="col-4 small font-monospace">Claim Status</label>
+                                <div class="col-8"><InputText @bind-Value="task.ClaimStatus" class="form-control form-control-sm" /></div>
+                            </div>
+
+                            <div class="sla-tracking border-top pt-2">
+                                <div class="row g-1 small mb-1">
+                                    <div class="col-4 text-muted">Respond</div>
+                                    <div class="col-8"><InputDate @bind-Value="task.RespondDate" class="form-control form-control-sm border-0 bg-transparent p-0" /></div>
+                                </div>
+                                <div class="row g-1 small mb-1">
+                                    <div class="col-4 text-muted">Attend</div>
+                                    <div class="col-8"><InputDate @bind-Value="task.AttendDate" class="form-control form-control-sm border-0 bg-transparent p-0" /></div>
+                                </div>
+                                <div class="row g-1 small mb-1">
+                                    <div class="col-4 text-muted">Contain</div>
+                                    <div class="col-8"><InputDate @bind-Value="task.ContainDate" class="form-control form-control-sm border-0 bg-transparent p-0" /></div>
+                                </div>
+                                <div class="row g-1 small mb-1">
+                                    <div class="col-4 text-muted">Finished</div>
+                                    <div class="col-8"><InputDate @bind-Value="task.FinishedDate" class="form-control form-control-sm text-danger fw-bold border-0 bg-transparent p-0" /></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+<style>
+    .task-form-window {
+        height: 100vh;
+        width: 100vw;
+        display: flex;
+        flex-direction: column;
+        background: #f0f0f0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .toolbar .btn {
+        border-radius: 2px;
+        background: #fff;
+        font-size: 0.8rem;
+    }
+    .inner-sidebar .nav-link {
+        padding: 8px 16px;
+        color: #444;
+        font-size: 0.85rem;
+    }
+    .inner-sidebar .nav-link.active {
+        background: #e9ecef;
+        font-weight: bold;
+    }
+    .inner-sidebar .nav-link i {
+        width: 20px;
+        margin-right: 5px;
+    }
+    .form-control-sm, .form-select-sm {
+        border-radius: 1px;
+        font-size: 0.8rem;
+    }
+    label.small {
+        font-size: 0.75rem;
+        color: #666;
+    }
+    .tabs-header {
+        font-size: 0.8rem;
+    }
+    .font-monospace {
+        font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+    }
+</style>
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    private WorkOrder task = new();
+    private List<Building> buildings = new();
+    private List<Location> locations = new();
+    private List<Contract> contracts = new();
+
+    private bool showAddBuilding = false;
+    private string newBuildingName = "";
+    private bool showAddLocation = false;
+    private string newLocationName = "";
+    private bool showAddContract = false;
+    private string newContractName = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRefs();
+
+        if (Id.HasValue)
+        {
+            task = await DbContext.WorkOrders.FindAsync(Id.Value) ?? new WorkOrder();
+        }
+        else
+        {
+            AddNew();
+        }
+    }
+
+    private async Task LoadRefs()
+    {
+        buildings = await DbContext.Buildings.ToListAsync();
+        locations = await DbContext.Locations.ToListAsync();
+        contracts = await DbContext.Contracts.ToListAsync();
+    }
+
+    private void AddNew()
+    {
+        task = new WorkOrder {
+            TaskNumber = $"WO-{DateTime.Now.Ticks.ToString().Substring(10)}",
+            TaskId = Guid.NewGuid().ToString().Substring(0, 8).ToUpper(),
+            ReqId = $"TFM:{new Random().Next(100, 999)}",
+            ReportedDate = DateTime.Now,
+            DueDate = DateTime.Now.AddDays(1),
+            Status = "ACTIVE",
+            LockStatus = "Not Applied",
+            LevelOfCompletion = "New Work Order"
+        };
+    }
+
+    private async Task AddNewBuilding()
+    {
+        if (!string.IsNullOrWhiteSpace(newBuildingName))
+        {
+            var b = new Building { Name = newBuildingName };
+            DbContext.Buildings.Add(b);
+            await DbContext.SaveChangesAsync();
+            await LoadRefs();
+            task.FromBuildingId = b.Id;
+            newBuildingName = "";
+            showAddBuilding = false;
+        }
+    }
+
+    private async Task AddNewLocation(bool isFrom)
+    {
+        var buildId = isFrom ? task.FromBuildingId : task.ToBuildingId;
+        if (!string.IsNullOrWhiteSpace(newLocationName) && buildId.HasValue)
+        {
+            var l = new Location { Name = newLocationName, BuildingId = buildId.Value };
+            DbContext.Locations.Add(l);
+            await DbContext.SaveChangesAsync();
+            await LoadRefs();
+            if (isFrom) task.FromLocationId = l.Id; else task.ToLocationId = l.Id;
+            newLocationName = "";
+            showAddLocation = false;
+        }
+    }
+
+    private async Task AddNewContract()
+    {
+        if (!string.IsNullOrWhiteSpace(newContractName))
+        {
+            var c = new Contract { Name = newContractName };
+            DbContext.Contracts.Add(c);
+            await DbContext.SaveChangesAsync();
+            await LoadRefs();
+            task.ContractId = c.Id;
+            newContractName = "";
+            showAddContract = false;
+        }
+    }
+
+    private async Task HandleSave()
+    {
+        if (task.Id == 0)
+        {
+            DbContext.WorkOrders.Add(task);
+        }
+        else
+        {
+            DbContext.Entry(task).State = EntityState.Modified;
+        }
+
+        await DbContext.SaveChangesAsync();
+    }
+
+    private async Task CloseWindow()
+    {
+        await JS.InvokeVoidAsync("window.close");
+    }
+}

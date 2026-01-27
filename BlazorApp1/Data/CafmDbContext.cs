@@ -18,13 +18,13 @@ public class CafmDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // Seed data for initial dropdowns as requested in idea.md
+        // Seed data for initial dropdowns
         modelBuilder.Entity<Building>().HasData(
-            Enumerable.Range(1, 17).Select(i => new Building { Id = i, Name = $"Building {i}" }).ToArray()
+            Enumerable.Range(1, 10).Select(i => new Building { Id = i, Name = $"Building {i}" }).ToArray()
         );
 
         modelBuilder.Entity<Contract>().HasData(
-            Enumerable.Range(1, 17).Select(i => new Contract { Id = i, Name = $"Contract {i}" }).ToArray()
+            Enumerable.Range(1, 10).Select(i => new Contract { Id = i, Name = $"Contract {i}" }).ToArray()
         );
     }
 }
