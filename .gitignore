@@ -1,0 +1,77 @@
+## =========================
+## .NET / Blazor
+## =========================
+bin/
+obj/
+out/
+
+## =========================
+## Visual Studio
+## =========================
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+
+## =========================
+## Visual Studio Code
+## =========================
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+## =========================
+## Rider / IntelliJ
+## =========================
+.idea/
+*.iml
+
+## =========================
+## OS files
+## =========================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+## =========================
+## Logs
+## =========================
+*.log
+
+## =========================
+## Secrets / Local config
+## =========================
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+
+## =========================
+## NuGet
+## =========================
+*.nupkg
+*.snupkg
+.nuget/
+
+## =========================
+## Build artifacts
+## =========================
+*.dll
+*.exe
+*.pdb
+
+## =========================
+## Test results
+## =========================
+TestResults/
+
+## =========================
+## Temporary files
+## =========================
+*.tmp
+*.temp
+*.bak
