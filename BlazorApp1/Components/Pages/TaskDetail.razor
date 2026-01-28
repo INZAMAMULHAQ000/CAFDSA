@@ -126,11 +126,30 @@
                                     </div>
                                     <div class="row g-2 align-items-center mb-2">
                                         <label class="col-4 small">Priority</label>
-                                        <div class="col-8"><InputSelect @bind-Value="task.Priority" class="form-select form-select-sm">
-                                            <option value="High">High</option>
-                                            <option value="Medium">Medium</option>
-                                            <option value="Low">Low</option>
-                                        </InputSelect></div>
+                                        <div class="col-8">
+                                            <div class="input-group input-group-sm position-relative">
+                                                <input type="text" class="form-control form-control-sm" 
+                                                       @bind="task.Priority" 
+                                                       @oninput="OnPriorityInput" 
+                                                       @onfocusout="HideSuggestionsDelayed"
+                                                       placeholder="Type or search..." />
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="OpenPriorityLookup">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                                
+                                                @if (showPrioritySuggestions && prioritySuggestions.Any())
+                                                {
+                                                    <div class="autocomplete-suggestions shadow-sm border">
+                                                        @foreach (var p in prioritySuggestions)
+                                                        {
+                                                            <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectPriority(p)">
+                                                                <strong>@p.Code</strong> - @p.Description
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
                                     </div>
                                      <div class="row g-2 align-items-center mb-2">
                                         <label class="col-4 small">Contract</label>
@@ -356,6 +375,23 @@
     .font-monospace {
         font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
     }
+    .autocomplete-suggestions {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        z-index: 1000;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+    .suggestion-item {
+        cursor: pointer;
+        font-size: 0.8rem;
+    }
+    .suggestion-item:hover {
+        background-color: #f8f9fa;
+    }
 </style>
 
 @code {
@@ -371,6 +407,11 @@
     private bool showLocationModal = false;
     private bool showAddContract = false;
     private string newContractName = "";
+
+    private List<Priority> allPriorities = new();
+    private List<Priority> prioritySuggestions = new();
+    private bool showPrioritySuggestions = false;
+    private DotNetObjectReference<TaskDetail>? objRef;
 
     protected override async Task OnInitializedAsync()
     {
@@ -394,6 +435,67 @@
         locations = await context.Locations.ToListAsync();
         contracts = await context.Contracts.ToListAsync();
         reporters = await context.Reporters.ToListAsync();
+        allPriorities = await context.Priorities.ToListAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            objRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("registerPriorityCallback", objRef);
+        }
+    }
+
+    private void OnPriorityInput(ChangeEventArgs e)
+    {
+        var val = e.Value?.ToString() ?? "";
+        task.Priority = val;
+        if (string.IsNullOrWhiteSpace(val))
+        {
+            prioritySuggestions.Clear();
+            showPrioritySuggestions = false;
+        }
+        else
+        {
+            prioritySuggestions = allPriorities
+                .Where(p => p.Code.Contains(val, StringComparison.OrdinalIgnoreCase) || 
+                            p.Description.Contains(val, StringComparison.OrdinalIgnoreCase))
+                .Take(10)
+                .ToList();
+            showPrioritySuggestions = prioritySuggestions.Any();
+        }
+    }
+
+    private void SelectPriority(Priority p)
+    {
+        task.Priority = p.Description;
+        showPrioritySuggestions = false;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void SetPriorityFromLookup(string code, string description)
+    {
+        task.Priority = description;
+        StateHasChanged();
+    }
+
+    private async Task HideSuggestionsDelayed()
+    {
+        await Task.Delay(200); // Allow click to fire
+        showPrioritySuggestions = false;
+        StateHasChanged();
+    }
+
+    private async Task OpenPriorityLookup()
+    {
+        await JS.InvokeVoidAsync("window.open", "/priority-lookup", "PriorityLookup", "width=800,height=600");
+    }
+
+    public void Dispose()
+    {
+        objRef?.Dispose();
     }
 
     private void AddNew()

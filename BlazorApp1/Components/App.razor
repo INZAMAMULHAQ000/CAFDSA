@@ -19,6 +19,17 @@
     <Routes />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script>
+        let priorityDotNetRef = null;
+        window.registerPriorityCallback = (dotNetRef) => {
+            priorityDotNetRef = dotNetRef;
+        };
+        window.selectPriority = (code, description) => {
+            if (priorityDotNetRef) {
+                priorityDotNetRef.invokeMethodAsync('SetPriorityFromLookup', code, description);
+            }
+        };
+    </script>
 </body>
 
 </html>

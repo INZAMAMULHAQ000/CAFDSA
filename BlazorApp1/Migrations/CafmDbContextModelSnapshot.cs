@@ -215,6 +215,175 @@ namespace BlazorApp1.Migrations
                     b.ToTable("Locations");
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.Priority", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Priorities");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "P2",
+                            Description = "Critical"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "P3",
+                            Description = "High"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "P4",
+                            Description = "Medium"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "P5",
+                            Description = "Low"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "P6",
+                            Description = "Quoted"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Code = "P7",
+                            Description = "On Hold"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Code = "P8",
+                            Description = "Project Works"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Code = "PPM",
+                            Description = "PPM"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Code = "PPM",
+                            Description = "Weekly"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Code = "PPM",
+                            Description = "Monthly"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Code = "PPM",
+                            Description = "Quarterly"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Code = "PPM",
+                            Description = "Biannual"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Code = "PPM",
+                            Description = "Yearly"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Code = "PPM",
+                            Description = "Biennial"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Code = "PPM",
+                            Description = "Quinquennial"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Code = "SCHED",
+                            Description = "Scheduled Task"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Code = "SCHED",
+                            Description = "Hourly (ST)"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Code = "SCHED",
+                            Description = "Daily (ST)"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Code = "SCHED",
+                            Description = "Weekly (ST)"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Code = "SCHED",
+                            Description = "Monthly (ST)"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Code = "SCHED",
+                            Description = "Quarterly (ST)"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Code = "SFG20",
+                            Description = "Red"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Code = "SFG20",
+                            Description = "Pink"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            Code = "SFG20",
+                            Description = "Amber"
+                        });
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.Reporter", b =>
                 {
                     b.Property<int>("Id")

@@ -14,10 +14,39 @@ public class CafmDbContext : DbContext
     public DbSet<Location> Locations { get; set; }
     public DbSet<Contract> Contracts { get; set; }
     public DbSet<Reporter> Reporters { get; set; }
+    public DbSet<Priority> Priorities { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // Seed data for initial priorities
+        modelBuilder.Entity<Priority>().HasData(
+            new Priority { Id = 1, Code = "P2", Description = "Critical" },
+            new Priority { Id = 2, Code = "P3", Description = "High" },
+            new Priority { Id = 3, Code = "P4", Description = "Medium" },
+            new Priority { Id = 4, Code = "P5", Description = "Low" },
+            new Priority { Id = 5, Code = "P6", Description = "Quoted" },
+            new Priority { Id = 6, Code = "P7", Description = "On Hold" },
+            new Priority { Id = 7, Code = "P8", Description = "Project Works" },
+            new Priority { Id = 8, Code = "PPM", Description = "PPM" },
+            new Priority { Id = 9, Code = "PPM", Description = "Weekly" },
+            new Priority { Id = 10, Code = "PPM", Description = "Monthly" },
+            new Priority { Id = 11, Code = "PPM", Description = "Quarterly" },
+            new Priority { Id = 12, Code = "PPM", Description = "Biannual" },
+            new Priority { Id = 13, Code = "PPM", Description = "Yearly" },
+            new Priority { Id = 14, Code = "PPM", Description = "Biennial" },
+            new Priority { Id = 15, Code = "PPM", Description = "Quinquennial" },
+            new Priority { Id = 16, Code = "SCHED", Description = "Scheduled Task" },
+            new Priority { Id = 17, Code = "SCHED", Description = "Hourly (ST)" },
+            new Priority { Id = 18, Code = "SCHED", Description = "Daily (ST)" },
+            new Priority { Id = 19, Code = "SCHED", Description = "Weekly (ST)" },
+            new Priority { Id = 20, Code = "SCHED", Description = "Monthly (ST)" },
+            new Priority { Id = 21, Code = "SCHED", Description = "Quarterly (ST)" },
+            new Priority { Id = 22, Code = "SFG20", Description = "Red" },
+            new Priority { Id = 23, Code = "SFG20", Description = "Pink" },
+            new Priority { Id = 24, Code = "SFG20", Description = "Amber" }
+        );
 
         // Seed data for initial dropdowns
         modelBuilder.Entity<Building>().HasData(
