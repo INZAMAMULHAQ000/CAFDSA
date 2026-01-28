@@ -1,0 +1,132 @@
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<CafmDbContext> DbFactory
+
+@if (IsVisible)
+{
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal fade show d-block" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-teal text-white py-2">
+                    <h5 class="modal-title fs-6 fw-bold">Create Building</h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="Close" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <EditForm Model="building" OnValidSubmit="HandleSubmit">
+                        <DataAnnotationsValidator />
+                        
+                        <div class="row mb-3 align-items-center">
+                            <label class="col-sm-3 col-form-label small text-muted">Code/UDPRN</label>
+                            <div class="col-sm-9">
+                                <InputText @bind-Value="building.Code" class="form-control form-control-sm bg-light-blue" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-3 align-items-center">
+                            <label class="col-sm-3 col-form-label small text-muted">Building Name</label>
+                            <div class="col-sm-9">
+                                <InputText @bind-Value="building.Name" class="form-control form-control-sm bg-light-blue" />
+                                <ValidationMessage For="@(() => building.Name)" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <label class="col-sm-3 col-form-label small text-muted">Address</label>
+                            <div class="col-sm-9">
+                                <InputTextArea @bind-Value="building.Address" class="form-control form-control-sm" rows="4" maxlength="300" />
+                                <div class="text-end small text-muted">@(building.Address?.Length ?? 0)/300</div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3 align-items-center">
+                            <label class="col-sm-3 col-form-label small text-muted">Country</label>
+                            <div class="col-sm-9">
+                                <div class="input-group input-group-sm">
+                                    <InputSelect @bind-Value="building.Country" class="form-select form-select-sm">
+                                        <option value="">No selection</option>
+                                        <option value="UK">United Kingdom</option>
+                                        <option value="USA">USA</option>
+                                        <option value="UAE">UAE</option>
+                                    </InputSelect>
+                                    <span class="input-group-text bg-white border-start-0"><i class="bi bi-search small text-muted"></i></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4 align-items-center">
+                            <label class="col-sm-3 col-form-label small text-muted">PostCode</label>
+                            <div class="col-sm-9">
+                                <InputText @bind-Value="building.PostCode" class="form-control form-control-sm" />
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary-custom px-4">Create Building</button>
+                            <button type="button" class="btn btn-outline-secondary px-4" @onclick="Close">Cancel</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .bg-teal {
+        background-color: #005f73 !important;
+    }
+    .bg-light-blue {
+        background-color: #e9f5f8 !important;
+    }
+    .btn-primary-custom {
+        background-color: #0096c7;
+        border-color: #0096c7;
+        color: white;
+    }
+    .btn-primary-custom:hover {
+        background-color: #0077b6;
+        border-color: #0077b6;
+        color: white;
+    }
+    .modal-content {
+        border-radius: 4px;
+    }
+    .form-control-sm, .form-select-sm {
+        border-radius: 2px;
+        border: 1px solid #ced4da;
+    }
+    .col-form-label.small {
+        font-size: 0.85rem;
+    }
+</style>
+
+@code {
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; }
+    [Parameter] public EventCallback<Building> OnBuildingAdded { get; set; }
+
+    private Building building = new();
+
+    private async Task Close()
+    {
+        IsVisible = false;
+        await IsVisibleChanged.InvokeAsync(false);
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (string.IsNullOrWhiteSpace(building.Name)) return;
+
+        using var context = DbFactory.CreateDbContext();
+        context.Buildings.Add(building);
+        await context.SaveChangesAsync();
+
+        await OnBuildingAdded.InvokeAsync(building);
+        building = new Building(); // Reset for next time
+        await Close();
+    }
+}

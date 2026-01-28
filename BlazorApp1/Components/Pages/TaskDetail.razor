@@ -78,15 +78,8 @@
                                                     <option value="">No selection</option>
                                                     @foreach(var b in buildings) { <option value="@b.Id">@b.Name</option> }
                                                 </InputSelect>
-                                                <button type="button" class="btn btn-outline-secondary" @onclick="() => showAddBuilding = true">+</button>
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="() => showBuildingModal = true">+</button>
                                             </div>
-                                            @if (showAddBuilding)
-                                            {
-                                                <div class="mt-1 d-flex gap-1">
-                                                    <input @bind="newBuildingName" class="form-control form-control-sm" placeholder="Name" />
-                                                    <button type="button" class="btn btn-sm btn-success" @onclick="AddNewBuilding">Add</button>
-                                                </div>
-                                            }
                                         </div>
                                     </div>
                                      <div class="row g-2 align-items-center mb-2">
@@ -317,6 +310,8 @@
     </div>
 </div>
 
+<BuildingModal @bind-IsVisible="showBuildingModal" OnBuildingAdded="HandleBuildingAdded" />
+
 <style>
     .task-form-window {
         height: 100vh;
@@ -367,8 +362,7 @@
     private List<Location> locations = new();
     private List<Contract> contracts = new();
 
-    private bool showAddBuilding = false;
-    private string newBuildingName = "";
+    private bool showBuildingModal = false;
     private bool showAddLocation = false;
     private string newLocationName = "";
     private bool showAddContract = false;
@@ -411,19 +405,11 @@
         };
     }
 
-    private async Task AddNewBuilding()
+    private async Task HandleBuildingAdded(Building b)
     {
-        if (!string.IsNullOrWhiteSpace(newBuildingName))
-        {
-            using var context = DbFactory.CreateDbContext();
-            var b = new Building { Name = newBuildingName };
-            context.Buildings.Add(b);
-            await context.SaveChangesAsync();
-            await LoadRefs();
-            task.FromBuildingId = b.Id;
-            newBuildingName = "";
-            showAddBuilding = false;
-        }
+        await LoadRefs();
+        task.FromBuildingId = b.Id;
+        StateHasChanged();
     }
 
     private async Task AddNewLocation(bool isFrom)

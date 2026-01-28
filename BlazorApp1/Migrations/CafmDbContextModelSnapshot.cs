@@ -30,8 +30,20 @@ namespace BlazorApp1.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Address")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Country")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PostCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -42,17 +54,29 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             Id = 1,
-                            Name = "Building 1"
+                            Address = "123 University Ave",
+                            Code = "MC01",
+                            Country = "USA",
+                            Name = "Main Campus",
+                            PostCode = "12345"
                         },
                         new
                         {
                             Id = 2,
-                            Name = "Building 2"
+                            Address = "456 Science Park",
+                            Code = "RL02",
+                            Country = "USA",
+                            Name = "Research Lab",
+                            PostCode = "67890"
                         },
                         new
                         {
                             Id = 3,
-                            Name = "Building 3"
+                            Address = "789 Business Rd",
+                            Code = "AO03",
+                            Country = "USA",
+                            Name = "Admin Office",
+                            PostCode = "13579"
                         },
                         new
                         {

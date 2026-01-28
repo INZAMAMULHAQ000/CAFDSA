@@ -20,7 +20,16 @@ public class CafmDbContext : DbContext
 
         // Seed data for initial dropdowns
         modelBuilder.Entity<Building>().HasData(
-            Enumerable.Range(1, 10).Select(i => new Building { Id = i, Name = $"Building {i}" }).ToArray()
+            new Building { Id = 1, Name = "Main Campus", Code = "MC01", Address = "123 University Ave", Country = "USA", PostCode = "12345" },
+            new Building { Id = 2, Name = "Research Lab", Code = "RL02", Address = "456 Science Park", Country = "USA", PostCode = "67890" },
+            new Building { Id = 3, Name = "Admin Office", Code = "AO03", Address = "789 Business Rd", Country = "USA", PostCode = "13579" },
+            new Building { Id = 4, Name = "Building 4" },
+            new Building { Id = 5, Name = "Building 5" },
+            new Building { Id = 6, Name = "Building 6" },
+            new Building { Id = 7, Name = "Building 7" },
+            new Building { Id = 8, Name = "Building 8" },
+            new Building { Id = 9, Name = "Building 9" },
+            new Building { Id = 10, Name = "Building 10" }
         );
 
         modelBuilder.Entity<Contract>().HasData(
