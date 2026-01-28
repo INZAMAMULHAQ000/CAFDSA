@@ -1,0 +1,182 @@
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<CafmDbContext> DbFactory
+
+@if (IsVisible)
+{
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal fade show d-block" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg" style="max-width: 600px; margin: auto;">
+                <div class="modal-header bg-dark-cyan text-white py-2">
+                    <h5 class="modal-title fs-6 fw-bold">Create Location</h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="Close" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <EditForm Model="location" OnValidSubmit="HandleSubmit">
+                        <DataAnnotationsValidator />
+                        
+                        <!-- Building -->
+                        <div class="row mb-3 align-items-center">
+                            <label class="col-sm-3 col-form-label small text-muted">Building</label>
+                            <div class="col-sm-9">
+                                <div class="input-group input-group-sm">
+                                    <InputSelect @bind-Value="location.BuildingId" class="form-select form-select-sm bg-light-cyan">
+                                        <option value="0">No selection</option>
+                                        @foreach(var b in buildings)
+                                        {
+                                            <option value="@b.Id">@b.Name</option>
+                                        }
+                                    </InputSelect>
+                                    <div class="input-group-text-btn" @onclick="() => showBuildingModal = true">
+                                        <i class="bi bi-search small text-muted"></i>
+                                    </div>
+                                </div>
+                                <ValidationMessage For="@(() => location.BuildingId)" />
+                            </div>
+                        </div>
+
+                        <!-- Floor -->
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-sm-3 col-form-label small text-muted">Floor</label>
+                            <div class="col-sm-9">
+                                <InputText @bind-Value="location.Floor" class="form-control form-control-sm" />
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-sm-3 col-form-label small text-muted">Description</label>
+                            <div class="col-sm-9">
+                                <InputText @bind-Value="location.Description" class="form-control form-control-sm" />
+                            </div>
+                        </div>
+
+                        <!-- Location No -->
+                        <div class="row mb-3 align-items-center">
+                            <label class="col-sm-3 col-form-label small text-muted">Location No</label>
+                            <div class="col-sm-9">
+                                <InputText @bind-Value="location.LocationNo" class="form-control form-control-sm" />
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <button type="submit" class="btn btn-create-location px-4">Create Location</button>
+                            <button type="button" class="btn btn-cancel-custom px-4" @onclick="Close">Cancel</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<BuildingModal @bind-IsVisible="showBuildingModal" OnBuildingAdded="HandleBuildingAdded" />
+
+<style>
+    .bg-dark-cyan {
+        background-color: #0b5361 !important;
+    }
+    .bg-light-cyan {
+        background-color: #e8f1f3 !important;
+    }
+    .btn-create-location {
+        background-color: #0096c7;
+        border-color: #0096c7;
+        color: white;
+        border-radius: 4px;
+        font-weight: 500;
+    }
+    .btn-create-location:hover {
+        background-color: #0077b6;
+        border-color: #0077b6;
+        color: white;
+    }
+    .btn-cancel-custom {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        color: #495057;
+        border-radius: 4px;
+    }
+    .btn-cancel-custom:hover {
+        background-color: #e9ecef;
+    }
+    .modal-content {
+        border-radius: 4px;
+    }
+    .form-control-sm, .form-select-sm {
+        border-radius: 2px;
+        border: 1px solid #ced4da;
+    }
+    .col-form-label.small {
+        font-size: 0.85rem;
+    }
+    .input-group-text-btn {
+        border: 1px solid #ced4da;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        background-color: #e8f1f3;
+    }
+    .input-group-text-btn:hover {
+        background-color: #d1e4e9;
+    }
+</style>
+
+@code {
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; }
+    [Parameter] public EventCallback<Location> OnLocationAdded { get; set; }
+
+    private Location location = new();
+    private List<Building> buildings = new();
+    private bool showBuildingModal = false;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (IsVisible)
+        {
+            await LoadBuildings();
+            location = new Location(); // Reset for new entry
+        }
+    }
+
+    private async Task LoadBuildings()
+    {
+        using var context = DbFactory.CreateDbContext();
+        buildings = await context.Buildings.ToListAsync();
+    }
+
+    private async Task HandleBuildingAdded(Building b)
+    {
+        await LoadBuildings();
+        location.BuildingId = b.Id;
+        StateHasChanged();
+    }
+
+    private async Task Close()
+    {
+        IsVisible = false;
+        await IsVisibleChanged.InvokeAsync(false);
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (location.BuildingId == 0) return;
+
+        using var context = DbFactory.CreateDbContext();
+        
+        // Also set Name for compatibility if needed
+        location.Name = location.LocationNo ?? "";
+
+        context.Locations.Add(location);
+        await context.SaveChangesAsync();
+
+        await OnLocationAdded.InvokeAsync(location);
+        await Close();
+    }
+}

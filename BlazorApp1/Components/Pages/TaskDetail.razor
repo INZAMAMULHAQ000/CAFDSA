@@ -96,17 +96,10 @@
                                             <div class="input-group input-group-sm">
                                                 <InputSelect @bind-Value="task.FromLocationId" class="form-select">
                                                     <option value="">No selection</option>
-                                                    @foreach(var l in locations.Where(x => x.BuildingId == task.FromBuildingId)) { <option value="@l.Id">@l.Name</option> }
+                                                    @foreach(var l in locations) { <option value="@l.Id">@l.Name</option> }
                                                 </InputSelect>
-                                                <button type="button" class="btn btn-outline-secondary" @onclick="() => showAddLocation = true">+</button>
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="() => showLocationModal = true">+</button>
                                             </div>
-                                            @if (showAddLocation)
-                                            {
-                                                <div class="mt-1 d-flex gap-1">
-                                                    <input @bind="newLocationName" class="form-control form-control-sm" placeholder="Name" />
-                                                    <button type="button" class="btn btn-sm btn-success" @onclick="() => AddNewLocation(true)">Add</button>
-                                                </div>
-                                            }
                                         </div>
                                     </div>
                                     <div class="row g-2 align-items-center mb-2">
@@ -126,7 +119,7 @@
                                             <div class="input-group input-group-sm">
                                                 <InputSelect @bind-Value="task.ToLocationId" class="form-select">
                                                     <option value="">No selection</option>
-                                                    @foreach(var l in locations.Where(x => x.BuildingId == task.ToBuildingId)) { <option value="@l.Id">@l.Name</option> }
+                                                    @foreach(var l in locations) { <option value="@l.Id">@l.Name</option> }
                                                 </InputSelect>
                                             </div>
                                         </div>
@@ -320,6 +313,7 @@
 
 <BuildingModal @bind-IsVisible="showBuildingModal" OnBuildingAdded="HandleBuildingAdded" />
 <ReporterModal @bind-IsVisible="showReporterModal" OnReporterAdded="HandleReporterAdded" />
+<LocationModal @bind-IsVisible="showLocationModal" OnLocationAdded="HandleLocationAdded" />
 
 <style>
     .task-form-window {
@@ -374,8 +368,7 @@
 
     private bool showBuildingModal = false;
     private bool showReporterModal = false;
-    private bool showAddLocation = false;
-    private string newLocationName = "";
+    private bool showLocationModal = false;
     private bool showAddContract = false;
     private string newContractName = "";
 
@@ -431,6 +424,13 @@
         StateHasChanged();
     }
 
+    private async Task HandleLocationAdded(Location l)
+    {
+        await LoadRefs();
+        task.FromLocationId = l.Id;
+        StateHasChanged();
+    }
+
     private async Task OnReporterChanged(int? reporterId)
     {
         task.ReporterId = reporterId;
@@ -442,8 +442,7 @@
                 task.Reporter = r.FullName;
                 task.Email = r.Email;
                 task.PhoneNo = r.Telephone;
-                if (r.BuildingId.HasValue) task.FromBuildingId = r.BuildingId;
-                if (r.LocationId.HasValue) task.FromLocationId = r.LocationId;
+                // Removed auto-filling of location/building as per user request
             }
         }
         else
@@ -454,21 +453,6 @@
         }
     }
 
-    private async Task AddNewLocation(bool isFrom)
-    {
-        var buildId = isFrom ? task.FromBuildingId : task.ToBuildingId;
-        if (!string.IsNullOrWhiteSpace(newLocationName) && buildId.HasValue)
-        {
-            using var context = DbFactory.CreateDbContext();
-            var l = new Location { Name = newLocationName, BuildingId = buildId.Value };
-            context.Locations.Add(l);
-            await context.SaveChangesAsync();
-            await LoadRefs();
-            if (isFrom) task.FromLocationId = l.Id; else task.ToLocationId = l.Id;
-            newLocationName = "";
-            showAddLocation = false;
-        }
-    }
 
     private async Task AddNewContract()
     {

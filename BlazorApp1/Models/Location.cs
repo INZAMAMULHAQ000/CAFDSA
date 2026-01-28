@@ -3,7 +3,10 @@ namespace BlazorApp1.Models;
 public class Location
 {
     public int Id { get; set; }
-    public string Name { get; set; } = string.Empty;
     public int BuildingId { get; set; }
     public Building? Building { get; set; }
+    public string? Floor { get; set; }
+    public string? Description { get; set; }
+    public string Name { get; set; } = string.Empty; // Mapping "Location No" to "Name" or adding LocationNo
+    public string? LocationNo { get; set; }
 }

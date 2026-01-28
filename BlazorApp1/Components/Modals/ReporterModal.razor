@@ -63,7 +63,9 @@
                                             <option value="@b.Id">@b.Name</option>
                                         }
                                     </InputSelect>
-                                    <span class="input-group-text bg-white border-start-0"><i class="bi bi-search small text-muted"></i></span>
+                                    <div class="input-group-text-btn" @onclick="() => showBuildingModal = true">
+                                        <i class="bi bi-search small text-muted"></i>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -75,15 +77,14 @@
                                 <div class="input-group input-group-sm">
                                     <InputSelect @bind-Value="reporter.LocationId" class="form-select form-select-sm">
                                         <option value="">No selection</option>
-                                        @if (reporter.BuildingId.HasValue)
+                                        @foreach(var l in locations)
                                         {
-                                            @foreach(var l in locations.Where(x => x.BuildingId == reporter.BuildingId))
-                                            {
-                                                <option value="@l.Id">@l.Name</option>
-                                            }
+                                            <option value="@l.Id">@l.Name</option>
                                         }
                                     </InputSelect>
-                                    <span class="input-group-text bg-white border-start-0"><i class="bi bi-search small text-muted"></i></span>
+                                    <div class="input-group-text-btn" @onclick="() => showLocationModal = true">
+                                        <i class="bi bi-search small text-muted"></i>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -118,6 +119,9 @@
     </div>
 }
 
+<BuildingModal @bind-IsVisible="showBuildingModal" OnBuildingAdded="HandleBuildingAdded" />
+<LocationModal @bind-IsVisible="showLocationModal" OnLocationAdded="HandleLocationAdded" />
+
 <style>
     .bg-teal {
         background-color: #005f73 !important;
@@ -145,6 +149,17 @@
     .col-form-label.small {
         font-size: 0.85rem;
     }
+    .input-group-text-btn {
+        border: 1px solid #ced4da;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        background-color: #f8f9fa;
+    }
+    .input-group-text-btn:hover {
+        background-color: #e9ecef;
+    }
 </style>
 
 @code {
@@ -155,6 +170,9 @@
     private Reporter reporter = new();
     private List<Building> buildings = new();
     private List<Location> locations = new();
+    
+    private bool showBuildingModal = false;
+    private bool showLocationModal = false;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -169,6 +187,20 @@
         using var context = DbFactory.CreateDbContext();
         buildings = await context.Buildings.ToListAsync();
         locations = await context.Locations.ToListAsync();
+    }
+
+    private async Task HandleBuildingAdded(Building b)
+    {
+        await LoadData();
+        reporter.BuildingId = b.Id;
+        StateHasChanged();
+    }
+
+    private async Task HandleLocationAdded(Location l)
+    {
+        await LoadData();
+        reporter.LocationId = l.Id;
+        StateHasChanged();
     }
 
     private async Task Close()
