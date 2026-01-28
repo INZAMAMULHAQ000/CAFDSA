@@ -206,6 +206,77 @@ namespace BlazorApp1.Migrations
                     b.ToTable("Locations");
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.Reporter", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("BuildingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("LocationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StaffId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Telephone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuildingId");
+
+                    b.HasIndex("LocationId");
+
+                    b.ToTable("Reporters");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Address = "",
+                            BuildingId = 1,
+                            Email = "mohammed@example.com",
+                            FirstName = "Mohammed",
+                            LastName = "Ali",
+                            StaffId = "S001",
+                            Telephone = "1234567"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Address = "",
+                            BuildingId = 2,
+                            Email = "ahmed@example.com",
+                            FirstName = "Ahmed",
+                            LastName = "Khan",
+                            StaffId = "S002",
+                            Telephone = "7654321"
+                        });
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.WorkOrder", b =>
                 {
                     b.Property<int>("Id")
@@ -337,6 +408,9 @@ namespace BlazorApp1.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("ReporterId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ReqId")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -401,6 +475,8 @@ namespace BlazorApp1.Migrations
 
                     b.HasIndex("FromLocationId");
 
+                    b.HasIndex("ReporterId");
+
                     b.HasIndex("ToBuildingId");
 
                     b.HasIndex("ToLocationId");
@@ -419,6 +495,21 @@ namespace BlazorApp1.Migrations
                     b.Navigation("Building");
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.Reporter", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Building", "Building")
+                        .WithMany()
+                        .HasForeignKey("BuildingId");
+
+                    b.HasOne("BlazorApp1.Models.Location", "Location")
+                        .WithMany()
+                        .HasForeignKey("LocationId");
+
+                    b.Navigation("Building");
+
+                    b.Navigation("Location");
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.WorkOrder", b =>
                 {
                     b.HasOne("BlazorApp1.Models.Contract", "Contract")
@@ -433,6 +524,10 @@ namespace BlazorApp1.Migrations
                         .WithMany()
                         .HasForeignKey("FromLocationId");
 
+                    b.HasOne("BlazorApp1.Models.Reporter", "ReporterEntity")
+                        .WithMany()
+                        .HasForeignKey("ReporterId");
+
                     b.HasOne("BlazorApp1.Models.Building", "ToBuilding")
                         .WithMany()
                         .HasForeignKey("ToBuildingId");
@@ -446,6 +541,8 @@ namespace BlazorApp1.Migrations
                     b.Navigation("FromBuilding");
 
                     b.Navigation("FromLocation");
+
+                    b.Navigation("ReporterEntity");
 
                     b.Navigation("ToBuilding");
 

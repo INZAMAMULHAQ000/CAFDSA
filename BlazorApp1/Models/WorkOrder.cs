@@ -13,6 +13,8 @@ public class WorkOrder
     public DateTime ReportedDate { get; set; } = DateTime.Now;
     
     // Reporter Info
+    public int? ReporterId { get; set; }
+    public Reporter? ReporterEntity { get; set; }
     public string Reporter { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string PhoneNo { get; set; } = string.Empty;

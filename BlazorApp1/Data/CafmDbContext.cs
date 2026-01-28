@@ -13,6 +13,7 @@ public class CafmDbContext : DbContext
     public DbSet<Building> Buildings { get; set; }
     public DbSet<Location> Locations { get; set; }
     public DbSet<Contract> Contracts { get; set; }
+    public DbSet<Reporter> Reporters { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -34,6 +35,11 @@ public class CafmDbContext : DbContext
 
         modelBuilder.Entity<Contract>().HasData(
             Enumerable.Range(1, 10).Select(i => new Contract { Id = i, Name = $"Contract {i}" }).ToArray()
+        );
+
+        modelBuilder.Entity<Reporter>().HasData(
+            new Reporter { Id = 1, FirstName = "Mohammed", LastName = "Ali", Email = "mohammed@example.com", Telephone = "1234567", BuildingId = 1, StaffId = "S001" },
+            new Reporter { Id = 2, FirstName = "Ahmed", LastName = "Khan", Email = "ahmed@example.com", Telephone = "7654321", BuildingId = 2, StaffId = "S002" }
         );
     }
 }

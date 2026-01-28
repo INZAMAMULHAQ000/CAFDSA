@@ -64,7 +64,15 @@
                                 <div class="col-md-6 border-end pe-3">
                                     <div class="row g-2 align-items-center mb-2">
                                         <label class="col-4 small">Reporter</label>
-                                        <div class="col-8"><InputText @bind-Value="task.Reporter" class="form-control form-control-sm" /></div>
+                                        <div class="col-8">
+                                            <div class="input-group input-group-sm">
+                                                <InputSelect TValue="int?" Value="task.ReporterId" ValueExpression="@(() => task.ReporterId)" ValueChanged="@((int? val) => OnReporterChanged(val))" class="form-select">
+                                                    <option value="">No selection</option>
+                                                    @foreach(var r in reporters) { <option value="@r.Id">@r.FullName</option> }
+                                                </InputSelect>
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="() => showReporterModal = true">+</button>
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="row g-2 align-items-center mb-2">
                                         <label class="col-4 small">Email</label>
@@ -311,6 +319,7 @@
 </div>
 
 <BuildingModal @bind-IsVisible="showBuildingModal" OnBuildingAdded="HandleBuildingAdded" />
+<ReporterModal @bind-IsVisible="showReporterModal" OnReporterAdded="HandleReporterAdded" />
 
 <style>
     .task-form-window {
@@ -361,8 +370,10 @@
     private List<Building> buildings = new();
     private List<Location> locations = new();
     private List<Contract> contracts = new();
+    private List<Reporter> reporters = new();
 
     private bool showBuildingModal = false;
+    private bool showReporterModal = false;
     private bool showAddLocation = false;
     private string newLocationName = "";
     private bool showAddContract = false;
@@ -389,6 +400,7 @@
         buildings = await context.Buildings.ToListAsync();
         locations = await context.Locations.ToListAsync();
         contracts = await context.Contracts.ToListAsync();
+        reporters = await context.Reporters.ToListAsync();
     }
 
     private void AddNew()
@@ -410,6 +422,36 @@
         await LoadRefs();
         task.FromBuildingId = b.Id;
         StateHasChanged();
+    }
+
+    private async Task HandleReporterAdded(Reporter r)
+    {
+        await LoadRefs();
+        await OnReporterChanged(r.Id);
+        StateHasChanged();
+    }
+
+    private async Task OnReporterChanged(int? reporterId)
+    {
+        task.ReporterId = reporterId;
+        if (reporterId.HasValue)
+        {
+            var r = reporters.FirstOrDefault(x => x.Id == reporterId);
+            if (r != null)
+            {
+                task.Reporter = r.FullName;
+                task.Email = r.Email;
+                task.PhoneNo = r.Telephone;
+                if (r.BuildingId.HasValue) task.FromBuildingId = r.BuildingId;
+                if (r.LocationId.HasValue) task.FromLocationId = r.LocationId;
+            }
+        }
+        else
+        {
+            task.Reporter = "";
+            task.Email = "";
+            task.PhoneNo = "";
+        }
     }
 
     private async Task AddNewLocation(bool isFrom)

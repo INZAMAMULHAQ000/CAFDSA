@@ -1,0 +1,190 @@
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<CafmDbContext> DbFactory
+
+@if (IsVisible)
+{
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal fade show d-block" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg" style="max-width: 600px; margin: auto;">
+                <div class="modal-header bg-teal text-white py-2">
+                    <h5 class="modal-title fs-6 fw-bold">Create Contact</h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="Close" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <EditForm Model="reporter" OnValidSubmit="HandleSubmit">
+                        <DataAnnotationsValidator />
+                        
+                        <!-- First Name -->
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-sm-3 col-form-label small text-muted">First Name</label>
+                            <div class="col-sm-9">
+                                <InputText @bind-Value="reporter.FirstName" class="form-control form-control-sm bg-light-blue" />
+                                <ValidationMessage For="@(() => reporter.FirstName)" />
+                            </div>
+                        </div>
+
+                        <!-- Last Name -->
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-sm-3 col-form-label small text-muted">Last Name</label>
+                            <div class="col-sm-9">
+                                <InputText @bind-Value="reporter.LastName" class="form-control form-control-sm bg-light-blue" />
+                            </div>
+                        </div>
+
+                        <!-- Telephone -->
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-sm-3 col-form-label small text-muted">Telephone</label>
+                            <div class="col-sm-9">
+                                <InputText @bind-Value="reporter.Telephone" class="form-control form-control-sm" />
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-sm-3 col-form-label small text-muted">Email</label>
+                            <div class="col-sm-9">
+                                <InputText @bind-Value="reporter.Email" class="form-control form-control-sm" />
+                                <ValidationMessage For="@(() => reporter.Email)" />
+                            </div>
+                        </div>
+
+                        <!-- Building -->
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-sm-3 col-form-label small text-muted">Building</label>
+                            <div class="col-sm-9">
+                                <div class="input-group input-group-sm">
+                                    <InputSelect @bind-Value="reporter.BuildingId" class="form-select form-select-sm">
+                                        <option value="">No selection</option>
+                                        @foreach(var b in buildings)
+                                        {
+                                            <option value="@b.Id">@b.Name</option>
+                                        }
+                                    </InputSelect>
+                                    <span class="input-group-text bg-white border-start-0"><i class="bi bi-search small text-muted"></i></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-sm-3 col-form-label small text-muted">Location</label>
+                            <div class="col-sm-9">
+                                <div class="input-group input-group-sm">
+                                    <InputSelect @bind-Value="reporter.LocationId" class="form-select form-select-sm">
+                                        <option value="">No selection</option>
+                                        @if (reporter.BuildingId.HasValue)
+                                        {
+                                            @foreach(var l in locations.Where(x => x.BuildingId == reporter.BuildingId))
+                                            {
+                                                <option value="@l.Id">@l.Name</option>
+                                            }
+                                        }
+                                    </InputSelect>
+                                    <span class="input-group-text bg-white border-start-0"><i class="bi bi-search small text-muted"></i></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Staff Id -->
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-sm-3 col-form-label small text-muted">Staff Id</label>
+                            <div class="col-sm-9">
+                                <InputText @bind-Value="reporter.StaffId" class="form-control form-control-sm" />
+                            </div>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="row mb-3">
+                            <label class="col-sm-3 col-form-label small text-muted">Address</label>
+                            <div class="col-sm-9 position-relative">
+                                <InputTextArea @bind-Value="reporter.Address" class="form-control form-control-sm" rows="5" maxlength="100" />
+                                <div class="position-absolute end-0 bottom-0 pe-2 pb-1 small text-muted" style="font-size: 0.7rem;">@(reporter.Address?.Length ?? 0)/100</div>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary-custom px-4">Create Contact</button>
+                            <button type="button" class="btn btn-outline-secondary px-4" @onclick="Close">Cancel</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .bg-teal {
+        background-color: #005f73 !important;
+    }
+    .bg-light-blue {
+        background-color: #e9f5f8 !important;
+    }
+    .btn-primary-custom {
+        background-color: #0096c7;
+        border-color: #0096c7;
+        color: white;
+    }
+    .btn-primary-custom:hover {
+        background-color: #0077b6;
+        border-color: #0077b6;
+        color: white;
+    }
+    .modal-content {
+        border-radius: 4px;
+    }
+    .form-control-sm, .form-select-sm {
+        border-radius: 2px;
+        border: 1px solid #ced4da;
+    }
+    .col-form-label.small {
+        font-size: 0.85rem;
+    }
+</style>
+
+@code {
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; }
+    [Parameter] public EventCallback<Reporter> OnReporterAdded { get; set; }
+
+    private Reporter reporter = new();
+    private List<Building> buildings = new();
+    private List<Location> locations = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (IsVisible)
+        {
+            await LoadData();
+        }
+    }
+
+    private async Task LoadData()
+    {
+        using var context = DbFactory.CreateDbContext();
+        buildings = await context.Buildings.ToListAsync();
+        locations = await context.Locations.ToListAsync();
+    }
+
+    private async Task Close()
+    {
+        IsVisible = false;
+        await IsVisibleChanged.InvokeAsync(false);
+    }
+
+    private async Task HandleSubmit()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Reporters.Add(reporter);
+        await context.SaveChangesAsync();
+
+        await OnReporterAdded.InvokeAsync(reporter);
+        reporter = new Reporter(); // Reset
+        await Close();
+    }
+}
