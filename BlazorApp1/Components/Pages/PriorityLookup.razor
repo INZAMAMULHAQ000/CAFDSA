@@ -2,6 +2,7 @@
 @using BlazorApp1.Models
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
+@using System.Text
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject IJSRuntime JS
 @layout TaskDetailLayout
@@ -12,12 +13,19 @@
     <div class="lookup-header border-bottom bg-white d-flex align-items-center p-1">
         <div class="lookup-top-actions d-flex align-items-center gap-2 px-2 border-end me-2">
             <i class="bi bi-cursor-fill text-muted cursor-pointer" title="Select"></i>
-            <i class="bi bi-x-circle text-muted cursor-pointer" @onclick="Close" title="Close"></i>
+            <i class="bi bi-x-circle text-danger cursor-pointer" @onclick="ClearAllFilters" title="Clear All Filters"></i>
         </div>
         <div class="flex-grow-1 position-relative d-flex align-items-center">
             <input type="text" class="form-control form-control-sm border-0 shadow-none search-input" 
-                   placeholder="Search" @bind="searchTerm" @bind:event="oninput" @onkeyup="HandleSearch" />
+                   placeholder="Search" @bind="SearchTerm" @bind:event="oninput" @onkeyup="HandleSearch" />
+            @if(!string.IsNullOrEmpty(searchTerm))
+            {
+                <i class="bi bi-x cursor-pointer me-2 text-muted" @onclick="() => SearchTerm = string.Empty"></i>
+            }
             <i class="bi bi-search ms-auto me-2 text-muted"></i>
+        </div>
+        <div class="ms-2 pe-1 border-start">
+            <button class="btn btn-sm text-muted" @onclick="Close" title="Close Window"><i class="bi bi-x-lg"></i></button>
         </div>
     </div>
 
@@ -32,7 +40,7 @@
                             <i class="bi bi-caret-up-fill"></i>
                         </div>
                         <div class="filter-input-container">
-                            <input type="text" class="form-control form-control-sm filter-input" @bind="codeFilter" @bind:event="oninput" />
+                            <input type="text" class="form-control form-control-sm filter-input" @bind="CodeFilter" @bind:event="oninput" />
                             <i class="bi bi-filter filter-icon"></i>
                         </div>
                     </th>
@@ -41,19 +49,38 @@
                             <span>Priority</span>
                         </div>
                         <div class="filter-input-container">
-                            <input type="text" class="form-control form-control-sm filter-input" @bind="descFilter" @bind:event="oninput" />
+                            <input type="text" class="form-control form-control-sm filter-input" @bind="DescFilter" @bind:event="oninput" />
                             <i class="bi bi-filter filter-icon"></i>
                         </div>
                     </th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var p in filteredPriorities.Skip((currentPage - 1) * pageSize).Take(pageSize))
+                @if (isGridView)
                 {
-                    <tr @onclick="() => SelectPriority(p)" class="cursor-pointer">
-                        <td class="border-end">@p.Code</td>
-                        <td>@p.Description</td>
+                    <tr>
+                        <td colspan="2" class="p-0">
+                            <div class="d-flex flex-wrap gap-2 p-3">
+                                @foreach (var p in filteredPriorities.Skip((currentPage - 1) * pageSize).Take(pageSize))
+                                {
+                                    <div class="card p-2 cursor-pointer shadow-sm hover-bg" style="width: 120px;" @onclick="() => SelectPriority(p)">
+                                        <div class="fw-bold text-center border-bottom mb-1">@p.Code</div>
+                                        <div class="small text-center text-muted text-truncate">@p.Description</div>
+                                    </div>
+                                }
+                            </div>
+                        </td>
                     </tr>
+                }
+                else
+                {
+                    @foreach (var p in filteredPriorities.Skip((currentPage - 1) * pageSize).Take(pageSize))
+                    {
+                        <tr @onclick="() => SelectPriority(p)" class="cursor-pointer">
+                            <td class="border-end">@p.Code</td>
+                            <td>@p.Description</td>
+                        </tr>
+                    }
                 }
             </tbody>
         </table>
@@ -71,12 +98,12 @@
             <span class="ms-2">@((currentPage - 1) * pageSize + 1) to @(Math.Min(currentPage * pageSize, filteredPriorities.Count)) of @filteredPriorities.Count</span>
         </div>
         <div class="footer-actions d-flex align-items-center gap-1">
-            <button class="btn btn-xs btn-light border"><i class="bi bi-download"></i></button>
-            <button class="btn btn-xs btn-light border"><i class="bi bi-printer"></i></button>
-            <button class="btn btn-xs btn-light border"><i class="bi bi-grid-3x3-gap"></i></button>
-            <button class="btn btn-xs btn-light border"><i class="bi bi-layout-three-columns"></i></button>
-            <button class="btn btn-xs btn-light border" @onclick="LoadData"><i class="bi bi-arrow-clockwise"></i></button>
-            <button class="btn btn-xs btn-light border" @onclick="AddNewPriority"><i class="bi bi-plus-lg"></i></button>
+            <button class="btn btn-xs btn-light border ripple" @onclick="ExportToExcel" title="Download Excel"><i class="bi bi-download"></i></button>
+            <button class="btn btn-xs btn-light border ripple" @onclick="PrintTable" title="Print"><i class="bi bi-printer"></i></button>
+            <button class="btn btn-xs @(isGridView ? "btn-primary" : "btn-light") border ripple" @onclick="() => isGridView = true" title="Grid View"><i class="bi bi-grid-3x3-gap"></i></button>
+            <button class="btn btn-xs @(!isGridView ? "btn-primary" : "btn-light") border ripple" @onclick="() => isGridView = false" title="List View"><i class="bi bi-layout-three-columns"></i></button>
+            <button class="btn btn-xs btn-light border ripple" @onclick="LoadData" title="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+            <button class="btn btn-xs btn-light border ripple" @onclick="AddNewPriority" title="Add New"><i class="bi bi-plus-lg"></i></button>
         </div>
     </div>
 </div>
@@ -180,6 +207,25 @@
     .lookup-footer {
         user-select: none;
     }
+    .hover-bg:hover {
+        background-color: #007bff0f !important;
+        border-color: #007bff !important;
+    }
+    .ripple {
+        transition: all 0.2s;
+    }
+    .ripple:active {
+        transform: scale(0.9);
+    }
+    @@media print {
+        .lookup-header, .lookup-footer, .filter-input-container {
+            display: none !important;
+        }
+        .lookup-table-container {
+            overflow: visible !important;
+            height: auto !important;
+        }
+    }
 </style>
 
 @code {
@@ -190,13 +236,41 @@
                     && (string.IsNullOrEmpty(descFilter) || p.Description.Contains(descFilter, StringComparison.OrdinalIgnoreCase)))
         .ToList();
 
-    private string searchTerm = "";
-    private string codeFilter = "";
-    private string descFilter = "";
-
     private int currentPage = 1;
     private int pageSize = 25;
-    private int totalPages => (int)Math.Ceiling(filteredPriorities.Count / (double)pageSize);
+    private bool isGridView = false;
+
+    private string searchTerm = "";
+    private string SearchTerm { 
+        get => searchTerm; 
+        set { 
+            searchTerm = value; 
+            currentPage = 1; 
+            StateHasChanged(); 
+        } 
+    }
+
+    private string codeFilter = "";
+    private string CodeFilter { 
+        get => codeFilter; 
+        set { 
+            codeFilter = value; 
+            currentPage = 1; 
+            StateHasChanged(); 
+        } 
+    }
+
+    private string descFilter = "";
+    private string DescFilter { 
+        get => descFilter; 
+        set { 
+            descFilter = value; 
+            currentPage = 1; 
+            StateHasChanged(); 
+        } 
+    }
+
+    private int totalPages => filteredPriorities.Any() ? (int)Math.Ceiling(filteredPriorities.Count / (double)pageSize) : 1;
 
     private bool showAddModal = false;
     private Priority newPriority = new();
@@ -250,5 +324,32 @@
         
         await LoadData();
         showAddModal = false;
+    }
+
+    private void ClearAllFilters()
+    {
+        searchTerm = "";
+        codeFilter = "";
+        descFilter = "";
+        currentPage = 1;
+    }
+
+    private async Task PrintTable()
+    {
+        await JS.InvokeVoidAsync("window.print");
+    }
+
+    private async Task ExportToExcel()
+    {
+        var csv = new StringBuilder();
+        csv.AppendLine("Priority Code,Priority Description");
+        foreach (var p in filteredPriorities)
+        {
+            csv.AppendLine($"{p.Code},{p.Description}");
+        }
+        
+        var bytes = Encoding.UTF8.GetBytes(csv.ToString());
+        var base64 = Convert.ToBase64String(bytes);
+        await JS.InvokeVoidAsync("downloadFile", "Priorities.csv", "text/csv", base64);
     }
 }
