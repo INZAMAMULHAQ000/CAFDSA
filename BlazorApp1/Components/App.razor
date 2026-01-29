@@ -49,6 +49,17 @@
                 categoryDotNetRef.invokeMethodAsync('SetCategoryFromLookup', code, description);
             }
         };
+
+        let disciplineDotNetRef = null;
+        window.registerDisciplineCallback = (dotNetRef) => {
+            disciplineDotNetRef = dotNetRef;
+        };
+        window.selectDiscipline = (name) => {
+            if (disciplineDotNetRef) {
+                disciplineDotNetRef.invokeMethodAsync('SetDisciplineFromLookup', name);
+            }
+        };
+
         window.downloadFile = (filename, contentType, content) => {
             const link = document.createElement('a');
             link.download = filename;

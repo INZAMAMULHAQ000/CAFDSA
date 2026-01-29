@@ -115,6 +115,169 @@ namespace BlazorApp1.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.Category", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "Portering",
+                            Description = "5.4.5 Steam and Condensate Distribution"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "Access Control",
+                            Description = "Auto Doors"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "Accidents & Incidents",
+                            Description = "Incident - MAJOR"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "Accidents & Incidents",
+                            Description = "Incident - Minor"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "Accidents & Incidents",
+                            Description = "Injury/Accident"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Code = "Actuators",
+                            Description = "Actuators"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Code = "Actuators",
+                            Description = "Actuators"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Code = "Air Conditioning",
+                            Description = "Air Conditioning"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Code = "Air Handling Units",
+                            Description = "Air Handling Units"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Code = "Audit & Inspection",
+                            Description = "Bio Hazards Storage"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Code = "Audit & Inspection",
+                            Description = "Building Inspection"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Code = "Audit & Inspection",
+                            Description = "Chemical Storage"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Code = "Audit & Inspection",
+                            Description = "Drugs & Medication Storage"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Code = "Audit & Inspection",
+                            Description = "Location Inspection"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Code = "Audit & Inspection",
+                            Description = "QA/QC"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Code = "Audit & Inspection",
+                            Description = "Site Inspection"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Code = "Audit & Inspection",
+                            Description = "Storage"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Code = "Audit & Inspection",
+                            Description = "Waste Management"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Code = "Belts",
+                            Description = "Belts"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Code = "Boiler - Oil",
+                            Description = "Boiler - Oil"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Code = "Boilers/Heat Generators",
+                            Description = "Boilers/Heat Generators"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Code = "Building Management Systems",
+                            Description = "Building Management Systems"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Code = "Burners",
+                            Description = "Burners"
+                        });
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.Contract", b =>
                 {
                     b.Property<int>("Id")
@@ -195,6 +358,167 @@ namespace BlazorApp1.Migrations
                             Id = 10,
                             Reference = "REF-010",
                             Title = "Contract 10"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.Discipline", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Disciplines");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "Audit & Compliance",
+                            Name = "HSE officer"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "Audit & Compliance",
+                            Name = "QHSE Manager"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "Civil",
+                            Name = "Building Trade"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "Civil",
+                            Name = "Tile Installer"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "Civil",
+                            Name = "Painter"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Code = "Civil",
+                            Name = "Masonry / Plasterer"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Code = "Civil",
+                            Name = "Glazier"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Code = "Civil",
+                            Name = "Civil Technician"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Code = "Civil",
+                            Name = "Civil Supervisor"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Code = "Civil",
+                            Name = "Carpenter"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Code = "Contractor",
+                            Name = "Lift Contractor"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Code = "Contractor",
+                            Name = "Pest Control"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Code = "Contractor",
+                            Name = "Security Services"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Code = "Contractor",
+                            Name = "Landscaping Contractor"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Code = "Contractor",
+                            Name = "Energy Management"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Code = "Contractor",
+                            Name = "Waste Management"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Code = "Engineer",
+                            Name = "Controls Engineer"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Code = "External",
+                            Name = "Courier"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Code = "Fire Life Safety",
+                            Name = "Fire Marshall"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Code = "Fire Life Safety",
+                            Name = "Fire Fighting Technician"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Code = "Food and Beverage",
+                            Name = "Catering General"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Code = "Gas Service",
+                            Name = "Gas Engineer"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Code = "Gas Service",
+                            Name = "Gas Safe"
                         });
                 });
 

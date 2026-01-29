@@ -16,6 +16,7 @@ public class CafmDbContext : DbContext
     public DbSet<Reporter> Reporters { get; set; }
     public DbSet<Priority> Priorities { get; set; }
     public DbSet<Category> Categories { get; set; }
+    public DbSet<Discipline> Disciplines { get; set; }
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -98,6 +99,33 @@ public class CafmDbContext : DbContext
             new Category { Id = 21, Code = "Boilers/Heat Generators", Description = "Boilers/Heat Generators" },
             new Category { Id = 22, Code = "Building Management Systems", Description = "Building Management Systems" },
             new Category { Id = 23, Code = "Burners", Description = "Burners" }
+        );
+
+        // Seed data for Disciplines
+        modelBuilder.Entity<Discipline>().HasData(
+            new Discipline { Id = 1, Code = "Audit & Compliance", Name = "HSE officer" },
+            new Discipline { Id = 2, Code = "Audit & Compliance", Name = "QHSE Manager" },
+            new Discipline { Id = 3, Code = "Civil", Name = "Building Trade" },
+            new Discipline { Id = 4, Code = "Civil", Name = "Tile Installer" },
+            new Discipline { Id = 5, Code = "Civil", Name = "Painter" },
+            new Discipline { Id = 6, Code = "Civil", Name = "Masonry / Plasterer" },
+            new Discipline { Id = 7, Code = "Civil", Name = "Glazier" },
+            new Discipline { Id = 8, Code = "Civil", Name = "Civil Technician" },
+            new Discipline { Id = 9, Code = "Civil", Name = "Civil Supervisor" },
+            new Discipline { Id = 10, Code = "Civil", Name = "Carpenter" },
+            new Discipline { Id = 11, Code = "Contractor", Name = "Lift Contractor" },
+            new Discipline { Id = 12, Code = "Contractor", Name = "Pest Control" },
+            new Discipline { Id = 13, Code = "Contractor", Name = "Security Services" },
+            new Discipline { Id = 14, Code = "Contractor", Name = "Landscaping Contractor" },
+            new Discipline { Id = 15, Code = "Contractor", Name = "Energy Management" },
+            new Discipline { Id = 16, Code = "Contractor", Name = "Waste Management" },
+            new Discipline { Id = 17, Code = "Engineer", Name = "Controls Engineer" },
+            new Discipline { Id = 18, Code = "External", Name = "Courier" },
+            new Discipline { Id = 19, Code = "Fire Life Safety", Name = "Fire Marshall" },
+            new Discipline { Id = 20, Code = "Fire Life Safety", Name = "Fire Fighting Technician" },
+            new Discipline { Id = 21, Code = "Food and Beverage", Name = "Catering General" },
+            new Discipline { Id = 22, Code = "Gas Service", Name = "Gas Engineer" },
+            new Discipline { Id = 23, Code = "Gas Service", Name = "Gas Safe" }
         );
     }
 }

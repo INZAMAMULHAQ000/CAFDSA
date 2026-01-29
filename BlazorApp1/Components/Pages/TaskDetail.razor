@@ -230,7 +230,30 @@
                                     </div>
                                     <div class="row g-2 align-items-center mb-2">
                                         <label class="col-4 small">Discipline</label>
-                                        <div class="col-8"><InputText @bind-Value="task.Discipline" class="form-control form-control-sm" /></div>
+                                        <div class="col-8">
+                                            <div class="input-group input-group-sm position-relative">
+                                                <input type="text" class="form-control form-control-sm" 
+                                                       @bind="task.Discipline" 
+                                                       @oninput="OnDisciplineInput" 
+                                                       @onfocusout="HideDisciplineSuggestionsDelayed"
+                                                       placeholder="Type or search..." />
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="OpenDisciplineLookup">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                                
+                                                @if (showDisciplineSuggestions && disciplineSuggestions.Any())
+                                                {
+                                                    <div class="autocomplete-suggestions shadow-sm border">
+                                                        @foreach (var d in disciplineSuggestions)
+                                                        {
+                                                            <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectDiscipline(d)">
+                                                                <strong>@d.Code</strong> - @d.Name
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="row g-2 align-items-center mb-2">
                                         <label class="col-4 small">LoC</label>
@@ -448,6 +471,10 @@
     private List<Category> allCategories = new();
     private List<Category> categorySuggestions = new();
     private bool showCategorySuggestions = false;
+
+    private List<Discipline> allDisciplines = new();
+    private List<Discipline> disciplineSuggestions = new();
+    private bool showDisciplineSuggestions = false;
     private DotNetObjectReference<TaskDetail>? objRef;
 
     protected override async Task OnInitializedAsync()
@@ -480,6 +507,7 @@
         reporters = await context.Reporters.ToListAsync();
         allPriorities = await context.Priorities.ToListAsync();
         allCategories = await context.Categories.ToListAsync();
+        allDisciplines = await context.Disciplines.ToListAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -490,6 +518,7 @@
             await JS.InvokeVoidAsync("registerPriorityCallback", objRef);
             await JS.InvokeVoidAsync("registerContractCallback", objRef);
             await JS.InvokeVoidAsync("registerCategoryCallback", objRef);
+            await JS.InvokeVoidAsync("registerDisciplineCallback", objRef);
         }
     }
 
@@ -584,6 +613,53 @@
     private async Task OpenCategoryLookup()
     {
         await JS.InvokeVoidAsync("window.open", "/category-lookup", "CategoryLookup", "width=800,height=600");
+    }
+
+    // Discipline methods
+    private void OnDisciplineInput(ChangeEventArgs e)
+    {
+        var val = e.Value?.ToString() ?? "";
+        task.Discipline = val;
+        if (string.IsNullOrWhiteSpace(val))
+        {
+            disciplineSuggestions.Clear();
+            showDisciplineSuggestions = false;
+        }
+        else
+        {
+            disciplineSuggestions = allDisciplines
+                .Where(d => d.Code.Contains(val, StringComparison.OrdinalIgnoreCase) || 
+                            d.Name.Contains(val, StringComparison.OrdinalIgnoreCase))
+                .Take(10)
+                .ToList();
+            showDisciplineSuggestions = disciplineSuggestions.Any();
+        }
+    }
+
+    private void SelectDiscipline(Discipline d)
+    {
+        task.Discipline = d.Name;
+        showDisciplineSuggestions = false;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void SetDisciplineFromLookup(string name)
+    {
+        task.Discipline = name;
+        StateHasChanged();
+    }
+
+    private async Task HideDisciplineSuggestionsDelayed()
+    {
+        await Task.Delay(200);
+        showDisciplineSuggestions = false;
+        StateHasChanged();
+    }
+
+    private async Task OpenDisciplineLookup()
+    {
+        await JS.InvokeVoidAsync("window.open", "/discipline-lookup", "DisciplineLookup", "width=800,height=600");
     }
 
     public void Dispose()
