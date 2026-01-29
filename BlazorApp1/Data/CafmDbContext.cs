@@ -1,5 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using BlazorApp1.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace BlazorApp1.Data;
 
@@ -15,6 +15,8 @@ public class CafmDbContext : DbContext
     public DbSet<Contract> Contracts { get; set; }
     public DbSet<Reporter> Reporters { get; set; }
     public DbSet<Priority> Priorities { get; set; }
+    public DbSet<Category> Categories { get; set; }
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -69,6 +71,33 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<Reporter>().HasData(
             new Reporter { Id = 1, FirstName = "Mohammed", LastName = "Ali", Email = "mohammed@example.com", Telephone = "1234567", BuildingId = 1, StaffId = "S001" },
             new Reporter { Id = 2, FirstName = "Ahmed", LastName = "Khan", Email = "ahmed@example.com", Telephone = "7654321", BuildingId = 2, StaffId = "S002" }
+        );
+
+        // Seed data for categories based on user's reference image
+        modelBuilder.Entity<Category>().HasData(
+            new Category { Id = 1, Code = "Portering", Description = "5.4.5 Steam and Condensate Distribution" },
+            new Category { Id = 2, Code = "Access Control", Description = "Auto Doors" },
+            new Category { Id = 3, Code = "Accidents & Incidents", Description = "Incident - MAJOR" },
+            new Category { Id = 4, Code = "Accidents & Incidents", Description = "Incident - Minor" },
+            new Category { Id = 5, Code = "Accidents & Incidents", Description = "Injury/Accident" },
+            new Category { Id = 6, Code = "Actuators", Description = "Actuators" },
+            new Category { Id = 7, Code = "Actuators", Description = "Actuators" },
+            new Category { Id = 8, Code = "Air Conditioning", Description = "Air Conditioning" },
+            new Category { Id = 9, Code = "Air Handling Units", Description = "Air Handling Units" },
+            new Category { Id = 10, Code = "Audit & Inspection", Description = "Bio Hazards Storage" },
+            new Category { Id = 11, Code = "Audit & Inspection", Description = "Building Inspection" },
+            new Category { Id = 12, Code = "Audit & Inspection", Description = "Chemical Storage" },
+            new Category { Id = 13, Code = "Audit & Inspection", Description = "Drugs & Medication Storage" },
+            new Category { Id = 14, Code = "Audit & Inspection", Description = "Location Inspection" },
+            new Category { Id = 15, Code = "Audit & Inspection", Description = "QA/QC" },
+            new Category { Id = 16, Code = "Audit & Inspection", Description = "Site Inspection" },
+            new Category { Id = 17, Code = "Audit & Inspection", Description = "Storage" },
+            new Category { Id = 18, Code = "Audit & Inspection", Description = "Waste Management" },
+            new Category { Id = 19, Code = "Belts", Description = "Belts" },
+            new Category { Id = 20, Code = "Boiler - Oil", Description = "Boiler - Oil" },
+            new Category { Id = 21, Code = "Boilers/Heat Generators", Description = "Boilers/Heat Generators" },
+            new Category { Id = 22, Code = "Building Management Systems", Description = "Building Management Systems" },
+            new Category { Id = 23, Code = "Burners", Description = "Burners" }
         );
     }
 }

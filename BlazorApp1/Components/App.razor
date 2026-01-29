@@ -39,6 +39,16 @@
                 contractDotNetRef.invokeMethodAsync('SetContractFromLookup', title, reference);
             }
         };
+
+        let categoryDotNetRef = null;
+        window.registerCategoryCallback = (dotNetRef) => {
+            categoryDotNetRef = dotNetRef;
+        };
+        window.selectCategory = (code, description) => {
+            if (categoryDotNetRef) {
+                categoryDotNetRef.invokeMethodAsync('SetCategoryFromLookup', code, description);
+            }
+        };
         window.downloadFile = (filename, contentType, content) => {
             const link = document.createElement('a');
             link.download = filename;

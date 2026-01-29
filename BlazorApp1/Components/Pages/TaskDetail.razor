@@ -195,7 +195,30 @@
                                     </div>
                                     <div class="row g-2 align-items-center mb-2">
                                         <label class="col-4 small">Category</label>
-                                        <div class="col-8"><InputText @bind-Value="task.Category" class="form-control form-control-sm" /></div>
+                                        <div class="col-8">
+                                            <div class="input-group input-group-sm position-relative">
+                                                <input type="text" class="form-control form-control-sm" 
+                                                       @bind="task.Category" 
+                                                       @oninput="OnCategoryInput" 
+                                                       @onfocusout="HideCategorySuggestionsDelayed"
+                                                       placeholder="Type or search..." />
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="OpenCategoryLookup">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                                
+                                                @if (showCategorySuggestions && categorySuggestions.Any())
+                                                {
+                                                    <div class="autocomplete-suggestions shadow-sm border">
+                                                        @foreach (var c in categorySuggestions)
+                                                        {
+                                                            <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectCategory(c)">
+                                                                <strong>@c.Code</strong> - @c.Description
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
                                     </div>
                                     <div class="row g-2 align-items-center mb-2">
                                         <label class="col-4 small">To Dept</label>
@@ -421,6 +444,10 @@
     private List<Priority> allPriorities = new();
     private List<Priority> prioritySuggestions = new();
     private bool showPrioritySuggestions = false;
+
+    private List<Category> allCategories = new();
+    private List<Category> categorySuggestions = new();
+    private bool showCategorySuggestions = false;
     private DotNetObjectReference<TaskDetail>? objRef;
 
     protected override async Task OnInitializedAsync()
@@ -452,6 +479,7 @@
         contracts = await context.Contracts.ToListAsync();
         reporters = await context.Reporters.ToListAsync();
         allPriorities = await context.Priorities.ToListAsync();
+        allCategories = await context.Categories.ToListAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -461,6 +489,7 @@
             objRef = DotNetObjectReference.Create(this);
             await JS.InvokeVoidAsync("registerPriorityCallback", objRef);
             await JS.InvokeVoidAsync("registerContractCallback", objRef);
+            await JS.InvokeVoidAsync("registerCategoryCallback", objRef);
         }
     }
 
@@ -508,6 +537,53 @@
     private async Task OpenPriorityLookup()
     {
         await JS.InvokeVoidAsync("window.open", "/priority-lookup", "PriorityLookup", "width=800,height=600");
+    }
+
+    // Category methods
+    private void OnCategoryInput(ChangeEventArgs e)
+    {
+        var val = e.Value?.ToString() ?? "";
+        task.Category = val;
+        if (string.IsNullOrWhiteSpace(val))
+        {
+            categorySuggestions.Clear();
+            showCategorySuggestions = false;
+        }
+        else
+        {
+            categorySuggestions = allCategories
+                .Where(c => c.Code.Contains(val, StringComparison.OrdinalIgnoreCase) || 
+                            c.Description.Contains(val, StringComparison.OrdinalIgnoreCase))
+                .Take(10)
+                .ToList();
+            showCategorySuggestions = categorySuggestions.Any();
+        }
+    }
+
+    private void SelectCategory(Category c)
+    {
+        task.Category = c.Description;
+        showCategorySuggestions = false;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void SetCategoryFromLookup(string code, string description)
+    {
+        task.Category = description;
+        StateHasChanged();
+    }
+
+    private async Task HideCategorySuggestionsDelayed()
+    {
+        await Task.Delay(200);
+        showCategorySuggestions = false;
+        StateHasChanged();
+    }
+
+    private async Task OpenCategoryLookup()
+    {
+        await JS.InvokeVoidAsync("window.open", "/category-lookup", "CategoryLookup", "width=800,height=600");
     }
 
     public void Dispose()
