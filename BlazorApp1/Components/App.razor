@@ -29,6 +29,16 @@
                 priorityDotNetRef.invokeMethodAsync('SetPriorityFromLookup', code, description);
             }
         };
+
+        let contractDotNetRef = null;
+        window.registerContractCallback = (dotNetRef) => {
+            contractDotNetRef = dotNetRef;
+        };
+        window.selectContract = (title, reference) => {
+            if (contractDotNetRef) {
+                contractDotNetRef.invokeMethodAsync('SetContractFromLookup', title, reference);
+            }
+        };
         window.downloadFile = (filename, contentType, content) => {
             const link = document.createElement('a');
             link.download = filename;

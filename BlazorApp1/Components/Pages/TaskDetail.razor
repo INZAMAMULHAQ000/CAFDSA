@@ -155,20 +155,28 @@
                                      <div class="row g-2 align-items-center mb-2">
                                         <label class="col-4 small">Contract</label>
                                         <div class="col-8">
-                                            <div class="input-group input-group-sm">
-                                                <InputSelect @bind-Value="task.ContractId" class="form-select">
-                                                    <option value="">No selection</option>
-                                                    @foreach(var c in contracts) { <option value="@c.Id">@c.Name</option> }
-                                                </InputSelect>
-                                                <button type="button" class="btn btn-outline-secondary" @onclick="() => showAddContract = true">+</button>
+                                            <div class="input-group input-group-sm position-relative">
+                                                <input type="text" class="form-control form-control-sm" 
+                                                       @bind="contractSearchTerm" 
+                                                       @oninput="OnContractInput" 
+                                                       @onfocusout="HideContractSuggestionsDelayed"
+                                                       placeholder="Search contract..." />
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="OpenContractLookup">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                                
+                                                @if (showContractSuggestions && contractSuggestions.Any())
+                                                {
+                                                    <div class="autocomplete-suggestions shadow-sm border">
+                                                        @foreach (var c in contractSuggestions)
+                                                        {
+                                                            <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectContract(c)">
+                                                                <strong>@c.Title</strong> <span class="text-muted small">(@c.Reference)</span>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
                                             </div>
-                                            @if (showAddContract)
-                                            {
-                                                <div class="mt-1 d-flex gap-1">
-                                                    <input @bind="newContractName" class="form-control form-control-sm" placeholder="Name" />
-                                                    <button type="button" class="btn btn-sm btn-success" @onclick="AddNewContract">Add</button>
-                                                </div>
-                                            }
                                         </div>
                                     </div>
                                 </div>
@@ -406,8 +414,9 @@
     private bool showBuildingModal = false;
     private bool showReporterModal = false;
     private bool showLocationModal = false;
-    private bool showAddContract = false;
-    private string newContractName = "";
+    private string contractSearchTerm = "";
+    private List<Contract> contractSuggestions = new();
+    private bool showContractSuggestions = false;
 
     private List<Priority> allPriorities = new();
     private List<Priority> prioritySuggestions = new();
@@ -427,6 +436,12 @@
         {
             AddNew();
         }
+
+        if (task.ContractId.HasValue)
+        {
+            var c = contracts.FirstOrDefault(x => x.Id == task.ContractId);
+            if (c != null) contractSearchTerm = c.Title;
+        }
     }
 
     private async Task LoadRefs()
@@ -445,6 +460,7 @@
         {
             objRef = DotNetObjectReference.Create(this);
             await JS.InvokeVoidAsync("registerPriorityCallback", objRef);
+            await JS.InvokeVoidAsync("registerContractCallback", objRef);
         }
     }
 
@@ -557,18 +573,55 @@
     }
 
 
-    private async Task AddNewContract()
+    private void OnContractInput(ChangeEventArgs e)
     {
-        if (!string.IsNullOrWhiteSpace(newContractName))
+        var val = e.Value?.ToString() ?? "";
+        contractSearchTerm = val;
+        if (string.IsNullOrWhiteSpace(val))
         {
-            using var context = DbFactory.CreateDbContext();
-            var c = new Contract { Name = newContractName };
-            context.Contracts.Add(c);
-            await context.SaveChangesAsync();
-            await LoadRefs();
+            contractSuggestions.Clear();
+            showContractSuggestions = false;
+        }
+        else
+        {
+            contractSuggestions = contracts
+                .Where(c => c.Title.Contains(val, StringComparison.OrdinalIgnoreCase) || 
+                            c.Reference.Contains(val, StringComparison.OrdinalIgnoreCase))
+                .Take(10)
+                .ToList();
+            showContractSuggestions = contractSuggestions.Any();
+        }
+    }
+
+    private void SelectContract(Contract c)
+    {
+        task.ContractId = c.Id;
+        contractSearchTerm = c.Title;
+        showContractSuggestions = false;
+        StateHasChanged();
+    }
+
+    private async Task HideContractSuggestionsDelayed()
+    {
+        await Task.Delay(200); 
+        showContractSuggestions = false;
+        StateHasChanged();
+    }
+
+    private async Task OpenContractLookup()
+    {
+        await JS.InvokeVoidAsync("window.open", "/contract-lookup", "ContractLookup", "width=800,height=600");
+    }
+
+    [JSInvokable]
+    public void SetContractFromLookup(string title, string reference)
+    {
+        var c = contracts.FirstOrDefault(x => x.Title == title && x.Reference == reference);
+        if (c != null)
+        {
             task.ContractId = c.Id;
-            newContractName = "";
-            showAddContract = false;
+            contractSearchTerm = c.Title;
+            StateHasChanged();
         }
     }
 

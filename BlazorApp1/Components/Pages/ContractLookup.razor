@@ -1,0 +1,356 @@
+@page "/contract-lookup"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@using System.Text
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject IJSRuntime JS
+@layout TaskDetailLayout
+
+<div class="lookup-container">
+    <!-- Header with Search -->
+    <div class="lookup-header border-bottom bg-white d-flex align-items-center p-1">
+        <div class="lookup-top-actions d-flex align-items-center gap-2 px-2 border-end me-2">
+            <i class="bi bi-cursor-fill text-muted cursor-pointer" title="Select"></i>
+            <i class="bi bi-x-circle text-danger cursor-pointer" @onclick="ClearAllFilters" title="Clear All Filters"></i>
+        </div>
+        <div class="flex-grow-1 position-relative d-flex align-items-center">
+            <input type="text" class="form-control form-control-sm border-0 shadow-none search-input" 
+                   placeholder="Search" @bind="SearchTerm" @bind:event="oninput" @onkeyup="HandleSearch" />
+            @if(!string.IsNullOrEmpty(searchTerm))
+            {
+                <i class="bi bi-x cursor-pointer me-2 text-muted" @onclick="() => SearchTerm = string.Empty"></i>
+            }
+            <i class="bi bi-search ms-auto me-2 text-muted"></i>
+        </div>
+        <div class="ms-2 pe-1 border-start">
+            <button class="btn btn-sm text-muted" @onclick="Close" title="Close Window"><i class="bi bi-x-lg"></i></button>
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    <div class="lookup-table-container flex-grow-1 overflow-auto">
+        <table class="table table-sm table-hover mb-0">
+            <thead class="bg-light sticky-top">
+                <tr>
+                    <th class="border-end">
+                        <div class="column-header">
+                            <span>Contract Title</span>
+                            <i class="bi bi-caret-up-fill"></i>
+                        </div>
+                        <div class="filter-input-container">
+                            <input type="text" class="form-control form-control-sm filter-input" @bind="TitleFilter" @bind:event="oninput" />
+                            <i class="bi bi-filter filter-icon"></i>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="column-header">
+                            <span>Contract Reference</span>
+                        </div>
+                        <div class="filter-input-container">
+                            <input type="text" class="form-control form-control-sm filter-input" @bind="RefFilter" @bind:event="oninput" />
+                            <i class="bi bi-filter filter-icon"></i>
+                        </div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (isGridView)
+                {
+                    <tr>
+                        <td colspan="2" class="p-0">
+                            <div class="d-flex flex-wrap gap-2 p-3">
+                                @foreach (var c in filteredContracts.Skip((currentPage - 1) * pageSize).Take(pageSize))
+                                {
+                                    <div class="card p-2 cursor-pointer shadow-sm hover-bg" style="width: 150px;" @onclick="() => SelectContract(c)">
+                                        <div class="fw-bold text-center border-bottom mb-1 text-truncate">@c.Title</div>
+                                        <div class="small text-center text-muted text-truncate">@c.Reference</div>
+                                    </div>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var c in filteredContracts.Skip((currentPage - 1) * pageSize).Take(pageSize))
+                    {
+                        <tr @onclick="() => SelectContract(c)" class="cursor-pointer">
+                            <td class="border-end">@c.Title</td>
+                            <td>@c.Reference</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Footer with Pagination and Actions -->
+    <div class="lookup-footer p-1 bg-light border-top d-flex align-items-center justify-content-between">
+        <div class="pagination-controls d-flex align-items-center gap-1 small">
+            <button class="btn btn-xs btn-light border" @onclick="() => currentPage = 1" disabled="@(currentPage == 1)"><i class="bi bi-chevron-double-left"></i></button>
+            <button class="btn btn-xs btn-light border" @onclick="() => currentPage--" disabled="@(currentPage == 1)"><i class="bi bi-chevron-left"></i></button>
+            <span class="mx-1">Page</span>
+            <input type="number" class="form-control form-control-sm pagination-input" @bind="currentPage" style="width: 40px; height: 24px;" />
+            <button class="btn btn-xs btn-light border" @onclick="() => currentPage++" disabled="@(currentPage == totalPages)"><i class="bi bi-chevron-right"></i></button>
+            <button class="btn btn-xs btn-light border" @onclick="() => currentPage = totalPages" disabled="@(currentPage == totalPages)"><i class="bi bi-chevron-double-right"></i></button>
+            <span class="ms-2">@((currentPage - 1) * pageSize + 1) to @(Math.Min(currentPage * pageSize, filteredContracts.Count)) of @filteredContracts.Count</span>
+        </div>
+        <div class="footer-actions d-flex align-items-center gap-1">
+            <button class="btn btn-xs btn-light border ripple" @onclick="ExportToExcel" title="Download Excel"><i class="bi bi-download"></i></button>
+            <button class="btn btn-xs btn-light border ripple" @onclick="PrintTable" title="Print"><i class="bi bi-printer"></i></button>
+            <button class="btn btn-xs @(isGridView ? "btn-primary" : "btn-light") border ripple" @onclick="() => isGridView = true" title="Grid View"><i class="bi bi-grid-3x3-gap"></i></button>
+            <button class="btn btn-xs @(!isGridView ? "btn-primary" : "btn-light") border ripple" @onclick="() => isGridView = false" title="List View"><i class="bi bi-layout-three-columns"></i></button>
+            <button class="btn btn-xs btn-light border ripple" @onclick="LoadData" title="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+            <button class="btn btn-xs btn-light border ripple" @onclick="AddNewContract" title="Add New"><i class="bi bi-plus-lg"></i></button>
+            <button class="btn btn-xs btn-danger border ripple text-white" @onclick="DeleteSelected" disabled="@(!selectedContracts.Any())" title="Delete Selected">
+                 <i class="bi bi-trash"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+@if (showAddModal)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5); z-index: 2000;">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary text-white py-2">
+                    <h6 class="modal-title m-0">Add New Contract</h6>
+                    <button type="button" class="btn-close btn-close-white" @onclick="() => showAddModal = false"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <div class="mb-2">
+                        <label class="form-label small mb-1">Contract Title</label>
+                        <input type="text" class="form-control form-control-sm" @bind="newContract.Title" placeholder="e.g. Cleaners Contract" />
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label small mb-1">Reference</label>
+                        <input type="text" class="form-control form-control-sm" @bind="newContract.Reference" placeholder="e.g. REF-2024-01" />
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-sm btn-secondary" @onclick="() => showAddModal = false">Cancel</button>
+                    <button type="button" class="btn btn-sm btn-primary" @onclick="SaveNewContract">Save Contract</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .lookup-container {
+        height: 100vh;
+        width: 100vw;
+        display: flex;
+        flex-direction: column;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 0.8rem;
+    }
+    .search-input {
+        padding-right: 30px;
+        border-radius: 0;
+        border: 1px solid #ddd;
+    }
+    .column-header {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-weight: 500;
+        padding: 5px;
+    }
+    .filter-input-container {
+        position: relative;
+        padding: 0 5px 5px 5px;
+    }
+    .filter-input {
+        padding-right: 25px;
+        border-radius: 2px;
+        border: 1px solid #eee;
+        height: 24px;
+        font-size: 0.75rem;
+    }
+    .filter-icon {
+        position: absolute;
+        right: 10px;
+        top: 5px;
+        color: #ccc;
+    }
+    .table thead th {
+        vertical-align: top;
+        background-color: #fcfcfc;
+    }
+    .table tbody td {
+        padding: 6px 10px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .cursor-pointer {
+        cursor: pointer;
+    }
+    .cursor-pointer:hover {
+        background-color: #f5faff !important;
+    }
+    .btn-xs {
+        padding: 0.1rem 0.3rem;
+        font-size: 0.75rem;
+    }
+    .pagination-input {
+        padding: 0 5px;
+        text-align: center;
+        border-radius: 2px;
+    }
+    .lookup-footer {
+        user-select: none;
+    }
+    .hover-bg:hover {
+        background-color: #007bff0f !important;
+        border-color: #007bff !important;
+    }
+    .ripple {
+        transition: all 0.2s;
+    }
+    .ripple:active {
+        transform: scale(0.9);
+    }
+    @@media print {
+        .lookup-header, .lookup-footer, .filter-input-container {
+            display: none !important;
+        }
+        .lookup-table-container {
+            overflow: visible !important;
+            height: auto !important;
+        }
+    }
+</style>
+
+@code {
+    private List<Contract> contracts = new();
+    private HashSet<int> selectedContracts = new();
+    private List<Contract> filteredContracts => contracts
+        .Where(c => (string.IsNullOrEmpty(searchTerm) || c.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) || c.Reference.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+                    && (string.IsNullOrEmpty(titleFilter) || c.Title.Contains(titleFilter, StringComparison.OrdinalIgnoreCase))
+                    && (string.IsNullOrEmpty(refFilter) || c.Reference.Contains(refFilter, StringComparison.OrdinalIgnoreCase)))
+        .ToList();
+
+    private int currentPage = 1;
+    private int pageSize = 25;
+    private bool isGridView = false;
+
+    private string searchTerm = "";
+    private string SearchTerm { 
+        get => searchTerm; 
+        set { 
+            searchTerm = value; 
+            currentPage = 1; 
+            StateHasChanged(); 
+        } 
+    }
+
+    private string titleFilter = "";
+    private string TitleFilter { 
+        get => titleFilter; 
+        set { 
+            titleFilter = value; 
+            currentPage = 1; 
+            StateHasChanged(); 
+        } 
+    }
+
+    private string refFilter = "";
+    private string RefFilter { 
+        get => refFilter; 
+        set { 
+            refFilter = value; 
+            currentPage = 1; 
+            StateHasChanged(); 
+        } 
+    }
+
+    private int totalPages => filteredContracts.Any() ? (int)Math.Ceiling(filteredContracts.Count / (double)pageSize) : 1;
+
+    private bool showAddModal = false;
+    private Contract newContract = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        using var context = DbFactory.CreateDbContext();
+        contracts = await context.Contracts.OrderBy(c => c.Title).ToListAsync();
+        StateHasChanged();
+    }
+
+    private async Task SelectContract(Contract c)
+    {
+        try 
+        {
+            await JS.InvokeVoidAsync("eval", $"if(window.opener && window.opener.selectContract) window.opener.selectContract('{c.Title}', '{c.Reference}')");
+        }
+        catch { }
+        await Close();
+    }
+
+    private void HandleSearch()
+    {
+        currentPage = 1;
+    }
+
+    private async Task Close()
+    {
+        await JS.InvokeVoidAsync("window.close");
+    }
+
+    private void AddNewContract()
+    {
+        newContract = new Contract();
+        showAddModal = true;
+    }
+
+    private async Task SaveNewContract()
+    {
+        if (string.IsNullOrWhiteSpace(newContract.Title))
+            return;
+
+        using var context = DbFactory.CreateDbContext();
+        context.Contracts.Add(newContract);
+        await context.SaveChangesAsync();
+        
+        await LoadData();
+        showAddModal = false;
+    }
+
+    private void ClearAllFilters()
+    {
+        searchTerm = "";
+        titleFilter = "";
+        refFilter = "";
+        currentPage = 1;
+    }
+
+    private async Task PrintTable()
+    {
+        await JS.InvokeVoidAsync("window.print");
+    }
+
+    private async Task ExportToExcel()
+    {
+        var csv = new StringBuilder();
+        csv.AppendLine("Contract Title,Contract Reference");
+        foreach (var c in filteredContracts)
+        {
+            csv.AppendLine($"{c.Title},{c.Reference}");
+        }
+        
+        var bytes = Encoding.UTF8.GetBytes(csv.ToString());
+        var base64 = Convert.ToBase64String(bytes);
+        await JS.InvokeVoidAsync("downloadFile", "Contracts.csv", "text/csv", base64);
+    }
+
+     private async Task DeleteSelected()
+    {
+        // Not implemented in requirement but good to have since I added the button
+    }
+}

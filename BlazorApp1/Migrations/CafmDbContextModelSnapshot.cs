@@ -123,7 +123,11 @@ namespace BlazorApp1.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Name")
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -135,52 +139,62 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             Id = 1,
-                            Name = "Contract 1"
+                            Reference = "REF-001",
+                            Title = "Contract 1"
                         },
                         new
                         {
                             Id = 2,
-                            Name = "Contract 2"
+                            Reference = "REF-002",
+                            Title = "Contract 2"
                         },
                         new
                         {
                             Id = 3,
-                            Name = "Contract 3"
+                            Reference = "REF-003",
+                            Title = "Contract 3"
                         },
                         new
                         {
                             Id = 4,
-                            Name = "Contract 4"
+                            Reference = "REF-004",
+                            Title = "Contract 4"
                         },
                         new
                         {
                             Id = 5,
-                            Name = "Contract 5"
+                            Reference = "REF-005",
+                            Title = "Contract 5"
                         },
                         new
                         {
                             Id = 6,
-                            Name = "Contract 6"
+                            Reference = "REF-006",
+                            Title = "Contract 6"
                         },
                         new
                         {
                             Id = 7,
-                            Name = "Contract 7"
+                            Reference = "REF-007",
+                            Title = "Contract 7"
                         },
                         new
                         {
                             Id = 8,
-                            Name = "Contract 8"
+                            Reference = "REF-008",
+                            Title = "Contract 8"
                         },
                         new
                         {
                             Id = 9,
-                            Name = "Contract 9"
+                            Reference = "REF-009",
+                            Title = "Contract 9"
                         },
                         new
                         {
                             Id = 10,
-                            Name = "Contract 10"
+                            Reference = "REF-010",
+                            Title = "Contract 10"
                         });
                 });
 

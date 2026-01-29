@@ -63,7 +63,7 @@ public class CafmDbContext : DbContext
         );
 
         modelBuilder.Entity<Contract>().HasData(
-            Enumerable.Range(1, 10).Select(i => new Contract { Id = i, Name = $"Contract {i}" }).ToArray()
+            Enumerable.Range(1, 10).Select(i => new Contract { Id = i, Title = $"Contract {i}", Reference = $"REF-{i:000}" }).ToArray()
         );
 
         modelBuilder.Entity<Reporter>().HasData(
