@@ -20,6 +20,11 @@ public class CafmDbContext : DbContext
     public DbSet<LevelOfCompletion> LevelOfCompletions { get; set; }
     public DbSet<FaultCode> FaultCodes { get; set; }
     public DbSet<CostCentre> CostCentres { get; set; }
+    public DbSet<CostCode> CostCodes { get; set; }
+    public DbSet<UserDefinedItem> UserDefinedItems { get; set; }
+
+
+
 
 
 
@@ -174,5 +179,26 @@ public class CafmDbContext : DbContext
             new CostCentre { Id = 1, Key = "General", Name = "General", Area = "0", ShortDescription = "", Status = "Active" },
             new CostCentre { Id = 2, Key = "Repairs", Name = "Repairs", Area = "0", ShortDescription = "", Status = "Active" }
         );
+
+        modelBuilder.Entity<CostCode>().HasData(
+            new CostCode { Id = 1, Key = "CC-001", Code = "MAINT-01", Mandatory = "No", ShortDescription = "General Maintenance", GroupingCode = "MAINT" },
+            new CostCode { Id = 2, Key = "CC-002", Code = "ELEC-01", Mandatory = "Yes", ShortDescription = "Electrical Repairs", GroupingCode = "ELEC" },
+            new CostCode { Id = 3, Key = "CC-003", Code = "PLUM-01", Mandatory = "No", ShortDescription = "Plumbing Services", GroupingCode = "PLUM" }
+        );
+
+        modelBuilder.Entity<UserDefinedItem>().HasData(
+            new UserDefinedItem { Id = 1, Name = "L1", Description = "L1 Description" },
+            new UserDefinedItem { Id = 2, Name = "L2", Description = "L2 Description" },
+            new UserDefinedItem { Id = 3, Name = "L3", Description = "L3 Description" },
+            new UserDefinedItem { Id = 4, Name = "L4", Description = "L4 Description" },
+            new UserDefinedItem { Id = 5, Name = "L5", Description = "L5 Description" },
+            new UserDefinedItem { Id = 6, Name = "L6", Description = "L6 Description" },
+            new UserDefinedItem { Id = 7, Name = "L7", Description = "L7 Description" },
+            new UserDefinedItem { Id = 8, Name = "L8", Description = "L8 Description" },
+            new UserDefinedItem { Id = 9, Name = "L9", Description = "L9 Description" },
+            new UserDefinedItem { Id = 10, Name = "L10", Description = "L10 Description" }
+        );
+
     }
 }
+

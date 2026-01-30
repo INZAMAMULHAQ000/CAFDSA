@@ -90,7 +90,28 @@
             }
         };
 
+        let costCodeDotNetRef = null;
+        window.registerCostCodeCallback = (dotNetRef) => {
+            costCodeDotNetRef = dotNetRef;
+        };
+        window.selectCostCode = (key, code) => {
+            if (costCodeDotNetRef) {
+                costCodeDotNetRef.invokeMethodAsync('SetCostCodeFromLookup', key, code);
+            }
+        };
+
+        let userDefinedDotNetRef = null;
+        window.registerUserDefinedCallback = (dotNetRef) => {
+            userDefinedDotNetRef = dotNetRef;
+        };
+        window.selectUserDefined = (name) => {
+            if (userDefinedDotNetRef) {
+                userDefinedDotNetRef.invokeMethodAsync('SetUserDefinedFromLookup', name);
+            }
+        };
+
         window.downloadFile = (filename, contentType, content) => {
+
             const link = document.createElement('a');
             link.download = filename;
             link.href = `data:${contentType};base64,${content}`;

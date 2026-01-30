@@ -365,7 +365,30 @@
                                     </div>
                                      <div class="row g-2 align-items-center mb-1">
                                         <label class="col-4 small">Cost Code</label>
-                                        <div class="col-8"><InputText @bind-Value="task.CostCode" class="form-control form-control-sm" /></div>
+                                        <div class="col-8">
+                                            <div class="input-group input-group-sm position-relative">
+                                                <input type="text" class="form-control form-control-sm" 
+                                                       @bind="task.CostCode" 
+                                                       @oninput="OnCostCodeInput" 
+                                                       @onfocusout="HideCostCodeSuggestionsDelayed"
+                                                       placeholder="Type or search..." />
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="OpenCostCodeLookup">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                                
+                                                @if (showCostCodeSuggestions && costCodeSuggestions.Any())
+                                                {
+                                                    <div class="autocomplete-suggestions shadow-sm border">
+                                                        @foreach (var cc in costCodeSuggestions)
+                                                        {
+                                                            <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectCostCode(cc)">
+                                                                <strong>@cc.Key</strong> - @cc.Code
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
                                     </div>
                                      <div class="row g-2 align-items-center mb-1">
                                         <label class="col-4 small">Source</label>
@@ -373,7 +396,31 @@
                                     </div>
                                      <div class="row g-2 align-items-center mb-1">
                                         <label class="col-4 small">User Defined</label>
-                                        <div class="col-8"><InputText @bind-Value="task.UserDefined" class="form-control form-control-sm" /></div>
+                                        <div class="col-8">
+                                            <div class="input-group input-group-sm position-relative">
+                                                <input type="text" class="form-control form-control-sm" 
+                                                       @bind="task.UserDefined" 
+                                                       @oninput="OnUserDefinedInput" 
+                                                       @onfocusout="HideUserDefinedSuggestionsDelayed"
+                                                       placeholder="Type or search..." />
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="OpenUserDefinedLookup">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                                
+                                                @if (showUserDefinedSuggestions && userDefinedSuggestions.Any())
+                                                {
+                                                    <div class="autocomplete-suggestions shadow-sm border">
+                                                        @foreach (var ud in userDefinedSuggestions)
+                                                        {
+                                                            <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectUserDefined(ud)">
+                                                                <strong>@ud.Name</strong> - @ud.Description
+                                                            </div>
+                                                        }
+
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -557,6 +604,16 @@
     private List<CostCentre> costCentreSuggestions = new();
     private bool showCostCentreSuggestions = false;
 
+    private List<CostCode> allCostCodes = new();
+    private List<CostCode> costCodeSuggestions = new();
+    private bool showCostCodeSuggestions = false;
+
+    private List<UserDefinedItem> allUserDefinedItems = new();
+    private List<UserDefinedItem> userDefinedSuggestions = new();
+    private bool showUserDefinedSuggestions = false;
+
+
+
     private DotNetObjectReference<TaskDetail>? objRef;
 
     protected override async Task OnInitializedAsync()
@@ -593,7 +650,10 @@
         allLevelOfCompletions = await context.LevelOfCompletions.ToListAsync();
         allFaultCodes = await context.FaultCodes.ToListAsync();
         allCostCentres = await context.CostCentres.ToListAsync();
+        allCostCodes = await context.CostCodes.ToListAsync();
+        allUserDefinedItems = await context.UserDefinedItems.ToListAsync();
     }
+
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -607,6 +667,8 @@
             await JS.InvokeVoidAsync("registerLocCallback", objRef);
             await JS.InvokeVoidAsync("registerFaultCodeCallback", objRef);
             await JS.InvokeVoidAsync("registerCostCentreCallback", objRef);
+            await JS.InvokeVoidAsync("registerCostCodeCallback", objRef);
+            await JS.InvokeVoidAsync("registerUserDefinedCallback", objRef);
         }
     }
 
@@ -889,6 +951,101 @@
     private async Task OpenCostCentreLookup()
     {
         await JS.InvokeVoidAsync("window.open", "/cost-centre-lookup", "CostCentreLookup", "width=1000,height=600");
+    }
+
+    // Cost Code methods
+    private void OnCostCodeInput(ChangeEventArgs e)
+    {
+        var val = e.Value?.ToString() ?? "";
+        task.CostCode = val;
+        if (string.IsNullOrWhiteSpace(val))
+        {
+            costCodeSuggestions.Clear();
+            showCostCodeSuggestions = false;
+        }
+        else
+        {
+            costCodeSuggestions = allCostCodes
+                .Where(c => c.Key.Contains(val, StringComparison.OrdinalIgnoreCase) || 
+                            c.Code.Contains(val, StringComparison.OrdinalIgnoreCase))
+                .Take(10)
+                .ToList();
+            showCostCodeSuggestions = costCodeSuggestions.Any();
+        }
+    }
+
+    private void SelectCostCode(CostCode cc)
+    {
+        task.CostCode = cc.Key;
+        showCostCodeSuggestions = false;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void SetCostCodeFromLookup(string key, string code)
+    {
+        task.CostCode = key;
+        StateHasChanged();
+    }
+
+    private async Task HideCostCodeSuggestionsDelayed()
+    {
+        await Task.Delay(200);
+        showCostCodeSuggestions = false;
+        StateHasChanged();
+    }
+
+    private async Task OpenCostCodeLookup()
+    {
+        await JS.InvokeVoidAsync("window.open", "/cost-code-lookup", "CostCodeLookup", "width=1000,height=600");
+    }
+
+    // User Defined methods
+    private void OnUserDefinedInput(ChangeEventArgs e)
+    {
+        var val = e.Value?.ToString() ?? "";
+        task.UserDefined = val;
+        if (string.IsNullOrWhiteSpace(val))
+        {
+            userDefinedSuggestions.Clear();
+            showUserDefinedSuggestions = false;
+        }
+        else
+        {
+            userDefinedSuggestions = allUserDefinedItems
+                .Where(c => c.Name.Contains(val, StringComparison.OrdinalIgnoreCase) || 
+                            c.Description.Contains(val, StringComparison.OrdinalIgnoreCase))
+                .Take(10)
+                .ToList();
+            showUserDefinedSuggestions = userDefinedSuggestions.Any();
+        }
+    }
+
+    private void SelectUserDefined(UserDefinedItem ud)
+    {
+        task.UserDefined = ud.Name;
+        showUserDefinedSuggestions = false;
+        StateHasChanged();
+    }
+
+
+    [JSInvokable]
+    public void SetUserDefinedFromLookup(string name)
+    {
+        task.UserDefined = name;
+        StateHasChanged();
+    }
+
+    private async Task HideUserDefinedSuggestionsDelayed()
+    {
+        await Task.Delay(200);
+        showUserDefinedSuggestions = false;
+        StateHasChanged();
+    }
+
+    private async Task OpenUserDefinedLookup()
+    {
+        await JS.InvokeVoidAsync("window.open", "/user-defined-lookup", "UserDefinedLookup", "width=800,height=600");
     }
 
     public void Dispose()
