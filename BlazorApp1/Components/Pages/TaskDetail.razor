@@ -257,7 +257,30 @@
                                     </div>
                                     <div class="row g-2 align-items-center mb-2">
                                         <label class="col-4 small">LoC</label>
-                                        <div class="col-8"><InputText @bind-Value="task.LevelOfCompletion" class="form-control form-control-sm" /></div>
+                                        <div class="col-8">
+                                            <div class="input-group input-group-sm position-relative">
+                                                <input type="text" class="form-control form-control-sm" 
+                                                       @bind="task.LevelOfCompletion" 
+                                                       @oninput="OnLocInput" 
+                                                       @onfocusout="HideLocSuggestionsDelayed"
+                                                       placeholder="Type or search..." />
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="OpenLocLookup">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                                
+                                                @if (showLocSuggestions && locSuggestions.Any())
+                                                {
+                                                    <div class="autocomplete-suggestions shadow-sm border">
+                                                        @foreach (var l in locSuggestions)
+                                                        {
+                                                            <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectLoc(l)">
+                                                                <strong>@l.Code</strong> - @l.Name
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -475,6 +498,10 @@
     private List<Discipline> allDisciplines = new();
     private List<Discipline> disciplineSuggestions = new();
     private bool showDisciplineSuggestions = false;
+
+    private List<LevelOfCompletion> allLevelOfCompletions = new();
+    private List<LevelOfCompletion> locSuggestions = new();
+    private bool showLocSuggestions = false;
     private DotNetObjectReference<TaskDetail>? objRef;
 
     protected override async Task OnInitializedAsync()
@@ -508,6 +535,7 @@
         allPriorities = await context.Priorities.ToListAsync();
         allCategories = await context.Categories.ToListAsync();
         allDisciplines = await context.Disciplines.ToListAsync();
+        allLevelOfCompletions = await context.LevelOfCompletions.ToListAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -519,6 +547,7 @@
             await JS.InvokeVoidAsync("registerContractCallback", objRef);
             await JS.InvokeVoidAsync("registerCategoryCallback", objRef);
             await JS.InvokeVoidAsync("registerDisciplineCallback", objRef);
+            await JS.InvokeVoidAsync("registerLocCallback", objRef);
         }
     }
 
@@ -660,6 +689,53 @@
     private async Task OpenDisciplineLookup()
     {
         await JS.InvokeVoidAsync("window.open", "/discipline-lookup", "DisciplineLookup", "width=800,height=600");
+    }
+
+    // LoC methods
+    private void OnLocInput(ChangeEventArgs e)
+    {
+        var val = e.Value?.ToString() ?? "";
+        task.LevelOfCompletion = val;
+        if (string.IsNullOrWhiteSpace(val))
+        {
+            locSuggestions.Clear();
+            showLocSuggestions = false;
+        }
+        else
+        {
+            locSuggestions = allLevelOfCompletions
+                .Where(l => l.Code.Contains(val, StringComparison.OrdinalIgnoreCase) || 
+                            l.Name.Contains(val, StringComparison.OrdinalIgnoreCase))
+                .Take(10)
+                .ToList();
+            showLocSuggestions = locSuggestions.Any();
+        }
+    }
+
+    private void SelectLoc(LevelOfCompletion l)
+    {
+        task.LevelOfCompletion = l.Name;
+        showLocSuggestions = false;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void SetLocFromLookup(string code, string name)
+    {
+        task.LevelOfCompletion = name;
+        StateHasChanged();
+    }
+
+    private async Task HideLocSuggestionsDelayed()
+    {
+        await Task.Delay(200);
+        showLocSuggestions = false;
+        StateHasChanged();
+    }
+
+    private async Task OpenLocLookup()
+    {
+        await JS.InvokeVoidAsync("window.open", "/loc-lookup", "LocLookup", "width=800,height=600");
     }
 
     public void Dispose()

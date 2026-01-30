@@ -17,6 +17,7 @@ public class CafmDbContext : DbContext
     public DbSet<Priority> Priorities { get; set; }
     public DbSet<Category> Categories { get; set; }
     public DbSet<Discipline> Disciplines { get; set; }
+    public DbSet<LevelOfCompletion> LevelOfCompletions { get; set; }
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -126,6 +127,34 @@ public class CafmDbContext : DbContext
             new Discipline { Id = 21, Code = "Food and Beverage", Name = "Catering General" },
             new Discipline { Id = 22, Code = "Gas Service", Name = "Gas Engineer" },
             new Discipline { Id = 23, Code = "Gas Service", Name = "Gas Safe" }
+        );
+
+        // Seed data for LevelOfCompletion (LoC)
+        modelBuilder.Entity<LevelOfCompletion>().HasData(
+            new LevelOfCompletion { Id = 1, Code = "ACCESS", Name = "Denied Access" },
+            new LevelOfCompletion { Id = 2, Code = "BUSINESS PROCESS WORKFLOW", Name = "ACCESS DENIED" },
+            new LevelOfCompletion { Id = 3, Code = "CANCELLED", Name = "Cancelled by FM" },
+            new LevelOfCompletion { Id = 4, Code = "CANCELLED", Name = "Cancelled by Requestor" },
+            new LevelOfCompletion { Id = 5, Code = "CANCELLED", Name = "Cancelled by Engineer/Technician" },
+            new LevelOfCompletion { Id = 6, Code = "CANCELLED", Name = "Cancelled as Duplicate" },
+            new LevelOfCompletion { Id = 7, Code = "CON1", Name = "Invoice Submitted" },
+            new LevelOfCompletion { Id = 8, Code = "EOT", Name = "Extension of Time Requested" },
+            new LevelOfCompletion { Id = 9, Code = "EVOGO", Name = "Accepted" },
+            new LevelOfCompletion { Id = 10, Code = "EVOGO", Name = "Arrived" },
+            new LevelOfCompletion { Id = 11, Code = "EVOGO", Name = "Asset Linked" },
+            new LevelOfCompletion { Id = 12, Code = "EVOGO", Name = "Asset Unlinked" },
+            new LevelOfCompletion { Id = 13, Code = "EVOGO", Name = "Attendance Confirmed" },
+            new LevelOfCompletion { Id = 14, Code = "EVOGO", Name = "Attendance Not Confirmed" },
+            new LevelOfCompletion { Id = 15, Code = "EVOGO", Name = "Completed" },
+            new LevelOfCompletion { Id = 16, Code = "EVOGO", Name = "Contained" },
+            new LevelOfCompletion { Id = 17, Code = "EVOGO", Name = "Hazard Identification" },
+            new LevelOfCompletion { Id = 18, Code = "EVOGO", Name = "Paused" },
+            new LevelOfCompletion { Id = 19, Code = "EVOGO", Name = "Reassigned" },
+            new LevelOfCompletion { Id = 20, Code = "EVOGO", Name = "Rejected" },
+            new LevelOfCompletion { Id = 21, Code = "EVOGO", Name = "Resumed" },
+            new LevelOfCompletion { Id = 22, Code = "EVOGO", Name = "Returned" },
+            new LevelOfCompletion { Id = 23, Code = "EVOGO", Name = "Risk Assessment" },
+            new LevelOfCompletion { Id = 24, Code = "EVOGO", Name = "Started" }
         );
     }
 }

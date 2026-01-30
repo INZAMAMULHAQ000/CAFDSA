@@ -60,6 +60,16 @@
             }
         };
 
+        let locDotNetRef = null;
+        window.registerLocCallback = (dotNetRef) => {
+            locDotNetRef = dotNetRef;
+        };
+        window.selectLoc = (code, name) => {
+            if (locDotNetRef) {
+                locDotNetRef.invokeMethodAsync('SetLocFromLookup', code, name);
+            }
+        };
+
         window.downloadFile = (filename, contentType, content) => {
             const link = document.createElement('a');
             link.download = filename;
