@@ -17,13 +17,13 @@
     </button>
 </div>
 
-<!-- Search Bar -->
+<!-- Global Search Bar -->
 <div class="search-wrapper">
     <div class="search-container">
         <i class="bi bi-search search-icon"></i>
         <input type="text" 
                class="search-input" 
-               placeholder="Search by ID, Reporter, Building, Location, Priority, Contract, or any other task data..."
+               placeholder="Global Search (Reporter, Building, ID, etc...)"
                @bind="searchTerm" 
                @bind:event="oninput" />
         @if (!string.IsNullOrWhiteSpace(searchTerm))
@@ -35,27 +35,54 @@
     </div>
 </div>
 
-<div class="cafm-table-container shadow-sm border-0" style="border-radius: 12px; overflow-x: auto;">
-    <table class="cafm-table table-hover">
+<div class="cafm-table-container shadow-sm border" style="border-radius: 8px; overflow: auto; height: calc(100vh - 250px);">
+    <table class="table table-bordered enterprise-table mb-0">
         <thead>
-            <tr>
-                <th style="min-width: 120px;">Task Info</th>
-                <th>Logged By</th>
-                <th>Details</th>
-                <th>Priority & Status</th>
-                <th>Location & Assets</th>
-                <th>Timeline</th>
-                <th>Finance</th>
+            <tr class="header-row">
+                @renderHeader("TaskNumber", "WO Number", "150px")
+                @renderHeader("TaskId", "Task ID", "130px")
+                @renderHeader("ReqId", "Req. ID", "130px")
+                @renderHeader("LoggedBy", "Logged By", "160px")
+                @renderHeader("ReportedDate", "Reported Date", "180px")
+                @renderHeader("Reporter", "Reporter", "160px")
+                @renderHeader("Email", "Email", "200px")
+                @renderHeader("PhoneNo", "Phone", "140px")
+                @renderHeader("TaskType", "Type", "140px")
+                @renderHeader("Status", "Status", "130px")
+                @renderHeader("Priority", "Priority", "130px")
+                @renderHeader("LevelOfCompletion", "LoC", "180px")
+                @renderHeader("FromBuilding.Name", "From Building", "180px")
+                @renderHeader("FromLocation.Name", "From Location", "180px")
+                @renderHeader("ToBuilding.Name", "To Building", "180px")
+                @renderHeader("ToLocation.Name", "To Location", "180px")
+                @renderHeader("Contract.Title", "Contract", "180px")
+                @renderHeader("FromDepartment", "From Dept", "160px")
+                @renderHeader("ToDepartment", "To Dept", "160px")
+                @renderHeader("Category", "Category", "180px")
+                @renderHeader("Discipline", "Discipline", "180px")
+                @renderHeader("Item", "Item", "160px")
+                @renderHeader("UserDefined", "User Defined", "160px")
+                @renderHeader("CostCentre", "Cost Centre", "160px")
+                @renderHeader("CostCode", "Cost Code", "160px")
+                @renderHeader("FaultCode", "Fault Code", "160px")
+                @renderHeader("AssetCode", "Asset Code", "160px")
+                @renderHeader("AssetName", "Asset Name", "160px")
+                @renderHeader("DueDate", "Due Date", "160px")
+                @renderHeader("TimeLeft", "Time Left", "140px")
+                @renderHeader("Problem", "Problem", "250px")
+                @renderHeader("Description", "Description", "350px")
             </tr>
         </thead>
         <tbody>
             @if (filteredWorkOrders == null || !filteredWorkOrders.Any())
             {
                 <tr>
-                    <td colspan="7" class="text-center py-5">
+                    <td colspan="32" class="text-center py-5 bg-white">
                         <div class="text-muted">
                             <i class="bi bi-inbox fs-1 d-block mb-3"></i>
-                            @(string.IsNullOrWhiteSpace(searchTerm) ? "No tasks found. Create your first task to see it here." : "No tasks match your search criteria.")
+                            @(string.IsNullOrWhiteSpace(searchTerm) && !columnFilters.Any(f => !string.IsNullOrEmpty(f.Value)) 
+                                ? "No tasks found." 
+                                : "No tasks match your search criteria.")
                         </div>
                     </td>
                 </tr>
@@ -65,50 +92,38 @@
                 @foreach (var task in filteredWorkOrders)
                 {
                     <tr @onclick="() => OpenEditTaskWindow(task.Id)" style="cursor: pointer;">
-                        <td>
-                            <div class="fw-bold text-primary">@task.TaskNumber</div>
-                            <div class="small text-muted">ID: @task.TaskId</div>
-                            <div class="small text-muted">Req: @task.ReqId</div>
-                        </td>
-                        <td>
-                            <div>@task.LoggedBy</div>
-                            <div class="small fw-bold text-dark">Rep: @task.Reporter</div>
-                            <div class="small text-muted">@task.Email</div>
-                        </td>
-                        <td>
-                            <div class="small fw-bold">@task.TaskType</div>
-                            <div class="small text-muted mb-1">P: @task.Problem</div>
-                            <div class="small text-truncate" style="max-width: 200px;" title="@task.Description">@task.Description</div>
-                            <div class="small text-muted">Cat: @task.Category | Disc: @task.Discipline</div>
-                        </td>
-                        <td>
-                            <div class="mb-1">
-                                <span class="badge @(GetPriorityClass(task.Priority))">@task.Priority</span>
-                            </div>
-                            <div class="mb-1">
-                                <span class="badge bg-secondary">@task.Status</span>
-                            </div>
-                            <div class="small text-muted">LoC: @task.LevelOfCompletion</div>
-                            <div class="small text-muted">History: @task.HistoryStatus</div>
-                        </td>
-                        <td>
-                            <div class="small fw-bold text-dark">@(task.FromBuilding?.Name ?? "No Building")</div>
-                            <div class="small text-muted">@(task.FromLocation?.Name ?? "No Location")</div>
-                            <div class="small text-muted">Asset: @task.AssetCode</div>
-                            <div class="small text-muted">Name: @task.AssetName</div>
-                        </td>
-                        <td>
-                            <div class="small">Reported: @task.ReportedDate.ToShortDateString()</div>
-                            <div class="small">Due: @(task.DueDate?.ToShortDateString() ?? "N/A")</div>
-                            <div class="small fw-bold @(task.TimeLeft == "Overdue" ? "text-danger" : "text-success")">
-                                Left: @task.TimeLeft
-                            </div>
-                            <div class="small text-muted">Fault: @task.FaultCode</div>
-                        </td>
-                        <td>
-                            <div class="small">Cont: @(task.Contract?.Title ?? "N/A")</div>
-                            <div class="small">Supp: @task.Supplier</div>
-                        </td>
+                        <td class="fw-bold text-primary">@task.TaskNumber</td>
+                        <td>@task.TaskId</td>
+                        <td>@task.ReqId</td>
+                        <td>@task.LoggedBy</td>
+                        <td>@task.ReportedDate.ToString("g")</td>
+                        <td class="fw-medium">@task.Reporter</td>
+                        <td>@task.Email</td>
+                        <td>@task.PhoneNo</td>
+                        <td>@task.TaskType</td>
+                        <td><span class="badge bg-secondary">@task.Status</span></td>
+                        <td><span class="badge @(GetPriorityClass(task.Priority))">@task.Priority</span></td>
+                        <td>@task.LevelOfCompletion</td>
+                        <td>@(task.FromBuilding?.Name ?? "N/A")</td>
+                        <td>@(task.FromLocation?.Name ?? "N/A")</td>
+                        <td>@(task.ToBuilding?.Name ?? "N/A")</td>
+                        <td>@(task.ToLocation?.Name ?? "N/A")</td>
+                        <td>@(task.Contract?.Title ?? "N/A")</td>
+                        <td>@task.FromDepartment</td>
+                        <td>@task.ToDepartment</td>
+                        <td>@task.Category</td>
+                        <td>@task.Discipline</td>
+                        <td>@task.Item</td>
+                        <td>@task.UserDefined</td>
+                        <td>@task.CostCentre</td>
+                        <td>@task.CostCode</td>
+                        <td>@task.FaultCode</td>
+                        <td>@task.AssetCode</td>
+                        <td>@task.AssetName</td>
+                        <td>@(task.DueDate?.ToShortDateString() ?? "N/A")</td>
+                        <td class="fw-bold @(task.TimeLeft == "Overdue" ? "text-danger" : "text-success")">@task.TimeLeft</td>
+                        <td class="text-truncate-cell" title="@task.Problem">@task.Problem</td>
+                        <td class="text-truncate-cell" title="@task.Description">@task.Description</td>
                     </tr>
                 }
             }
@@ -122,6 +137,11 @@
     private string _searchTerm = "";
     private Timer? _debounceTimer;
 
+    // Filtering & Sorting State
+    private Dictionary<string, string> columnFilters = new();
+    private string currentSortColumn = "ReportedDate";
+    private bool isSortDescending = true;
+
     private string searchTerm
     {
         get => _searchTerm;
@@ -130,8 +150,7 @@
             if (_searchTerm != value)
             {
                 _searchTerm = value;
-                _debounceTimer?.Stop();
-                _debounceTimer?.Start();
+                TriggerFilter();
             }
         }
     }
@@ -145,11 +164,17 @@
         await LoadData();
     }
 
+    private void TriggerFilter()
+    {
+        _debounceTimer?.Stop();
+        _debounceTimer?.Start();
+    }
+
     private async void OnDebounceElapsed(object? sender, ElapsedEventArgs e)
     {
         await InvokeAsync(() =>
         {
-            FilterTasks();
+            FilterAndSortTasks();
             StateHasChanged();
         });
     }
@@ -163,53 +188,144 @@
             .Include(w => w.ToBuilding)
             .Include(w => w.ToLocation)
             .Include(w => w.Contract)
-            .OrderByDescending(w => w.ReportedDate)
-            .Take(100) // Increased for better search demonstration
             .ToListAsync();
         
-        FilterTasks();
+        FilterAndSortTasks();
     }
 
-    private void FilterTasks()
+    private void FilterAndSortTasks()
     {
-        if (string.IsNullOrWhiteSpace(_searchTerm))
+        var query = allWorkOrders.AsQueryable();
+
+        // 1. Global Search
+        if (!string.IsNullOrWhiteSpace(_searchTerm))
         {
-            filteredWorkOrders = allWorkOrders;
-            return;
+            var term = _searchTerm.ToLower();
+            query = query.Where(t => IsGlobalMatch(t, term));
         }
 
-        var term = _searchTerm.ToLower();
-        filteredWorkOrders = allWorkOrders.Where(t => IsMatch(t, term)).ToList();
-    }
-
-    private bool IsMatch(WorkOrder t, string term)
-    {
-        // Dynamic search through all string properties
-        var properties = t.GetType().GetProperties();
-        foreach (var prop in properties)
+        // 2. Column Filtering
+        foreach (var filter in columnFilters)
         {
-            var value = prop.GetValue(t);
-            if (value == null) continue;
-
-            if (value is string strValue)
+            if (!string.IsNullOrWhiteSpace(filter.Value))
             {
-                if (strValue.Contains(term, StringComparison.OrdinalIgnoreCase)) return true;
-            }
-            else if (value is Building b)
-            {
-                if (b.Name?.Contains(term, StringComparison.OrdinalIgnoreCase) == true) return true;
-            }
-            else if (value is Location l)
-            {
-                if (l.Name?.Contains(term, StringComparison.OrdinalIgnoreCase) == true) return true;
-            }
-            else if (value is Contract c)
-            {
-                if (c.Title?.Contains(term, StringComparison.OrdinalIgnoreCase) == true) return true;
+                var term = filter.Value.ToLower();
+                query = query.Where(t => IsColumnMatch(t, filter.Key, term));
             }
         }
-        return false;
+
+        // 3. Sorting
+        query = SortQuery(query);
+
+        filteredWorkOrders = query.ToList();
     }
+
+    private bool IsGlobalMatch(WorkOrder t, string term)
+    {
+        // Check core fields for global search
+        return (t.TaskNumber?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+               (t.TaskId?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+               (t.Reporter?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+               (t.Description?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+               (t.FromBuilding?.Name?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+               (t.FromLocation?.Name?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+               (t.Status?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+               (t.Priority?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false);
+    }
+
+    private bool IsColumnMatch(WorkOrder t, string column, string term)
+    {
+        var val = GetPropertyValue(t, column)?.ToString() ?? "";
+        return val.Contains(term, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private IQueryable<WorkOrder> SortQuery(IQueryable<WorkOrder> query)
+    {
+        return isSortDescending 
+            ? query.OrderByDescending(t => GetPropertyValue(t, currentSortColumn))
+            : query.OrderBy(t => GetPropertyValue(t, currentSortColumn));
+    }
+
+    private object? GetPropertyValue(WorkOrder t, string path)
+    {
+        if (string.IsNullOrEmpty(path)) return null;
+
+        if (path == "TimeLeft") return t.DueDate ?? DateTime.MaxValue; // Sort by date for TimeLeft
+
+        object obj = t;
+        foreach (var part in path.Split('.'))
+        {
+            var prop = obj.GetType().GetProperty(part);
+            if (prop == null) return null;
+            obj = prop.GetValue(obj)!;
+            if (obj == null) return null;
+        }
+        return obj;
+    }
+
+    private void ToggleSort(string column)
+    {
+        if (currentSortColumn == column)
+        {
+            isSortDescending = !isSortDescending;
+        }
+        else
+        {
+            currentSortColumn = column;
+            isSortDescending = false;
+        }
+        FilterAndSortTasks();
+    }
+
+    private void UpdateColumnFilter(string column, string value)
+    {
+        columnFilters[column] = value;
+        TriggerFilter();
+    }
+
+    private void ClearColumnFilter(string column)
+    {
+        if (columnFilters.ContainsKey(column))
+        {
+            columnFilters[column] = "";
+            TriggerFilter();
+        }
+    }
+
+    private RenderFragment renderHeader(string column, string label, string width) => __builder => {
+        <th style="min-width: @width; padding: 0 !important; vertical-align: top;">
+            <div class="header-cell-content">
+                <div class="d-flex justify-content-between align-items-center px-3 py-2 sortable-header" @onclick="@(() => ToggleSort(column))">
+                    <span class="header-label">@label</span>
+                    <span class="sort-icon">
+                        @if (currentSortColumn == column)
+                        {
+                            <i class="bi bi-sort-@(isSortDescending ? "down" : "up") text-primary"></i>
+                        }
+                        else
+                        {
+                            <i class="bi bi-arrow-down-up text-muted opacity-25"></i>
+                        }
+                    </span>
+                </div>
+                <div class="filter-input-container px-2 pb-2">
+                    <div class="input-group input-group-sm">
+                        <input type="text" 
+                               class="form-control form-control-sm column-filter-input" 
+                               placeholder="Filter..."
+                               value="@(columnFilters.ContainsKey(column) ? columnFilters[column] : "")"
+                               @oninput="@(e => UpdateColumnFilter(column, e.Value?.ToString() ?? ""))" />
+                        @if (columnFilters.ContainsKey(column) && !string.IsNullOrEmpty(columnFilters[column]))
+                        {
+                            <button class="btn btn-outline-secondary btn-sm" type="button" @onclick="@(() => ClearColumnFilter(column))">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </th>
+    };
 
     private async Task OpenNewTaskWindow()
     {
@@ -234,3 +350,97 @@
         _debounceTimer?.Dispose();
     }
 }
+
+<style>
+    .enterprise-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: auto;
+        min-width: 100%;
+    }
+
+    .enterprise-table th {
+        background: #f1f5f9;
+        color: #475569;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        border-bottom: 2px solid #e2e8f0 !important;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        border-right: 1px solid #e2e8f0;
+    }
+
+    .enterprise-table td {
+        border: 1px solid #e2e8f0;
+        padding: 10px 16px !important;
+        font-size: 0.875rem;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    .enterprise-table tbody tr:hover {
+        background-color: #f8fafc !important;
+    }
+
+    .header-cell-content {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sortable-header {
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .sortable-header:hover {
+        background: #e2e8f0;
+    }
+
+    .header-label {
+        user-select: none;
+        white-space: nowrap;
+    }
+
+    .column-filter-input {
+        border: 1px solid #cbd5e1;
+        font-size: 0.75rem;
+        border-radius: 4px;
+        padding: 0.25rem 0.5rem;
+        width: 100%;
+    }
+
+    .column-filter-input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+    }
+
+    .text-truncate-cell {
+        /* Removed restriction to allow table to elongate naturally */
+        max-width: none;
+        overflow: visible;
+        text-overflow: clip;
+        white-space: nowrap;
+    }
+
+    /* Fixed table height and scrolling */
+    .cafm-table-container::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    .cafm-table-container::-webkit-scrollbar-track {
+        background: #f1f5f9;
+    }
+
+    .cafm-table-container::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+    }
+
+    .cafm-table-container::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+</style>
