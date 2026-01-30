@@ -1,5 +1,6 @@
-﻿@using BlazorApp1.Components.Layout
-@inherits LayoutComponentBase
+﻿@inherits LayoutComponentBase
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 <div class="cafm-container">
     <!-- Left Sidebar -->
@@ -11,6 +12,8 @@
             <NavMenu />
         </nav>
     </aside>
+    
+    <div class="resizer resizer-left" id="left-resizer"></div>
 
     <!-- Main Section -->
     <main class="cafm-main">
@@ -56,6 +59,8 @@
         </footer>
     </main>
 
+    <div class="resizer resizer-right" id="right-resizer"></div>
+
     <!-- Right Sidebar (Panel) -->
     <aside class="cafm-right-panel">
         <h3>Notifications</h3>
@@ -83,3 +88,30 @@
     <a href="" class="reload">Reload</a>
     <a class="dismiss">🗙</a>
 </div>
+@code {
+    private IJSObjectReference? module;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            module = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Layout/MainLayout.razor.js");
+            await module.InvokeVoidAsync("initResizer", ".cafm-sidebar", "#left-resizer", true);
+            await module.InvokeVoidAsync("initResizer", ".cafm-right-panel", "#right-resizer", false);
+        }
+    }
+
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        if (module is not null)
+        {
+            try
+            {
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+    }
+}

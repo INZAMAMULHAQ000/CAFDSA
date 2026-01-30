@@ -22,7 +22,10 @@ body {
 
 .cafm-container {
     display: flex;
-    min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+    width: 100vw;
 }
 
 /* Sidebar */
@@ -33,7 +36,9 @@ body {
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    height: 100%;
+    overflow: hidden;
 }
 
 .cafm-logo {
@@ -41,7 +46,7 @@ body {
     font-size: 1.5rem;
     font-weight: 700;
     color: #fff;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .cafm-nav {
@@ -54,7 +59,10 @@ body {
     flex: 1;
     display: flex;
     flex-direction: column;
-    overflow-x: hidden;
+    overflow: hidden;
+    height: 100%;
+    min-width: 0;
+    /* Important for flex child resizing */
 }
 
 .cafm-header {
@@ -126,6 +134,7 @@ body {
     flex: 1;
     padding: 32px;
     overflow-y: auto;
+    background-color: var(--body-bg);
 }
 
 .content-wrapper {
@@ -168,6 +177,8 @@ body {
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
+    height: 100%;
+    overflow: hidden;
 }
 
 .cafm-right-panel h3 {
@@ -203,6 +214,51 @@ body {
     margin: 8px 0;
     font-size: 0.9rem;
 }
+
+/* Resizer Handle */
+.resizer {
+    width: 6px;
+    cursor: col-resize;
+    background-color: transparent;
+    transition: background-color 0.2s;
+    flex-shrink: 0;
+    z-index: 100;
+    position: relative;
+    margin: 0 -3px;
+    /* Pull it over the borders */
+}
+
+.resizer:hover,
+.resizer.dragging {
+    background-color: var(--primary);
+}
+
+.resizer-left {
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.resizer-right {
+    border-left: 1px solid var(--border-color);
+}
+
+
+/* Fix for sidebar scrolling */
+.cafm-nav {
+    flex: 1;
+    padding: 16px 0;
+    overflow-y: auto;
+}
+
+/* Hide scrollbar for nav but allow scrolling if items overflow */
+.cafm-nav::-webkit-scrollbar {
+    width: 4px;
+}
+
+.cafm-nav::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
 
 /* Dashboard Widgets */
 .dashboard-grid {
@@ -286,7 +342,8 @@ body {
     opacity: 0.7;
 }
 
-.nav-link:hover, .nav-link.active {
+.nav-link:hover,
+.nav-link.active {
     background: var(--sidebar-hover);
     opacity: 1;
     color: #fff;
@@ -306,4 +363,62 @@ body {
     z-index: 1000;
     display: none;
     text-align: center;
+}
+
+/* Search Bar Styles */
+.search-wrapper {
+    margin-bottom: 24px;
+    width: 100%;
+}
+
+.search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid var(--border-color);
+}
+
+.search-container:focus-within {
+    box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.1), 0 4px 6px -2px rgba(37, 99, 235, 0.05);
+    border-color: var(--primary);
+    transform: translateY(-1px);
+}
+
+.search-icon {
+    position: absolute;
+    left: 20px;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    pointer-events: none;
+}
+
+.search-input {
+    width: 100%;
+    padding: 16px 20px 16px 56px;
+    border: none;
+    background: transparent;
+    font-size: 1rem;
+    color: var(--text-main);
+    outline: none;
+    border-radius: 12px;
+}
+
+.search-input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.6;
+}
+
+.search-results-count {
+    position: absolute;
+    right: 20px;
+    background: #f1f5f9;
+    color: var(--text-muted);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
 }

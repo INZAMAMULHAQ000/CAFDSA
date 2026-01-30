@@ -2,8 +2,10 @@
 @using BlazorApp1.Models
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
+@using System.Timers
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject IJSRuntime JS
+@implements IDisposable
 @rendermode InteractiveServer
 
 <PageTitle>Tasks - Advanced CAFM</PageTitle>
@@ -13,6 +15,24 @@
     <button class="btn btn-primary" @onclick="OpenNewTaskWindow">
         <i class="bi bi-plus-lg"></i> Create New Task
     </button>
+</div>
+
+<!-- Search Bar -->
+<div class="search-wrapper">
+    <div class="search-container">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" 
+               class="search-input" 
+               placeholder="Search by ID, Reporter, Building, Location, Priority, Contract, or any other task data..."
+               @bind="searchTerm" 
+               @bind:event="oninput" />
+        @if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            <div class="search-results-count">
+                @filteredWorkOrders.Count matches
+            </div>
+        }
+    </div>
 </div>
 
 <div class="cafm-table-container shadow-sm border-0" style="border-radius: 12px; overflow-x: auto;">
@@ -29,20 +49,20 @@
             </tr>
         </thead>
         <tbody>
-            @if (workOrders == null || !workOrders.Any())
+            @if (filteredWorkOrders == null || !filteredWorkOrders.Any())
             {
                 <tr>
                     <td colspan="7" class="text-center py-5">
                         <div class="text-muted">
                             <i class="bi bi-inbox fs-1 d-block mb-3"></i>
-                            No tasks found. Create your first task to see it here.
+                            @(string.IsNullOrWhiteSpace(searchTerm) ? "No tasks found. Create your first task to see it here." : "No tasks match your search criteria.")
                         </div>
                     </td>
                 </tr>
             }
             else
             {
-                @foreach (var task in workOrders)
+                @foreach (var task in filteredWorkOrders)
                 {
                     <tr @onclick="() => OpenEditTaskWindow(task.Id)" style="cursor: pointer;">
                         <td>
@@ -97,23 +117,98 @@
 </div>
 
 @code {
-    private List<WorkOrder> workOrders = new();
+    private List<WorkOrder> allWorkOrders = new();
+    private List<WorkOrder> filteredWorkOrders = new();
+    private string _searchTerm = "";
+    private Timer? _debounceTimer;
+
+    private string searchTerm
+    {
+        get => _searchTerm;
+        set
+        {
+            if (_searchTerm != value)
+            {
+                _searchTerm = value;
+                _debounceTimer?.Stop();
+                _debounceTimer?.Start();
+            }
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
+        _debounceTimer = new Timer(300);
+        _debounceTimer.Elapsed += OnDebounceElapsed;
+        _debounceTimer.AutoReset = false;
+
         await LoadData();
+    }
+
+    private async void OnDebounceElapsed(object? sender, ElapsedEventArgs e)
+    {
+        await InvokeAsync(() =>
+        {
+            FilterTasks();
+            StateHasChanged();
+        });
     }
 
     private async Task LoadData()
     {
         using var context = DbFactory.CreateDbContext();
-        workOrders = await context.WorkOrders
+        allWorkOrders = await context.WorkOrders
             .Include(w => w.FromBuilding)
             .Include(w => w.FromLocation)
+            .Include(w => w.ToBuilding)
+            .Include(w => w.ToLocation)
             .Include(w => w.Contract)
             .OrderByDescending(w => w.ReportedDate)
-            .Take(50)
+            .Take(100) // Increased for better search demonstration
             .ToListAsync();
+        
+        FilterTasks();
+    }
+
+    private void FilterTasks()
+    {
+        if (string.IsNullOrWhiteSpace(_searchTerm))
+        {
+            filteredWorkOrders = allWorkOrders;
+            return;
+        }
+
+        var term = _searchTerm.ToLower();
+        filteredWorkOrders = allWorkOrders.Where(t => IsMatch(t, term)).ToList();
+    }
+
+    private bool IsMatch(WorkOrder t, string term)
+    {
+        // Dynamic search through all string properties
+        var properties = t.GetType().GetProperties();
+        foreach (var prop in properties)
+        {
+            var value = prop.GetValue(t);
+            if (value == null) continue;
+
+            if (value is string strValue)
+            {
+                if (strValue.Contains(term, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            else if (value is Building b)
+            {
+                if (b.Name?.Contains(term, StringComparison.OrdinalIgnoreCase) == true) return true;
+            }
+            else if (value is Location l)
+            {
+                if (l.Name?.Contains(term, StringComparison.OrdinalIgnoreCase) == true) return true;
+            }
+            else if (value is Contract c)
+            {
+                if (c.Title?.Contains(term, StringComparison.OrdinalIgnoreCase) == true) return true;
+            }
+        }
+        return false;
     }
 
     private async Task OpenNewTaskWindow()
@@ -133,4 +228,9 @@
         "Low" => "bg-success",
         _ => "bg-secondary"
     };
+
+    public void Dispose()
+    {
+        _debounceTimer?.Dispose();
+    }
 }
