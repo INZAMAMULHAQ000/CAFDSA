@@ -324,7 +324,30 @@
                                     </div>
                                      <div class="row g-2 align-items-center mb-1">
                                         <label class="col-4 small">Cost Centre</label>
-                                        <div class="col-8"><InputText @bind-Value="task.CostCentre" class="form-control form-control-sm" /></div>
+                                        <div class="col-8">
+                                            <div class="input-group input-group-sm position-relative">
+                                                <input type="text" class="form-control form-control-sm" 
+                                                       @bind="task.CostCentre" 
+                                                       @oninput="OnCostCentreInput" 
+                                                       @onfocusout="HideCostCentreSuggestionsDelayed"
+                                                       placeholder="Type or search..." />
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="OpenCostCentreLookup">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                                
+                                                @if (showCostCentreSuggestions && costCentreSuggestions.Any())
+                                                {
+                                                    <div class="autocomplete-suggestions shadow-sm border">
+                                                        @foreach (var c in costCentreSuggestions)
+                                                        {
+                                                            <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectCostCentre(c)">
+                                                                <strong>@c.Key</strong> - @c.Name
+                                                             </div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
                                     </div>
                                      <div class="row g-2 align-items-center mb-1">
                                         <label class="col-4 small">Asset Code</label>
@@ -529,6 +552,11 @@
     private List<FaultCode> allFaultCodes = new();
     private List<FaultCode> faultCodeSuggestions = new();
     private bool showFaultCodeSuggestions = false;
+
+    private List<CostCentre> allCostCentres = new();
+    private List<CostCentre> costCentreSuggestions = new();
+    private bool showCostCentreSuggestions = false;
+
     private DotNetObjectReference<TaskDetail>? objRef;
 
     protected override async Task OnInitializedAsync()
@@ -564,6 +592,7 @@
         allDisciplines = await context.Disciplines.ToListAsync();
         allLevelOfCompletions = await context.LevelOfCompletions.ToListAsync();
         allFaultCodes = await context.FaultCodes.ToListAsync();
+        allCostCentres = await context.CostCentres.ToListAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -577,6 +606,7 @@
             await JS.InvokeVoidAsync("registerDisciplineCallback", objRef);
             await JS.InvokeVoidAsync("registerLocCallback", objRef);
             await JS.InvokeVoidAsync("registerFaultCodeCallback", objRef);
+            await JS.InvokeVoidAsync("registerCostCentreCallback", objRef);
         }
     }
 
@@ -812,6 +842,53 @@
     private async Task OpenFaultCodeLookup()
     {
         await JS.InvokeVoidAsync("window.open", "/fault-code-lookup", "FaultCodeLookup", "width=800,height=600");
+    }
+
+    // Cost Centre methods
+    private void OnCostCentreInput(ChangeEventArgs e)
+    {
+        var val = e.Value?.ToString() ?? "";
+        task.CostCentre = val;
+        if (string.IsNullOrWhiteSpace(val))
+        {
+            costCentreSuggestions.Clear();
+            showCostCentreSuggestions = false;
+        }
+        else
+        {
+            costCentreSuggestions = allCostCentres
+                .Where(c => c.Key.Contains(val, StringComparison.OrdinalIgnoreCase) || 
+                            c.Name.Contains(val, StringComparison.OrdinalIgnoreCase))
+                .Take(10)
+                .ToList();
+            showCostCentreSuggestions = costCentreSuggestions.Any();
+        }
+    }
+
+    private void SelectCostCentre(CostCentre c)
+    {
+        task.CostCentre = c.Key;
+        showCostCentreSuggestions = false;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void SetCostCentreFromLookup(string key, string name)
+    {
+        task.CostCentre = key;
+        StateHasChanged();
+    }
+
+    private async Task HideCostCentreSuggestionsDelayed()
+    {
+        await Task.Delay(200);
+        showCostCentreSuggestions = false;
+        StateHasChanged();
+    }
+
+    private async Task OpenCostCentreLookup()
+    {
+        await JS.InvokeVoidAsync("window.open", "/cost-centre-lookup", "CostCentreLookup", "width=1000,height=600");
     }
 
     public void Dispose()

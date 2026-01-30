@@ -19,6 +19,8 @@ public class CafmDbContext : DbContext
     public DbSet<Discipline> Disciplines { get; set; }
     public DbSet<LevelOfCompletion> LevelOfCompletions { get; set; }
     public DbSet<FaultCode> FaultCodes { get; set; }
+    public DbSet<CostCentre> CostCentres { get; set; }
+
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -166,6 +168,11 @@ public class CafmDbContext : DbContext
             new FaultCode { Id = 4, Code = "PPM", Description = "Planned Preventative Maintenance" },
             new FaultCode { Id = 5, Code = "Training", Description = "Operator training required/delivered" },
             new FaultCode { Id = 6, Code = "Vandalism", Description = "Euipemnt has been damaged by unknown agressor" }
+        );
+
+        modelBuilder.Entity<CostCentre>().HasData(
+            new CostCentre { Id = 1, Key = "General", Name = "General", Area = "0", ShortDescription = "", Status = "Active" },
+            new CostCentre { Id = 2, Key = "Repairs", Name = "Repairs", Area = "0", ShortDescription = "", Status = "Active" }
         );
     }
 }

@@ -80,6 +80,16 @@
             }
         };
 
+        let costCentreDotNetRef = null;
+        window.registerCostCentreCallback = (dotNetRef) => {
+            costCentreDotNetRef = dotNetRef;
+        };
+        window.selectCostCentre = (key, name) => {
+            if (costCentreDotNetRef) {
+                costCentreDotNetRef.invokeMethodAsync('SetCostCentreFromLookup', key, name);
+            }
+        };
+
         window.downloadFile = (filename, contentType, content) => {
             const link = document.createElement('a');
             link.download = filename;
