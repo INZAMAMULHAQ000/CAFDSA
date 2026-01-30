@@ -70,6 +70,16 @@
             }
         };
 
+        let faultCodeDotNetRef = null;
+        window.registerFaultCodeCallback = (dotNetRef) => {
+            faultCodeDotNetRef = dotNetRef;
+        };
+        window.selectFaultCode = (code, description) => {
+            if (faultCodeDotNetRef) {
+                faultCodeDotNetRef.invokeMethodAsync('SetFaultCodeFromLookup', code, description);
+            }
+        };
+
         window.downloadFile = (filename, contentType, content) => {
             const link = document.createElement('a');
             link.download = filename;

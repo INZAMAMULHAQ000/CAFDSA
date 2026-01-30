@@ -522,6 +522,232 @@ namespace BlazorApp1.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.FaultCode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FaultCodes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "Misuse",
+                            Description = "Asset not used as intended"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "No Fault Found",
+                            Description = "Unable to replicate issue"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "Old or Aged Equipmen",
+                            Description = "Equipme has passed life expenses and shoudl be considered for replacement"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "PPM",
+                            Description = "Planned Preventative Maintenance"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "Training",
+                            Description = "Operator training required/delivered"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Code = "Vandalism",
+                            Description = "Euipemnt has been damaged by unknown agressor"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.LevelOfCompletion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LevelOfCompletions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "ACCESS",
+                            Name = "Denied Access"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "BUSINESS PROCESS WORKFLOW",
+                            Name = "ACCESS DENIED"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "CANCELLED",
+                            Name = "Cancelled by FM"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "CANCELLED",
+                            Name = "Cancelled by Requestor"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Code = "CANCELLED",
+                            Name = "Cancelled by Engineer/Technician"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Code = "CANCELLED",
+                            Name = "Cancelled as Duplicate"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Code = "CON1",
+                            Name = "Invoice Submitted"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Code = "EOT",
+                            Name = "Extension of Time Requested"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Code = "EVOGO",
+                            Name = "Accepted"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Code = "EVOGO",
+                            Name = "Arrived"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Code = "EVOGO",
+                            Name = "Asset Linked"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Code = "EVOGO",
+                            Name = "Asset Unlinked"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Code = "EVOGO",
+                            Name = "Attendance Confirmed"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Code = "EVOGO",
+                            Name = "Attendance Not Confirmed"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Code = "EVOGO",
+                            Name = "Completed"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Code = "EVOGO",
+                            Name = "Contained"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Code = "EVOGO",
+                            Name = "Hazard Identification"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Code = "EVOGO",
+                            Name = "Paused"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Code = "EVOGO",
+                            Name = "Reassigned"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Code = "EVOGO",
+                            Name = "Rejected"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Code = "EVOGO",
+                            Name = "Resumed"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Code = "EVOGO",
+                            Name = "Returned"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Code = "EVOGO",
+                            Name = "Risk Assessment"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            Code = "EVOGO",
+                            Name = "Started"
+                        });
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.Location", b =>
                 {
                     b.Property<int>("Id")

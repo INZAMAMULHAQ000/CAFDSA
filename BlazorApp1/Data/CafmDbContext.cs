@@ -18,6 +18,7 @@ public class CafmDbContext : DbContext
     public DbSet<Category> Categories { get; set; }
     public DbSet<Discipline> Disciplines { get; set; }
     public DbSet<LevelOfCompletion> LevelOfCompletions { get; set; }
+    public DbSet<FaultCode> FaultCodes { get; set; }
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -155,6 +156,16 @@ public class CafmDbContext : DbContext
             new LevelOfCompletion { Id = 22, Code = "EVOGO", Name = "Returned" },
             new LevelOfCompletion { Id = 23, Code = "EVOGO", Name = "Risk Assessment" },
             new LevelOfCompletion { Id = 24, Code = "EVOGO", Name = "Started" }
+        );
+
+        // Seed data for FaultCodes
+        modelBuilder.Entity<FaultCode>().HasData(
+            new FaultCode { Id = 1, Code = "Misuse", Description = "Asset not used as intended" },
+            new FaultCode { Id = 2, Code = "No Fault Found", Description = "Unable to replicate issue" },
+            new FaultCode { Id = 3, Code = "Old or Aged Equipmen", Description = "Equipme has passed life expenses and shoudl be considered for replacement" },
+            new FaultCode { Id = 4, Code = "PPM", Description = "Planned Preventative Maintenance" },
+            new FaultCode { Id = 5, Code = "Training", Description = "Operator training required/delivered" },
+            new FaultCode { Id = 6, Code = "Vandalism", Description = "Euipemnt has been damaged by unknown agressor" }
         );
     }
 }

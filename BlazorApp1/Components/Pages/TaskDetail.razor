@@ -297,7 +297,30 @@
                                 <div class="col-6">
                                      <div class="row g-2 align-items-center mb-1">
                                         <label class="col-4 small">Fault Code</label>
-                                        <div class="col-8"><InputText @bind-Value="task.FaultCode" class="form-control form-control-sm" /></div>
+                                        <div class="col-8">
+                                            <div class="input-group input-group-sm position-relative">
+                                                <input type="text" class="form-control form-control-sm" 
+                                                       @bind="task.FaultCode" 
+                                                       @oninput="OnFaultCodeInput" 
+                                                       @onfocusout="HideFaultCodeSuggestionsDelayed"
+                                                       placeholder="Type or search..." />
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="OpenFaultCodeLookup">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                                
+                                                @if (showFaultCodeSuggestions && faultCodeSuggestions.Any())
+                                                {
+                                                    <div class="autocomplete-suggestions shadow-sm border">
+                                                        @foreach (var fc in faultCodeSuggestions)
+                                                        {
+                                                            <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectFaultCode(fc)">
+                                                                <strong>@fc.Code</strong> - @fc.Description
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
                                     </div>
                                      <div class="row g-2 align-items-center mb-1">
                                         <label class="col-4 small">Cost Centre</label>
@@ -502,6 +525,10 @@
     private List<LevelOfCompletion> allLevelOfCompletions = new();
     private List<LevelOfCompletion> locSuggestions = new();
     private bool showLocSuggestions = false;
+
+    private List<FaultCode> allFaultCodes = new();
+    private List<FaultCode> faultCodeSuggestions = new();
+    private bool showFaultCodeSuggestions = false;
     private DotNetObjectReference<TaskDetail>? objRef;
 
     protected override async Task OnInitializedAsync()
@@ -536,6 +563,7 @@
         allCategories = await context.Categories.ToListAsync();
         allDisciplines = await context.Disciplines.ToListAsync();
         allLevelOfCompletions = await context.LevelOfCompletions.ToListAsync();
+        allFaultCodes = await context.FaultCodes.ToListAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -548,6 +576,7 @@
             await JS.InvokeVoidAsync("registerCategoryCallback", objRef);
             await JS.InvokeVoidAsync("registerDisciplineCallback", objRef);
             await JS.InvokeVoidAsync("registerLocCallback", objRef);
+            await JS.InvokeVoidAsync("registerFaultCodeCallback", objRef);
         }
     }
 
@@ -736,6 +765,53 @@
     private async Task OpenLocLookup()
     {
         await JS.InvokeVoidAsync("window.open", "/loc-lookup", "LocLookup", "width=800,height=600");
+    }
+
+    // Fault Code methods
+    private void OnFaultCodeInput(ChangeEventArgs e)
+    {
+        var val = e.Value?.ToString() ?? "";
+        task.FaultCode = val;
+        if (string.IsNullOrWhiteSpace(val))
+        {
+            faultCodeSuggestions.Clear();
+            showFaultCodeSuggestions = false;
+        }
+        else
+        {
+            faultCodeSuggestions = allFaultCodes
+                .Where(c => c.Code.Contains(val, StringComparison.OrdinalIgnoreCase) || 
+                            c.Description.Contains(val, StringComparison.OrdinalIgnoreCase))
+                .Take(10)
+                .ToList();
+            showFaultCodeSuggestions = faultCodeSuggestions.Any();
+        }
+    }
+
+    private void SelectFaultCode(FaultCode c)
+    {
+        task.FaultCode = c.Code;
+        showFaultCodeSuggestions = false;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void SetFaultCodeFromLookup(string code, string description)
+    {
+        task.FaultCode = code;
+        StateHasChanged();
+    }
+
+    private async Task HideFaultCodeSuggestionsDelayed()
+    {
+        await Task.Delay(200);
+        showFaultCodeSuggestions = false;
+        StateHasChanged();
+    }
+
+    private async Task OpenFaultCodeLookup()
+    {
+        await JS.InvokeVoidAsync("window.open", "/fault-code-lookup", "FaultCodeLookup", "width=800,height=600");
     }
 
     public void Dispose()
