@@ -22,6 +22,7 @@ public class CafmDbContext : DbContext
     public DbSet<CostCentre> CostCentres { get; set; }
     public DbSet<CostCode> CostCodes { get; set; }
     public DbSet<UserDefinedItem> UserDefinedItems { get; set; }
+    public DbSet<ReporterProfile> ReporterProfiles { get; set; }
 
 
 
@@ -197,6 +198,29 @@ public class CafmDbContext : DbContext
             new UserDefinedItem { Id = 8, Name = "L8", Description = "L8 Description" },
             new UserDefinedItem { Id = 9, Name = "L9", Description = "L9 Description" },
             new UserDefinedItem { Id = 10, Name = "L10", Description = "L10 Description" }
+        );
+
+        modelBuilder.Entity<ReporterProfile>().HasData(
+            new ReporterProfile
+            {
+                Id = 1,
+                FirstName = "John",
+                Surname = "Doe",
+                Email1 = "john.doe@example.com",
+                Mobile = "0501234567",
+                JobTitle = "Facilities Manager",
+                Company = "ABC Services"
+            },
+            new ReporterProfile
+            {
+                Id = 2,
+                FirstName = "Jane",
+                Surname = "Smith",
+                Email1 = "jane.smith@example.com",
+                Mobile = "0507654321",
+                JobTitle = "Safety Officer",
+                Company = "XYZ Corp"
+            }
         );
 
     }

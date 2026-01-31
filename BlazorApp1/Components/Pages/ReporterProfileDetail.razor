@@ -1,0 +1,361 @@
+@page "/reporter-profile/{Id:int?}"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@layout EmptyLayout
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject NavigationManager NavManager
+@inject IJSRuntime JS
+@rendermode InteractiveServer
+
+<div class="profile-container d-flex flex-row h-100">
+    <!-- Left Internal Sidebar -->
+    <div class="inner-sidebar @(sidebarCollapsed ? "collapsed" : "") d-flex flex-column border-end bg-light">
+        <div class="sidebar-header p-3">
+            <span class="fw-bold text-muted small">Detail</span>
+        </div>
+        <div class="sidebar-nav flex-grow-1">
+            <button class="nav-item-btn @(activeTab == "Detail" ? "active" : "")" @onclick='() => activeTab = "Detail"'>
+                <i class="bi bi-person-vcard fs-5"></i>
+                <span class="nav-label">Detail</span>
+            </button>
+            <button class="nav-item-btn @(activeTab == "General" ? "active" : "")" @onclick='() => activeTab = "General"'>
+                <i class="bi bi-info-circle fs-5"></i>
+                <span class="nav-label">General</span>
+            </button>
+            <button class="nav-item-btn @(activeTab == "Employment" ? "active" : "")" @onclick='() => activeTab = "Employment"'>
+                <i class="bi bi-briefcase fs-5"></i>
+                <span class="nav-label">Employment</span>
+            </button>
+            <button class="nav-item-btn @(activeTab == "Notes" ? "active" : "")" @onclick='() => activeTab = "Notes"'>
+                <i class="bi bi-journal-text fs-5"></i>
+                <span class="nav-label">Notes</span>
+            </button>
+            <button class="nav-item-btn @(activeTab == "Communication" ? "active" : "")" @onclick='() => activeTab = "Communication"'>
+                <i class="bi bi-envelope-at fs-5"></i>
+                <span class="nav-label">Comm.</span>
+            </button>
+        </div>
+        <div class="sidebar-footer border-top p-2 d-flex justify-content-end">
+            <button class="btn btn-sm text-muted" @onclick="() => sidebarCollapsed = !sidebarCollapsed">
+                <i class="bi bi-chevron-double-@(sidebarCollapsed ? "right" : "left")"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-workspace flex-grow-1 d-flex flex-column bg-white overflow-hidden">
+        <!-- Tool Bar -->
+        <div class="profile-header d-flex align-items-center justify-content-between p-2 border-bottom shadow-sm">
+            <div class="d-flex align-items-center gap-2">
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" @onclick="HandleSave">
+                        <i class="bi bi-save"></i> Save
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown">
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" @onclick:preventDefault @onclick="HandleSave">Save and Close</a></li>
+                    </ul>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="CloseWindow">
+                    <i class="bi bi-x-circle text-danger"></i>
+                </button>
+            </div>
+            <div class="text-muted small fw-medium">Reporter Profile Detail</div>
+            <div class="search-box me-2">
+                <i class="bi bi-search text-muted small"></i>
+            </div>
+        </div>
+
+        <!-- Scrollable content -->
+        <div class="workspace-content overflow-auto flex-grow-1">
+            <!-- Title Bar -->
+            <div class="title-bar p-3 bg-light border-bottom">
+                <h4 class="m-0 text-dark fw-bold">@(profile.Id == 0 ? "New Reporter Profile" : $"{profile.FirstName} {profile.Surname}")</h4>
+            </div>
+
+            <div class="form-wrapper p-4">
+                <EditForm Model="profile" OnValidSubmit="HandleSave">
+                    <DataAnnotationsValidator />
+                    
+                    @if (activeTab == "Detail")
+                    {
+                <div class="section-title border-bottom pb-1 mb-3 fw-bold">Personnel Details</div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">First Name</label>
+                            <div class="col-8">
+                                <InputText @bind-Value="profile.FirstName" class="form-control form-control-sm bg-highlight" />
+                                <ValidationMessage For="@(() => profile.FirstName)" />
+                            </div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Title</label>
+                            <div class="col-8"><InputText @bind-Value="profile.Title" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Staff ID</label>
+                            <div class="col-8"><InputText @bind-Value="profile.StaffId" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Company</label>
+                            <div class="col-8">
+                                <div class="input-group input-group-sm">
+                                    <InputText @bind-Value="profile.Company" class="form-control form-control-sm" placeholder="No selection" />
+                                    <button type="button" class="btn btn-outline-secondary border-start-0"><i class="bi bi-search small"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                         <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Dreamscape user</label>
+                            <div class="col-8">
+                                <div class="input-group input-group-sm">
+                                    <InputText @bind-Value="profile.DreamscapeUser" class="form-control form-control-sm" placeholder="No selection" />
+                                    <button type="button" class="btn btn-outline-secondary border-start-0"><i class="bi bi-search small"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                         <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Surname</label>
+                            <div class="col-8">
+                                <InputText @bind-Value="profile.Surname" class="form-control form-control-sm bg-highlight" />
+                                <ValidationMessage For="@(() => profile.Surname)" />
+                            </div>
+                        </div>
+                         <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Job Title</label>
+                            <div class="col-8"><InputText @bind-Value="profile.JobTitle" class="form-control form-control-sm" /></div>
+                        </div>
+                         <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Contact Class</label>
+                            <div class="col-8">
+                                <div class="input-group input-group-sm">
+                                    <InputText @bind-Value="profile.ContactClass" class="form-control form-control-sm" placeholder="No selection" />
+                                    <button type="button" class="btn btn-outline-secondary border-start-0"><i class="bi bi-search small"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                         <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">User Account</label>
+                            <div class="col-8">
+                                <div class="input-group input-group-sm">
+                                    <InputText @bind-Value="profile.UserAccount" class="form-control form-control-sm" placeholder="No selection" />
+                                    <button type="button" class="btn btn-outline-secondary border-start-0"><i class="bi bi-search small"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                         <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Client</label>
+                            <div class="col-8">
+                                <div class="input-group input-group-sm">
+                                    <InputText @bind-Value="profile.Client" class="form-control form-control-sm" placeholder="No selection" />
+                                    <button type="button" class="btn btn-outline-secondary border-start-0"><i class="bi bi-search small"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title border-bottom pb-1 mb-3 fw-bold mt-4">Contact Details</div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Office</label>
+                            <div class="col-8"><InputText @bind-Value="profile.Office" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Home</label>
+                            <div class="col-8"><InputText @bind-Value="profile.Home" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Other</label>
+                            <div class="col-8"><InputText @bind-Value="profile.Other" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Email1</label>
+                            <div class="col-8"><InputText @bind-Value="profile.Email1" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">LDAP ID</label>
+                            <div class="col-8"><InputText @bind-Value="profile.LdapId" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-start">
+                            <label class="col-4 small text-muted">Address</label>
+                            <div class="col-8 position-relative">
+                                <InputTextArea @bind-Value="profile.Address" class="form-control form-control-sm" rows="3" maxlength="255" />
+                                <div class="small text-muted mt-1" style="font-size: 0.7rem;">@(profile.Address?.Length ?? 0)/255</div>
+                            </div>
+                        </div>
+                         <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Postcode</label>
+                            <div class="col-8"><InputText @bind-Value="profile.Postcode" class="form-control form-control-sm" /></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Mobile</label>
+                            <div class="col-8"><InputText @bind-Value="profile.Mobile" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">FAX</label>
+                            <div class="col-8"><InputText @bind-Value="profile.Fax" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Bleeper</label>
+                            <div class="col-8"><InputText @bind-Value="profile.Bleeper" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Email2</label>
+                            <div class="col-8"><InputText @bind-Value="profile.Email2" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Picture URL</label>
+                            <div class="col-8"><InputText @bind-Value="profile.PictureUrl" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div style="height: 100px;"></div> <!-- Spacer for address alignment -->
+                         <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Country</label>
+                            <div class="col-8">
+                                <div class="input-group input-group-sm">
+                                    <InputText @bind-Value="profile.Country" class="form-control form-control-sm" placeholder="No selection" />
+                                    <button type="button" class="btn btn-outline-secondary border-start-0"><i class="bi bi-search small"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info py-2">Content for @activeTab tab will be implemented here.</div>
+            }
+                </EditForm>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-container { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    
+    .inner-sidebar {
+        width: 220px;
+        background-color: #f7f9fa !important;
+        transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 100;
+    }
+
+    .inner-sidebar.collapsed {
+        width: 50px;
+    }
+
+    .sidebar-header {
+        height: 48px;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    .inner-sidebar.collapsed .sidebar-header {
+        visibility: hidden;
+    }
+
+    .nav-item-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+        border: none;
+        background: transparent;
+        color: #555;
+        border-left: 4px solid transparent;
+        transition: all 0.2s;
+        text-align: left;
+    }
+
+    .nav-item-btn:hover {
+        background: #e9ecef;
+    }
+
+    .nav-item-btn.active {
+        background: #f1f8fe;
+        color: #000;
+        border-left: 4px solid #0056b3;
+        font-weight: 500;
+    }
+
+    .inner-sidebar.collapsed .nav-label {
+        display: none;
+    }
+
+    .inner-sidebar.collapsed .nav-item-btn {
+        padding-left: 12px;
+    }
+
+    .profile-header {
+        height: 48px;
+        background: #f8f9fa;
+        z-index: 50;
+    }
+
+    .title-bar h4 { font-size: 1.25rem; }
+
+    .form-control-sm {
+        border-radius: 4px;
+        border: 1px solid #ced4da;
+    }
+
+    .bg-highlight { background-color: #f0f7ff !important; }
+
+    .section-title {
+        font-size: 0.9rem;
+        background: #f1f5f9;
+        padding: 4px 12px;
+        border-radius: 4px;
+    }
+</style>
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    private ReporterProfile profile = new();
+    private string activeTab = "Detail";
+    private bool sidebarCollapsed = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Id.HasValue && Id.Value > 0)
+        {
+            using var context = DbFactory.CreateDbContext();
+            profile = await context.ReporterProfiles.FindAsync(Id.Value) ?? new ReporterProfile();
+        }
+    }
+
+    private async Task HandleSave()
+    {
+        using var context = DbFactory.CreateDbContext();
+        if (profile.Id == 0)
+        {
+            context.ReporterProfiles.Add(profile);
+        }
+        else
+        {
+            context.Entry(profile).State = EntityState.Modified;
+        }
+        await context.SaveChangesAsync();
+
+        // Notify parent window if applicable
+        await JS.InvokeVoidAsync("refreshReporters");
+        
+        // Show feedback or navigate
+        StateHasChanged();
+    }
+
+    private async Task CloseWindow()
+    {
+        await JS.InvokeVoidAsync("window.close");
+    }
+}

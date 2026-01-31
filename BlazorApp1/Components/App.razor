@@ -110,6 +110,16 @@
             }
         };
 
+        let reporterProfileDotNetRef = null;
+        window.registerReporterProfileCallback = (dotNetRef) => {
+            reporterProfileDotNetRef = dotNetRef;
+        };
+        window.refreshReporters = () => {
+            if (reporterProfileDotNetRef) {
+                reporterProfileDotNetRef.invokeMethodAsync('RefreshReporters');
+            }
+        };
+
         window.downloadFile = (filename, contentType, content) => {
 
             const link = document.createElement('a');

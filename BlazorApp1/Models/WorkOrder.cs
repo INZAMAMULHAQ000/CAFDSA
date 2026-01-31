@@ -1,35 +1,37 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace BlazorApp1.Models;
 
 public class WorkOrder
 {
     public int Id { get; set; }
-    
+
     [Display(Name = "Task Number")]
     public string TaskNumber { get; set; } = string.Empty;
     public string TaskId { get; set; } = string.Empty;
     public string LoggedBy { get; set; } = "System User";
     public DateTime ReportedDate { get; set; } = DateTime.Now;
-    
+
     // Reporter Info
-    public int? ReporterId { get; set; }
-    public Reporter? ReporterEntity { get; set; }
+    public int? ReporterProfileId { get; set; }
+    [ForeignKey("ReporterProfileId")]
+    public ReporterProfile? ReporterProfile { get; set; }
     public string Reporter { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string PhoneNo { get; set; } = string.Empty;
-    
+
     // Details
-    public string TaskType { get; set; } = "Maintenance"; 
+    public string TaskType { get; set; } = "Maintenance";
     public string Description { get; set; } = string.Empty;
     public string Status { get; set; } = "ACTIVE";
     public string LockStatus { get; set; } = "Not Applied";
     public string HistoryStatus { get; set; } = "New";
-    public string Category { get; set; } = string.Empty; 
-    public string Problem { get; set; } = string.Empty; 
-    public string Priority { get; set; } = "Medium"; 
-    public string LevelOfCompletion { get; set; } = "New Work Order"; 
-    
+    public string Category { get; set; } = string.Empty;
+    public string Problem { get; set; } = string.Empty;
+    public string Priority { get; set; } = "Medium";
+    public string LevelOfCompletion { get; set; } = "New Work Order";
+
     // Buildings & Locations (From/To)
     public int? FromBuildingId { get; set; }
     public Building? FromBuilding { get; set; }
@@ -39,7 +41,7 @@ public class WorkOrder
     public Location? FromLocation { get; set; }
     public int? ToLocationId { get; set; }
     public Location? ToLocation { get; set; }
-    
+
     // Contract & Departments
     public int? ContractId { get; set; }
     public Contract? Contract { get; set; }
@@ -47,7 +49,7 @@ public class WorkOrder
     public string ToDepartment { get; set; } = string.Empty;
     public string Discipline { get; set; } = string.Empty;
     public string Item { get; set; } = string.Empty;
-    
+
     // Codes
     public string AssetCode { get; set; } = string.Empty;
     public string AssetName { get; set; } = string.Empty;
@@ -70,15 +72,15 @@ public class WorkOrder
     public string ContStatus { get; set; } = "Sent to Contractor";
     public string Supplier { get; set; } = string.Empty;
     public string ClaimStatus { get; set; } = "Not Required";
-    
+
     public DateTime? RespondDate { get; set; }
     public DateTime? AttendDate { get; set; }
     public DateTime? ContainDate { get; set; }
     public DateTime? FinishedDate { get; set; }
 
-    public string TimeLeft => DueDate.HasValue ? 
-        (DueDate.Value > DateTime.Now ? 
-            $"{(int)(DueDate.Value - DateTime.Now).TotalDays}d {(int)(DueDate.Value - DateTime.Now).Hours}h" : 
-            "Overdue") : 
+    public string TimeLeft => DueDate.HasValue ?
+        (DueDate.Value > DateTime.Now ?
+            $"{(int)(DueDate.Value - DateTime.Now).TotalDays}d {(int)(DueDate.Value - DateTime.Now).Hours}h" :
+            "Overdue") :
         "N/A";
 }

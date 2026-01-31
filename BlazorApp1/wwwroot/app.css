@@ -220,21 +220,54 @@ body {
     width: 6px;
     cursor: col-resize;
     background-color: transparent;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, width 0.2s;
     flex-shrink: 0;
-    z-index: 100;
+    z-index: 1000;
     position: relative;
     margin: 0 -3px;
-    /* Pull it over the borders */
+    display: flex;
+    justify-content: center;
+    align-self: stretch;
+    /* Crucial for flex containers */
 }
 
-.resizer:hover,
-.resizer.dragging {
+.resizer::after {
+    content: '';
+    width: 2px;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.1);
+    transition: background-color 0.2s;
+}
+
+.resizer:hover::after,
+.resizer.dragging::after {
     background-color: var(--primary);
 }
 
+.cafm-sidebar+.resizer-left::after {
+    background-color: rgba(255, 255, 255, 0.15);
+    /* Keep it light for the dark sidebar */
+}
+
+.resizer:hover {
+    background-color: rgba(37, 99, 235, 0.05);
+}
+
+.resizer.dragging {
+    background-color: rgba(37, 99, 235, 0.1);
+}
+
+body.is-resizing {
+    cursor: col-resize !important;
+}
+
+body.is-resizing * {
+    cursor: col-resize !important;
+    user-select: none !important;
+}
+
 .resizer-left {
-    border-right: 1px solid rgba(255, 255, 255, 0.05);
+    border-right: 1px solid rgba(0, 0, 0, 0.05);
 }
 
 .resizer-right {

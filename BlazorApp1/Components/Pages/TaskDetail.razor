@@ -8,6 +8,7 @@
 @inject IJSRuntime JS
 @layout TaskDetailLayout
 @rendermode InteractiveServer
+@implements IAsyncDisposable
 
 <div class="task-form-window">
     <!-- Top Toolbar -->
@@ -36,7 +37,7 @@
 
     <div class="d-flex flex-grow-1 overflow-hidden">
         <!-- Inner Sidebar -->
-        <div class="inner-sidebar bg-light border-end" style="width: 180px;">
+        <div class="inner-sidebar bg-light border-end" id="task-inner-sidebar">
             <ul class="nav flex-column p-0">
                 <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-info-circle"></i> General</a></li>
                 <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-lightning"></i> Actions</a></li>
@@ -49,6 +50,8 @@
                 <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-box-seam"></i> Stock</a></li>
             </ul>
         </div>
+        
+        <div class="resizer resizer-left" id="inner-resizer"></div>
 
         <!-- Main Form Area -->
         <div class="flex-grow-1 overflow-auto p-0">
@@ -64,14 +67,14 @@
                             <div class="row g-2 mb-3">
                                 <div class="col-md-6 border-end pe-3">
                                     <div class="row g-2 align-items-center mb-2">
-                                        <label class="col-4 small">Reporter</label>
+                                        <label class="col-4 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenReporterProfile">Reporter</label>
                                         <div class="col-8">
                                             <div class="input-group input-group-sm">
-                                                <InputSelect TValue="int?" Value="task.ReporterId" ValueExpression="@(() => task.ReporterId)" ValueChanged="@((int? val) => OnReporterChanged(val))" class="form-select">
+                                                <InputSelect TValue="int?" Value="task.ReporterProfileId" ValueExpression="@(() => task.ReporterProfileId)" ValueChanged="@((int? val) => OnReporterChanged(val))" class="form-select">
                                                     <option value="">No selection</option>
-                                                    @foreach(var r in reporters) { <option value="@r.Id">@r.FullName</option> }
+                                                    @foreach(var r in reporterProfiles) { <option value="@r.Id">@r.FullName</option> }
                                                 </InputSelect>
-                                                <button type="button" class="btn btn-outline-secondary" @onclick="() => showReporterModal = true">+</button>
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="OpenNewReporterProfile">+</button>
                                             </div>
                                         </div>
                                     </div>
@@ -519,6 +522,12 @@
         background: #fff;
         font-size: 0.8rem;
     }
+    .inner-sidebar {
+        width: 180px;
+        flex-shrink: 0;
+        background-color: #f8f9fa;
+        overflow-x: hidden;
+    }
     .inner-sidebar .nav-link {
         padding: 8px 16px;
         color: #444;
@@ -571,7 +580,7 @@
     private List<Building> buildings = new();
     private List<Location> locations = new();
     private List<Contract> contracts = new();
-    private List<Reporter> reporters = new();
+    private List<ReporterProfile> reporterProfiles = new();
 
     private bool showBuildingModal = false;
     private bool showReporterModal = false;
@@ -615,6 +624,7 @@
 
 
     private DotNetObjectReference<TaskDetail>? objRef;
+    private IJSObjectReference? resizerModule;
 
     protected override async Task OnInitializedAsync()
     {
@@ -643,7 +653,7 @@
         buildings = await context.Buildings.ToListAsync();
         locations = await context.Locations.ToListAsync();
         contracts = await context.Contracts.ToListAsync();
-        reporters = await context.Reporters.ToListAsync();
+        reporterProfiles = await context.ReporterProfiles.ToListAsync();
         allPriorities = await context.Priorities.ToListAsync();
         allCategories = await context.Categories.ToListAsync();
         allDisciplines = await context.Disciplines.ToListAsync();
@@ -669,6 +679,11 @@
             await JS.InvokeVoidAsync("registerCostCentreCallback", objRef);
             await JS.InvokeVoidAsync("registerCostCodeCallback", objRef);
             await JS.InvokeVoidAsync("registerUserDefinedCallback", objRef);
+            await JS.InvokeVoidAsync("registerReporterProfileCallback", objRef);
+
+            // Initialize Resizer
+            resizerModule = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Layout/MainLayout.razor.js");
+            await resizerModule.InvokeVoidAsync("initResizer", "#task-inner-sidebar", "#inner-resizer", true);
         }
     }
 
@@ -1048,6 +1063,30 @@
         await JS.InvokeVoidAsync("window.open", "/user-defined-lookup", "UserDefinedLookup", "width=800,height=600");
     }
 
+    private async Task OpenReporterProfile()
+    {
+        if (task.ReporterProfileId.HasValue)
+        {
+            await JS.InvokeVoidAsync("window.open", $"/reporter-profile/{task.ReporterProfileId}", "ReporterProfile", "width=1000,height=800");
+        }
+        else
+        {
+            await OpenNewReporterProfile();
+        }
+    }
+
+    private async Task OpenNewReporterProfile()
+    {
+        await JS.InvokeVoidAsync("window.open", "/reporter-profile", "ReporterProfile", "width=1000,height=800");
+    }
+
+    [JSInvokable]
+    public async Task RefreshReporters()
+    {
+        await LoadRefs();
+        StateHasChanged();
+    }
+
     public void Dispose()
     {
         objRef?.Dispose();
@@ -1090,15 +1129,15 @@
 
     private async Task OnReporterChanged(int? reporterId)
     {
-        task.ReporterId = reporterId;
+        task.ReporterProfileId = reporterId;
         if (reporterId.HasValue)
         {
-            var r = reporters.FirstOrDefault(x => x.Id == reporterId);
+            var r = reporterProfiles.FirstOrDefault(x => x.Id == reporterId);
             if (r != null)
             {
                 task.Reporter = r.FullName;
-                task.Email = r.Email;
-                task.PhoneNo = r.Telephone;
+                task.Email = r.Email1 ?? "";
+                task.PhoneNo = r.Mobile ?? r.Office ?? "";
                 // Removed auto-filling of location/building as per user request
             }
         }
@@ -1181,5 +1220,21 @@
     private async Task CloseWindow()
     {
         await JS.InvokeVoidAsync("window.close");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (resizerModule != null)
+        {
+            try
+            {
+                await resizerModule.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // Ignore disconnection errors during disposal
+            }
+        }
+        objRef?.Dispose();
     }
 }
