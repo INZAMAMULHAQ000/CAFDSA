@@ -229,6 +229,121 @@
                     </div>
                 </div>
             }
+            else if (activeTab == "General" && profile.General != null)
+            {
+                <div class="section-title border-bottom pb-1 mb-3 fw-bold">General Details</div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Employee Type</label>
+                            <div class="col-8">
+                                <div class="input-group input-group-sm">
+                                    <InputText @bind-Value="profile.General!.EmployeeType" class="form-control form-control-sm" placeholder="No selection" />
+                                    <button type="button" class="btn btn-outline-secondary border-start-0"><i class="bi bi-search small"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Desk Status</label>
+                            <div class="col-8">
+                                <div class="input-group input-group-sm">
+                                    <InputText @bind-Value="profile.General!.DeskStatus" class="form-control form-control-sm" placeholder="No selection" />
+                                    <button type="button" class="btn btn-outline-secondary border-start-0"><i class="bi bi-search small"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Team</label>
+                            <div class="col-8">
+                                <div class="input-group input-group-sm">
+                                    <InputText @bind-Value="profile.General!.Team" class="form-control form-control-sm" placeholder="No selection" />
+                                    <button type="button" class="btn btn-outline-secondary border-start-0"><i class="bi bi-search small"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Directory Qty</label>
+                            <div class="col-8"><InputNumber @bind-Value="profile.General!.DirectoryQty" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Joining Date</label>
+                            <div class="col-8"><InputDate @bind-Value="profile.General!.JoiningDate" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">First Aider</label>
+                            <div class="col-8"><InputCheckbox @bind-Value="profile.General!.IsFirstAider" class="form-check-input ms-0" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Fire Warden</label>
+                            <div class="col-8"><InputCheckbox @bind-Value="profile.General!.IsFireWarden" class="form-check-input ms-0" /></div>
+                        </div>
+                         <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Security No.</label>
+                            <div class="col-8"><InputText @bind-Value="profile.General!.SecurityNo" class="form-control form-control-sm" /></div>
+                        </div>
+                         <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Photo ID No.</label>
+                            <div class="col-8"><InputText @bind-Value="profile.General!.PhotoIdNo" class="form-control form-control-sm" /></div>
+                        </div>
+                         <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Car Registration 1</label>
+                            <div class="col-8"><InputText @bind-Value="profile.General!.CarRegistration1" class="form-control form-control-sm" /></div>
+                        </div>
+                         <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Car Park</label>
+                            <div class="col-8"><InputText @bind-Value="profile.General!.CarPark" class="form-control form-control-sm" /></div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Position</label>
+                            <div class="col-8">
+                                <div class="input-group input-group-sm">
+                                    <InputText @bind-Value="profile.General!.Position" class="form-control form-control-sm" placeholder="No selection" />
+                                    <button type="button" class="btn btn-outline-secondary border-start-0"><i class="bi bi-search small"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Grade</label>
+                            <div class="col-8">
+                                <div class="input-group input-group-sm">
+                                    <InputText @bind-Value="profile.General!.Grade" class="form-control form-control-sm" placeholder="No selection" />
+                                    <button type="button" class="btn btn-outline-secondary border-start-0"><i class="bi bi-search small"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Grid Reference</label>
+                            <div class="col-8"><InputText @bind-Value="profile.General!.GridReference" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Desk No.</label>
+                            <div class="col-8"><InputText @bind-Value="profile.General!.DeskNo" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Leaving Date</label>
+                            <div class="col-8"><InputDate @bind-Value="profile.General!.LeavingDate" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">First Aid Expiry</label>
+                            <div class="col-8"><InputDate @bind-Value="profile.General!.FirstAidExpiry" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Sec. No. Expiry</label>
+                            <div class="col-8"><InputDate @bind-Value="profile.General!.SecNoExpiry" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Photograph</label>
+                            <div class="col-8"><InputText @bind-Value="profile.General!.Photograph" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Car Registration 2</label>
+                            <div class="col-8"><InputText @bind-Value="profile.General!.CarRegistration2" class="form-control form-control-sm" /></div>
+                        </div>
+                    </div>
+                </div>
+            }
             else
             {
                 <div class="alert alert-info py-2">Content for @activeTab tab will be implemented here.</div>
@@ -330,7 +445,14 @@
         if (Id.HasValue && Id.Value > 0)
         {
             using var context = DbFactory.CreateDbContext();
-            profile = await context.ReporterProfiles.FindAsync(Id.Value) ?? new ReporterProfile();
+            profile = await context.ReporterProfiles
+                .Include(p => p.General)
+                .FirstOrDefaultAsync(p => p.Id == Id.Value) ?? new ReporterProfile();
+        }
+        
+        if (profile.General == null)
+        {
+            profile.General = new ReporterProfileGeneral();
         }
     }
 
@@ -339,11 +461,65 @@
         using var context = DbFactory.CreateDbContext();
         if (profile.Id == 0)
         {
-            context.ReporterProfiles.Add(profile);
+            // Create a copy for the main profile to save first
+            var newProfile = new ReporterProfile
+            {
+                FirstName = profile.FirstName,
+                Surname = profile.Surname,
+                Title = profile.Title,
+                JobTitle = profile.JobTitle,
+                StaffId = profile.StaffId,
+                ContactClass = profile.ContactClass,
+                Company = profile.Company,
+                UserAccount = profile.UserAccount,
+                DreamscapeUser = profile.DreamscapeUser,
+                Client = profile.Client,
+                Office = profile.Office,
+                Mobile = profile.Mobile,
+                Home = profile.Home,
+                Fax = profile.Fax,
+                Other = profile.Other,
+                Bleeper = profile.Bleeper,
+                Email1 = profile.Email1,
+                Email2 = profile.Email2,
+                LdapId = profile.LdapId,
+                PictureUrl = profile.PictureUrl,
+                Address = profile.Address,
+                Postcode = profile.Postcode,
+                Country = profile.Country
+            };
+            
+            context.ReporterProfiles.Add(newProfile);
+            await context.SaveChangesAsync(); 
+            
+            profile.Id = newProfile.Id; // Sync ID back to the working model
+            
+            // Now save General details
+            if (profile.General != null)
+            {
+                profile.General.ReporterProfileId = profile.Id;
+                context.ReporterProfilesGeneral.Add(profile.General);
+            }
         }
         else
         {
+            // Updating existing profile
             context.Entry(profile).State = EntityState.Modified;
+            
+            if (profile.General != null)
+            {
+                var existingGeneral = await context.ReporterProfilesGeneral.FindAsync(profile.Id);
+                if (existingGeneral == null)
+                {
+                    profile.General.ReporterProfileId = profile.Id;
+                    context.ReporterProfilesGeneral.Add(profile.General);
+                }
+                else
+                {
+                    // Update existing record values
+                    context.Entry(existingGeneral).CurrentValues.SetValues(profile.General);
+                }
+            }
         }
         await context.SaveChangesAsync();
 

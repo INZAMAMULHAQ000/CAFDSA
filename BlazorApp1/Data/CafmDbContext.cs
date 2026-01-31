@@ -23,6 +23,7 @@ public class CafmDbContext : DbContext
     public DbSet<CostCode> CostCodes { get; set; }
     public DbSet<UserDefinedItem> UserDefinedItems { get; set; }
     public DbSet<ReporterProfile> ReporterProfiles { get; set; }
+    public DbSet<ReporterProfileGeneral> ReporterProfilesGeneral { get; set; }
 
 
 

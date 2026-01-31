@@ -53,4 +53,5 @@ public class ReporterProfile
     public string? Country { get; set; }
 
     public string FullName => $"{FirstName} {Surname}".Trim();
+    public virtual ReporterProfileGeneral? General { get; set; }
 }
