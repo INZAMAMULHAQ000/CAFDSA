@@ -1071,13 +1071,13 @@
         }
         else
         {
-            await OpenNewReporterProfile();
+            await JS.InvokeVoidAsync("window.open", "/reporter-profile", "ReporterProfile", "width=1000,height=800");
         }
     }
 
-    private async Task OpenNewReporterProfile()
+    private void OpenNewReporterProfile()
     {
-        await JS.InvokeVoidAsync("window.open", "/reporter-profile", "ReporterProfile", "width=1000,height=800");
+        showReporterModal = true;
     }
 
     [JSInvokable]
@@ -1113,7 +1113,7 @@
         StateHasChanged();
     }
 
-    private async Task HandleReporterAdded(Reporter r)
+    private async Task HandleReporterAdded(ReporterProfile r)
     {
         await LoadRefs();
         await OnReporterChanged(r.Id);

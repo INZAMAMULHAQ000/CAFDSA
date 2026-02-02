@@ -52,6 +52,16 @@ public class ReporterProfile
     public string? Postcode { get; set; }
     public string? Country { get; set; }
 
+    public bool IsProfileComplete { get; set; } = true; // Default to true, quick-add will set to false
+
+    public int? BuildingId { get; set; }
+    [ForeignKey("BuildingId")]
+    public virtual Building? Building { get; set; }
+
+    public int? LocationId { get; set; }
+    [ForeignKey("LocationId")]
+    public virtual Location? Location { get; set; }
+
     public string FullName => $"{FirstName} {Surname}".Trim();
     public virtual ReporterProfileGeneral? General { get; set; }
 }

@@ -17,6 +17,13 @@
                     <EditForm Model="reporter" OnValidSubmit="HandleSubmit">
                         <DataAnnotationsValidator />
                         
+                        @if (!string.IsNullOrEmpty(errorMessage))
+                        {
+                            <div class="alert alert-danger py-2 small mb-3">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i> @errorMessage
+                            </div>
+                        }
+
                         <!-- First Name -->
                         <div class="row mb-2 align-items-center">
                             <label class="col-sm-3 col-form-label small text-muted">First Name</label>
@@ -30,7 +37,8 @@
                         <div class="row mb-2 align-items-center">
                             <label class="col-sm-3 col-form-label small text-muted">Last Name</label>
                             <div class="col-sm-9">
-                                <InputText @bind-Value="reporter.LastName" class="form-control form-control-sm bg-light-blue" />
+                                <InputText @bind-Value="reporter.Surname" class="form-control form-control-sm bg-light-blue" />
+                                <ValidationMessage For="@(() => reporter.Surname)" />
                             </div>
                         </div>
 
@@ -38,7 +46,7 @@
                         <div class="row mb-2 align-items-center">
                             <label class="col-sm-3 col-form-label small text-muted">Telephone</label>
                             <div class="col-sm-9">
-                                <InputText @bind-Value="reporter.Telephone" class="form-control form-control-sm" />
+                                <InputText @bind-Value="reporter.Mobile" class="form-control form-control-sm" />
                             </div>
                         </div>
 
@@ -46,8 +54,8 @@
                         <div class="row mb-2 align-items-center">
                             <label class="col-sm-3 col-form-label small text-muted">Email</label>
                             <div class="col-sm-9">
-                                <InputText @bind-Value="reporter.Email" class="form-control form-control-sm" />
-                                <ValidationMessage For="@(() => reporter.Email)" />
+                                <InputText @bind-Value="reporter.Email1" class="form-control form-control-sm" />
+                                <ValidationMessage For="@(() => reporter.Email1)" />
                             </div>
                         </div>
 
@@ -55,18 +63,13 @@
                         <div class="row mb-2 align-items-center">
                             <label class="col-sm-3 col-form-label small text-muted">Building</label>
                             <div class="col-sm-9">
-                                <div class="input-group input-group-sm">
-                                    <InputSelect @bind-Value="reporter.BuildingId" class="form-select form-select-sm">
-                                        <option value="">No selection</option>
-                                        @foreach(var b in buildings)
-                                        {
-                                            <option value="@b.Id">@b.Name</option>
-                                        }
-                                    </InputSelect>
-                                    <div class="input-group-text-btn" @onclick="() => showBuildingModal = true">
-                                        <i class="bi bi-search small text-muted"></i>
-                                    </div>
-                                </div>
+                                <InputSelect @bind-Value="reporter.BuildingId" class="form-select form-select-sm">
+                                    <option value="">No selection</option>
+                                    @foreach(var b in buildings)
+                                    {
+                                        <option value="@b.Id">@b.Name</option>
+                                    }
+                                </InputSelect>
                             </div>
                         </div>
 
@@ -74,18 +77,13 @@
                         <div class="row mb-2 align-items-center">
                             <label class="col-sm-3 col-form-label small text-muted">Location</label>
                             <div class="col-sm-9">
-                                <div class="input-group input-group-sm">
-                                    <InputSelect @bind-Value="reporter.LocationId" class="form-select form-select-sm">
-                                        <option value="">No selection</option>
-                                        @foreach(var l in locations)
-                                        {
-                                            <option value="@l.Id">@l.Name</option>
-                                        }
-                                    </InputSelect>
-                                    <div class="input-group-text-btn" @onclick="() => showLocationModal = true">
-                                        <i class="bi bi-search small text-muted"></i>
-                                    </div>
-                                </div>
+                                <InputSelect @bind-Value="reporter.LocationId" class="form-select form-select-sm">
+                                    <option value="">No selection</option>
+                                    @foreach(var l in locations)
+                                    {
+                                        <option value="@l.Id">@l.Name</option>
+                                    }
+                                </InputSelect>
                             </div>
                         </div>
 
@@ -101,7 +99,7 @@
                         <div class="row mb-3">
                             <label class="col-sm-3 col-form-label small text-muted">Address</label>
                             <div class="col-sm-9 position-relative">
-                                <InputTextArea @bind-Value="reporter.Address" class="form-control form-control-sm" rows="5" maxlength="100" />
+                                <InputTextArea @bind-Value="reporter.Address" class="form-control form-control-sm" rows="3" maxlength="100" />
                                 <div class="position-absolute end-0 bottom-0 pe-2 pb-1 small text-muted" style="font-size: 0.7rem;">@(reporter.Address?.Length ?? 0)/100</div>
                             </div>
                         </div>
@@ -118,9 +116,6 @@
         </div>
     </div>
 }
-
-<BuildingModal @bind-IsVisible="showBuildingModal" OnBuildingAdded="HandleBuildingAdded" />
-<LocationModal @bind-IsVisible="showLocationModal" OnLocationAdded="HandleLocationAdded" />
 
 <style>
     .bg-teal {
@@ -149,35 +144,23 @@
     .col-form-label.small {
         font-size: 0.85rem;
     }
-    .input-group-text-btn {
-        border: 1px solid #ced4da;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        padding: 0 10px;
-        background-color: #f8f9fa;
-    }
-    .input-group-text-btn:hover {
-        background-color: #e9ecef;
-    }
 </style>
 
 @code {
     [Parameter] public bool IsVisible { get; set; }
     [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; }
-    [Parameter] public EventCallback<Reporter> OnReporterAdded { get; set; }
+    [Parameter] public EventCallback<ReporterProfile> OnReporterAdded { get; set; }
 
-    private Reporter reporter = new();
+    private ReporterProfile reporter = new();
     private List<Building> buildings = new();
     private List<Location> locations = new();
-    
-    private bool showBuildingModal = false;
-    private bool showLocationModal = false;
+    private string? errorMessage;
 
     protected override async Task OnParametersSetAsync()
     {
         if (IsVisible)
         {
+            errorMessage = null;
             await LoadData();
         }
     }
@@ -189,20 +172,6 @@
         locations = await context.Locations.ToListAsync();
     }
 
-    private async Task HandleBuildingAdded(Building b)
-    {
-        await LoadData();
-        reporter.BuildingId = b.Id;
-        StateHasChanged();
-    }
-
-    private async Task HandleLocationAdded(Location l)
-    {
-        await LoadData();
-        reporter.LocationId = l.Id;
-        StateHasChanged();
-    }
-
     private async Task Close()
     {
         IsVisible = false;
@@ -211,12 +180,28 @@
 
     private async Task HandleSubmit()
     {
+        errorMessage = null;
         using var context = DbFactory.CreateDbContext();
-        context.Reporters.Add(reporter);
+
+        // Duplicate prevention logic
+        bool isDuplicate = await context.ReporterProfiles.AnyAsync(r => 
+            (!string.IsNullOrEmpty(reporter.StaffId) && r.StaffId == reporter.StaffId) ||
+            (!string.IsNullOrEmpty(reporter.Email1) && r.Email1 == reporter.Email1) ||
+            (r.FirstName == reporter.FirstName && r.Surname == reporter.Surname && !string.IsNullOrEmpty(r.Email1) && r.Email1 == reporter.Email1)
+        );
+
+        if (isDuplicate)
+        {
+            errorMessage = "A reporter with the same Staff ID, Email, or Name/Email already exists.";
+            return;
+        }
+
+        reporter.IsProfileComplete = false;
+        context.ReporterProfiles.Add(reporter);
         await context.SaveChangesAsync();
 
         await OnReporterAdded.InvokeAsync(reporter);
-        reporter = new Reporter(); // Reset
+        reporter = new ReporterProfile(); // Reset
         await Close();
     }
 }

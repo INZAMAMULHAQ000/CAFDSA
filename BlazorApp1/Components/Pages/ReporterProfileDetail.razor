@@ -117,6 +117,18 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Building</label>
+                            <div class="col-8">
+                                <InputSelect @bind-Value="profile.BuildingId" class="form-select form-select-sm">
+                                    <option value="">No selection</option>
+                                    @foreach(var b in buildings)
+                                    {
+                                        <option value="@b.Id">@b.Name</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                        </div>
                     </div>
                     <div class="col-md-6">
                          <div class="row mb-2 align-items-center">
@@ -155,6 +167,18 @@
                                     <InputText @bind-Value="profile.Client" class="form-control form-control-sm" placeholder="No selection" />
                                     <button type="button" class="btn btn-outline-secondary border-start-0"><i class="bi bi-search small"></i></button>
                                 </div>
+                            </div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Location</label>
+                            <div class="col-8">
+                                <InputSelect @bind-Value="profile.LocationId" class="form-select form-select-sm">
+                                    <option value="">No selection</option>
+                                    @foreach(var l in locations)
+                                    {
+                                        <option value="@l.Id">@l.Name</option>
+                                    }
+                                </InputSelect>
                             </div>
                         </div>
                     </div>
@@ -438,10 +462,18 @@
     [Parameter] public int? Id { get; set; }
     private ReporterProfile profile = new();
     private string activeTab = "Detail";
+    private List<Building> buildings = new();
+    private List<Location> locations = new();
     private bool sidebarCollapsed = false;
 
     protected override async Task OnInitializedAsync()
     {
+        using (var context = DbFactory.CreateDbContext())
+        {
+            buildings = await context.Buildings.ToListAsync();
+            locations = await context.Locations.ToListAsync();
+        }
+
         if (Id.HasValue && Id.Value > 0)
         {
             using var context = DbFactory.CreateDbContext();
@@ -486,7 +518,10 @@
                 PictureUrl = profile.PictureUrl,
                 Address = profile.Address,
                 Postcode = profile.Postcode,
-                Country = profile.Country
+                Country = profile.Country,
+                BuildingId = profile.BuildingId,
+                LocationId = profile.LocationId,
+                IsProfileComplete = true // Full profile module creates complete profiles
             };
             
             context.ReporterProfiles.Add(newProfile);
