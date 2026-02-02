@@ -1,0 +1,4 @@
+Build started...
+Build succeeded.
+The Entity Framework tools version '9.0.7' is older than that of the runtime '10.0.2'. Update the tools for the latest features and bug fixes. See https://aka.ms/AAc1fbw for more information.
+Unable to create a 'DbContext' of type 'CafmDbContext'. The exception 'Unable to determine the relationship represented by navigation 'ReporterProfile.Employment' of type 'ReporterProfileEmployment'. Either manually configure the relationship, or ignore this property using the '[NotMapped]' attribute or by using 'EntityTypeBuilder.Ignore' in 'OnModelCreating'.' was thrown while attempting to create an instance. For the different patterns supported at design time, see https://go.microsoft.com/fwlink/?linkid=851728

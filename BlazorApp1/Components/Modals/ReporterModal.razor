@@ -2,6 +2,7 @@
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
 @inject IDbContextFactory<CafmDbContext> DbFactory
+@inject BlazorApp1.Services.NotificationService NotificationService
 
 @if (IsVisible)
 {
@@ -199,6 +200,8 @@
         reporter.IsProfileComplete = false;
         context.ReporterProfiles.Add(reporter);
         await context.SaveChangesAsync();
+
+        NotificationService.ShowSuccess("Contact has been created successfully.", "Contact Saved");
 
         await OnReporterAdded.InvokeAsync(reporter);
         reporter = new ReporterProfile(); // Reset

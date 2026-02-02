@@ -64,4 +64,5 @@ public class ReporterProfile
 
     public string FullName => $"{FirstName} {Surname}".Trim();
     public virtual ReporterProfileGeneral? General { get; set; }
+    public virtual ReporterProfileEmployment? Employment { get; set; }
 }

@@ -361,6 +361,201 @@ namespace BlazorApp1.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.CostCentre", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Area")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ShortDescription")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CostCentres");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Area = "0",
+                            Key = "General",
+                            Name = "General",
+                            ShortDescription = "",
+                            Status = "Active"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Area = "0",
+                            Key = "Repairs",
+                            Name = "Repairs",
+                            ShortDescription = "",
+                            Status = "Active"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.CostCode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GroupingCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Mandatory")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ShortDescription")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CostCodes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "MAINT-01",
+                            GroupingCode = "MAINT",
+                            Key = "CC-001",
+                            Mandatory = "No",
+                            ShortDescription = "General Maintenance"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "ELEC-01",
+                            GroupingCode = "ELEC",
+                            Key = "CC-002",
+                            Mandatory = "Yes",
+                            ShortDescription = "Electrical Repairs"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "PLUM-01",
+                            GroupingCode = "PLUM",
+                            Key = "CC-003",
+                            Mandatory = "No",
+                            ShortDescription = "Plumbing Services"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.Department", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("departments");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "IT",
+                            Name = "Information Technology"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "HR",
+                            Name = "Human Resources"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "FIN",
+                            Name = "Finance"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "OPS",
+                            Name = "Operations"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.DeptGroup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("dept_groups");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "GRP-A",
+                            Name = "Group A"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "GRP-B",
+                            Name = "Group B"
+                        });
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.Discipline", b =>
                 {
                     b.Property<int>("Id")
@@ -519,6 +714,46 @@ namespace BlazorApp1.Migrations
                             Id = 23,
                             Code = "Gas Service",
                             Name = "Gas Safe"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.Element", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("elements");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "EL01",
+                            Name = "Electrical"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "PL01",
+                            Name = "Plumbing"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "HVAC",
+                            Name = "HVAC"
                         });
                 });
 
@@ -1019,6 +1254,333 @@ namespace BlazorApp1.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.ReporterProfile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Bleeper")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("BuildingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Client")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Company")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContactClass")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Country")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DreamscapeUser")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email1")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email2")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Fax")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Home")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsProfileComplete")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("JobTitle")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LdapId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("LocationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Mobile")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Office")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Other")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PictureUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Postcode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StaffId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Surname")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserAccount")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuildingId");
+
+                    b.HasIndex("LocationId");
+
+                    b.ToTable("reporter_profiles");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Company = "ABC Services",
+                            Email1 = "john.doe@example.com",
+                            FirstName = "John",
+                            IsProfileComplete = true,
+                            JobTitle = "Facilities Manager",
+                            Mobile = "0501234567",
+                            Surname = "Doe"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Company = "XYZ Corp",
+                            Email1 = "jane.smith@example.com",
+                            FirstName = "Jane",
+                            IsProfileComplete = true,
+                            JobTitle = "Safety Officer",
+                            Mobile = "0507654321",
+                            Surname = "Smith"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ReporterProfileEmployment", b =>
+                {
+                    b.Property<int>("ReporterProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BuildingId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CostCentreId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CostCodeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DeptGroupId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ElementId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LocationId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ManagerId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ReporterProfileId");
+
+                    b.HasIndex("BuildingId");
+
+                    b.HasIndex("CostCentreId");
+
+                    b.HasIndex("CostCodeId");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("DeptGroupId");
+
+                    b.HasIndex("ElementId");
+
+                    b.HasIndex("LocationId");
+
+                    b.HasIndex("ManagerId");
+
+                    b.ToTable("reporter_profile_employment");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ReporterProfileGeneral", b =>
+                {
+                    b.Property<int>("ReporterProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CarPark")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CarRegistration1")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CarRegistration2")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DeskNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DeskStatus")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DirectoryQty")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EmployeeType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("FirstAidExpiry")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Grade")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GridReference")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsFireWarden")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsFirstAider")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("JoiningDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("LeavingDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PhotoIdNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Photograph")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Position")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("SecNoExpiry")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SecurityNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Team")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ReporterProfileId");
+
+                    b.ToTable("reporter_profiles_general");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.UserDefinedItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserDefinedLookups");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "L1 Description",
+                            Name = "L1"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "L2 Description",
+                            Name = "L2"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "L3 Description",
+                            Name = "L3"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "L4 Description",
+                            Name = "L4"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "L5 Description",
+                            Name = "L5"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "L6 Description",
+                            Name = "L6"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Description = "L7 Description",
+                            Name = "L7"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Description = "L8 Description",
+                            Name = "L8"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Description = "L9 Description",
+                            Name = "L9"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Description = "L10 Description",
+                            Name = "L10"
+                        });
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.WorkOrder", b =>
                 {
                     b.Property<int>("Id")
@@ -1150,7 +1712,7 @@ namespace BlazorApp1.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("ReporterId")
+                    b.Property<int?>("ReporterProfileId")
                         .HasColumnType("int");
 
                     b.Property<string>("ReqId")
@@ -1217,7 +1779,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasIndex("FromLocationId");
 
-                    b.HasIndex("ReporterId");
+                    b.HasIndex("ReporterProfileId");
 
                     b.HasIndex("ToBuildingId");
 
@@ -1252,6 +1814,92 @@ namespace BlazorApp1.Migrations
                     b.Navigation("Location");
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.ReporterProfile", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Building", "Building")
+                        .WithMany()
+                        .HasForeignKey("BuildingId");
+
+                    b.HasOne("BlazorApp1.Models.Location", "Location")
+                        .WithMany()
+                        .HasForeignKey("LocationId");
+
+                    b.Navigation("Building");
+
+                    b.Navigation("Location");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ReporterProfileEmployment", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Building", "Building")
+                        .WithMany()
+                        .HasForeignKey("BuildingId");
+
+                    b.HasOne("BlazorApp1.Models.CostCentre", "CostCentre")
+                        .WithMany()
+                        .HasForeignKey("CostCentreId");
+
+                    b.HasOne("BlazorApp1.Models.CostCode", "CostCode")
+                        .WithMany()
+                        .HasForeignKey("CostCodeId");
+
+                    b.HasOne("BlazorApp1.Models.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId");
+
+                    b.HasOne("BlazorApp1.Models.DeptGroup", "DeptGroup")
+                        .WithMany()
+                        .HasForeignKey("DeptGroupId");
+
+                    b.HasOne("BlazorApp1.Models.Element", "Element")
+                        .WithMany()
+                        .HasForeignKey("ElementId");
+
+                    b.HasOne("BlazorApp1.Models.Location", "Location")
+                        .WithMany()
+                        .HasForeignKey("LocationId");
+
+                    b.HasOne("BlazorApp1.Models.ReporterProfile", "Manager")
+                        .WithMany()
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BlazorApp1.Models.ReporterProfile", "ReporterProfile")
+                        .WithOne("Employment")
+                        .HasForeignKey("BlazorApp1.Models.ReporterProfileEmployment", "ReporterProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Building");
+
+                    b.Navigation("CostCentre");
+
+                    b.Navigation("CostCode");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("DeptGroup");
+
+                    b.Navigation("Element");
+
+                    b.Navigation("Location");
+
+                    b.Navigation("Manager");
+
+                    b.Navigation("ReporterProfile");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ReporterProfileGeneral", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.ReporterProfile", "ReporterProfile")
+                        .WithOne("General")
+                        .HasForeignKey("BlazorApp1.Models.ReporterProfileGeneral", "ReporterProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ReporterProfile");
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.WorkOrder", b =>
                 {
                     b.HasOne("BlazorApp1.Models.Contract", "Contract")
@@ -1266,9 +1914,9 @@ namespace BlazorApp1.Migrations
                         .WithMany()
                         .HasForeignKey("FromLocationId");
 
-                    b.HasOne("BlazorApp1.Models.Reporter", "ReporterEntity")
+                    b.HasOne("BlazorApp1.Models.ReporterProfile", "ReporterProfile")
                         .WithMany()
-                        .HasForeignKey("ReporterId");
+                        .HasForeignKey("ReporterProfileId");
 
                     b.HasOne("BlazorApp1.Models.Building", "ToBuilding")
                         .WithMany()
@@ -1284,11 +1932,18 @@ namespace BlazorApp1.Migrations
 
                     b.Navigation("FromLocation");
 
-                    b.Navigation("ReporterEntity");
+                    b.Navigation("ReporterProfile");
 
                     b.Navigation("ToBuilding");
 
                     b.Navigation("ToLocation");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ReporterProfile", b =>
+                {
+                    b.Navigation("Employment");
+
+                    b.Navigation("General");
                 });
 #pragma warning restore 612, 618
         }

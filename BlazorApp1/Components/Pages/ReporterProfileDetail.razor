@@ -6,6 +6,7 @@
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject NavigationManager NavManager
 @inject IJSRuntime JS
+@inject BlazorApp1.Services.NotificationService NotificationService
 @rendermode InteractiveServer
 
 <div class="profile-container d-flex flex-row h-100">
@@ -368,9 +369,131 @@
                     </div>
                 </div>
             }
-            else
+            else if (activeTab == "Employment" && profile.Employment != null)
             {
-                <div class="alert alert-info py-2">Content for @activeTab tab will be implemented here.</div>
+                <div class="employment-tab-content">
+                    <div class="row g-3">
+                        <!-- Working In Section -->
+                        <div class="col-md-6">
+                            <div class="section-title border-bottom pb-1 mb-3 fw-bold">Working in</div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/department-lookup", "DeptLookup")'>Department</label>
+                                <div class="col-8">
+                                    <div class="input-group input-group-sm">
+                                        @{ var deptName = departments.FirstOrDefault(d => d.Id == profile.Employment.DepartmentId)?.Name ?? "No selection"; }
+                                        <input type="text" value="@deptName" class="form-control" readonly />
+                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/department-lookup", "DeptLookup")'><i class="bi bi-search small"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/element-lookup", "ElementLookup")'>Element</label>
+                                <div class="col-8">
+                                    <div class="input-group input-group-sm">
+                                        @{ var elementName = elementsList.FirstOrDefault(e => e.Id == profile.Employment.ElementId)?.Name ?? "No selection"; }
+                                        <input type="text" value="@elementName" class="form-control" readonly />
+                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/element-lookup", "ElementLookup")'><i class="bi bi-search small"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/building-lookup", "BuildingLookup")'>Building</label>
+                                <div class="col-8">
+                                    <div class="input-group input-group-sm">
+                                        @{ var buildingName = buildings.FirstOrDefault(b => b.Id == profile.Employment.BuildingId)?.Name ?? "No selection"; }
+                                        <input type="text" value="@buildingName" class="form-control" readonly />
+                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/building-lookup", "BuildingLookup")'><i class="bi bi-search small"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 2 of Working In -->
+                        <div class="col-md-6">
+                            <div style="height: 31px;" class="mb-3"></div> <!-- Placeholder for section title alignment -->
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/dept-group-lookup", "DeptGroupLookup")'>Dept Group</label>
+                                <div class="col-8">
+                                    <div class="input-group input-group-sm">
+                                        @{ var grpName = deptGroups.FirstOrDefault(g => g.Id == profile.Employment.DeptGroupId)?.Name ?? "No selection"; }
+                                        <input type="text" value="@grpName" class="form-control" readonly />
+                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/dept-group-lookup", "DeptGroupLookup")'><i class="bi bi-search small"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/manager-lookup", "ManagerLookup")'>Manager</label>
+                                <div class="col-8">
+                                    <div class="input-group input-group-sm">
+                                        @{ var managerName = managerList.FirstOrDefault(m => m.Id == profile.Employment.ManagerId)?.FullName ?? "No selection"; }
+                                        <input type="text" value="@managerName" class="form-control" readonly />
+                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/manager-lookup", "ManagerLookup")'><i class="bi bi-search small"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/actual-location-lookup", "LocationLookup")'>Location</label>
+                                <div class="col-8">
+                                    <div class="input-group input-group-sm">
+                                        @{ var locName = locations.FirstOrDefault(l => l.Id == profile.Employment.LocationId)?.LocationNo ?? "No selection"; }
+                                        <input type="text" value="@locName" class="form-control" readonly />
+                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/actual-location-lookup", "LocationLookup")'><i class="bi bi-search small"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-2">
+                        <!-- Belonging To Section -->
+                        <div class="col-md-6">
+                            <div class="section-title border-bottom pb-1 mb-3 fw-bold">Belonging to</div>
+                             <div class="row mb-2 align-items-center">
+                                <label class="col-4 small text-muted">Department</label>
+                                <div class="col-8">
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" value="No selection" class="form-control" readonly />
+                                        <button type="button" class="btn btn-outline-secondary"><i class="bi bi-search small"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                             <div class="row mb-2 align-items-center">
+                                <label class="col-4 small text-muted">Dept Group</label>
+                                <div class="col-8">
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" value="No selection" class="form-control" readonly />
+                                        <button type="button" class="btn btn-outline-secondary"><i class="bi bi-search small"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cost Info Section -->
+                        <div class="col-md-6">
+                            <div class="section-title border-bottom pb-1 mb-3 fw-bold">Cost Info</div>
+                             <div class="row mb-2 align-items-center">
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/cost-centre-lookup", "CostCentreLookup")'>Cost Centre</label>
+                                <div class="col-8">
+                                    <div class="input-group input-group-sm">
+                                        @{ var ccName = costCentres.FirstOrDefault(c => c.Id == profile.Employment.CostCentreId)?.Name ?? "No selection"; }
+                                        <input type="text" value="@ccName" class="form-control" readonly />
+                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/cost-centre-lookup", "CostCentreLookup")'><i class="bi bi-search small"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                             <div class="row mb-2 align-items-center">
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/cost-code-lookup", "CostCodeLookup")'>Cost Code</label>
+                                <div class="col-8">
+                                    <div class="input-group input-group-sm">
+                                        @{ var ccCode = costCodes.FirstOrDefault(c => c.Id == profile.Employment.CostCodeId)?.Code ?? "No selection"; }
+                                        <input type="text" value="@ccCode" class="form-control" readonly />
+                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/cost-code-lookup", "CostCodeLookup")'><i class="bi bi-search small"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             }
                 </EditForm>
             </div>
@@ -456,6 +579,21 @@
         padding: 4px 12px;
         border-radius: 4px;
     }
+    .section-title {
+        color: #005f73;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .employment-tab-content {
+        padding: 10px;
+    }
+    .cursor-pointer {
+        cursor: pointer;
+    }
+    .text-primary.text-decoration-underline:hover {
+        color: #0077b6 !important;
+    }
 </style>
 
 @code {
@@ -464,6 +602,17 @@
     private string activeTab = "Detail";
     private List<Building> buildings = new();
     private List<Location> locations = new();
+    private List<Department> departments = new();
+    private List<Element> elementsList = new();
+    private List<DeptGroup> deptGroups = new();
+    private List<ReporterProfile> managerList = new();
+    private List<CostCentre> costCentres = new();
+    private List<CostCode> costCodes = new();
+    private async Task OpenLookup(string url, string title)
+    {
+        await JS.InvokeVoidAsync("window.open", url, title, "width=800,height=600");
+    }
+
     private bool sidebarCollapsed = false;
 
     protected override async Task OnInitializedAsync()
@@ -472,6 +621,12 @@
         {
             buildings = await context.Buildings.ToListAsync();
             locations = await context.Locations.ToListAsync();
+            departments = await context.Departments.ToListAsync();
+            elementsList = await context.Elements.ToListAsync();
+            deptGroups = await context.DeptGroups.ToListAsync();
+            managerList = await context.ReporterProfiles.ToListAsync();
+            costCentres = await context.CostCentres.ToListAsync();
+            costCodes = await context.CostCodes.ToListAsync();
         }
 
         if (Id.HasValue && Id.Value > 0)
@@ -479,6 +634,22 @@
             using var context = DbFactory.CreateDbContext();
             profile = await context.ReporterProfiles
                 .Include(p => p.General)
+                .Include(p => p.Employment)
+                    .ThenInclude(e => e.Department)
+                .Include(p => p.Employment)
+                    .ThenInclude(e => e.Element)
+                .Include(p => p.Employment)
+                    .ThenInclude(e => e.Building)
+                .Include(p => p.Employment)
+                    .ThenInclude(e => e.DeptGroup)
+                .Include(p => p.Employment)
+                    .ThenInclude(e => e.Manager)
+                .Include(p => p.Employment)
+                    .ThenInclude(e => e.Location)
+                .Include(p => p.Employment)
+                    .ThenInclude(e => e.CostCentre)
+                .Include(p => p.Employment)
+                    .ThenInclude(e => e.CostCode)
                 .FirstOrDefaultAsync(p => p.Id == Id.Value) ?? new ReporterProfile();
         }
         
@@ -486,82 +657,154 @@
         {
             profile.General = new ReporterProfileGeneral();
         }
+
+        if (profile.Employment == null)
+        {
+            profile.Employment = new ReporterProfileEmployment { ReporterProfileId = profile.Id };
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var objRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("registerReporterProfileCallbacks", objRef);
+        }
+    }
+
+    [JSInvokable] public void SetDepartment(int id, string name) { profile.Employment!.DepartmentId = id; StateHasChanged(); }
+    [JSInvokable] public void SetElement(int id, string name) { profile.Employment!.ElementId = id; StateHasChanged(); }
+    [JSInvokable] public void SetBuilding(int id, string name) { profile.Employment!.BuildingId = id; StateHasChanged(); }
+    [JSInvokable] public void SetDeptGroup(int id, string name) { profile.Employment!.DeptGroupId = id; StateHasChanged(); }
+    [JSInvokable] public void SetManager(int id, string name) { profile.Employment!.ManagerId = id; StateHasChanged(); }
+    [JSInvokable] public void SetLocation(int id, string name) { profile.Employment!.LocationId = id; StateHasChanged(); }
+    [JSInvokable] public void SetCostCentre(string key, string name) 
+    { 
+        using var context = DbFactory.CreateDbContext();
+        var cc = context.CostCentres.FirstOrDefault(x => x.Key == key);
+        if (cc != null) profile.Employment!.CostCentreId = cc.Id;
+        StateHasChanged(); 
+    }
+    [JSInvokable] public void SetCostCode(string key, string code) 
+    { 
+        using var context = DbFactory.CreateDbContext();
+        var cc = context.CostCodes.FirstOrDefault(x => x.Key == key);
+        if (cc != null) profile.Employment!.CostCodeId = cc.Id;
+        StateHasChanged(); 
     }
 
     private async Task HandleSave()
     {
         using var context = DbFactory.CreateDbContext();
+        
         if (profile.Id == 0)
         {
-            // Create a copy for the main profile to save first
-            var newProfile = new ReporterProfile
-            {
-                FirstName = profile.FirstName,
-                Surname = profile.Surname,
-                Title = profile.Title,
-                JobTitle = profile.JobTitle,
-                StaffId = profile.StaffId,
-                ContactClass = profile.ContactClass,
-                Company = profile.Company,
-                UserAccount = profile.UserAccount,
-                DreamscapeUser = profile.DreamscapeUser,
-                Client = profile.Client,
-                Office = profile.Office,
-                Mobile = profile.Mobile,
-                Home = profile.Home,
-                Fax = profile.Fax,
-                Other = profile.Other,
-                Bleeper = profile.Bleeper,
-                Email1 = profile.Email1,
-                Email2 = profile.Email2,
-                LdapId = profile.LdapId,
-                PictureUrl = profile.PictureUrl,
-                Address = profile.Address,
-                Postcode = profile.Postcode,
-                Country = profile.Country,
-                BuildingId = profile.BuildingId,
-                LocationId = profile.LocationId,
-                IsProfileComplete = true // Full profile module creates complete profiles
-            };
+            // Create a new profile record
+            var newProfile = new ReporterProfile();
+            context.Entry(newProfile).CurrentValues.SetValues(profile);
+            newProfile.IsProfileComplete = true; 
             
             context.ReporterProfiles.Add(newProfile);
             await context.SaveChangesAsync(); 
             
-            profile.Id = newProfile.Id; // Sync ID back to the working model
+            profile.Id = newProfile.Id; 
             
-            // Now save General details
+            // Save initial General details
             if (profile.General != null)
             {
-                profile.General.ReporterProfileId = profile.Id;
-                context.ReporterProfilesGeneral.Add(profile.General);
+                var newGeneral = new ReporterProfileGeneral { ReporterProfileId = profile.Id };
+                context.Entry(newGeneral).CurrentValues.SetValues(profile.General);
+                context.ReporterProfilesGeneral.Add(newGeneral);
             }
+
+            // Save initial Employment details
+            if (profile.Employment != null)
+            {
+                var newEmployment = new ReporterProfileEmployment { ReporterProfileId = profile.Id };
+                context.Entry(newEmployment).CurrentValues.SetValues(profile.Employment);
+                context.ReporterProfilesEmployment.Add(newEmployment);
+            }
+
+            await context.SaveChangesAsync();
         }
         else
         {
-            // Updating existing profile
-            context.Entry(profile).State = EntityState.Modified;
-            
-            if (profile.General != null)
+            // Updating existing profile - load with child to sync properly
+            var dbProfile = await context.ReporterProfiles
+                .Include(p => p.General)
+                .FirstOrDefaultAsync(p => p.Id == profile.Id);
+
+            if (dbProfile != null)
             {
-                var existingGeneral = await context.ReporterProfilesGeneral.FindAsync(profile.Id);
-                if (existingGeneral == null)
+                // Update main profile values
+                context.Entry(dbProfile).CurrentValues.SetValues(profile);
+                
+                // Update or Add General details
+                if (profile.General != null)
                 {
                     profile.General.ReporterProfileId = profile.Id;
-                    context.ReporterProfilesGeneral.Add(profile.General);
+
+                    if (dbProfile.General == null)
+                    {
+                        var existingInDb = await context.ReporterProfilesGeneral.FindAsync(profile.Id);
+                        if (existingInDb == null)
+                        {
+                            var newGeneral = new ReporterProfileGeneral();
+                            context.Entry(newGeneral).CurrentValues.SetValues(profile.General);
+                            newGeneral.ReporterProfileId = profile.Id;
+                            context.ReporterProfilesGeneral.Add(newGeneral);
+                        }
+                        else
+                        {
+                            context.Entry(existingInDb).CurrentValues.SetValues(profile.General);
+                            existingInDb.ReporterProfileId = profile.Id;
+                        }
+                    }
+                    else
+                    {
+                        context.Entry(dbProfile.General).CurrentValues.SetValues(profile.General);
+                        dbProfile.General.ReporterProfileId = profile.Id;
+                    }
                 }
-                else
+
+                // Update or Add Employment details
+                if (profile.Employment != null)
                 {
-                    // Update existing record values
-                    context.Entry(existingGeneral).CurrentValues.SetValues(profile.General);
+                    profile.Employment.ReporterProfileId = profile.Id;
+
+                    if (dbProfile.Employment == null)
+                    {
+                        var existingInDb = await context.ReporterProfilesEmployment.FindAsync(profile.Id);
+                        if (existingInDb == null)
+                        {
+                            var newEmployment = new ReporterProfileEmployment();
+                            context.Entry(newEmployment).CurrentValues.SetValues(profile.Employment);
+                            newEmployment.ReporterProfileId = profile.Id;
+                            context.ReporterProfilesEmployment.Add(newEmployment);
+                        }
+                        else
+                        {
+                            context.Entry(existingInDb).CurrentValues.SetValues(profile.Employment);
+                            existingInDb.ReporterProfileId = profile.Id;
+                        }
+                    }
+                    else
+                    {
+                        context.Entry(dbProfile.Employment).CurrentValues.SetValues(profile.Employment);
+                        dbProfile.Employment.ReporterProfileId = profile.Id;
+                    }
                 }
+                
+                await context.SaveChangesAsync();
             }
         }
-        await context.SaveChangesAsync();
+
+        NotificationService.ShowSuccess($"Reporter Profile for {profile.FirstName} {profile.Surname} has been saved.", "Profile Saved");
 
         // Notify parent window if applicable
         await JS.InvokeVoidAsync("refreshReporters");
         
-        // Show feedback or navigate
         StateHasChanged();
     }
 

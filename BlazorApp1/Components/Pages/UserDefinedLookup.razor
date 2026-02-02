@@ -5,6 +5,7 @@
 @using System.Text
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject IJSRuntime JS
+@inject BlazorApp1.Services.NotificationService NotificationService
 @layout TaskDetailLayout
 
 <div class="lookup-container">
@@ -264,6 +265,8 @@
         context.UserDefinedItems.Add(newLookup);
         await context.SaveChangesAsync();
         
+        NotificationService.ShowSuccess($"User Defined Item '{newLookup.Name}' has been saved.", "Lookup Saved");
+
         await LoadData();
         showAddModal = false;
     }

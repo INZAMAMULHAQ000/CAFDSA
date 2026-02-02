@@ -88,6 +88,9 @@
             if (costCentreDotNetRef) {
                 costCentreDotNetRef.invokeMethodAsync('SetCostCentreFromLookup', key, name);
             }
+            if (reporterProfileDetailDotNetRef) {
+                reporterProfileDetailDotNetRef.invokeMethodAsync('SetCostCentre', key, name);
+            }
         };
 
         let costCodeDotNetRef = null;
@@ -97,6 +100,9 @@
         window.selectCostCode = (key, code) => {
             if (costCodeDotNetRef) {
                 costCodeDotNetRef.invokeMethodAsync('SetCostCodeFromLookup', key, code);
+            }
+            if (reporterProfileDetailDotNetRef) {
+                reporterProfileDetailDotNetRef.invokeMethodAsync('SetCostCode', key, code);
             }
         };
 
@@ -118,6 +124,29 @@
             if (reporterProfileDotNetRef) {
                 reporterProfileDotNetRef.invokeMethodAsync('RefreshReporters');
             }
+        };
+
+        let reporterProfileDetailDotNetRef = null;
+        window.registerReporterProfileCallbacks = (dotNetRef) => {
+            reporterProfileDetailDotNetRef = dotNetRef;
+        };
+        window.selectDepartment = (id, name) => {
+            if (reporterProfileDetailDotNetRef) reporterProfileDetailDotNetRef.invokeMethodAsync('SetDepartment', id, name);
+        };
+        window.selectElement = (id, name) => {
+            if (reporterProfileDetailDotNetRef) reporterProfileDetailDotNetRef.invokeMethodAsync('SetElement', id, name);
+        };
+        window.selectBuilding = (id, name) => {
+            if (reporterProfileDetailDotNetRef) reporterProfileDetailDotNetRef.invokeMethodAsync('SetBuilding', id, name);
+        };
+        window.selectDeptGroup = (id, name) => {
+            if (reporterProfileDetailDotNetRef) reporterProfileDetailDotNetRef.invokeMethodAsync('SetDeptGroup', id, name);
+        };
+        window.selectManager = (id, name) => {
+            if (reporterProfileDetailDotNetRef) reporterProfileDetailDotNetRef.invokeMethodAsync('SetManager', id, name);
+        };
+        window.selectLocation = (id, name) => {
+            if (reporterProfileDetailDotNetRef) reporterProfileDetailDotNetRef.invokeMethodAsync('SetLocation', id, name);
         };
 
         window.downloadFile = (filename, contentType, content) => {

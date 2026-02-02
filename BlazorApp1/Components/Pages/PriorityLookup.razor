@@ -5,6 +5,7 @@
 @using System.Text
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject IJSRuntime JS
+@inject BlazorApp1.Services.NotificationService NotificationService
 @layout TaskDetailLayout
 
 <div class="lookup-container">
@@ -322,6 +323,8 @@
         context.Priorities.Add(newPriority);
         await context.SaveChangesAsync();
         
+        NotificationService.ShowSuccess($"Priority '{newPriority.Code}' has been saved.", "Priority Saved");
+
         await LoadData();
         showAddModal = false;
     }

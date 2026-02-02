@@ -2,6 +2,7 @@
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
 @inject IDbContextFactory<CafmDbContext> DbFactory
+@inject BlazorApp1.Services.NotificationService NotificationService
 
 @if (IsVisible)
 {
@@ -175,6 +176,7 @@
 
         context.Locations.Add(location);
         await context.SaveChangesAsync();
+        NotificationService.ShowSuccess($"Location '{location.Name}' has been created.", "Location Saved");
 
         await OnLocationAdded.InvokeAsync(location);
         await Close();

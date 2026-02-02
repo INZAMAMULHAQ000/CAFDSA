@@ -2,6 +2,7 @@
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
 @inject IDbContextFactory<CafmDbContext> DbFactory
+@inject BlazorApp1.Services.NotificationService NotificationService
 
 @if (IsVisible)
 {
@@ -124,6 +125,7 @@
         using var context = DbFactory.CreateDbContext();
         context.Buildings.Add(building);
         await context.SaveChangesAsync();
+        NotificationService.ShowSuccess($"Building '{building.Name}' has been created.", "Building Saved");
 
         await OnBuildingAdded.InvokeAsync(building);
         building = new Building(); // Reset for next time

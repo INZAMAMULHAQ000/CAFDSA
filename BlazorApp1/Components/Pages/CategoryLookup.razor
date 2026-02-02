@@ -5,6 +5,7 @@
 @using System.Text
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject IJSRuntime JS
+@inject BlazorApp1.Services.NotificationService NotificationService
 @layout TaskDetailLayout
 
 <div class="lookup-container">
@@ -314,6 +315,8 @@
         context.Categories.Add(newCategory);
         await context.SaveChangesAsync();
         
+        NotificationService.ShowSuccess($"Category '{newCategory.Code}' has been saved.", "Category Saved");
+
         await LoadData();
         showAddModal = false;
     }

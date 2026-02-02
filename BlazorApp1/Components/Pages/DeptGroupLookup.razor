@@ -1,0 +1,80 @@
+@page "/dept-group-lookup"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject IJSRuntime JS
+@layout TaskDetailLayout
+
+<div class="lookup-container">
+    <div class="lookup-header border-bottom bg-white d-flex align-items-center p-1">
+        <div class="lookup-top-actions d-flex align-items-center gap-2 px-2 border-end me-2">
+            <i class="bi bi-cursor-fill text-muted"></i>
+            <i class="bi bi-x-circle text-danger cursor-pointer" @onclick="ClearFilters"></i>
+        </div>
+        <div class="flex-grow-1 position-relative d-flex align-items-center">
+            <input type="text" class="form-control form-control-sm border-0 shadow-none search-input" 
+                   placeholder="Search Dept Groups..." @bind="SearchTerm" @bind:event="oninput" />
+            <i class="bi bi-search ms-auto me-2 text-muted"></i>
+        </div>
+        <div class="ms-2 pe-1 border-start">
+            <button class="btn btn-sm text-muted" @onclick="Close"><i class="bi bi-x-lg"></i></button>
+        </div>
+    </div>
+
+    <div class="lookup-table-container flex-grow-1 overflow-auto">
+        <table class="table table-sm table-hover mb-0">
+            <thead class="bg-light sticky-top">
+                <tr>
+                    <th class="border-end">Code</th>
+                    <th>Group Name</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var g in filteredGroups)
+                {
+                    <tr @onclick="() => SelectGroup(g)" class="cursor-pointer">
+                        <td class="border-end">@g.Code</td>
+                        <td>@g.Name</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .lookup-container { height: 100vh; width: 100vw; display: flex; flex-direction: column; font-family: 'Segoe UI', Arial, sans-serif; font-size: 0.8rem; }
+    .search-input { border: 1px solid #ddd; border-radius: 0; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-pointer:hover { background-color: #f5faff !important; }
+    .table thead th { background-color: #fcfcfc; padding: 8px; font-weight: 600; }
+    .table tbody td { padding: 8px; border-bottom: 1px solid #f0f0f0; }
+</style>
+
+@code {
+    private List<DeptGroup> groups = new();
+    private string searchTerm = "";
+    private string SearchTerm { get => searchTerm; set { searchTerm = value; StateHasChanged(); } }
+
+    private List<DeptGroup> filteredGroups => groups
+        .Where(g => string.IsNullOrEmpty(searchTerm) || 
+                   (g.Name?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) || 
+                   (g.Code?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false))
+        .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        groups = await context.DeptGroups.OrderBy(g => g.Name).ToListAsync();
+    }
+
+    private async Task SelectGroup(DeptGroup g)
+    {
+        await JS.InvokeVoidAsync("eval", $"if(window.opener && window.opener.selectDeptGroup) window.opener.selectDeptGroup({g.Id}, '{g.Name}')");
+        await Close();
+    }
+
+    private void ClearFilters() => searchTerm = "";
+    private async Task Close() => await JS.InvokeVoidAsync("window.close");
+}

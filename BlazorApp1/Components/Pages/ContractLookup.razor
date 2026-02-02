@@ -5,6 +5,7 @@
 @using System.Text
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject IJSRuntime JS
+@inject BlazorApp1.Services.NotificationService NotificationService
 @layout TaskDetailLayout
 
 <div class="lookup-container">
@@ -318,6 +319,8 @@
         context.Contracts.Add(newContract);
         await context.SaveChangesAsync();
         
+        NotificationService.ShowSuccess($"Contract '{newContract.Title}' has been saved.", "Contract Saved");
+
         await LoadData();
         showAddModal = false;
     }

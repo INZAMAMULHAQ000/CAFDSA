@@ -24,6 +24,10 @@ public class CafmDbContext : DbContext
     public DbSet<UserDefinedItem> UserDefinedItems { get; set; }
     public DbSet<ReporterProfile> ReporterProfiles { get; set; }
     public DbSet<ReporterProfileGeneral> ReporterProfilesGeneral { get; set; }
+    public DbSet<ReporterProfileEmployment> ReporterProfilesEmployment { get; set; }
+    public DbSet<Department> Departments { get; set; }
+    public DbSet<Element> Elements { get; set; }
+    public DbSet<DeptGroup> DeptGroups { get; set; }
 
 
 
@@ -33,6 +37,24 @@ public class CafmDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // Configure 1-to-1 relationships for Reporter Profile tabs
+        modelBuilder.Entity<ReporterProfile>()
+            .HasOne(p => p.General)
+            .WithOne(g => g.ReporterProfile)
+            .HasForeignKey<ReporterProfileGeneral>(g => g.ReporterProfileId);
+
+        modelBuilder.Entity<ReporterProfile>()
+            .HasOne(p => p.Employment)
+            .WithOne(e => e.ReporterProfile)
+            .HasForeignKey<ReporterProfileEmployment>(e => e.ReporterProfileId);
+
+        // Configure Manager relationship (self-referencing via Employment)
+        modelBuilder.Entity<ReporterProfileEmployment>()
+            .HasOne(e => e.Manager)
+            .WithMany()
+            .HasForeignKey(e => e.ManagerId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         // Seed data for initial priorities
         modelBuilder.Entity<Priority>().HasData(
@@ -222,6 +244,24 @@ public class CafmDbContext : DbContext
                 JobTitle = "Safety Officer",
                 Company = "XYZ Corp"
             }
+        );
+
+        modelBuilder.Entity<Department>().HasData(
+            new Department { Id = 1, Code = "IT", Name = "Information Technology" },
+            new Department { Id = 2, Code = "HR", Name = "Human Resources" },
+            new Department { Id = 3, Code = "FIN", Name = "Finance" },
+            new Department { Id = 4, Code = "OPS", Name = "Operations" }
+        );
+
+        modelBuilder.Entity<Element>().HasData(
+            new Element { Id = 1, Code = "EL01", Name = "Electrical" },
+            new Element { Id = 2, Code = "PL01", Name = "Plumbing" },
+            new Element { Id = 3, Code = "HVAC", Name = "HVAC" }
+        );
+
+        modelBuilder.Entity<DeptGroup>().HasData(
+            new DeptGroup { Id = 1, Code = "GRP-A", Name = "Group A" },
+            new DeptGroup { Id = 2, Code = "GRP-B", Name = "Group B" }
         );
 
     }

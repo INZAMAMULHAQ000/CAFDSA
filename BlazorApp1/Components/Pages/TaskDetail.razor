@@ -6,6 +6,7 @@
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject NavigationManager NavManager
 @inject IJSRuntime JS
+@inject BlazorApp1.Services.NotificationService NotificationService
 @layout TaskDetailLayout
 @rendermode InteractiveServer
 @implements IAsyncDisposable
@@ -1215,6 +1216,7 @@
         }
 
         await context.SaveChangesAsync();
+        NotificationService.ShowSuccess($"Task {task.TaskNumber} has been saved successfully.", "Task Saved");
     }
 
     private async Task CloseWindow()
