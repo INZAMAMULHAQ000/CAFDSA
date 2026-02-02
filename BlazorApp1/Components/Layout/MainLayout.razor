@@ -27,6 +27,9 @@
                     <i class="bi bi-bell"></i>
                     <span class="badge">3</span>
                 </div>
+                <div class="header-action" @onclick="ToggleTheme" title="Toggle Theme" style="margin-right: 15px;">
+                    <i class="bi @(isDarkMode ? "bi-sun-fill" : "bi-moon-fill")"></i>
+                </div>
                 <div class="user-profile">
                     <img src="https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff" alt="Profile" />
                     <span>Admin User</span>
@@ -92,13 +95,30 @@
 @code {
     private IJSObjectReference? module;
 
+    private bool isDarkMode;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
             module = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Layout/MainLayout.razor.js");
+            
+            var savedTheme = await module.InvokeAsync<string>("getTheme");
+            isDarkMode = savedTheme == "dark";
+            await module.InvokeVoidAsync("initTheme");
+            StateHasChanged();
+
             await module.InvokeVoidAsync("initResizer", ".cafm-sidebar", "#left-resizer", true);
             await module.InvokeVoidAsync("initResizer", ".cafm-right-panel", "#right-resizer", false);
+        }
+    }
+
+    private async Task ToggleTheme()
+    {
+        if (module is not null)
+        {
+            isDarkMode = !isDarkMode;
+            await module.InvokeVoidAsync("setTheme", isDarkMode ? "dark" : "light");
         }
     }
 

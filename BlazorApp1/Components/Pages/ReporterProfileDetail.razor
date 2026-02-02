@@ -1,6 +1,7 @@
 @page "/reporter-profile/{Id:int?}"
 @using BlazorApp1.Models
 @using BlazorApp1.Data
+@using BlazorApp1.Components.Controls
 @using Microsoft.EntityFrameworkCore
 @layout EmptyLayout
 @inject IDbContextFactory<CafmDbContext> DbFactory
@@ -121,13 +122,14 @@
                         <div class="row mb-2 align-items-center">
                             <label class="col-4 small text-muted">Building</label>
                             <div class="col-8">
-                                <InputSelect @bind-Value="profile.BuildingId" class="form-select form-select-sm">
-                                    <option value="">No selection</option>
-                                    @foreach(var b in buildings)
-                                    {
-                                        <option value="@b.Id">@b.Name</option>
-                                    }
-                                </InputSelect>
+                                <SearchableDropdown TItem="Building" TValue="int?"
+                                    Items="@buildings"
+                                    Value="@profile.BuildingId"
+                                    ValueChanged="@((val) => profile.BuildingId = val)"
+                                    TextSelector="@(i => i.Name)"
+                                    ValueSelector="@(i => i.Id)"
+                                    Placeholder="No selection" 
+                                    InputClass="bg-white" />
                             </div>
                         </div>
                     </div>
@@ -173,13 +175,14 @@
                         <div class="row mb-2 align-items-center">
                             <label class="col-4 small text-muted">Location</label>
                             <div class="col-8">
-                                <InputSelect @bind-Value="profile.LocationId" class="form-select form-select-sm">
-                                    <option value="">No selection</option>
-                                    @foreach(var l in locations)
-                                    {
-                                        <option value="@l.Id">@l.Name</option>
-                                    }
-                                </InputSelect>
+                                <SearchableDropdown TItem="Location" TValue="int?"
+                                    Items="@locations"
+                                    Value="@profile.LocationId"
+                                    ValueChanged="@((val) => profile.LocationId = val)"
+                                    TextSelector="@(i => i.Name)"
+                                    ValueSelector="@(i => i.Id)"
+                                    Placeholder="No selection" 
+                                    InputClass="bg-white" />
                             </div>
                         </div>
                     </div>
@@ -377,33 +380,42 @@
                         <div class="col-md-6">
                             <div class="section-title border-bottom pb-1 mb-3 fw-bold">Working in</div>
                             <div class="row mb-2 align-items-center">
-                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/department-lookup", "DeptLookup")'>Department</label>
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Department</label>
                                 <div class="col-8">
-                                    <div class="input-group input-group-sm">
-                                        @{ var deptName = departments.FirstOrDefault(d => d.Id == profile.Employment.DepartmentId)?.Name ?? "No selection"; }
-                                        <input type="text" value="@deptName" class="form-control" readonly />
-                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/department-lookup", "DeptLookup")'><i class="bi bi-search small"></i></button>
-                                    </div>
+                                     <SearchableDropdown TItem="Department" TValue="int?"
+                                        Items="@departments"
+                                        Value="@profile.Employment.DepartmentId"
+                                        ValueChanged="@((val) => profile.Employment.DepartmentId = val)"
+                                        TextSelector="@(i => i.Name)"
+                                        ValueSelector="@(i => i.Id)"
+                                        Placeholder="No selection" 
+                                        InputClass="bg-white" />
                                 </div>
                             </div>
                             <div class="row mb-2 align-items-center">
-                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/element-lookup", "ElementLookup")'>Element</label>
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Element</label>
                                 <div class="col-8">
-                                    <div class="input-group input-group-sm">
-                                        @{ var elementName = elementsList.FirstOrDefault(e => e.Id == profile.Employment.ElementId)?.Name ?? "No selection"; }
-                                        <input type="text" value="@elementName" class="form-control" readonly />
-                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/element-lookup", "ElementLookup")'><i class="bi bi-search small"></i></button>
-                                    </div>
+                                     <SearchableDropdown TItem="Element" TValue="int?"
+                                        Items="@elementsList"
+                                        Value="@profile.Employment.ElementId"
+                                        ValueChanged="@((val) => profile.Employment.ElementId = val)"
+                                        TextSelector="@(i => i.Name)"
+                                        ValueSelector="@(i => i.Id)"
+                                        Placeholder="No selection"
+                                        InputClass="bg-white" />
                                 </div>
                             </div>
                             <div class="row mb-2 align-items-center">
-                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/building-lookup", "BuildingLookup")'>Building</label>
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Building</label>
                                 <div class="col-8">
-                                    <div class="input-group input-group-sm">
-                                        @{ var buildingName = buildings.FirstOrDefault(b => b.Id == profile.Employment.BuildingId)?.Name ?? "No selection"; }
-                                        <input type="text" value="@buildingName" class="form-control" readonly />
-                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/building-lookup", "BuildingLookup")'><i class="bi bi-search small"></i></button>
-                                    </div>
+                                     <SearchableDropdown TItem="Building" TValue="int?"
+                                        Items="@buildings"
+                                        Value="@profile.Employment.BuildingId"
+                                        ValueChanged="@((val) => profile.Employment.BuildingId = val)"
+                                        TextSelector="@(i => i.Name)"
+                                        ValueSelector="@(i => i.Id)"
+                                        Placeholder="No selection"
+                                        InputClass="bg-white" />
                                 </div>
                             </div>
                         </div>
@@ -412,33 +424,42 @@
                         <div class="col-md-6">
                             <div style="height: 31px;" class="mb-3"></div> <!-- Placeholder for section title alignment -->
                             <div class="row mb-2 align-items-center">
-                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/dept-group-lookup", "DeptGroupLookup")'>Dept Group</label>
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Dept Group</label>
                                 <div class="col-8">
-                                    <div class="input-group input-group-sm">
-                                        @{ var grpName = deptGroups.FirstOrDefault(g => g.Id == profile.Employment.DeptGroupId)?.Name ?? "No selection"; }
-                                        <input type="text" value="@grpName" class="form-control" readonly />
-                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/dept-group-lookup", "DeptGroupLookup")'><i class="bi bi-search small"></i></button>
-                                    </div>
+                                     <SearchableDropdown TItem="DeptGroup" TValue="int?"
+                                        Items="@deptGroups"
+                                        Value="@profile.Employment.DeptGroupId"
+                                        ValueChanged="@((val) => profile.Employment.DeptGroupId = val)"
+                                        TextSelector="@(i => i.Name)"
+                                        ValueSelector="@(i => i.Id)"
+                                        Placeholder="No selection"
+                                        InputClass="bg-white" />
                                 </div>
                             </div>
                             <div class="row mb-2 align-items-center">
-                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/manager-lookup", "ManagerLookup")'>Manager</label>
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Manager</label>
                                 <div class="col-8">
-                                    <div class="input-group input-group-sm">
-                                        @{ var managerName = managerList.FirstOrDefault(m => m.Id == profile.Employment.ManagerId)?.FullName ?? "No selection"; }
-                                        <input type="text" value="@managerName" class="form-control" readonly />
-                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/manager-lookup", "ManagerLookup")'><i class="bi bi-search small"></i></button>
-                                    </div>
+                                     <SearchableDropdown TItem="ReporterProfile" TValue="int?"
+                                        Items="@managerList"
+                                        Value="@profile.Employment.ManagerId"
+                                        ValueChanged="@((val) => profile.Employment.ManagerId = val)"
+                                        TextSelector="@(i => i.FullName)"
+                                        ValueSelector="@(i => i.Id)"
+                                        Placeholder="No selection"
+                                        InputClass="bg-white" />
                                 </div>
                             </div>
                             <div class="row mb-2 align-items-center">
-                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/actual-location-lookup", "LocationLookup")'>Location</label>
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Location</label>
                                 <div class="col-8">
-                                    <div class="input-group input-group-sm">
-                                        @{ var locName = locations.FirstOrDefault(l => l.Id == profile.Employment.LocationId)?.LocationNo ?? "No selection"; }
-                                        <input type="text" value="@locName" class="form-control" readonly />
-                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/actual-location-lookup", "LocationLookup")'><i class="bi bi-search small"></i></button>
-                                    </div>
+                                     <SearchableDropdown TItem="Location" TValue="int?"
+                                        Items="@locations"
+                                        Value="@profile.Employment.LocationId"
+                                        ValueChanged="@((val) => profile.Employment.LocationId = val)"
+                                        TextSelector="@(i => i.LocationNo)"
+                                        ValueSelector="@(i => i.Id)"
+                                        Placeholder="No selection"
+                                        InputClass="bg-white" />
                                 </div>
                             </div>
                         </div>
@@ -472,23 +493,29 @@
                         <div class="col-md-6">
                             <div class="section-title border-bottom pb-1 mb-3 fw-bold">Cost Info</div>
                              <div class="row mb-2 align-items-center">
-                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/cost-centre-lookup", "CostCentreLookup")'>Cost Centre</label>
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Cost Centre</label>
                                 <div class="col-8">
-                                    <div class="input-group input-group-sm">
-                                        @{ var ccName = costCentres.FirstOrDefault(c => c.Id == profile.Employment.CostCentreId)?.Name ?? "No selection"; }
-                                        <input type="text" value="@ccName" class="form-control" readonly />
-                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/cost-centre-lookup", "CostCentreLookup")'><i class="bi bi-search small"></i></button>
-                                    </div>
+                                     <SearchableDropdown TItem="CostCentre" TValue="int?"
+                                        Items="@costCentres"
+                                        Value="@profile.Employment.CostCentreId"
+                                        ValueChanged="@((val) => profile.Employment.CostCentreId = val)"
+                                        TextSelector="@(i => i.Name)"
+                                        ValueSelector="@(i => i.Id)"
+                                        Placeholder="No selection"
+                                        InputClass="bg-white" />
                                 </div>
                             </div>
                              <div class="row mb-2 align-items-center">
-                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/cost-code-lookup", "CostCodeLookup")'>Cost Code</label>
+                                <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Cost Code</label>
                                 <div class="col-8">
-                                    <div class="input-group input-group-sm">
-                                        @{ var ccCode = costCodes.FirstOrDefault(c => c.Id == profile.Employment.CostCodeId)?.Code ?? "No selection"; }
-                                        <input type="text" value="@ccCode" class="form-control" readonly />
-                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/cost-code-lookup", "CostCodeLookup")'><i class="bi bi-search small"></i></button>
-                                    </div>
+                                     <SearchableDropdown TItem="CostCode" TValue="int?"
+                                        Items="@costCodes"
+                                        Value="@profile.Employment.CostCodeId"
+                                        ValueChanged="@((val) => profile.Employment.CostCodeId = val)"
+                                        TextSelector="@(i => i.Code)"
+                                        ValueSelector="@(i => i.Id)"
+                                        Placeholder="No selection"
+                                        InputClass="bg-white" />
                                 </div>
                             </div>
                         </div>
@@ -713,16 +740,18 @@
             // Save initial General details
             if (profile.General != null)
             {
-                var newGeneral = new ReporterProfileGeneral { ReporterProfileId = profile.Id };
+                var newGeneral = new ReporterProfileGeneral();
                 context.Entry(newGeneral).CurrentValues.SetValues(profile.General);
+                newGeneral.ReporterProfileId = profile.Id; // Ensure ID is correct after SetValues
                 context.ReporterProfilesGeneral.Add(newGeneral);
             }
 
             // Save initial Employment details
             if (profile.Employment != null)
             {
-                var newEmployment = new ReporterProfileEmployment { ReporterProfileId = profile.Id };
+                var newEmployment = new ReporterProfileEmployment();
                 context.Entry(newEmployment).CurrentValues.SetValues(profile.Employment);
+                newEmployment.ReporterProfileId = profile.Id; // Ensure ID is correct after SetValues
                 context.ReporterProfilesEmployment.Add(newEmployment);
             }
 

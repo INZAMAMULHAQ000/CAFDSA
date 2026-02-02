@@ -1,0 +1,157 @@
+@using Microsoft.AspNetCore.Components.Web
+@typeparam TItem
+@typeparam TValue
+
+<div class="position-relative dropdown-container">
+    <div class="input-group input-group-sm">
+        <input @ref="InputElement"
+               type="text"
+               class="form-control form-control-sm @InputClass"
+               @bind="SearchText"
+               @bind:event="oninput"
+               @onfocus="OnFocus"
+               @onblur="OnBlur"
+               placeholder="@Placeholder" />
+        
+        @if (ShowClearButton && Value != null && !EqualityComparer<TValue>.Default.Equals(Value, default))
+        {
+             <button type="button" class="btn btn-outline-secondary border-start-0" @onclick="ClearSelection" @onmousedown:preventDefault>
+                <i class="bi bi-x"></i>
+            </button>
+        }
+        else
+        {
+             <button type="button" class="btn btn-outline-secondary border-start-0" @onclick="ToggleDropdown" @onmousedown:preventDefault>
+                <i class="bi bi-chevron-down"></i>
+            </button>
+        }
+    </div>
+
+    @if (IsDropdownVisible)
+    {
+        <ul class="dropdown-menu show w-100 shadow" style="max-height: 200px; overflow-y: auto; position: absolute; z-index: 1050;">
+            @if (FilteredItems.Any())
+            {
+                @foreach (var item in FilteredItems)
+                {
+                    <li>
+                        <button class="dropdown-item small" type="button" @onmousedown="() => SelectItem(item)">
+                            @TextSelector(item)
+                        </button>
+                    </li>
+                }
+            }
+            else
+            {
+                <li><span class="dropdown-item disabled small">No match found</span></li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    [Parameter] public IEnumerable<TItem> Items { get; set; } = Enumerable.Empty<TItem>();
+    [Parameter] public TValue Value { get; set; }
+    [Parameter] public EventCallback<TValue> ValueChanged { get; set; }
+    [Parameter] public Func<TItem, string> TextSelector { get; set; }
+    [Parameter] public Func<TItem, TValue> ValueSelector { get; set; }
+    [Parameter] public string Placeholder { get; set; } = "Select...";
+    [Parameter] public string InputClass { get; set; } = "";
+    [Parameter] public bool ShowClearButton { get; set; } = true;
+
+    private ElementReference InputElement;
+    private string SearchText { get; set; } = "";
+    private bool IsDropdownVisible { get; set; } = false;
+    private bool _internalChange = false;
+
+    private IEnumerable<TItem> FilteredItems
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(SearchText))
+                return Items;
+            
+            return Items.Where(i => TextSelector(i).Contains(SearchText, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (!_internalChange && !IsDropdownVisible)
+        {
+            UpdateSearchTextFromValue();
+        }
+    }
+
+    private void UpdateSearchTextFromValue()
+    {
+        if (Value != null && !EqualityComparer<TValue>.Default.Equals(Value, default))
+        {
+            var selectedItem = Items.FirstOrDefault(i => EqualityComparer<TValue>.Default.Equals(ValueSelector(i), Value));
+            if (selectedItem != null)
+            {
+                SearchText = TextSelector(selectedItem);
+            }
+            else
+            {
+                // Value might be valid but item not in list yet? Or invalid value.
+                // Assuming items are loaded.
+                SearchText = ""; 
+            }
+        }
+        else
+        {
+             SearchText = "";
+        }
+    }
+
+    private void OnFocus()
+    {
+        IsDropdownVisible = true;
+    }
+
+    private async Task OnBlur()
+    {
+        // Give time for mousedown on item to fire
+        await Task.Delay(200);
+        IsDropdownVisible = false;
+        
+        // Reset text to match current value if user typed something but didn't select
+        _internalChange = false;
+        UpdateSearchTextFromValue();
+        StateHasChanged();
+    }
+
+    private async Task ToggleDropdown()
+    {
+        IsDropdownVisible = !IsDropdownVisible;
+        if (IsDropdownVisible)
+        {
+            await InputElement.FocusAsync();
+        }
+    }
+
+    private async Task SelectItem(TItem item)
+    {
+        _internalChange = true;
+        var newValue = ValueSelector(item);
+        if (!EqualityComparer<TValue>.Default.Equals(Value, newValue))
+        {
+            Value = newValue;
+            await ValueChanged.InvokeAsync(Value);
+        }
+        SearchText = TextSelector(item);
+        IsDropdownVisible = false;
+        _internalChange = false;
+    }
+
+    private async Task ClearSelection()
+    {
+        _internalChange = true;
+        Value = default;
+        await ValueChanged.InvokeAsync(Value);
+        SearchText = "";
+        IsDropdownVisible = false;
+        _internalChange = false;
+    }
+}

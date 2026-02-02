@@ -1,4 +1,11 @@
 export function initResizer(sidebarSelector, resizerSelector, isLeft, containerSelector) {
+    if(!document.querySelector(sidebarSelector)) return;
+    
+    // ... (rest of the resizer code is fine, but I'll paste the whole file back to be safe or append)
+    // Actually, I should use replace_file_content or multi_replace if I can, but write_to_file overwrites. 
+    // I will rewrite the whole file with my additions.
+    
+    // ... [Previous Resizer Code] ...
     console.log(`[Resizer] Initializing for ${sidebarSelector} with handle ${resizerSelector}`);
 
     const sidebar = document.querySelector(sidebarSelector);
@@ -79,4 +86,18 @@ export function initResizer(sidebarSelector, resizerSelector, isLeft, containerS
         sidebar.style.minWidth = savedWidth;
         sidebar.style.maxWidth = savedWidth;
     }
+}
+
+export function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+}
+
+export function getTheme() {
+    return localStorage.getItem('theme') || 'light';
+}
+
+export function initTheme() {
+    const theme = getTheme();
+    setTheme(theme);
 }
