@@ -558,6 +558,61 @@
                     </div>
                 </div>
             }
+            else if (activeTab == "Communication" && profile.Communication != null)
+            {
+                <div class="comm-tab-content">
+                    <div class="section-title border-bottom pb-1 mb-3 fw-bold mt-2">Communication Preferences</div>
+                    
+                    <div class="row mb-3 align-items-center">
+                        <label class="col-md-3 small text-muted">Communication Preference <i class="bi bi-info-circle text-info ms-1" title="Select how you prefer to be reached"></i></label>
+                        <div class="col-md-9">
+                            <SearchableDropdown TItem="CommunicationPreference" TValue="int?"
+                                Items="@commPreferences"
+                                Value="@profile.Communication.CommunicationPreferenceId"
+                                ValueChanged="@((val) => profile.Communication.CommunicationPreferenceId = val)"
+                                TextSelector="@(i => i.Name)"
+                                ValueSelector="@(i => i.Id)"
+                                Placeholder="No selection" 
+                                InputClass="bg-white" />
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 align-items-center">
+                        <label class="col-md-3 small text-muted">Contact Preference</label>
+                        <div class="col-md-9">
+                            <SearchableDropdown TItem="ContactPreference" TValue="int?"
+                                Items="@contactPreferencesList"
+                                Value="@profile.Communication.ContactPreferenceId"
+                                ValueChanged="@((val) => profile.Communication.ContactPreferenceId = val)"
+                                TextSelector="@(i => i.Name)"
+                                ValueSelector="@(i => i.Id)"
+                                Placeholder="No selection" 
+                                InputClass="bg-white" />
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 align-items-center">
+                        <label class="col-md-3 small text-muted">Preferred Contact Date</label>
+                        <div class="col-md-9">
+                            <InputDate @bind-Value="profile.Communication.PreferredContactDate" class="form-control form-control-sm" />
+                        </div>
+                    </div>
+
+                    @if (profile.Id != 0)
+                    {
+                        <div class="row mt-4 pt-4 border-top">
+                            <div class="col-md-6">
+                                <label class="small text-muted d-block">Last Updated</label>
+                                <span class="small fw-medium">@(profile.Communication.PreferredContactDate?.ToString("g") ?? "N/A")</span>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <label class="small text-muted d-block">Last Updated By</label>
+                                <span class="small fw-medium">System</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
                 </EditForm>
             </div>
         </div>
@@ -648,7 +703,7 @@
         text-transform: uppercase;
         letter-spacing: 0.05em;
     }
-    .employment-tab-content, .notes-tab-content {
+    .employment-tab-content, .notes-tab-content, .comm-tab-content {
         padding: 10px;
     }
     .cursor-pointer {
@@ -671,6 +726,8 @@
     private List<ReporterProfile> managerList = new();
     private List<CostCentre> costCentres = new();
     private List<CostCode> costCodes = new();
+    private List<CommunicationPreference> commPreferences = new();
+    private List<ContactPreference> contactPreferencesList = new();
     private async Task OpenLookup(string url, string title)
     {
         await JS.InvokeVoidAsync("window.open", url, title, "width=800,height=600");
@@ -690,6 +747,8 @@
             managerList = await context.ReporterProfiles.ToListAsync();
             costCentres = await context.CostCentres.ToListAsync();
             costCodes = await context.CostCodes.ToListAsync();
+            commPreferences = await context.CommunicationPreferences.ToListAsync();
+            contactPreferencesList = await context.ContactPreferences.ToListAsync();
         }
 
         if (Id.HasValue && Id.Value > 0)
@@ -714,6 +773,7 @@
                 .Include(p => p.Employment)
                     .ThenInclude(e => e.CostCode)
                 .Include(p => p.Notes)
+                .Include(p => p.Communication)
                 .FirstOrDefaultAsync(p => p.Id == Id.Value) ?? new ReporterProfile();
         }
         
@@ -730,6 +790,11 @@
         if (profile.Notes == null)
         {
             profile.Notes = new ReporterProfileNote { ReporterProfileId = profile.Id };
+        }
+
+        if (profile.Communication == null)
+        {
+            profile.Communication = new ReporterProfileCommunication { ReporterProfileId = profile.Id };
         }
     }
 
@@ -804,6 +869,15 @@
                 context.Entry(newNotes).CurrentValues.SetValues(profile.Notes);
                 newNotes.ReporterProfileId = profile.Id;
                 context.ReporterProfilesNotes.Add(newNotes);
+            }
+
+            // Save initial Communication details
+            if (profile.Communication != null)
+            {
+                var newComm = new ReporterProfileCommunication();
+                context.Entry(newComm).CurrentValues.SetValues(profile.Communication);
+                newComm.ReporterProfileId = profile.Id;
+                context.ReporterProfilesCommunications.Add(newComm);
             }
 
             await context.SaveChangesAsync();
@@ -901,6 +975,34 @@
                     {
                         context.Entry(dbProfile.Notes).CurrentValues.SetValues(profile.Notes);
                         dbProfile.Notes.ReporterProfileId = profile.Id;
+                    }
+                }
+
+                // Update or Add Communication details
+                if (profile.Communication != null)
+                {
+                    profile.Communication.ReporterProfileId = profile.Id;
+
+                    if (dbProfile.Communication == null)
+                    {
+                        var existingInDb = await context.ReporterProfilesCommunications.FindAsync(profile.Id);
+                        if (existingInDb == null)
+                        {
+                            var newComm = new ReporterProfileCommunication();
+                            context.Entry(newComm).CurrentValues.SetValues(profile.Communication);
+                            newComm.ReporterProfileId = profile.Id;
+                            context.ReporterProfilesCommunications.Add(newComm);
+                        }
+                        else
+                        {
+                            context.Entry(existingInDb).CurrentValues.SetValues(profile.Communication);
+                            existingInDb.ReporterProfileId = profile.Id;
+                        }
+                    }
+                    else
+                    {
+                        context.Entry(dbProfile.Communication).CurrentValues.SetValues(profile.Communication);
+                        dbProfile.Communication.ReporterProfileId = profile.Id;
                     }
                 }
                 

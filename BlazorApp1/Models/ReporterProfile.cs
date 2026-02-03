@@ -66,4 +66,5 @@ public class ReporterProfile
     public virtual ReporterProfileGeneral? General { get; set; }
     public virtual ReporterProfileEmployment? Employment { get; set; }
     public virtual ReporterProfileNote? Notes { get; set; }
+    public virtual ReporterProfileCommunication? Communication { get; set; }
 }

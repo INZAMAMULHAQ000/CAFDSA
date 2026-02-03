@@ -26,6 +26,9 @@ public class CafmDbContext : DbContext
     public DbSet<ReporterProfileGeneral> ReporterProfilesGeneral { get; set; }
     public DbSet<ReporterProfileEmployment> ReporterProfilesEmployment { get; set; }
     public DbSet<ReporterProfileNote> ReporterProfilesNotes { get; set; }
+    public DbSet<CommunicationPreference> CommunicationPreferences { get; set; }
+    public DbSet<ContactPreference> ContactPreferences { get; set; }
+    public DbSet<ReporterProfileCommunication> ReporterProfilesCommunications { get; set; }
     public DbSet<Department> Departments { get; set; }
     public DbSet<Element> Elements { get; set; }
     public DbSet<DeptGroup> DeptGroups { get; set; }
@@ -54,6 +57,11 @@ public class CafmDbContext : DbContext
             .HasOne(p => p.Notes)
             .WithOne(n => n.ReporterProfile)
             .HasForeignKey<ReporterProfileNote>(n => n.ReporterProfileId);
+
+        modelBuilder.Entity<ReporterProfile>()
+            .HasOne(p => p.Communication)
+            .WithOne(c => c.ReporterProfile)
+            .HasForeignKey<ReporterProfileCommunication>(c => c.ReporterProfileId);
 
         // Configure Manager relationship (self-referencing via Employment)
         modelBuilder.Entity<ReporterProfileEmployment>()
@@ -268,6 +276,22 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<DeptGroup>().HasData(
             new DeptGroup { Id = 1, Code = "GRP-A", Name = "Group A" },
             new DeptGroup { Id = 2, Code = "GRP-B", Name = "Group B" }
+        );
+
+        modelBuilder.Entity<CommunicationPreference>().HasData(
+            new CommunicationPreference { Id = 1, Name = "Email" },
+            new CommunicationPreference { Id = 2, Name = "Phone" },
+            new CommunicationPreference { Id = 3, Name = "SMS" },
+            new CommunicationPreference { Id = 4, Name = "In Person" },
+            new CommunicationPreference { Id = 5, Name = "Portal Notification" }
+        );
+
+        modelBuilder.Entity<ContactPreference>().HasData(
+            new ContactPreference { Id = 1, Name = "Office Hours Only" },
+            new ContactPreference { Id = 2, Name = "Anytime" },
+            new ContactPreference { Id = 3, Name = "Emergency Only" },
+            new ContactPreference { Id = 4, Name = "No Phone Calls" },
+            new ContactPreference { Id = 5, Name = "Email Only" }
         );
 
     }
