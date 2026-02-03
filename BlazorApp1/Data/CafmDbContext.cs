@@ -32,6 +32,11 @@ public class CafmDbContext : DbContext
     public DbSet<Department> Departments { get; set; }
     public DbSet<Element> Elements { get; set; }
     public DbSet<DeptGroup> DeptGroups { get; set; }
+    public DbSet<Country> Countries { get; set; }
+    public DbSet<Company> Companies { get; set; }
+    public DbSet<CompanyAddress> CompanyAddresses { get; set; }
+    public DbSet<CompanyFinancial> CompanyFinancials { get; set; }
+
 
 
 
@@ -62,6 +67,18 @@ public class CafmDbContext : DbContext
             .HasOne(p => p.Communication)
             .WithOne(c => c.ReporterProfile)
             .HasForeignKey<ReporterProfileCommunication>(c => c.ReporterProfileId);
+
+        // Configure Company relationships
+        modelBuilder.Entity<Company>()
+            .HasOne(c => c.Financials)
+            .WithOne(f => f.Company)
+            .HasForeignKey<CompanyFinancial>(f => f.CompanyID);
+
+        modelBuilder.Entity<Company>()
+            .HasMany(c => c.Addresses)
+            .WithOne(a => a.Company)
+            .HasForeignKey(a => a.CompanyID);
+
 
         // Configure Manager relationship (self-referencing via Employment)
         modelBuilder.Entity<ReporterProfileEmployment>()

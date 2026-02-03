@@ -1,0 +1,134 @@
+@page "/companies"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject IJSRuntime JS
+@inject NavigationManager NavManager
+@rendermode InteractiveServer
+
+<div class="companies-page-wrapper d-flex flex-column h-100 p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold mb-0">Company Master (Suppliers / Org)</h2>
+        <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" @onclick="CreateNew">
+            <i class="bi bi-plus-lg"></i> Create New Company
+        </button>
+    </div>
+
+    <div class="search-bar mb-3">
+        <div class="input-group">
+            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" class="form-control border-start-0" placeholder="Search companies by name or code..." @bind="searchTerm" @bind:event="oninput" @onkeyup="FilterCompanies" />
+        </div>
+    </div>
+
+    <div class="table-container flex-grow-1 overflow-auto border rounded shadow-sm bg-white">
+        <table class="table table-hover mb-0">
+            <thead class="table-light sticky-top">
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Web Address</th>
+                    <th>Internal?</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (filteredCompanies == null || !filteredCompanies.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <div class="text-muted">No companies found</div>
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var comp in filteredCompanies)
+                    {
+                        <tr>
+                            <td class="fw-bold text-secondary">@comp.CompanyCode</td>
+                            <td class="fw-bold">
+                                <a href="javascript:void(0)" @onclick="() => OpenDetail(comp.CompanyID)" class="text-primary text-decoration-none">@comp.CompanyName</a>
+                            </td>
+                            <td><a href="@comp.WebAddress" target="_blank" class="text-muted small">@comp.WebAddress</a></td>
+                            <td>
+                                @if (comp.IsInternalSupplier)
+                                {
+                                    <span class="badge bg-info text-dark">Internal</span>
+                                }
+                            </td>
+                            <td>
+                                @if (comp.IsOnHold)
+                                {
+                                    <span class="badge bg-danger">On Hold</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => OpenDetail(comp.CompanyID)" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => OpenInNewWindow(comp.CompanyID)" title="Open in New Window">
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    private List<Company> allCompanies = new();
+    private List<Company> filteredCompanies = new();
+    private string searchTerm = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        using var context = DbFactory.CreateDbContext();
+        allCompanies = await context.Companies.OrderBy(c => c.CompanyName).ToListAsync();
+        FilterCompanies();
+    }
+
+    private void FilterCompanies()
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            filteredCompanies = allCompanies;
+        }
+        else
+        {
+            filteredCompanies = allCompanies.Where(c => 
+                (c.CompanyName?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (c.CompanyCode?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false)
+            ).ToList();
+        }
+    }
+
+    private void OpenDetail(int id)
+    {
+        NavManager.NavigateTo($"/company/{id}");
+    }
+
+    private async Task CreateNew()
+    {
+        await JS.InvokeVoidAsync("window.open", "/company", "_blank", "width=1200,height=800");
+    }
+
+    private async Task OpenInNewWindow(int id)
+    {
+        await JS.InvokeVoidAsync("window.open", $"/company/{id}", "_blank", "width=1200,height=800");
+    }
+}

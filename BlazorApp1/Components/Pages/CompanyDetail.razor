@@ -1,0 +1,367 @@
+@page "/company/{Id:int?}"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using BlazorApp1.Services
+@using BlazorApp1.Components.Controls
+
+@using Microsoft.EntityFrameworkCore
+@layout EmptyLayout
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject NavigationManager NavManager
+@inject IJSRuntime JS
+@inject BlazorApp1.Services.NotificationService NotificationService
+@rendermode InteractiveServer
+
+<div class="company-container d-flex flex-column h-100 bg-white">
+    <!-- Header / Toolbar -->
+    <div class="header-toolbar d-flex align-items-center justify-content-between p-2 border-bottom shadow-sm">
+        <div class="d-flex align-items-center gap-2">
+            <div class="btn-group">
+                <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" @onclick="HandleSave">
+                    <i class="bi bi-save"></i> Save <i class="bi bi-caret-down-fill small"></i>
+                </button>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" @onclick="Cancel">
+                <i class="bi bi-x-circle text-danger"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-secondary disabled">
+                <i class="bi bi-printer text-muted"></i>
+            </button>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="text-muted small">No selection</span>
+            <div class="search-icon">
+                <i class="bi bi-search text-muted"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Title Area -->
+    <div class="title-area p-3">
+        <h4 class="text-primary fw-bold mb-0">@(company.CompanyID == 0 ? "New Entity" : company.CompanyName)</h4>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="tabs-nav border-bottom px-3">
+        <button class="tab-item @(activeTab == "Details" ? "active" : "")" @onclick='() => activeTab = "Details"'>Details</button>
+        <button class="tab-item @(activeTab == "Other" ? "active" : "")" @onclick='() => activeTab = "Other"'>Other</button>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content-area flex-grow-1 overflow-auto p-4">
+        <EditForm Model="company" OnValidSubmit="HandleSave">
+            <DataAnnotationsValidator />
+
+            @if (activeTab == "Details")
+            {
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="row align-items-center">
+                            <label class="col-4 small text-muted">Supplier Name</label>
+                            <div class="col-8">
+                                <InputText @bind-Value="company.CompanyName" class="form-control form-control-sm bg-highlight" />
+                                <ValidationMessage For="@(() => company.CompanyName)" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="row align-items-center">
+                            <label class="col-4 small text-muted">Supplier Code</label>
+                            <div class="col-8">
+                                <InputText @bind-Value="company.CompanyCode" class="form-control form-control-sm bg-highlight" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Correspondence Address -->
+                    <div class="col-md-6 border-end">
+                        <h6 class="fw-bold mb-3">Correspondence Address</h6>
+                        @{
+                            var corrAddr = GetAddress("Correspondence");
+                        }
+                        <div class="row mb-2">
+                            <label class="col-4 small text-muted">Contact</label>
+                            <div class="col-8"><InputText @bind-Value="corrAddr.ContactName" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-start">
+                            <label class="col-4 small text-muted">Address</label>
+                            <div class="col-8 position-relative">
+                                <InputTextArea @bind-Value="corrAddr.AddressText" class="form-control form-control-sm" rows="4" maxlength="255" />
+                                <div class="char-count">@(corrAddr.AddressText?.Length ?? 0)/255</div>
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <label class="col-4 small text-muted">Postcode</label>
+                            <div class="col-8"><InputText @bind-Value="corrAddr.Postcode" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Country</label>
+                            <div class="col-8">
+                                <SearchableDropdown TItem="Country" TValue="string"
+                                    Items="@countries"
+                                    Value="@corrAddr.Country"
+                                    ValueChanged="@((val) => corrAddr.Country = val)"
+                                    TextSelector="@(i => i.Name)"
+                                    ValueSelector="@(i => i.Name)"
+                                    Placeholder="No selection" 
+                                    InputClass="bg-white" />
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <label class="col-4 small text-muted">Telephone</label>
+                            <div class="col-8"><InputText @bind-Value="corrAddr.Telephone" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2">
+                            <label class="col-4 small text-muted">Fax</label>
+                            <div class="col-8"><InputText @bind-Value="corrAddr.Fax" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2">
+                            <label class="col-4 small text-muted">Email</label>
+                            <div class="col-8"><InputText @bind-Value="corrAddr.Email" class="form-control form-control-sm" /></div>
+                        </div>
+                    </div>
+
+                    <!-- Invoice Address -->
+                    <div class="col-md-6">
+                        <h6 class="fw-bold mb-3">Invoice Address</h6>
+                        @{
+                            var invAddr = GetAddress("Invoice");
+                        }
+                        <div class="row mb-2">
+                            <label class="col-4 small text-muted">Contact</label>
+                            <div class="col-8"><InputText @bind-Value="invAddr.ContactName" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-start">
+                            <label class="col-4 small text-muted">Address</label>
+                            <div class="col-8 position-relative">
+                                <InputTextArea @bind-Value="invAddr.AddressText" class="form-control form-control-sm" rows="4" maxlength="255" />
+                                <div class="char-count">@(invAddr.AddressText?.Length ?? 0)/255</div>
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <label class="col-4 small text-muted">Postcode</label>
+                            <div class="col-8"><InputText @bind-Value="invAddr.Postcode" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Country</label>
+                            <div class="col-8">
+                                <SearchableDropdown TItem="Country" TValue="string"
+                                    Items="@countries"
+                                    Value="@invAddr.Country"
+                                    ValueChanged="@((val) => invAddr.Country = val)"
+                                    TextSelector="@(i => i.Name)"
+                                    ValueSelector="@(i => i.Name)"
+                                    Placeholder="No selection" 
+                                    InputClass="bg-white" />
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <label class="col-4 small text-muted">Telephone</label>
+                            <div class="col-8"><InputText @bind-Value="invAddr.Telephone" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2">
+                            <label class="col-4 small text-muted">Fax</label>
+                            <div class="col-8"><InputText @bind-Value="invAddr.Fax" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2">
+                            <label class="col-4 small text-muted">Email 2</label>
+                            <div class="col-8"><InputText @bind-Value="invAddr.Email" class="form-control form-control-sm" /></div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="section-divider mb-3">Details</h6>
+                        <div class="row mb-2">
+                            <label class="col-4 small text-muted">Web Address</label>
+                            <div class="col-8"><InputText @bind-Value="company.WebAddress" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2 align-items-start">
+                            <label class="col-4 small text-muted">Comments</label>
+                            <div class="col-8 position-relative">
+                                <InputTextArea @bind-Value="company.Comments" class="form-control form-control-sm" rows="6" maxlength="4000" />
+                                <div class="char-count">@(company.Comments?.Length ?? 0)/4000</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 border-start ps-4">
+                        <div class="row mb-3 mt-4">
+                            <div class="col-6">
+                                <label class="form-check-label small text-muted me-2">Internal Supplier</label>
+                                <InputCheckbox @bind-Value="company.IsInternalSupplier" class="form-check-input" />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-check-label small text-muted me-2">Supplier On Hold</label>
+                                <InputCheckbox @bind-Value="company.IsOnHold" class="form-check-input" />
+                            </div>
+                        </div>
+                        <div class="row mb-2 align-items-center">
+                            <label class="col-4 small text-muted">Category</label>
+                            <div class="col-8">
+                                <SearchableDropdown TItem="Category" TValue="string"
+                                    Items="@categories"
+                                    Value="@company.Financials!.Category"
+                                    ValueChanged="@((val) => company.Financials!.Category = val)"
+                                    TextSelector="@(i => i.Description)"
+                                    ValueSelector="@(i => i.Description)"
+                                    Placeholder="No selection" 
+                                    InputClass="bg-white" />
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <label class="col-4 small text-muted">TAX Number</label>
+                            <div class="col-8"><InputText @bind-Value="company.Financials!.TaxNumber" class="form-control form-control-sm" /></div>
+                        </div>
+                         <div class="row mb-2">
+                            <label class="col-4 small text-muted">Credit Risk</label>
+                            <div class="col-8"><InputNumber @bind-Value="company.Financials!.CreditRisk" class="form-control form-control-sm" /></div>
+                        </div>
+                         <div class="row mb-2">
+                            <label class="col-4 small text-muted">Invoice Prefix</label>
+                            <div class="col-8"><InputText @bind-Value="company.Financials!.InvoicePrefix" class="form-control form-control-sm" /></div>
+                        </div>
+                        <div class="row mb-2">
+                            <label class="col-4 small text-muted">Next Invoice Number</label>
+                            <div class="col-8"><InputNumber @bind-Value="company.Financials!.NextInvoiceNumber" class="form-control form-control-sm" /></div>
+                        </div>
+                         <div class="row mb-2">
+                            <label class="col-4 small text-muted">Next PO Number</label>
+                            <div class="col-8"><InputNumber @bind-Value="company.Financials!.NextPONumber" class="form-control form-control-sm" /></div>
+                        </div>
+                         <div class="row mb-2">
+                            <label class="col-4 small text-muted">Next PO Request Number</label>
+                            <div class="col-8"><InputNumber @bind-Value="company.Financials!.NextPORequestNumber" class="form-control form-control-sm" /></div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </EditForm>
+    </div>
+</div>
+
+<style>
+    .company-container { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 0.85rem; }
+    .header-toolbar { background-color: #f8f9fa; height: 50px; }
+    .title-area h4 { color: #007bff; font-weight: 600; }
+    .tab-item {
+        background: none;
+        border: none;
+        padding: 8px 30px;
+        color: #666;
+        border-bottom: 3px solid transparent;
+        transition: all 0.2s;
+        font-weight: 500;
+    }
+    .tab-item:hover { color: #007bff; }
+    .tab-item.active {
+        color: #007bff;
+        border-bottom-color: #007bff;
+        background-color: #f1f8fe;
+    }
+    .bg-highlight { background-color: #f0f7ff !important; }
+    .char-count { font-size: 0.7rem; color: #999; margin-top: 2px; }
+    .section-divider { border-bottom: 1px solid #dee2e6; padding-bottom: 5px; color: #333; }
+    .cursor-pointer { cursor: pointer; }
+    .form-control-sm { border-radius: 2px; }
+    .btn-outline-secondary { border-color: #ddd; color: #555; }
+    .btn-outline-secondary:hover { background-color: #eee; color: #333; }
+</style>
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    private Company company = new();
+    private string activeTab = "Details";
+    private List<Country> countries = new();
+    private List<Category> categories = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Pre-initialize for immediate rendering
+        EnsureAddresses();
+        if (company.Financials == null) company.Financials = new CompanyFinancial { CompanyID = company.CompanyID };
+
+        using var context = DbFactory.CreateDbContext();
+        countries = await context.Countries.ToListAsync();
+        categories = await context.Categories.ToListAsync();
+
+        if (Id.HasValue && Id.Value > 0)
+        {
+            var existing = await context.Companies
+                .Include(c => c.Addresses)
+                .Include(c => c.Financials)
+                .FirstOrDefaultAsync(c => c.CompanyID == Id.Value);
+            
+            if (existing != null)
+            {
+                company = existing;
+            }
+        }
+
+        // Final check for child objects
+        if (company.Financials == null)
+        {
+            company.Financials = new CompanyFinancial { CompanyID = company.CompanyID };
+        }
+
+        EnsureAddresses();
+    }
+
+    private void EnsureAddresses()
+    {
+        if (!company.Addresses.Any(a => a.AddressType == "Correspondence"))
+        {
+            company.Addresses.Add(new CompanyAddress { AddressType = "Correspondence", CompanyID = company.CompanyID });
+        }
+        if (!company.Addresses.Any(a => a.AddressType == "Invoice"))
+        {
+            company.Addresses.Add(new CompanyAddress { AddressType = "Invoice", CompanyID = company.CompanyID });
+        }
+    }
+
+    private CompanyAddress GetAddress(string type)
+    {
+        return company.Addresses.FirstOrDefault(a => a.AddressType == type) ?? new CompanyAddress { AddressType = type };
+    }
+
+    private async Task HandleSave()
+    {
+        try
+        {
+            using var context = DbFactory.CreateDbContext();
+            
+            company.ModifiedDate = DateTime.Now;
+
+            if (company.CompanyID == 0)
+            {
+                company.CreatedDate = DateTime.Now;
+                context.Companies.Add(company);
+            }
+            else
+            {
+                context.Companies.Update(company);
+            }
+
+            await context.SaveChangesAsync();
+            NotificationService.ShowNotification("Success", "Company saved successfully", NotificationType.Success);
+            
+            if (Id == null) {
+                 NavManager.NavigateTo($"/company/{company.CompanyID}");
+            }
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowNotification("Error", $"Failed to save company: {ex.Message}", NotificationType.Danger);
+        }
+
+    }
+
+    private void Cancel()
+    {
+        JS.InvokeVoidAsync("window.close");
+    }
+}

@@ -226,10 +226,10 @@
         }
     }
 
-    private void HandleRowDblClick(WorkOrder task)
+    private async Task HandleRowDblClick(WorkOrder task)
     {
         _pendingClickTaskId = -1; // Cancel single click
-        OpenEditTaskWindow(task.Id);
+        await OpenEditTaskWindow(task.Id);
     }
 
     // Filtering & Sorting State

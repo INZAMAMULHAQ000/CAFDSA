@@ -4,10 +4,10 @@
 
 @if (isVisible)
 {
-    <div class="notification-popup @animationClass">
+    <div class="notification-popup @animationClass @typeClass">
         <div class="notification-content">
             <div class="notification-icon">
-                <i class="bi bi-check-circle-fill"></i>
+                <i class="@iconClass"></i>
             </div>
             <div class="notification-text">
                 <div class="notification-title">@title</div>
@@ -33,10 +33,16 @@
         border-radius: 12px;
         box-shadow: 0 15px 35px rgba(0,0,0,0.15), 0 5px 15px rgba(0,0,0,0.08);
         overflow: hidden;
-        border-left: 6px solid #10b981;
+        border-left: 6px solid var(--border-color, #10b981);
         display: flex;
         flex-direction: column;
     }
+
+    .notification-popup.success { --border-color: #10b981; --bg-color: #ecfdf5; }
+    .notification-popup.info { --border-color: #3b82f6; --bg-color: #eff6ff; }
+    .notification-popup.warning { --border-color: #f59e0b; --bg-color: #fffbeb; }
+    .notification-popup.danger { --border-color: #ef4444; --bg-color: #fef2f2; }
+
 
     .notification-content {
         padding: 20px;
@@ -47,9 +53,10 @@
     }
 
     .notification-icon {
-        background: #ecfdf5;
-        color: #10b981;
+        background: var(--bg-color);
+        color: var(--border-color);
         width: 45px;
+
         height: 45px;
         border-radius: 50%;
         display: flex;
@@ -92,10 +99,11 @@
 
     .notification-progress {
         height: 4px;
-        background: #ecfdf5;
+        background: var(--bg-color);
         width: 100%;
         position: relative;
     }
+
 
     .notification-progress::after {
         content: '';
@@ -103,9 +111,10 @@
         top: 0;
         left: 0;
         height: 100%;
-        background: #10b981;
+        background: var(--border-color);
         animation: progress 3s linear forwards;
     }
+
 
     .slide-in {
         animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -136,21 +145,35 @@
     private string message = "";
     private string title = "";
     private string animationClass = "slide-in";
+    private string typeClass = "success";
+    private string iconClass = "bi bi-check-circle-fill";
     private System.Timers.Timer? closeTimer;
+
 
     protected override void OnInitialized()
     {
         NotificationService.OnShow += HandleShow;
     }
 
-    private void HandleShow(string msg, string t)
+    private void HandleShow(string t, string msg, NotificationType type)
     {
         InvokeAsync(() => {
             message = msg;
             title = t;
             isVisible = true;
             animationClass = "slide-in";
+            
+            typeClass = type.ToString().ToLower();
+            iconClass = type switch {
+                NotificationType.Success => "bi bi-check-circle-fill",
+                NotificationType.Info => "bi bi-info-circle-fill",
+                NotificationType.Warning => "bi bi-exclamation-triangle-fill",
+                NotificationType.Danger => "bi bi-x-circle-fill",
+                _ => "bi bi-check-circle-fill"
+            };
+
             StateHasChanged();
+
 
             closeTimer?.Stop();
             closeTimer?.Dispose();
