@@ -11,7 +11,16 @@
         <nav class="cafm-nav">
             <NavMenu />
         </nav>
+        <div class="sidebar-footer">
+            <button class="sidebar-toggle-btn" onclick="toggleLeftSidebar()" title="Collapse Sidebar">
+                <i class="bi bi-chevron-double-left"></i>
+            </button>
+        </div>
     </aside>
+
+    <button class="sidebar-expand-btn left-expand" id="left-expand-btn" onclick="toggleLeftSidebar()" style="display: none;" title="Expand Sidebar">
+        <i class="bi bi-chevron-double-right"></i>
+    </button>
     
     <div class="resizer resizer-left" id="left-resizer"></div>
 
@@ -20,10 +29,13 @@
         <!-- Top Header -->
         <header class="cafm-header">
             <div class="header-left">
+                <div class="header-action" id="header-toggle-left" onclick="toggleLeftSidebar()" title="Toggle Sidebar" style="margin-right: 15px;">
+                    <i class="bi bi-list"></i>
+                </div>
                 <h2 class="page-title">Helpdesk Management</h2>
             </div>
             <div class="header-right">
-                <div class="header-action">
+                <div class="header-action" onclick="toggleRightSidebar()" title="Toggle Notifications">
                     <i class="bi bi-bell"></i>
                     <span class="badge">3</span>
                 </div>
@@ -66,7 +78,12 @@
 
     <!-- Right Sidebar (Panel) -->
     <aside class="cafm-right-panel">
-        <h3>Notifications</h3>
+        <div class="panel-header-row">
+            <h3>Notifications</h3>
+            <button class="sidebar-toggle-btn" onclick="toggleRightSidebar()" title="Collapse Panel">
+                <i class="bi bi-chevron-double-right"></i>
+            </button>
+        </div>
         <div class="notification-list">
             <div class="notification-item">
                 <p>New task logged: WO-0012</p>
@@ -84,6 +101,10 @@
             <p><strong>Role:</strong> Helpdesk Manager</p>
         </div>
     </aside>
+    
+    <button class="sidebar-expand-btn right-expand" id="right-expand-btn" onclick="toggleRightSidebar()" style="display: none;" title="Expand Notifications">
+        <i class="bi bi-chevron-double-left"></i>
+    </button>
     <NotificationToast />
 </div>
 

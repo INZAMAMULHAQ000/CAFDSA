@@ -158,6 +158,47 @@
             link.click();
             document.body.removeChild(link);
         };
+
+        window.toggleLeftSidebar = function() {
+            const sidebar = document.querySelector('.cafm-sidebar');
+            const resizer = document.querySelector('.resizer-left');
+            const expandBtn = document.getElementById('left-expand-btn');
+            const headerToggle = document.getElementById('header-toggle-left');
+            
+            if (sidebar) {
+                const isCollapsed = sidebar.classList.contains('collapsed');
+                if (isCollapsed) {
+                    sidebar.classList.remove('collapsed');
+                    if (resizer) resizer.classList.remove('hidden');
+                    if (expandBtn) expandBtn.style.display = 'none';
+                    if (headerToggle) headerToggle.style.display = 'flex';
+                } else {
+                    sidebar.classList.add('collapsed');
+                    if (resizer) resizer.classList.add('hidden');
+                    if (expandBtn) expandBtn.style.display = 'flex';
+                    if (headerToggle) headerToggle.style.display = 'none';
+                }
+            }
+        };
+
+        window.toggleRightSidebar = function() {
+            const sidebar = document.querySelector('.cafm-right-panel');
+            const resizer = document.querySelector('.resizer-right');
+            const expandBtn = document.getElementById('right-expand-btn');
+            
+            if (sidebar) {
+                const isCollapsed = sidebar.classList.contains('collapsed');
+                if (isCollapsed) {
+                    sidebar.classList.remove('collapsed');
+                    if (resizer) resizer.classList.remove('hidden');
+                    if (expandBtn) expandBtn.style.display = 'none';
+                } else {
+                    sidebar.classList.add('collapsed');
+                    if (resizer) resizer.classList.add('hidden');
+                    if (expandBtn) expandBtn.style.display = 'flex';
+                }
+            }
+        };
     </script>
 </body>
 
