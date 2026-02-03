@@ -25,6 +25,7 @@ public class CafmDbContext : DbContext
     public DbSet<ReporterProfile> ReporterProfiles { get; set; }
     public DbSet<ReporterProfileGeneral> ReporterProfilesGeneral { get; set; }
     public DbSet<ReporterProfileEmployment> ReporterProfilesEmployment { get; set; }
+    public DbSet<ReporterProfileNote> ReporterProfilesNotes { get; set; }
     public DbSet<Department> Departments { get; set; }
     public DbSet<Element> Elements { get; set; }
     public DbSet<DeptGroup> DeptGroups { get; set; }
@@ -48,6 +49,11 @@ public class CafmDbContext : DbContext
             .HasOne(p => p.Employment)
             .WithOne(e => e.ReporterProfile)
             .HasForeignKey<ReporterProfileEmployment>(e => e.ReporterProfileId);
+
+        modelBuilder.Entity<ReporterProfile>()
+            .HasOne(p => p.Notes)
+            .WithOne(n => n.ReporterProfile)
+            .HasForeignKey<ReporterProfileNote>(n => n.ReporterProfileId);
 
         // Configure Manager relationship (self-referencing via Employment)
         modelBuilder.Entity<ReporterProfileEmployment>()

@@ -522,6 +522,42 @@
                     </div>
                 </div>
             }
+            else if (activeTab == "Notes" && profile.Notes != null)
+            {
+                <div class="notes-tab-content">
+                    <!-- General Notes -->
+                    <div class="section-title border-bottom pb-1 mb-3 fw-bold mt-2">General Notes</div>
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <label class="small text-muted">General Notes</label>
+                        </div>
+                        <div class="col-md-9 position-relative">
+                            <InputTextArea @bind-Value="profile.Notes.Notes" class="form-control form-control-sm" rows="6" maxlength="1500" />
+                            <div class="small text-muted mt-1" style="font-size: 0.7rem;">@(profile.Notes.Notes?.Length ?? 0)/1500</div>
+                        </div>
+                    </div>
+
+                    <!-- Special Needs Section -->
+                    <div class="section-title border-bottom pb-1 mb-3 fw-bold mt-4">Special Needs</div>
+                    <div class="row mb-2 align-items-center">
+                        <div class="col-md-3">
+                            <label class="small text-muted">Disabilities</label>
+                        </div>
+                        <div class="col-md-9">
+                            <InputCheckbox @bind-Value="profile.Notes.ImportantFlag" class="form-check-input ms-0" id="importantNotesFlag" />
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <label class="small text-muted">Special Needs</label>
+                        </div>
+                        <div class="col-md-9 position-relative">
+                            <InputTextArea @bind-Value="profile.Notes.AdditionalNeeds" class="form-control form-control-sm" rows="2" maxlength="100" />
+                            <div class="small text-muted mt-1" style="font-size: 0.7rem;">@(profile.Notes.AdditionalNeeds?.Length ?? 0)/100</div>
+                        </div>
+                    </div>
+                </div>
+            }
                 </EditForm>
             </div>
         </div>
@@ -612,7 +648,7 @@
         text-transform: uppercase;
         letter-spacing: 0.05em;
     }
-    .employment-tab-content {
+    .employment-tab-content, .notes-tab-content {
         padding: 10px;
     }
     .cursor-pointer {
@@ -677,6 +713,7 @@
                     .ThenInclude(e => e.CostCentre)
                 .Include(p => p.Employment)
                     .ThenInclude(e => e.CostCode)
+                .Include(p => p.Notes)
                 .FirstOrDefaultAsync(p => p.Id == Id.Value) ?? new ReporterProfile();
         }
         
@@ -688,6 +725,11 @@
         if (profile.Employment == null)
         {
             profile.Employment = new ReporterProfileEmployment { ReporterProfileId = profile.Id };
+        }
+
+        if (profile.Notes == null)
+        {
+            profile.Notes = new ReporterProfileNote { ReporterProfileId = profile.Id };
         }
     }
 
@@ -753,6 +795,15 @@
                 context.Entry(newEmployment).CurrentValues.SetValues(profile.Employment);
                 newEmployment.ReporterProfileId = profile.Id; // Ensure ID is correct after SetValues
                 context.ReporterProfilesEmployment.Add(newEmployment);
+            }
+
+            // Save initial Notes details
+            if (profile.Notes != null)
+            {
+                var newNotes = new ReporterProfileNote();
+                context.Entry(newNotes).CurrentValues.SetValues(profile.Notes);
+                newNotes.ReporterProfileId = profile.Id;
+                context.ReporterProfilesNotes.Add(newNotes);
             }
 
             await context.SaveChangesAsync();
@@ -822,6 +873,34 @@
                     {
                         context.Entry(dbProfile.Employment).CurrentValues.SetValues(profile.Employment);
                         dbProfile.Employment.ReporterProfileId = profile.Id;
+                    }
+                }
+
+                // Update or Add Notes details
+                if (profile.Notes != null)
+                {
+                    profile.Notes.ReporterProfileId = profile.Id;
+
+                    if (dbProfile.Notes == null)
+                    {
+                        var existingInDb = await context.ReporterProfilesNotes.FindAsync(profile.Id);
+                        if (existingInDb == null)
+                        {
+                            var newNotes = new ReporterProfileNote();
+                            context.Entry(newNotes).CurrentValues.SetValues(profile.Notes);
+                            newNotes.ReporterProfileId = profile.Id;
+                            context.ReporterProfilesNotes.Add(newNotes);
+                        }
+                        else
+                        {
+                            context.Entry(existingInDb).CurrentValues.SetValues(profile.Notes);
+                            existingInDb.ReporterProfileId = profile.Id;
+                        }
+                    }
+                    else
+                    {
+                        context.Entry(dbProfile.Notes).CurrentValues.SetValues(profile.Notes);
+                        dbProfile.Notes.ReporterProfileId = profile.Id;
                     }
                 }
                 
