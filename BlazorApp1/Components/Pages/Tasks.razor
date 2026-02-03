@@ -10,126 +10,159 @@
 
 <PageTitle>Tasks - Advanced CAFM</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 style="font-weight: 700; color: var(--text-main); margin: 0; font-size: 1.5rem;">Work Orders</h2>
-    <button class="btn btn-primary btn-sm" @onclick="OpenNewTaskWindow">
-        <i class="bi bi-plus-lg"></i> Create New Task
-    </button>
-</div>
-
-<!-- Global Search Bar -->
-<div class="search-wrapper mb-3">
-    <div class="search-container">
-        <i class="bi bi-search search-icon"></i>
-        <input type="text" 
-               class="search-input" 
-               style="padding: 10px 20px 10px 56px;"
-               placeholder="Global Search (Reporter, Building, ID, etc...)"
-               @bind="searchTerm" 
-               @bind:event="oninput" />
-        @if (!string.IsNullOrWhiteSpace(searchTerm))
-        {
-            <div class="search-results-count">
-                @filteredWorkOrders.Count matches
-            </div>
-        }
+<div class="tasks-page-wrapper d-flex flex-column h-100">
+    <div class="d-flex justify-content-between align-items-center mb-2 flex-shrink-0">
+        <h2 style="font-weight: 700; color: var(--text-main); margin: 0; font-size: 1.5rem;">Work Orders</h2>
+        <button class="btn btn-primary btn-sm" @onclick="OpenNewTaskWindow">
+            <i class="bi bi-plus-lg"></i> Create New Task
+        </button>
     </div>
-</div>
 
-<div class="cafm-table-container shadow-sm border" style="border-radius: 8px; overflow: auto; height: calc(100vh - 220px); width: 100%;">
-    <table class="table table-bordered enterprise-table mb-0">
-        <thead>
-            <tr class="header-row">
-                @renderHeader("TaskNumber", "WO Number", "150px")
-                @renderHeader("TaskId", "Task ID", "130px")
-                @renderHeader("ReqId", "Req. ID", "130px")
-                @renderHeader("LoggedBy", "Logged By", "160px")
-                @renderHeader("ReportedDate", "Reported Date", "180px")
-                @renderHeader("Reporter", "Reporter", "160px")
-                @renderHeader("Email", "Email", "200px")
-                @renderHeader("PhoneNo", "Phone", "140px")
-                @renderHeader("TaskType", "Type", "140px")
-                @renderHeader("Status", "Status", "130px")
-                @renderHeader("Priority", "Priority", "130px")
-                @renderHeader("LevelOfCompletion", "LoC", "180px")
-                @renderHeader("FromBuilding.Name", "From Building", "180px")
-                @renderHeader("FromLocation.Name", "From Location", "180px")
-                @renderHeader("ToBuilding.Name", "To Building", "180px")
-                @renderHeader("ToLocation.Name", "To Location", "180px")
-                @renderHeader("Contract.Title", "Contract", "180px")
-                @renderHeader("FromDepartment", "From Dept", "160px")
-                @renderHeader("ToDepartment", "To Dept", "160px")
-                @renderHeader("Category", "Category", "180px")
-                @renderHeader("Discipline", "Discipline", "180px")
-                @renderHeader("Item", "Item", "160px")
-                @renderHeader("UserDefined", "User Defined", "160px")
-                @renderHeader("CostCentre", "Cost Centre", "160px")
-                @renderHeader("CostCode", "Cost Code", "160px")
-                @renderHeader("FaultCode", "Fault Code", "160px")
-                @renderHeader("AssetCode", "Asset Code", "160px")
-                @renderHeader("AssetName", "Asset Name", "160px")
-                @renderHeader("DueDate", "Due Date", "160px")
-                @renderHeader("TimeLeft", "Time Left", "140px")
-                @renderHeader("Problem", "Problem", "250px")
-                @renderHeader("Description", "Description", "350px")
-            </tr>
-        </thead>
-        <tbody>
-            @if (filteredWorkOrders == null || !filteredWorkOrders.Any())
+    <!-- In-App Tabs Bar -->
+    <div class="in-app-tabs-container mb-2 flex-shrink-0">
+        <div class="d-flex align-items-center gap-1 overflow-auto pb-1" style="scrollbar-width: none;">
+            <!-- Main List Tab -->
+            <div class="in-app-tab @(activeTabId == 0 ? "active" : "")" @onclick="() => SelectTab(0)">
+                <i class="bi bi-list-task me-1"></i>
+                <span class="tab-title">Work Order List</span>
+            </div>
+
+            <!-- Individual Task Tabs -->
+            @foreach (var tab in openTabs)
             {
-                <tr>
-                    <td colspan="32" class="text-center py-5 bg-white">
-                        <div class="text-muted">
-                            <i class="bi bi-inbox fs-1 d-block mb-3"></i>
-                            @(string.IsNullOrWhiteSpace(searchTerm) && !columnFilters.Any(f => !string.IsNullOrEmpty(f.Value)) 
-                                ? "No tasks found." 
-                                : "No tasks match your search criteria.")
-                        </div>
-                    </td>
-                </tr>
+                <div class="in-app-tab @(activeTabId == tab.TaskId ? "active" : "")" @onclick="() => SelectTab(tab.TaskId)">
+                    <i class="bi bi-file-earmark-text me-1"></i>
+                    <span class="tab-title">@tab.Title</span>
+                    <i class="bi bi-x ms-2 tab-close" @onclick:stopPropagation="true" @onclick="() => CloseTab(tab.TaskId)"></i>
+                </div>
             }
-            else
-            {
-                @foreach (var task in filteredWorkOrders)
+        </div>
+    </div>
+
+    @if (activeTabId == 0)
+    {
+        <!-- Global Search Bar -->
+        <div class="search-wrapper mb-3 flex-shrink-0">
+            <div class="search-container">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" 
+                       class="search-input" 
+                       style="padding: 10px 20px 10px 56px;"
+                       placeholder="Global Search (Reporter, Building, ID, etc...)"
+                       @bind="searchTerm" 
+                       @bind:event="oninput" />
+                @if (!string.IsNullOrWhiteSpace(searchTerm))
                 {
-                    <tr @onclick="() => OpenEditTaskWindow(task.Id)" style="cursor: pointer;">
-                        <td class="fw-bold text-primary">@task.TaskNumber</td>
-                        <td>@task.TaskId</td>
-                        <td>@task.ReqId</td>
-                        <td>@task.LoggedBy</td>
-                        <td>@task.ReportedDate.ToString("g")</td>
-                        <td class="fw-medium">@task.Reporter</td>
-                        <td>@task.Email</td>
-                        <td>@task.PhoneNo</td>
-                        <td>@task.TaskType</td>
-                        <td><span class="badge bg-secondary">@task.Status</span></td>
-                        <td><span class="badge @(GetPriorityClass(task.Priority))">@task.Priority</span></td>
-                        <td>@task.LevelOfCompletion</td>
-                        <td>@(task.FromBuilding?.Name ?? "N/A")</td>
-                        <td>@(task.FromLocation?.Name ?? "N/A")</td>
-                        <td>@(task.ToBuilding?.Name ?? "N/A")</td>
-                        <td>@(task.ToLocation?.Name ?? "N/A")</td>
-                        <td>@(task.Contract?.Title ?? "N/A")</td>
-                        <td>@task.FromDepartment</td>
-                        <td>@task.ToDepartment</td>
-                        <td>@task.Category</td>
-                        <td>@task.Discipline</td>
-                        <td>@task.Item</td>
-                        <td>@task.UserDefined</td>
-                        <td>@task.CostCentre</td>
-                        <td>@task.CostCode</td>
-                        <td>@task.FaultCode</td>
-                        <td>@task.AssetCode</td>
-                        <td>@task.AssetName</td>
-                        <td>@(task.DueDate?.ToShortDateString() ?? "N/A")</td>
-                        <td class="fw-bold @(task.TimeLeft == "Overdue" ? "text-danger" : "text-success")">@task.TimeLeft</td>
-                        <td class="text-truncate-cell" title="@task.Problem">@task.Problem</td>
-                        <td class="text-truncate-cell" title="@task.Description">@task.Description</td>
-                    </tr>
+                    <div class="search-results-count">
+                        @filteredWorkOrders.Count matches
+                    </div>
                 }
-            }
-        </tbody>
-    </table>
+            </div>
+        </div>
+
+        <div class="cafm-table-container shadow-sm border flex-grow-1" style="border-radius: 8px; overflow: auto; width: 100%; min-height: 0;">
+            <table class="table table-bordered enterprise-table mb-0">
+                <thead>
+                    <tr class="header-row">
+                        @renderHeader("TaskNumber", "WO Number", "150px")
+                        @renderHeader("TaskId", "Task ID", "130px")
+                        @renderHeader("ReqId", "Req. ID", "130px")
+                        @renderHeader("LoggedBy", "Logged By", "160px")
+                        @renderHeader("ReportedDate", "Reported Date", "180px")
+                        @renderHeader("Reporter", "Reporter", "160px")
+                        @renderHeader("Email", "Email", "200px")
+                        @renderHeader("PhoneNo", "Phone", "140px")
+                        @renderHeader("TaskType", "Type", "140px")
+                        @renderHeader("Status", "Status", "130px")
+                        @renderHeader("Priority", "Priority", "130px")
+                        @renderHeader("LevelOfCompletion", "LoC", "180px")
+                        @renderHeader("FromBuilding.Name", "From Building", "180px")
+                        @renderHeader("FromLocation.Name", "From Location", "180px")
+                        @renderHeader("ToBuilding.Name", "To Building", "180px")
+                        @renderHeader("ToLocation.Name", "To Location", "180px")
+                        @renderHeader("Contract.Title", "Contract", "180px")
+                        @renderHeader("FromDepartment", "From Dept", "160px")
+                        @renderHeader("ToDepartment", "To Dept", "160px")
+                        @renderHeader("Category", "Category", "180px")
+                        @renderHeader("Discipline", "Discipline", "180px")
+                        @renderHeader("Item", "Item", "160px")
+                        @renderHeader("UserDefined", "User Defined", "160px")
+                        @renderHeader("CostCentre", "Cost Centre", "160px")
+                        @renderHeader("CostCode", "Cost Code", "160px")
+                        @renderHeader("FaultCode", "Fault Code", "160px")
+                        @renderHeader("AssetCode", "Asset Code", "160px")
+                        @renderHeader("AssetName", "Asset Name", "160px")
+                        @renderHeader("DueDate", "Due Date", "160px")
+                        @renderHeader("TimeLeft", "Time Left", "140px")
+                        @renderHeader("Problem", "Problem", "250px")
+                        @renderHeader("Description", "Description", "350px")
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (filteredWorkOrders == null || !filteredWorkOrders.Any())
+                    {
+                        <tr>
+                            <td colspan="32" class="text-center py-5 bg-white">
+                                <div class="text-muted">
+                                    <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                                    @(string.IsNullOrWhiteSpace(searchTerm) && !columnFilters.Any(f => !string.IsNullOrEmpty(f.Value)) 
+                                        ? "No tasks found." 
+                                        : "No tasks match your search criteria.")
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var task in filteredWorkOrders)
+                        {
+                            <tr @onclick="() => OpenInTab(task)" @ondblclick="() => OpenEditTaskWindow(task.Id)" style="cursor: pointer;" class="@(activeTabId == task.Id ? "table-active" : "")">
+                                <td class="fw-bold text-primary">@task.TaskNumber</td>
+                                <td>@task.TaskId</td>
+                                <td>@task.ReqId</td>
+                                <td>@task.LoggedBy</td>
+                                <td>@task.ReportedDate.ToString("g")</td>
+                                <td class="fw-medium">@task.Reporter</td>
+                                <td>@task.Email</td>
+                                <td>@task.PhoneNo</td>
+                                <td>@task.TaskType</td>
+                                <td><span class="badge bg-secondary">@task.Status</span></td>
+                                <td><span class="badge @(GetPriorityClass(task.Priority))">@task.Priority</span></td>
+                                <td>@task.LevelOfCompletion</td>
+                                <td>@(task.FromBuilding?.Name ?? "N/A")</td>
+                                <td>@(task.FromLocation?.Name ?? "N/A")</td>
+                                <td>@(task.ToBuilding?.Name ?? "N/A")</td>
+                                <td>@(task.ToLocation?.Name ?? "N/A")</td>
+                                <td>@(task.Contract?.Title ?? "N/A")</td>
+                                <td>@task.FromDepartment</td>
+                                <td>@task.ToDepartment</td>
+                                <td>@task.Category</td>
+                                <td>@task.Discipline</td>
+                                <td>@task.Item</td>
+                                <td>@task.UserDefined</td>
+                                <td>@task.CostCentre</td>
+                                <td>@task.CostCode</td>
+                                <td>@task.FaultCode</td>
+                                <td>@task.AssetCode</td>
+                                <td>@task.AssetName</td>
+                                <td>@(task.DueDate?.ToShortDateString() ?? "N/A")</td>
+                                <td class="fw-bold @(task.TimeLeft == "Overdue" ? "text-danger" : "text-success")">@task.TimeLeft</td>
+                                <td class="text-truncate-cell" title="@task.Problem">@task.Problem</td>
+                                <td class="text-truncate-cell" title="@task.Description">@task.Description</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <!-- In-App Task Detail View -->
+        <div class="tab-content-detail flex-grow-1 border rounded bg-white overflow-hidden">
+            <TaskDetail Id="@activeTabId" />
+        </div>
+    }
 </div>
 
 @code {
@@ -137,6 +170,43 @@
     private List<WorkOrder> filteredWorkOrders = new();
     private string _searchTerm = "";
     private Timer? _debounceTimer;
+
+    // Tabbing State
+    private int activeTabId = 0; // 0 = Work Order List
+    private List<TabItem> openTabs = new();
+
+    public class TabItem
+    {
+        public int TaskId { get; set; }
+        public string Title { get; set; } = string.Empty;
+    }
+
+    private void OpenInTab(WorkOrder task)
+    {
+        if (!openTabs.Any(t => t.TaskId == task.Id))
+        {
+            openTabs.Add(new TabItem { TaskId = task.Id, Title = task.TaskNumber });
+        }
+        activeTabId = task.Id;
+    }
+
+    private void SelectTab(int id)
+    {
+        activeTabId = id;
+    }
+
+    private void CloseTab(int id)
+    {
+        var tab = openTabs.FirstOrDefault(t => t.TaskId == id);
+        if (tab != null)
+        {
+            openTabs.Remove(tab);
+            if (activeTabId == id)
+            {
+                activeTabId = 0;
+            }
+        }
+    }
 
     // Filtering & Sorting State
     private Dictionary<string, string> columnFilters = new();
@@ -353,6 +423,59 @@
 }
 
 <style>
+    .in-app-tabs-container {
+        border-bottom: 1px solid #e2e8f0;
+        background: #f8fafc;
+        padding: 4px 8px 0 8px;
+    }
+
+    .in-app-tab {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 12px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-bottom: none;
+        border-radius: 6px 6px 0 0;
+        font-size: 0.8rem;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-right: 4px;
+        white-space: nowrap;
+        user-select: none;
+    }
+
+    .in-app-tab:hover {
+        background: #f1f5f9;
+        color: #334155;
+    }
+
+    .in-app-tab.active {
+        background: #fff;
+        color: var(--primary);
+        font-weight: 600;
+        border-bottom: 2px solid var(--primary);
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    }
+
+    .tab-close {
+        font-size: 1rem;
+        opacity: 0.5;
+        transition: opacity 0.2s;
+        padding: 0 2px;
+    }
+
+    .tab-close:hover {
+        opacity: 1;
+        color: #ef4444;
+    }
+
+    .tab-content-detail {
+        background: #fff;
+        position: relative;
+    }
+
     .enterprise-table {
         border-collapse: separate;
         border-spacing: 0;
@@ -419,14 +542,12 @@
     }
 
     .text-truncate-cell {
-        /* Removed restriction to allow table to elongate naturally */
         max-width: none;
         overflow: visible;
         text-overflow: clip;
         white-space: nowrap;
     }
 
-    /* Fixed table height and scrolling */
     .cafm-table-container::-webkit-scrollbar {
         width: 10px;
         height: 10px;

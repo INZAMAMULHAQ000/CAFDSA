@@ -308,14 +308,22 @@ textarea::placeholder {
 .cafm-content {
     flex: 1;
     padding: 20px 24px;
-    overflow-y: auto;
+    overflow: hidden;
+    /* Changed from auto to hidden to let children manage scroll */
     background-color: var(--body-bg);
     transition: background-color 0.3s;
+    display: flex;
+    flex-direction: column;
 }
 
 .content-wrapper {
     width: 100%;
     margin: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    /* Important for flex children to shrink/grow correctly */
 }
 
 /* Footer */

@@ -59,13 +59,15 @@
             <EditForm Model="task" OnValidSubmit="HandleSave">
                 <div class="row g-0">
                     <!-- Left Section: Details & Notes -->
-                    <div class="col-8 border-end">
-                        <div class="tabs-header border-bottom bg-light px-3 py-1">
-                            <button type="button" class="btn btn-sm btn-link text-decoration-none active border-bottom border-primary">Details</button>
-                            <button type="button" class="btn btn-sm btn-link text-decoration-none text-muted">Notes</button>
+                    <div class="col-8 border-end d-flex flex-column">
+                        <div class="tabs-header border-bottom bg-light px-3 py-1 flex-shrink-0">
+                            <button type="button" class="btn btn-sm btn-link text-decoration-none @(activeSubTab == "Details" ? "active border-bottom border-primary fw-bold" : "text-muted")" @onclick='() => activeSubTab = "Details"'>Details</button>
+                            <button type="button" class="btn btn-sm btn-link text-decoration-none @(activeSubTab == "Notes" ? "active border-bottom border-primary fw-bold" : "text-muted")" @onclick='() => activeSubTab = "Notes"'>Notes</button>
                         </div>
-                        <div class="p-3">
-                            <div class="row g-2 mb-3">
+                        <div class="p-3 flex-grow-1 overflow-auto">
+                                @if (activeSubTab == "Details")
+                                {
+                                    <div class="row g-2 mb-3">
                                 <div class="col-md-6 border-end pe-3">
                                     <div class="row g-2 align-items-center mb-2">
                                         <label class="col-4 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenReporterProfile">Reporter</label>
@@ -428,6 +430,19 @@
                                     </div>
                                 </div>
                             </div>
+                            }
+                            else if (activeSubTab == "Notes")
+                            {
+                                <div class="notes-tab-content p-2">
+                                    <div class="alert alert-info py-2 small mb-3">
+                                        <i class="bi bi-info-circle me-1"></i> Use this section for internal notes and additional task documentation.
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="small fw-bold text-muted mb-1 d-block">Work Order Notes</label>
+                                        <textarea class="form-control form-control-sm" rows="12" placeholder="Enter internal notes here..."></textarea>
+                                    </div>
+                                </div>
+                            }
                         </div>
                     </div>
 
@@ -511,8 +526,8 @@
 
 <style>
     .task-form-window {
-        height: 100vh;
-        width: 100vw;
+        height: 100%;
+        width: 100%;
         display: flex;
         flex-direction: column;
         background: #f0f0f0;
@@ -578,6 +593,7 @@
 @code {
     [Parameter] public int? Id { get; set; }
     private WorkOrder task = new();
+    private string activeSubTab = "Details";
     private List<Building> buildings = new();
     private List<Location> locations = new();
     private List<Contract> contracts = new();
