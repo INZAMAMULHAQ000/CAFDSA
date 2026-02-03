@@ -116,7 +116,7 @@
                     {
                         @foreach (var task in filteredWorkOrders)
                         {
-                            <tr @onclick="() => OpenInTab(task)" @ondblclick="() => OpenEditTaskWindow(task.Id)" style="cursor: pointer;" class="@(activeTabId == task.Id ? "table-active" : "")">
+                            <tr @onclick="() => HandleRowClick(task)" @ondblclick="() => HandleRowDblClick(task)" style="cursor: pointer;" class="@(activeTabId == task.Id ? "table-active" : "")">
                                 <td class="fw-bold text-primary">@task.TaskNumber</td>
                                 <td>@task.TaskId</td>
                                 <td>@task.ReqId</td>
@@ -206,6 +206,30 @@
                 activeTabId = 0;
             }
         }
+    }
+
+    private int _pendingClickTaskId = -1;
+
+    private async Task HandleRowClick(WorkOrder task)
+    {
+        var myTaskId = task.Id;
+        if (_pendingClickTaskId == myTaskId) return;
+
+        _pendingClickTaskId = myTaskId;
+        await Task.Delay(300); // Wait for potential second click
+
+        if (_pendingClickTaskId == myTaskId)
+        {
+            OpenInTab(task);
+            _pendingClickTaskId = -1;
+            StateHasChanged();
+        }
+    }
+
+    private void HandleRowDblClick(WorkOrder task)
+    {
+        _pendingClickTaskId = -1; // Cancel single click
+        OpenEditTaskWindow(task.Id);
     }
 
     // Filtering & Sorting State
