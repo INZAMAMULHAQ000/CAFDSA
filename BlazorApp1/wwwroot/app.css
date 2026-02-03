@@ -238,7 +238,7 @@ textarea::placeholder {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 32px;
+    padding: 0 24px;
     box-shadow: var(--shadow);
     z-index: 10;
     border-bottom: 1px solid var(--border-color);
@@ -307,20 +307,20 @@ textarea::placeholder {
 /* Content */
 .cafm-content {
     flex: 1;
-    padding: 32px;
+    padding: 20px 24px;
     overflow-y: auto;
     background-color: var(--body-bg);
     transition: background-color 0.3s;
 }
 
 .content-wrapper {
-    max-width: 1400px;
-    margin: 0 auto;
+    width: 100%;
+    margin: 0;
 }
 
 /* Footer */
 .cafm-footer {
-    padding: 24px 32px;
+    padding: 16px 24px;
     background-color: var(--header-bg);
     border-top: 1px solid var(--border-color);
     display: flex;

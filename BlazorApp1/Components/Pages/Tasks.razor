@@ -10,19 +10,20 @@
 
 <PageTitle>Tasks - Advanced CAFM</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 style="font-weight: 700; color: var(--text-main); margin: 0;">Work Orders</h1>
-    <button class="btn btn-primary" @onclick="OpenNewTaskWindow">
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 style="font-weight: 700; color: var(--text-main); margin: 0; font-size: 1.5rem;">Work Orders</h2>
+    <button class="btn btn-primary btn-sm" @onclick="OpenNewTaskWindow">
         <i class="bi bi-plus-lg"></i> Create New Task
     </button>
 </div>
 
 <!-- Global Search Bar -->
-<div class="search-wrapper">
+<div class="search-wrapper mb-3">
     <div class="search-container">
         <i class="bi bi-search search-icon"></i>
         <input type="text" 
                class="search-input" 
+               style="padding: 10px 20px 10px 56px;"
                placeholder="Global Search (Reporter, Building, ID, etc...)"
                @bind="searchTerm" 
                @bind:event="oninput" />
@@ -35,7 +36,7 @@
     </div>
 </div>
 
-<div class="cafm-table-container shadow-sm border" style="border-radius: 8px; overflow: auto; height: calc(100vh - 250px);">
+<div class="cafm-table-container shadow-sm border" style="border-radius: 8px; overflow: auto; height: calc(100vh - 220px); width: 100%;">
     <table class="table table-bordered enterprise-table mb-0">
         <thead>
             <tr class="header-row">
@@ -375,8 +376,8 @@
 
     .enterprise-table td {
         border: 1px solid #e2e8f0;
-        padding: 10px 16px !important;
-        font-size: 0.875rem;
+        padding: 6px 12px !important;
+        font-size: 0.85rem;
         white-space: nowrap;
         vertical-align: middle;
     }
