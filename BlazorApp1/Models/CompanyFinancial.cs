@@ -6,7 +6,9 @@ namespace BlazorApp1.Models;
 public class CompanyFinancial
 {
     [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.None)]
     public int CompanyID { get; set; }
+
     
     [StringLength(100)]
     public string? Category { get; set; }

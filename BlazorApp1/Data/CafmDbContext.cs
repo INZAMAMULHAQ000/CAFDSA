@@ -48,36 +48,54 @@ public class CafmDbContext : DbContext
         base.OnModelCreating(modelBuilder);
 
         // Configure 1-to-1 relationships for Reporter Profile tabs
-        modelBuilder.Entity<ReporterProfile>()
+        modelBuilder.Entity<ReporterProfile>().ToTable("reporter_profiles")
             .HasOne(p => p.General)
             .WithOne(g => g.ReporterProfile)
             .HasForeignKey<ReporterProfileGeneral>(g => g.ReporterProfileId);
 
-        modelBuilder.Entity<ReporterProfile>()
+        modelBuilder.Entity<ReporterProfileGeneral>().ToTable("reporter_profiles_general");
+
+        modelBuilder.Entity<ReporterProfile>().ToTable("reporter_profiles")
             .HasOne(p => p.Employment)
             .WithOne(e => e.ReporterProfile)
             .HasForeignKey<ReporterProfileEmployment>(e => e.ReporterProfileId);
 
-        modelBuilder.Entity<ReporterProfile>()
+        modelBuilder.Entity<ReporterProfileEmployment>().ToTable("reporter_profile_employment");
+
+        modelBuilder.Entity<ReporterProfile>().ToTable("reporter_profiles")
             .HasOne(p => p.Notes)
             .WithOne(n => n.ReporterProfile)
             .HasForeignKey<ReporterProfileNote>(n => n.ReporterProfileId);
 
-        modelBuilder.Entity<ReporterProfile>()
+        modelBuilder.Entity<ReporterProfileNote>().ToTable("reporter_profile_notes");
+
+        modelBuilder.Entity<ReporterProfile>().ToTable("reporter_profiles")
             .HasOne(p => p.Communication)
             .WithOne(c => c.ReporterProfile)
             .HasForeignKey<ReporterProfileCommunication>(c => c.ReporterProfileId);
 
+        modelBuilder.Entity<ReporterProfileCommunication>().ToTable("reporter_profile_communications");
+
+        modelBuilder.Entity<CommunicationPreference>().ToTable("communication_preferences");
+        modelBuilder.Entity<ContactPreference>().ToTable("contact_preferences");
+        modelBuilder.Entity<Department>().ToTable("departments");
+        modelBuilder.Entity<Element>().ToTable("elements");
+        modelBuilder.Entity<DeptGroup>().ToTable("dept_groups");
+
         // Configure Company relationships
-        modelBuilder.Entity<Company>()
+        modelBuilder.Entity<Company>().ToTable("companies")
             .HasOne(c => c.Financials)
             .WithOne(f => f.Company)
             .HasForeignKey<CompanyFinancial>(f => f.CompanyID);
 
-        modelBuilder.Entity<Company>()
+        modelBuilder.Entity<Company>().ToTable("companies")
             .HasMany(c => c.Addresses)
             .WithOne(a => a.Company)
             .HasForeignKey(a => a.CompanyID);
+
+        modelBuilder.Entity<CompanyAddress>().ToTable("company_addresses");
+        modelBuilder.Entity<CompanyFinancial>().ToTable("company_financials");
+        modelBuilder.Entity<Country>().ToTable("countries");
 
 
         // Configure Manager relationship (self-referencing via Employment)

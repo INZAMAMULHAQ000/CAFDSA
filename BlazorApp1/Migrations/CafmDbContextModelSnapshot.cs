@@ -278,6 +278,220 @@ namespace BlazorApp1.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.CommunicationPreference", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("communication_preferences");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Email"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Phone"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "SMS"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "In Person"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Portal Notification"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.Company", b =>
+                {
+                    b.Property<int>("CompanyID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CompanyID"));
+
+                    b.Property<string>("Comments")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompanyCode")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsInternalSupplier")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsOnHold")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("WebAddress")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("CompanyID");
+
+                    b.ToTable("Companies");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.CompanyAddress", b =>
+                {
+                    b.Property<int>("AddressID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AddressID"));
+
+                    b.Property<string>("AddressText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AddressType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("CompanyID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContactName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Country")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Fax")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Postcode")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Telephone")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("AddressID");
+
+                    b.HasIndex("CompanyID");
+
+                    b.ToTable("CompanyAddresses");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.CompanyFinancial", b =>
+                {
+                    b.Property<int>("CompanyID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("CreditRisk")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("InvoicePrefix")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("NextInvoiceNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NextPONumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NextPORequestNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TaxNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("CompanyID");
+
+                    b.ToTable("CompanyFinancials");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ContactPreference", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("contact_preferences");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Office Hours Only"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Anytime"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Emergency Only"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "No Phone Calls"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Email Only"
+                        });
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.Contract", b =>
                 {
                     b.Property<int>("Id")
@@ -474,6 +688,28 @@ namespace BlazorApp1.Migrations
                             Mandatory = "No",
                             ShortDescription = "Plumbing Services"
                         });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.Country", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Countries");
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.Department", b =>
@@ -1376,6 +1612,29 @@ namespace BlazorApp1.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.ReporterProfileCommunication", b =>
+                {
+                    b.Property<int>("ReporterProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CommunicationPreferenceId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ContactPreferenceId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("PreferredContactDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ReporterProfileId");
+
+                    b.HasIndex("CommunicationPreferenceId");
+
+                    b.HasIndex("ContactPreferenceId");
+
+                    b.ToTable("reporter_profile_communications");
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.ReporterProfileEmployment", b =>
                 {
                     b.Property<int>("ReporterProfileId")
@@ -1494,6 +1753,25 @@ namespace BlazorApp1.Migrations
                     b.HasKey("ReporterProfileId");
 
                     b.ToTable("reporter_profiles_general");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ReporterProfileNote", b =>
+                {
+                    b.Property<int>("ReporterProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AdditionalNeeds")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("ImportantFlag")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ReporterProfileId");
+
+                    b.ToTable("reporter_profile_notes");
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.UserDefinedItem", b =>
@@ -1788,6 +2066,28 @@ namespace BlazorApp1.Migrations
                     b.ToTable("WorkOrders");
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.CompanyAddress", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Company", "Company")
+                        .WithMany("Addresses")
+                        .HasForeignKey("CompanyID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.CompanyFinancial", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Company", "Company")
+                        .WithOne("Financials")
+                        .HasForeignKey("BlazorApp1.Models.CompanyFinancial", "CompanyID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.Location", b =>
                 {
                     b.HasOne("BlazorApp1.Models.Building", "Building")
@@ -1827,6 +2127,29 @@ namespace BlazorApp1.Migrations
                     b.Navigation("Building");
 
                     b.Navigation("Location");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ReporterProfileCommunication", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.CommunicationPreference", "CommunicationPreference")
+                        .WithMany()
+                        .HasForeignKey("CommunicationPreferenceId");
+
+                    b.HasOne("BlazorApp1.Models.ContactPreference", "ContactPreference")
+                        .WithMany()
+                        .HasForeignKey("ContactPreferenceId");
+
+                    b.HasOne("BlazorApp1.Models.ReporterProfile", "ReporterProfile")
+                        .WithOne("Communication")
+                        .HasForeignKey("BlazorApp1.Models.ReporterProfileCommunication", "ReporterProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CommunicationPreference");
+
+                    b.Navigation("ContactPreference");
+
+                    b.Navigation("ReporterProfile");
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.ReporterProfileEmployment", b =>
@@ -1900,6 +2223,17 @@ namespace BlazorApp1.Migrations
                     b.Navigation("ReporterProfile");
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.ReporterProfileNote", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.ReporterProfile", "ReporterProfile")
+                        .WithOne("Notes")
+                        .HasForeignKey("BlazorApp1.Models.ReporterProfileNote", "ReporterProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ReporterProfile");
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.WorkOrder", b =>
                 {
                     b.HasOne("BlazorApp1.Models.Contract", "Contract")
@@ -1939,11 +2273,22 @@ namespace BlazorApp1.Migrations
                     b.Navigation("ToLocation");
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.Company", b =>
+                {
+                    b.Navigation("Addresses");
+
+                    b.Navigation("Financials");
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.ReporterProfile", b =>
                 {
+                    b.Navigation("Communication");
+
                     b.Navigation("Employment");
 
                     b.Navigation("General");
+
+                    b.Navigation("Notes");
                 });
 #pragma warning restore 612, 618
         }
