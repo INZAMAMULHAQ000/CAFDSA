@@ -1,0 +1,313 @@
+@typeparam TItem
+@using System.Reflection
+@using System.Linq.Expressions
+@using System.Text
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+
+<div class="smart-grid-wrapper d-flex flex-column h-100">
+    <div class="smart-grid-toolbar d-flex justify-content-between align-items-center mb-2">
+        <div class="d-flex align-items-center gap-2 flex-grow-1">
+            @if (ShowGlobalSearch)
+            {
+                <div class="input-group input-group-sm" style="max-width: 400px;">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" class="form-control border-start-0" placeholder="Global search..." 
+                           @bind="GlobalSearchTerm" @bind:event="oninput" @onkeyup="HandleGlobalSearch" />
+                </div>
+            }
+            <span class="text-muted small">@FilteredItems.Count() records found</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            @if (ExportEnabled)
+            {
+                <button class="btn btn-sm btn-outline-success d-flex align-items-center gap-1" @onclick="ExportToCsv" title="Export to CSV">
+                    <i class="bi bi-file-earmark-spreadsheet"></i> Export
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="smart-grid-container flex-grow-1 @(IsLoading ? "loading" : "")" style="position: relative; overflow: auto; border: 1px solid #dee2e6; border-radius: 4px;">
+        <table id="@GridId" class="table table-hover table-sm mb-0 smart-table" style="table-layout: fixed; width: 100%;">
+            <thead class="sticky-top bg-light shadow-sm">
+                <tr>
+                    @foreach (var col in _columns)
+                    {
+                        <th style="width: @(col.Width);" class="position-relative @col.CssClass">
+                            <div class="d-flex flex-column gap-1">
+                                <div class="d-flex justify-content-between align-items-center p-1 @(col.Sortable ? "cursor-pointer" : "")" @onclick="() => HandleSort(col)">
+                                    <span class="text-truncate fw-bold small">@col.Title</span>
+                                    @if (col.Sortable && SortColumn == col.Property)
+                                    {
+                                        <i class="bi bi-sort-@(SortDescending ? "down" : "up") text-primary"></i>
+                                    }
+                                </div>
+                                @if (col.Filterable)
+                                {
+                                    <div class="px-1 pb-1">
+                                        <input type="text" class="form-control form-control-xs" placeholder="Filter..." 
+                                               @bind="Filters[col.Property]" @bind:event="oninput" @onkeyup="ApplyFilters" />
+                                    </div>
+                                }
+                            </div>
+                            <div class="column-resizer"></div>
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (IsLoading)
+                {
+                    <tr>
+                        <td colspan="@_columns.Count" class="text-center py-5">
+                            <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                            <span class="ms-2">Loading...</span>
+                        </td>
+                    </tr>
+                }
+                else if (!FilteredItems.Any())
+                {
+                    <tr>
+                        <td colspan="@_columns.Count" class="text-center py-5 text-muted">
+                            No data matches your criteria
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in FilteredItems)
+                    {
+                        <tr>
+                            @foreach (var col in _columns)
+                            {
+                                <td class="text-truncate @col.CssClass">
+                                    @if (col.ChildContent != null)
+                                    {
+                                        @col.ChildContent(item)
+                                    }
+                                    else
+                                    {
+                                        @GetPropertyValue(item, col.Property)
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<CascadingValue Value="this" IsFixed="true">
+    @ChildContent
+</CascadingValue>
+
+<style>
+    .smart-table { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 100%; border: none !important; }
+    .smart-table th { 
+        background: var(--table-header-bg) !important; 
+        color: var(--text-muted);
+        z-index: 10; 
+        border-bottom: 2px solid var(--border-color) !important; 
+        border-right: 1px solid var(--border-color);
+        padding: 0 !important;
+        transition: background-color 0.2s;
+    }
+    .smart-table th:last-child { border-right: none; }
+    .smart-table td { 
+        border-bottom: 1px solid var(--border-color); 
+        border-right: 1px solid var(--border-color);
+        padding: 8px 12px !important;
+        vertical-align: middle;
+        color: var(--text-main);
+    }
+    .smart-table td:last-child { border-right: none; }
+    .smart-table tr:hover td { background-color: var(--table-row-hover); }
+    
+    .column-resizer {
+        position: absolute; right: 0; top: 0; bottom: 0; width: 6px;
+        cursor: col-resize; transition: background 0.2s;
+        z-index: 20;
+    }
+    .column-resizer:hover, .column-resizer.resizing { background: var(--primary); opacity: 0.5; }
+    
+    .cursor-pointer { cursor: pointer; }
+    .cursor-pointer:hover { background-color: rgba(0,0,0,0.02); }
+    
+    .form-control-xs { 
+        height: 24px; 
+        padding: 2px 8px; 
+        font-size: 0.75rem; 
+        border-radius: 4px; 
+        border: 1px solid var(--border-color);
+        background-color: var(--input-bg);
+        color: var(--input-text);
+    }
+    .loading { opacity: 0.6; pointer-events: none; }
+    .text-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+
+@code {
+    [Parameter] public IEnumerable<TItem> Items { get; set; } = Enumerable.Empty<TItem>();
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool ShowGlobalSearch { get; set; } = true;
+    [Parameter] public bool ExportEnabled { get; set; } = true;
+    [Parameter] public string ModuleName { get; set; } = "Export";
+    [Parameter] public string GridId { get; set; } = "smartgrid_" + Guid.NewGuid().ToString("N").Substring(0, 8);
+
+    private List<SmartColumn<TItem>> _columns = new();
+    private Dictionary<string, string> Filters = new();
+    private string GlobalSearchTerm = "";
+    private string SortColumn = "";
+    private bool SortDescending = false;
+    private bool IsLoading = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("smartGrid.setupResizers", GridId);
+        }
+    }
+
+    private List<TItem> _filteredItems = new();
+    private List<TItem> FilteredItems => _filteredItems;
+
+    public void AddColumn(SmartColumn<TItem> column)
+    {
+        if (!_columns.Contains(column))
+        {
+            _columns.Add(column);
+            if (!string.IsNullOrEmpty(column.Property) && !Filters.ContainsKey(column.Property))
+            {
+                Filters[column.Property] = "";
+            }
+            UpdateFilteredItems();
+            StateHasChanged();
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        UpdateFilteredItems();
+    }
+
+    private void UpdateFilteredItems()
+    {
+        var query = Items;
+
+        // Global Search
+        if (!string.IsNullOrWhiteSpace(GlobalSearchTerm))
+        {
+            var term = GlobalSearchTerm.ToLower();
+            query = query.Where(item => _columns.Any(c => 
+            {
+                if (string.IsNullOrEmpty(c.Property)) return false;
+                var val = GetPropertyValue(item, c.Property);
+                return val != null && val.ToString().ToLower().Contains(term);
+            }));
+        }
+
+        // Per-column filters
+        foreach (var filter in Filters)
+        {
+            if (!string.IsNullOrWhiteSpace(filter.Value))
+            {
+                var term = filter.Value.ToLower();
+                var propName = filter.Key;
+                query = query.Where(item => 
+                {
+                    var val = GetPropertyValue(item, propName);
+                    return val != null && val.ToString().ToLower().Contains(term);
+                });
+            }
+        }
+
+        // Sorting
+        if (!string.IsNullOrEmpty(SortColumn))
+        {
+            query = SortDescending 
+                ? query.OrderByDescending(item => GetPropertyValue(item, SortColumn))
+                : query.OrderBy(item => GetPropertyValue(item, SortColumn));
+        }
+
+        _filteredItems = query.ToList();
+    }
+
+    private object? GetPropertyValue(TItem item, string propertyName)
+    {
+        if (string.IsNullOrEmpty(propertyName) || item == null) return null;
+        var parts = propertyName.Split('.');
+        object? current = item;
+        foreach (var part in parts)
+        {
+            if (current == null) return null;
+            var prop = current.GetType().GetProperty(part);
+            if (prop == null) return null;
+            current = prop.GetValue(current);
+        }
+        return current;
+    }
+
+    private void HandleSort(SmartColumn<TItem> col)
+    {
+        if (!col.Sortable) return;
+        if (SortColumn == col.Property)
+        {
+            SortDescending = !SortDescending;
+        }
+        else
+        {
+            SortColumn = col.Property;
+            SortDescending = false;
+        }
+        UpdateFilteredItems();
+    }
+
+    private void HandleGlobalSearch()
+    {
+        UpdateFilteredItems();
+        StateHasChanged();
+    }
+
+    private void ApplyFilters()
+    {
+        UpdateFilteredItems();
+        StateHasChanged();
+    }
+
+
+    private async Task ExportToCsv()
+    {
+        var sb = new StringBuilder();
+        // Header
+        sb.AppendLine(string.Join(",", _columns.Select(c => $"\"{c.Title.Replace("\"", "\"\"")}\"")));
+
+        // Rows
+        foreach (var item in FilteredItems)
+        {
+            var values = new List<string>();
+            foreach (var col in _columns)
+            {
+                var valObj = GetPropertyValue(item, col.Property);
+                string val = "";
+                
+                if (valObj is DateTime dt) {
+                    val = dt.ToString("yyyy-MM-dd HH:mm:ss");
+                } else if (valObj != null) {
+                    val = valObj.ToString() ?? "";
+                }
+                
+                values.Add($"\"{val.Replace("\"", "\"\"")}\"");
+            }
+            sb.AppendLine(string.Join(",", values));
+        }
+
+        var bytes = Encoding.UTF8.GetBytes(sb.ToString());
+        var base64 = Convert.ToBase64String(bytes);
+        var filename = $"{ModuleName}_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
+        await JS.InvokeVoidAsync("downloadFile", filename, "text/csv", base64);
+    }
+}

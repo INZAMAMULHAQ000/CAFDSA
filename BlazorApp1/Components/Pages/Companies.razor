@@ -15,80 +15,57 @@
         </button>
     </div>
 
-    <div class="search-bar mb-3">
-        <div class="input-group">
-            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
-            <input type="text" class="form-control border-start-0" placeholder="Search companies by name or code..." @bind="searchTerm" @bind:event="oninput" @onkeyup="FilterCompanies" />
-        </div>
-    </div>
-
-    <div class="table-container flex-grow-1 overflow-auto border rounded shadow-sm bg-white">
-        <table class="table table-hover mb-0">
-            <thead class="table-light sticky-top">
-                <tr>
-                    <th>Code</th>
-                    <th>Name</th>
-                    <th>Web Address</th>
-                    <th>Internal?</th>
-                    <th>Status</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (filteredCompanies == null || !filteredCompanies.Any())
-                {
-                    <tr>
-                        <td colspan="6" class="text-center py-5">
-                            <div class="text-muted">No companies found</div>
-                        </td>
-                    </tr>
-                }
-                else
-                {
-                    @foreach (var comp in filteredCompanies)
+    <div class="grid-section flex-grow-1 overflow-hidden">
+        <SmartDataGrid TItem="Company" Items="allCompanies" ModuleName="Companies" GridId="companiesGrid">
+            <SmartColumn TItem="Company" Title="Code" Property="CompanyCode" Width="100px" />
+            <SmartColumn TItem="Company" Title="Name" Property="CompanyName">
+                <ChildContent>
+                    <a href="javascript:void(0)" @onclick="() => OpenDetail(context.CompanyID)" class="text-primary text-decoration-none fw-bold">@context.CompanyName</a>
+                </ChildContent>
+            </SmartColumn>
+            <SmartColumn TItem="Company" Title="Web Address" Property="WebAddress">
+                <ChildContent>
+                    <a href="@context.WebAddress" target="_blank" class="text-muted small">@context.WebAddress</a>
+                </ChildContent>
+            </SmartColumn>
+            <SmartColumn TItem="Company" Title="Internal?" Property="IsInternalSupplier" Width="100px">
+                <ChildContent>
+                    @if (context.IsInternalSupplier)
                     {
-                        <tr>
-                            <td class="fw-bold text-secondary">@comp.CompanyCode</td>
-                            <td class="fw-bold">
-                                <a href="javascript:void(0)" @onclick="() => OpenDetail(comp.CompanyID)" class="text-primary text-decoration-none">@comp.CompanyName</a>
-                            </td>
-                            <td><a href="@comp.WebAddress" target="_blank" class="text-muted small">@comp.WebAddress</a></td>
-                            <td>
-                                @if (comp.IsInternalSupplier)
-                                {
-                                    <span class="badge bg-info text-dark">Internal</span>
-                                }
-                            </td>
-                            <td>
-                                @if (comp.IsOnHold)
-                                {
-                                    <span class="badge bg-danger">On Hold</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-success">Active</span>
-                                }
-                            </td>
-                            <td class="text-end">
-                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => OpenDetail(comp.CompanyID)" title="Edit">
-                                    <i class="bi bi-pencil"></i>
-                                </button>
-                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => OpenInNewWindow(comp.CompanyID)" title="Open in New Window">
-                                    <i class="bi bi-box-arrow-up-right"></i>
-                                </button>
-                            </td>
-                        </tr>
+                        <span class="badge bg-info text-dark">Internal</span>
                     }
-                }
-            </tbody>
-        </table>
+                </ChildContent>
+            </SmartColumn>
+            <SmartColumn TItem="Company" Title="Status" Property="IsOnHold" Width="120px">
+                <ChildContent>
+                    @if (context.IsOnHold)
+                    {
+                        <span class="badge bg-danger">On Hold</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                </ChildContent>
+            </SmartColumn>
+            <SmartColumn TItem="Company" Title="Actions" Width="100px" Sortable="false" Filterable="false" CssClass="text-end">
+                <ChildContent>
+                    <div class="d-flex justify-content-end gap-1">
+                        <button class="btn btn-sm btn-outline-primary" @onclick="() => OpenDetail(context.CompanyID)" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => OpenInNewWindow(context.CompanyID)" title="Open in New Window">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                        </button>
+                    </div>
+                </ChildContent>
+            </SmartColumn>
+        </SmartDataGrid>
     </div>
 </div>
 
 @code {
     private List<Company> allCompanies = new();
-    private List<Company> filteredCompanies = new();
-    private string searchTerm = "";
 
     protected override async Task OnInitializedAsync()
     {
@@ -99,22 +76,6 @@
     {
         using var context = DbFactory.CreateDbContext();
         allCompanies = await context.Companies.OrderBy(c => c.CompanyName).ToListAsync();
-        FilterCompanies();
-    }
-
-    private void FilterCompanies()
-    {
-        if (string.IsNullOrWhiteSpace(searchTerm))
-        {
-            filteredCompanies = allCompanies;
-        }
-        else
-        {
-            filteredCompanies = allCompanies.Where(c => 
-                (c.CompanyName?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                (c.CompanyCode?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false)
-            ).ToList();
-        }
     }
 
     private void OpenDetail(int id)

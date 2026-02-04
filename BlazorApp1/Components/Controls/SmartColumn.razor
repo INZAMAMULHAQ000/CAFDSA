@@ -1,0 +1,18 @@
+@typeparam TItem
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Property { get; set; } = "";
+    [Parameter] public RenderFragment<TItem>? ChildContent { get; set; }
+    [Parameter] public bool Sortable { get; set; } = true;
+    [Parameter] public bool Filterable { get; set; } = true;
+    [Parameter] public string Width { get; set; } = "auto";
+    [Parameter] public string CssClass { get; set; } = "";
+
+    [CascadingParameter] public SmartDataGrid<TItem> ParentGrid { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        ParentGrid.AddColumn(this);
+    }
+}
