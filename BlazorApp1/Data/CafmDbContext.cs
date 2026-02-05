@@ -38,6 +38,7 @@ public class CafmDbContext : DbContext
     public DbSet<CompanyFinancial> CompanyFinancials { get; set; }
     public DbSet<CompanyInsurance> CompanyInsurances { get; set; }
     public DbSet<UserAccount> UserAccounts { get; set; }
+    public DbSet<Skill> Skills { get; set; }
 
 
 
@@ -156,8 +157,10 @@ public class CafmDbContext : DbContext
             new Building { Id = 10, Name = "Building 10" }
         );
 
+        modelBuilder.Entity<Contract>().ToTable("contracts", "dbo");
+
         modelBuilder.Entity<Contract>().HasData(
-            Enumerable.Range(1, 10).Select(i => new Contract { Id = i, Title = $"Contract {i}", Reference = $"REF-{i:000}" }).ToArray()
+            Enumerable.Range(1, 10).Select(i => new Contract { ContractId = i, Title = $"Contract {i}", Reference = $"REF-{i:000}", IsActive = true, CreatedDate = DateTime.Now }).ToArray()
         );
 
         modelBuilder.Entity<Reporter>().HasData(
@@ -336,6 +339,14 @@ public class CafmDbContext : DbContext
             new ContactPreference { Id = 3, Name = "Emergency Only" },
             new ContactPreference { Id = 4, Name = "No Phone Calls" },
             new ContactPreference { Id = 5, Name = "Email Only" }
+        );
+
+        modelBuilder.Entity<Skill>().HasData(
+            new Skill { Id = 1, Name = "All Skills" },
+            new Skill { Id = 2, Name = "Electrical" },
+            new Skill { Id = 3, Name = "Mechanical" },
+            new Skill { Id = 4, Name = "Plumbing" },
+            new Skill { Id = 5, Name = "Carpentry" }
         );
 
     }

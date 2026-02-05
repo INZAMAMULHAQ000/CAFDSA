@@ -1,0 +1,530 @@
+@page "/contract-detail/{ContractId:int?}"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using BlazorApp1.Components.Controls
+@using Microsoft.EntityFrameworkCore
+@layout TaskDetailLayout
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject NavigationManager NavManager
+@inject IJSRuntime JS
+@inject BlazorApp1.Services.NotificationService NotificationService
+@rendermode InteractiveServer
+
+<div class="contract-container d-flex flex-row h-100">
+    <!-- Left Internal Sidebar -->
+    <div class="inner-sidebar @(sidebarCollapsed ? "collapsed" : "") d-flex flex-column border-end bg-light">
+        <div class="sidebar-header p-3">
+            <span class="fw-bold text-muted small">Create Contract</span>
+        </div>
+        <div class="sidebar-nav flex-grow-1">
+            <button class="nav-item-btn @(activeTab == "Details" ? "active" : "")" @onclick='() => activeTab = "Details"'>
+                <i class="bi bi-file-earmark-text fs-5"></i>
+                <span class="nav-label">Details</span>
+            </button>
+        </div>
+        <div class="sidebar-footer border-top p-2 d-flex justify-content-end">
+            <button class="btn btn-sm text-muted" @onclick="() => sidebarCollapsed = !sidebarCollapsed">
+                <i class="bi bi-chevron-double-@(sidebarCollapsed ? "right" : "left")"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-workspace flex-grow-1 d-flex flex-column bg-white overflow-hidden">
+        <!-- Tool Bar -->
+        <div class="contract-header d-flex align-items-center justify-content-between p-2 border-bottom shadow-sm">
+            <div class="d-flex align-items-center gap-2">
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" @onclick="GoBack">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" @onclick="HandleSave">
+                        <i class="bi bi-save"></i> Save
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" @onclick:preventDefault @onclick="HandleSave">Save and Close</a></li>
+                    </ul>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="CloseWindow">
+                    <i class="bi bi-x-circle text-danger"></i>
+                </button>
+            </div>
+            <div class="text-muted small fw-medium">Contract Module</div>
+            <div class="search-box me-2">
+                <i class="bi bi-search text-muted small"></i>
+            </div>
+        </div>
+
+        <!-- Scrollable content -->
+        <div class="workspace-content overflow-auto flex-grow-1">
+            <!-- Title Bar -->
+            <div class="title-bar p-3 bg-light border-bottom d-flex align-items-center gap-3">
+                <div class="contract-icon">
+                   <i class="bi bi-file-earmark-text fs-2"></i>
+                </div>
+                <div>
+                    <h4 class="m-0 text-dark fw-bold">@(contract.ContractId == 0 ? "New Entity" : contract.Title)</h4>
+                    @if (contract.ContractId != 0) {
+                        <div class="small text-muted">Reference: @contract.Reference</div>
+                    }
+                </div>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="tabs-nav border-bottom px-3 d-flex bg-white sticky-top">
+                <button class="tab-btn @(activeTab == "Details" ? "active" : "")" @onclick='() => SetTab("Details")'>Details</button>
+                <button class="tab-btn @(activeTab == "Options" ? "active" : "") shadow-none" disabled>Options</button>
+                <button class="tab-btn @(activeTab == "Purchasing" ? "active" : "") shadow-none" disabled>Purchasing</button>
+                <button class="tab-btn @(activeTab == "ContractHours" ? "active" : "") shadow-none" disabled>Contract Hours</button>
+                <button class="tab-btn @(activeTab == "PaymentMechanism" ? "active" : "") shadow-none" disabled>Payment Mechanism</button>
+            </div>
+
+            <div class="form-wrapper p-4">
+                <EditForm Model="contract" OnValidSubmit="HandleSave">
+                    <DataAnnotationsValidator />
+                    
+                    @if (activeTab == "Details")
+                    {
+                        <div class="details-tab">
+                            <!-- Details Section -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Details</div>
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-2 small text-muted">Reference</label>
+                                    <div class="col-md-4">
+                                        <InputText @bind-Value="contract.Reference" class="form-control form-control-sm bg-highlight" />
+                                        <ValidationMessage For="@(() => contract.Reference)" />
+                                    </div>
+                                </div>
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-2 small text-muted">Title</label>
+                                    <div class="col-md-10">
+                                        <InputText @bind-Value="contract.Title" class="form-control form-control-sm bg-highlight" />
+                                        <ValidationMessage For="@(() => contract.Title)" />
+                                    </div>
+                                </div>
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-2 small text-muted">Type</label>
+                                    <div class="col-md-4">
+                                        <InputSelect @bind-Value="contract.Type" class="form-select form-select-sm">
+                                            <option value="Service">Service</option>
+                                            <option value="Supply">Supply</option>
+                                            <option value="Maintenance">Maintenance</option>
+                                        </InputSelect>
+                                    </div>
+                                    <label class="col-md-2 small text-muted">Task Prefix</label>
+                                    <div class="col-md-4">
+                                        <InputText @bind-Value="contract.TaskPrefix" class="form-control form-control-sm" />
+                                    </div>
+                                </div>
+                                <div class="row mb-2 align-items-center mt-3">
+                                    <label class="col-md-2 small text-muted">Prefix Task ID's</label>
+                                    <div class="col-md-1"><InputCheckbox @bind-Value="contract.PrefixTaskIds" class="form-check-input" /></div>
+                                    <label class="col-md-2 small text-muted">Full PPM ID</label>
+                                    <div class="col-md-1"><InputCheckbox @bind-Value="contract.FullPpmId" class="form-check-input" /></div>
+                                    <label class="col-md-2 small text-muted">Excludes PPMs from SLA</label>
+                                    <div class="col-md-1"><InputCheckbox @bind-Value="contract.ExcludesPpmsFromSla" class="form-check-input" /></div>
+                                    <label class="col-md-2 small text-muted">Family Task Override</label>
+                                    <div class="col-md-1"><InputCheckbox @bind-Value="contract.FamilyTaskOverride" class="form-check-input" /></div>
+                                </div>
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-2 small text-muted">360 Skill</label>
+                                    <div class="col-md-4">
+                                        <SearchableDropdown TItem="Skill" TValue="int?"
+                                            Items="@skills"
+                                            Value="@contract.Skill360Id"
+                                            ValueChanged="@((val) => contract.Skill360Id = val)"
+                                            TextSelector="@(i => i.Name)"
+                                            ValueSelector="@(i => i.Id)"
+                                            Placeholder="No selection" 
+                                            InputClass="bg-white" />
+                                    </div>
+                                    <label class="col-md-2 small text-muted">Schedulable by default</label>
+                                    <div class="col-md-4"><InputCheckbox @bind-Value="contract.SchedulableByDefault" class="form-check-input" /></div>
+                                </div>
+                            </div>
+
+                            <!-- Supplier Section -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Supplier</div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Supplier</label>
+                                            <div class="col-8">
+                                                <SearchableDropdown TItem="Company" TValue="int?"
+                                                    Items="@suppliers"
+                                                    Value="@contract.SupplierId"
+                                                    ValueChanged="@HandleSupplierSelection"
+                                                    TextSelector="@(i => i.CompanyName)"
+                                                    ValueSelector="@(i => i.CompanyID)"
+                                                    Placeholder="No selection" 
+                                                    InputClass="bg-highlight" />
+                                            </div>
+                                        </div>
+                                        <div class="row mb-1">
+                                            <label class="col-4 small text-muted">Telephone</label>
+                                            <div class="col-8 small text-dark py-1">@contract.Telephone</div>
+                                        </div>
+                                        <div class="row mb-1">
+                                            <label class="col-4 small text-muted">Fax</label>
+                                            <div class="col-8 small text-dark py-1">@contract.Fax</div>
+                                        </div>
+                                        <div class="row mb-1">
+                                            <label class="col-4 small text-muted">Web</label>
+                                            <div class="col-8 small text-dark py-1">@contract.Web</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="row mb-2">
+                                            <label class="col-4 small text-muted">Supervisors</label>
+                                            <div class="col-8 position-relative">
+                                                <InputTextArea @bind-Value="contract.Supervisors" class="form-control form-control-sm" rows="5" maxlength="255" />
+                                                <div class="small text-muted mt-1 text-end" style="font-size: 0.7rem;">@(contract.Supervisors?.Length ?? 0)/255</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Dates Section -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Dates</div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Start Date</label>
+                                            <div class="col-8"><InputDate @bind-Value="contract.StartDate" class="form-control form-control-sm" /></div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Review Date</label>
+                                            <div class="col-8"><InputDate @bind-Value="contract.ReviewDate" class="form-control form-control-sm" /></div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Ignore Dates for Contract Status</label>
+                                            <div class="col-8"><InputCheckbox @bind-Value="contract.IgnoreDatesForContractStatus" class="form-check-input" /></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Finish Date</label>
+                                            <div class="col-8"><InputDate @bind-Value="contract.FinishDate" class="form-control form-control-sm" /></div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Contract Status</label>
+                                            <div class="col-8">
+                                                <span class="badge @(GetStatusBadgeClass())">@(contract.ContractStatus ?? "-")</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Rate Section -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Rate</div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Sum</label>
+                                            <div class="col-8"><InputNumber @bind-Value="contract.Sum" class="form-control form-control-sm text-end" /></div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Hours</label>
+                                            <div class="col-8"><InputNumber @bind-Value="contract.Hours" class="form-control form-control-sm text-end" /></div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Currency</label>
+                                            <div class="col-8">
+                                                <InputSelect @bind-Value="contract.Currency" class="form-select form-select-sm">
+                                                    <option value="">No selection</option>
+                                                    <option value="USD">USD</option>
+                                                    <option value="GBP">GBP</option>
+                                                    <option value="EUR">EUR</option>
+                                                    <option value="AED">AED</option>
+                                                </InputSelect>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer">Tax Code</label>
+                                            <div class="col-8">
+                                                <InputSelect @bind-Value="contract.TaxCode" class="form-select form-select-sm">
+                                                    <option value="">No selection</option>
+                                                    <option value="VAT 5%">VAT 5%</option>
+                                                    <option value="VAT 20%">VAT 20%</option>
+                                                    <option value="Zero Rated">Zero Rated</option>
+                                                </InputSelect>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">TAX Rate</label>
+                                            <div class="col-8"><InputNumber @bind-Value="contract.TaxRate" class="form-control form-control-sm text-end" /></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </EditForm>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .contract-container { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; height: 100vh !important; }
+    
+    .inner-sidebar {
+        width: 240px;
+        background-color: #f7f9fa !important;
+        transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 100;
+    }
+
+    .inner-sidebar.collapsed { width: 50px; }
+
+    .sidebar-header { height: 48px; overflow: hidden; white-space: nowrap; border-bottom: 1px solid #dee2e6; }
+
+    .inner-sidebar.collapsed .sidebar-header { visibility: hidden; }
+
+    .nav-item-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+        border: none;
+        background: transparent;
+        color: #555;
+        border-left: 4px solid transparent;
+        transition: all 0.2s;
+        text-align: left;
+    }
+
+    .nav-item-btn:hover { background: #e9ecef; }
+
+    .nav-item-btn.active {
+        background: #f1f8fe;
+        color: #000;
+        border-left: 4px solid #0056b3;
+        font-weight: 500;
+    }
+
+    .inner-sidebar.collapsed .nav-label { display: none; }
+    .inner-sidebar.collapsed .nav-item-btn { padding-left: 12px; }
+
+    .contract-header { height: 48px; background: #f8f9fa; z-index: 50; }
+
+    .title-bar { border-left: 5px solid #0056b3; }
+    .contract-icon { color: #0056b3; }
+
+    .tab-btn {
+        padding: 10px 20px;
+        border: none;
+        background: transparent;
+        color: #666;
+        font-size: 0.9rem;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: all 0.2s;
+    }
+
+    .tab-btn:hover:not([disabled]) { color: #000; background: #f8f9fa; }
+
+    .tab-btn.active {
+        color: #0056b3;
+        font-weight: 500;
+        border-bottom-color: #0056b3;
+    }
+
+    .tab-btn[disabled] { cursor: not-allowed; opacity: 0.5; }
+
+    .section-title {
+        color: #005f73;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-top: 10px;
+    }
+
+    .form-control-sm, .form-select-sm { border-radius: 4px; border: 1px solid #ced4da; }
+
+    .bg-highlight { background-color: #f0f7ff !important; }
+
+    .cursor-pointer { cursor: pointer; }
+    .text-primary.text-decoration-underline:hover { color: #0077b6 !important; }
+
+    .badge-success { background-color: #28a745; color: white; }
+    .badge-warning { background-color: #ffc107; color: black; }
+    .badge-danger { background-color: #dc3545; color: white; }
+    .badge-secondary { background-color: #6c757d; color: white; }
+</style>
+
+@code {
+    [Parameter] public int? ContractId { get; set; }
+    private Contract contract = new();
+    private string activeTab = "Details";
+    private bool sidebarCollapsed = false;
+
+    private List<Skill> skills = new();
+    private List<Company> suppliers = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadLookups();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (ContractId.HasValue && ContractId.Value > 0)
+        {
+            using var context = DbFactory.CreateDbContext();
+            contract = await context.Contracts
+                .Include(c => c.Supplier)
+                    .ThenInclude(s => s.Addresses)
+                .FirstOrDefaultAsync(c => c.ContractId == ContractId.Value) ?? new Contract();
+            
+            UpdateContractStatus();
+        }
+        else
+        {
+            contract = new Contract();
+        }
+    }
+
+    private async Task LoadLookups()
+    {
+        using var context = DbFactory.CreateDbContext();
+        skills = await context.Skills.ToListAsync();
+        suppliers = await context.Companies.Include(c => c.Addresses).ToListAsync();
+    }
+
+    private void SetTab(string tab)
+    {
+        activeTab = tab;
+    }
+
+    private void HandleSupplierSelection(int? supplierId)
+    {
+        contract.SupplierId = supplierId;
+        if (supplierId.HasValue)
+        {
+            var supplier = suppliers.FirstOrDefault(s => s.CompanyID == supplierId.Value);
+            if (supplier != null)
+            {
+                // Try to get telephone and fax from primary address if available
+                var primaryAddr = supplier.Addresses?.FirstOrDefault();
+                contract.Telephone = primaryAddr?.Telephone;
+                contract.Fax = primaryAddr?.Fax;
+                contract.Web = supplier.WebAddress;
+            }
+        }
+        else
+        {
+            contract.Telephone = null;
+            contract.Fax = null;
+            contract.Web = null;
+        }
+    }
+
+    private string GetStatusBadgeClass()
+    {
+        if (contract.ContractStatus == "Active") return "badge-success text-white px-2 py-1";
+        if (contract.ContractStatus == "Expiring Soon") return "badge-warning text-dark px-2 py-1";
+        if (contract.ContractStatus == "Expired") return "badge-danger text-white px-2 py-1";
+        return "badge-secondary text-white px-2 py-1";
+    }
+
+    private void UpdateContractStatus()
+    {
+        if (contract.IgnoreDatesForContractStatus)
+        {
+            contract.ContractStatus = "Active";
+            return;
+        }
+
+        if (!contract.StartDate.HasValue || !contract.FinishDate.HasValue)
+        {
+            contract.ContractStatus = "Active"; // Default if dates missing as per some UI behaviors
+            return;
+        }
+
+        var now = DateTime.Today;
+        if (now < contract.StartDate.Value.Date)
+        {
+            contract.ContractStatus = "Future";
+        }
+        else if (now > contract.FinishDate.Value.Date)
+        {
+            contract.ContractStatus = "Expired";
+        }
+        else if ((contract.FinishDate.Value.Date - now).TotalDays < 30)
+        {
+            contract.ContractStatus = "Expiring Soon";
+        }
+        else
+        {
+            contract.ContractStatus = "Active";
+        }
+    }
+
+    private async Task HandleSave()
+    {
+        using var context = DbFactory.CreateDbContext();
+        
+        UpdateContractStatus();
+
+        // Duplicate Check
+        var isDuplicate = await context.Contracts.AnyAsync(c => 
+            c.ContractId != contract.ContractId && 
+            (c.Reference == contract.Reference || c.Title == contract.Title));
+
+        if (isDuplicate)
+        {
+            NotificationService.ShowError("A contract with the same Reference or Title already exists.");
+            return;
+        }
+
+        if (contract.ContractId == 0)
+        {
+            contract.CreatedDate = DateTime.Now;
+            contract.CreatedBy = "System User";
+            context.Contracts.Add(contract);
+            await context.SaveChangesAsync();
+            
+            NotificationService.ShowSuccess($"Contract created successfully with ID: {contract.ContractId}");
+            
+            // Navigate to same page with ID
+            NavManager.NavigateTo($"/contract-detail/{contract.ContractId}", false);
+        }
+        else
+        {
+            contract.ModifiedDate = DateTime.Now;
+            contract.ModifiedBy = "System User";
+            
+            var dbContract = await context.Contracts.AsNoTracking().FirstOrDefaultAsync(x => x.ContractId == contract.ContractId);
+            if (dbContract != null)
+            {
+                context.Contracts.Update(contract);
+                await context.SaveChangesAsync();
+                NotificationService.ShowSuccess("Contract updated successfully.");
+            }
+        }
+        
+        StateHasChanged();
+    }
+
+    private void GoBack()
+    {
+        NavManager.NavigateTo("/contracts");
+    }
+
+    private async Task CloseWindow()
+    {
+        await JS.InvokeVoidAsync("window.close");
+    }
+}

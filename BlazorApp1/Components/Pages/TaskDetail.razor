@@ -659,7 +659,7 @@
 
         if (task.ContractId.HasValue)
         {
-            var c = contracts.FirstOrDefault(x => x.Id == task.ContractId);
+            var c = contracts.FirstOrDefault(x => x.ContractId == task.ContractId);
             if (c != null) contractSearchTerm = c.Title;
         }
     }
@@ -1189,7 +1189,7 @@
 
     private void SelectContract(Contract c)
     {
-        task.ContractId = c.Id;
+        task.ContractId = c.ContractId;
         contractSearchTerm = c.Title;
         showContractSuggestions = false;
         StateHasChanged();
@@ -1213,7 +1213,7 @@
         var c = contracts.FirstOrDefault(x => x.Title == title && x.Reference == reference);
         if (c != null)
         {
-            task.ContractId = c.Id;
+            task.ContractId = c.ContractId;
             contractSearchTerm = c.Title;
             StateHasChanged();
         }

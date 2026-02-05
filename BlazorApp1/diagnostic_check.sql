@@ -1,4 +1,4 @@
--- Diagnostic Script to Check Company Module Database State
+-- Diagnostic Script to Check Company Module Database
 
 PRINT '=== Checking if tables exist ==='
 SELECT 
@@ -11,19 +11,19 @@ ORDER BY TABLE_NAME;
 PRINT ''
 PRINT '=== Checking table row counts ==='
 IF OBJECT_ID('dbo.companies', 'U') IS NOT NULL
-    SELECT 'companies' AS TableName, COUNT(*) AS RowCount FROM dbo.companies
+    SELECT 'companies' AS TableName, COUNT(*) AS [RowCount] FROM dbo.companies
 ELSE
-    SELECT 'companies' AS TableName, 0 AS RowCount, 'TABLE DOES NOT EXIST' AS Note;
+    SELECT 'companies' AS TableName, 0 AS [RowCount], 'TABLE DOES NOT EXIST' AS Note;
 
 IF OBJECT_ID('dbo.company_addresses', 'U') IS NOT NULL
-    SELECT 'company_addresses' AS TableName, COUNT(*) AS RowCount FROM dbo.company_addresses
+    SELECT 'company_addresses' AS TableName, COUNT(*) AS [RowCount] FROM dbo.company_addresses
 ELSE
-    SELECT 'company_addresses' AS TableName, 0 AS RowCount, 'TABLE DOES NOT EXIST' AS Note;
+    SELECT 'company_addresses' AS TableName, 0 AS [RowCount], 'TABLE DOES NOT EXIST' AS Note;
 
 IF OBJECT_ID('dbo.company_financials', 'U') IS NOT NULL
-    SELECT 'company_financials' AS TableName, COUNT(*) AS RowCount FROM dbo.company_financials
+    SELECT 'company_financials' AS TableName, COUNT(*) AS [RowCount] FROM dbo.company_financials
 ELSE
-    SELECT 'company_financials' AS TableName, 0 AS RowCount, 'TABLE DOES NOT EXIST' AS Note;
+    SELECT 'company_financials' AS TableName, 0 AS [RowCount], 'TABLE DOES NOT EXIST' AS Note;
 
 PRINT ''
 PRINT '=== Sample data from companies table (if any) ==='

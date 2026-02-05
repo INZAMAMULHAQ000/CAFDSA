@@ -19,6 +19,12 @@
         </div>
 
         <div class="nav-item px-3">
+            <a class="nav-link cursor-pointer" @onclick="OpenContractsModule" style="cursor: pointer;">
+                <i class="bi bi-file-earmark-text"></i> Contracts
+            </a>
+        </div>
+
+        <div class="nav-item px-3">
             <NavLink class="nav-link" href="user-accounts">
                 <i class="bi bi-person-badge"></i> User Account
             </NavLink>
@@ -50,3 +56,12 @@
         </div>
     </nav>
 </div>
+
+@code {
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    private async Task OpenContractsModule()
+    {
+        await JS.InvokeVoidAsync("window.open", "/contracts", "_blank", "width=1250,height=850,menubar=no,toolbar=no,location=no,status=no");
+    }
+}
