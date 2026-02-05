@@ -1,0 +1,84 @@
+@page "/user-accounts"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject IJSRuntime JS
+@inject NavigationManager NavManager
+@rendermode InteractiveServer
+
+<div class="user-accounts-page-wrapper d-flex flex-column h-100 p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="fw-bold mb-0">User Account</h2>
+        <button class="btn btn-primary btn-sm d-flex align-items-center gap-2" @onclick="CreateNew">
+            <i class="bi bi-plus-lg"></i> Create New User
+        </button>
+    </div>
+
+    <div class="grid-section flex-grow-1 overflow-hidden">
+        <SmartDataGrid TItem="UserAccount" Items="allUsers" ModuleName="UserAccounts" GridId="userAccountsGrid">
+            <SmartColumn TItem="UserAccount" Title="Login Name" Property="LoginName" Width="150px">
+                <ChildContent>
+                    <a href="javascript:void(0)" @onclick="() => OpenDetail(context.UserID)" class="text-primary text-decoration-none fw-bold">@context.LoginName</a>
+                </ChildContent>
+            </SmartColumn>
+            <SmartColumn TItem="UserAccount" Title="Full Name" Property="FullName" />
+            <SmartColumn TItem="UserAccount" Title="Email" Property="Email" />
+            <SmartColumn TItem="UserAccount" Title="Account Profile" Property="AccountProfile" Width="150px" />
+            <SmartColumn TItem="UserAccount" Title="Disabled?" Property="AccountDisabled" Width="100px">
+                <ChildContent>
+                    @if (context.AccountDisabled)
+                    {
+                        <span class="badge bg-danger">Disabled</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                </ChildContent>
+            </SmartColumn>
+            <SmartColumn TItem="UserAccount" Title="Actions" Width="100px" Sortable="false" Filterable="false" CssClass="text-end">
+                <ChildContent>
+                    <div class="d-flex justify-content-end gap-1">
+                        <button class="btn btn-sm btn-outline-primary" @onclick="() => OpenDetail(context.UserID)" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" @onclick="() => OpenInNewWindow(context.UserID)" title="Open in New Window">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                        </button>
+                    </div>
+                </ChildContent>
+            </SmartColumn>
+        </SmartDataGrid>
+    </div>
+</div>
+
+@code {
+    private List<UserAccount> allUsers = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        using var context = DbFactory.CreateDbContext();
+        allUsers = await context.UserAccounts.OrderBy(u => u.LoginName).ToListAsync();
+    }
+
+    private void OpenDetail(int id)
+    {
+        NavManager.NavigateTo($"/user-account/{id}");
+    }
+
+    private async Task CreateNew()
+    {
+        await JS.InvokeVoidAsync("window.open", "/user-account", "_blank", "width=1200,height=800");
+    }
+
+    private async Task OpenInNewWindow(int id)
+    {
+        await JS.InvokeVoidAsync("window.open", $"/user-account/{id}", "_blank", "width=1200,height=800");
+    }
+}

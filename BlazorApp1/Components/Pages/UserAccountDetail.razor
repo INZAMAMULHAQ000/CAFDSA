@@ -1,0 +1,318 @@
+@page "/user-account/{Id:int?}"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using BlazorApp1.Services
+@using BlazorApp1.Components.Controls
+@using Microsoft.EntityFrameworkCore
+@layout EmptyLayout
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject NavigationManager NavManager
+@inject IJSRuntime JS
+@inject BlazorApp1.Services.NotificationService NotificationService
+@rendermode InteractiveServer
+
+<EditForm Model="userAccount" OnValidSubmit="HandleSave" OnInvalidSubmit="HandleInvalidSubmit" id="userAccountForm">
+    <DataAnnotationsValidator />
+    
+    <div class="user-account-wrapper d-flex flex-column bg-white" style="height: 100vh; overflow: hidden;">
+        <!-- Header Toolbar -->
+        <div class="toolbar d-flex align-items-center justify-content-between p-2 border-bottom shadow-sm bg-light">
+            <div class="d-flex align-items-center gap-2">
+                <button type="submit" class="btn btn-sm btn-primary px-3 shadow-sm">
+                    <i class="bi bi-save me-1"></i> Save
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger px-3 shadow-sm" @onclick="Cancel">
+                    <i class="bi bi-x-lg me-1"></i> Close
+                </button>
+            </div>
+            <div class="d-flex align-items-center gap-3 pe-3">
+                <span class="text-secondary small fw-bold">User Account Detail</span>
+                @if (isSaving)
+                {
+                    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                }
+            </div>
+        </div>
+
+        <!-- Scrollable Content Area -->
+        <div class="flex-grow-1 overflow-auto p-4">
+            <div class="container-fluid">
+                <!-- Tabs -->
+                <ul class="nav nav-tabs mb-4 px-2">
+                    <li class="nav-item">
+                        <button type="button" class="nav-link @(activeTab == "General" ? "active fw-bold text-primary" : "")" @onclick='() => activeTab = "General"'>
+                            General
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" class="nav-link @(activeTab == "Note" ? "active fw-bold text-primary" : "")" @onclick='() => activeTab = "Note"'>
+                            Note
+                        </button>
+                    </li>
+                </ul>
+
+                @if (activeTab == "General")
+                {
+                    <div class="row g-3">
+                        <!-- Left Column -->
+                        <div class="col-md-6">
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-sm-4 small text-muted">Login Name</label>
+                                <div class="col-sm-8">
+                                    <InputText @bind-Value="userAccount.LoginName" class="form-control form-control-sm" style="background-color: #f0f8ff;" />
+                                    <ValidationMessage For="@(() => userAccount.LoginName)" class="text-danger small" />
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-sm-4 small text-muted">Full Name</label>
+                                <div class="col-sm-8">
+                                    <InputText @bind-Value="userAccount.FullName" class="form-control form-control-sm" />
+                                    <ValidationMessage For="@(() => userAccount.FullName)" class="text-danger small" />
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-sm-4 small text-muted">Email</label>
+                                <div class="col-sm-8">
+                                    <InputText @bind-Value="userAccount.Email" class="form-control form-control-sm" style="background-color: #f0f8ff;" />
+                                    <ValidationMessage For="@(() => userAccount.Email)" class="text-danger small" />
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-sm-4 small text-muted">Use Windows authentication</label>
+                                <div class="col-sm-8">
+                                    <InputCheckbox @bind-Value="userAccount.UseWindowsAuth" class="form-check-input" />
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-sm-4 small text-muted">LDAP Account</label>
+                                <div class="col-sm-8">
+                                    <InputText @bind-Value="userAccount.LDAPAccount" class="form-control form-control-sm" />
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-sm-4 small text-muted">Account disabled</label>
+                                <div class="col-sm-8">
+                                    <InputCheckbox @bind-Value="userAccount.AccountDisabled" class="form-check-input" />
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-sm-4 small text-muted">Locked out</label>
+                                <div class="col-sm-8">
+                                    <InputCheckbox @bind-Value="userAccount.LockedOut" class="form-check-input" />
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-sm-4 small text-muted"><span class="text-decoration-underline text-primary" style="cursor: pointer;">Translation Set</span></label>
+                                <div class="col-sm-8">
+                                    <SearchableDropdown TItem="string" TValue="string" Items="@translationSets" Value="@userAccount.TranslationSet" ValueChanged="@((v) => userAccount.TranslationSet = v)" TextSelector="@(i => i)" ValueSelector="@(i => i)" Placeholder="No selection" InputClass="bg-light-blue" />
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-sm-4 small text-muted">Intuitive User</label>
+                                <div class="col-sm-8">
+                                    <InputCheckbox @bind-Value="userAccount.IntuitiveUser" class="form-check-input" />
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-sm-4 small text-muted">Intuitive Contract Filters Enabled</label>
+                                <div class="col-sm-8">
+                                    <InputCheckbox @bind-Value="userAccount.IntuitiveContractFiltersEnabled" class="form-check-input" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column -->
+                        <div class="col-md-6">
+                            <div class="row mb-2">
+                                <label class="col-sm-4 small text-muted">Description</label>
+                                <div class="col-sm-8">
+                                    <InputTextArea @bind-Value="userAccount.Description" class="form-control form-control-sm" rows="5" maxlength="255" />
+                                    <div class="text-end small text-muted">@(userAccount.Description?.Length ?? 0)/255</div>
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-sm-4 small text-muted">Guest Account</label>
+                                <div class="col-sm-8">
+                                    <InputCheckbox @bind-Value="userAccount.GuestAccount" class="form-check-input" />
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-sm-4 small text-muted"><span class="text-decoration-underline text-primary" style="cursor: pointer;">Account Profile</span></label>
+                                <div class="col-sm-8">
+                                    <SearchableDropdown TItem="string" TValue="string" Items="@accountProfiles" Value="@userAccount.AccountProfile" ValueChanged="@((v) => userAccount.AccountProfile = v)" TextSelector="@(i => i)" ValueSelector="@(i => i)" Placeholder="No selection" InputClass="bg-light-blue" />
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-sm-4 small text-muted"><span class="text-decoration-underline text-primary" style="cursor: pointer;">Time Zone</span></label>
+                                <div class="col-sm-8">
+                                    <SearchableDropdown TItem="string" TValue="string" Items="@timeZones" Value="@userAccount.TimeZone" ValueChanged="@((v) => userAccount.TimeZone = v)" TextSelector="@(i => i)" ValueSelector="@(i => i)" Placeholder="GMT – Greenwich Mean Time" InputClass="bg-light-blue" />
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-sm-4 small text-muted">Intuitive User Role</label>
+                                <div class="col-sm-8">
+                                    <InputSelect @bind-Value="userAccount.IntuitiveUserRole" class="form-select form-select-sm">
+                                        @foreach (var role in intuitiveRoles)
+                                        {
+                                            <option value="@role">@role</option>
+                                        }
+                                    </InputSelect>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-2 border-top">
+                        <h6 class="fw-bold mb-3">Password</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-sm-4 small text-muted">Force change password</label>
+                                    <div class="col-sm-8">
+                                        <InputCheckbox @bind-Value="userAccount.ForceChangePassword" class="form-check-input" />
+                                    </div>
+                                </div>
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-sm-4 small text-muted">Password</label>
+                                    <div class="col-sm-8">
+                                        <InputText type="password" @bind-Value="userAccount.Password" class="form-control form-control-sm" style="background-color: #ffffcc;" />
+                                    </div>
+                                </div>
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-sm-4 small text-muted">Password confirmation</label>
+                                    <div class="col-sm-8">
+                                        <InputText type="password" @bind-Value="userAccount.PasswordConfirmation" class="form-control form-control-sm" style="background-color: #ffffcc;" />
+                                    </div>
+                                </div>
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-sm-4 small text-muted">Expiry Date</label>
+                                    <div class="col-sm-8">
+                                        <InputDate @bind-Value="userAccount.ExpiryDate" class="form-control form-control-sm" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-sm-4 small text-muted">Password never expires</label>
+                                    <div class="col-sm-8">
+                                        <InputCheckbox @bind-Value="userAccount.PasswordNeverExpires" class="form-check-input" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else if (activeTab == "Note")
+                {
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="small text-muted mb-2">User Notes</label>
+                            <InputTextArea @bind-Value="userAccount.Notes" class="form-control form-control-sm" rows="15" placeholder="Enter user specific notes here..." />
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+<style>
+    .bg-light-blue {
+        background-color: #f0f8ff !important;
+    }
+    .form-control-sm, .form-select-sm {
+        border-radius: 2px;
+        border: 1px solid #ccc;
+    }
+    .nav-tabs .nav-link {
+        border: none;
+        color: #333;
+        padding: 8px 20px;
+    }
+    .nav-tabs .nav-link.active {
+        border-bottom: 3px solid #0d6efd;
+        background: transparent;
+    }
+</style>
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    private UserAccount userAccount = new();
+    private string activeTab = "General";
+    private bool isSaving = false;
+
+    private List<string> translationSets = new() { "English (Global)", "French (Standard)", "Arabic (UAE)", "Spanish (Latin)" };
+    private List<string> accountProfiles = new() { "Administrator", "Standard User", "Manager", "Financial Controller", "Project Lead" };
+    private List<string> timeZones = new() { "GMT – Greenwich Mean Time", "EST – Eastern Standard Time", "GST – Gulf Standard Time", "PST – Pacific Standard Time", "CET – Central European Time" };
+    private List<string> intuitiveRoles = new() { "No Selection", "Full Access", "Restricted", "Viewer", "Contractor View" };
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Id.HasValue && Id.Value > 0)
+        {
+            using var context = DbFactory.CreateDbContext();
+            var dbUser = await context.UserAccounts.FindAsync(Id.Value);
+            if (dbUser != null)
+            {
+                userAccount = dbUser;
+                userAccount.PasswordConfirmation = userAccount.Password;
+            }
+        }
+        else
+        {
+            userAccount.ExpiryDate = DateTime.Today; // Start from today
+        }
+    }
+
+    private async Task HandleSave()
+    {
+        if (isSaving) return;
+        isSaving = true;
+        StateHasChanged();
+
+        try
+        {
+            using var context = DbFactory.CreateDbContext();
+            
+            if (userAccount.UserID == 0)
+            {
+                userAccount.CreatedDate = DateTime.Now;
+                userAccount.ModifiedDate = DateTime.Now;
+                context.UserAccounts.Add(userAccount);
+            }
+            else
+            {
+                userAccount.ModifiedDate = DateTime.Now;
+                context.UserAccounts.Update(userAccount);
+            }
+
+            await context.SaveChangesAsync();
+            NotificationService.ShowNotification("Success", "User Account saved successfully.", NotificationType.Success);
+            
+            if (Id == null || Id == 0)
+            {
+                NavManager.NavigateTo($"/user-account/{userAccount.UserID}");
+            }
+        }
+        catch (Exception ex)
+        {
+            string errorDetail = ex.InnerException?.Message ?? ex.Message;
+            NotificationService.ShowNotification("Database Error", $"Failed to save: {errorDetail}", NotificationType.Danger);
+        }
+        finally
+        {
+            isSaving = false;
+            StateHasChanged();
+        }
+    }
+
+    private void HandleInvalidSubmit()
+    {
+        NotificationService.ShowNotification("Validation Error", "Please check the form for errors.", NotificationType.Warning);
+    }
+
+    private async Task Cancel()
+    {
+        await JS.InvokeVoidAsync("window.close");
+    }
+}

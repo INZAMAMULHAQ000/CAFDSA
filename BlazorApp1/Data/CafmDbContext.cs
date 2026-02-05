@@ -37,6 +37,7 @@ public class CafmDbContext : DbContext
     public DbSet<CompanyAddress> CompanyAddresses { get; set; }
     public DbSet<CompanyFinancial> CompanyFinancials { get; set; }
     public DbSet<CompanyInsurance> CompanyInsurances { get; set; }
+    public DbSet<UserAccount> UserAccounts { get; set; }
 
 
 
@@ -103,6 +104,7 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<CompanyFinancial>().ToTable("company_financials");
         modelBuilder.Entity<CompanyInsurance>().ToTable("company_insurances");
         modelBuilder.Entity<Country>().ToTable("countries");
+        modelBuilder.Entity<UserAccount>().ToTable("user_accounts");
 
 
         // Configure Manager relationship (self-referencing via Employment)
