@@ -1010,7 +1010,7 @@
             }
         }
 
-        NotificationService.ShowSuccess($"Reporter Profile for {profile.FirstName} {profile.Surname} has been saved.", "Profile Saved");
+        NotificationService.ShowSuccess($"Reporter Profile form submitted successfully for {profile.FirstName} {profile.Surname}.");
 
         // Notify parent window if applicable
         await JS.InvokeVoidAsync("refreshReporters");

@@ -1232,7 +1232,7 @@
         }
 
         await context.SaveChangesAsync();
-        NotificationService.ShowSuccess($"Task {task.TaskNumber} has been saved successfully.", "Task Saved");
+        NotificationService.ShowSuccess($"Task form submitted successfully. Reference: {task.TaskNumber}");
     }
 
     private async Task CloseWindow()

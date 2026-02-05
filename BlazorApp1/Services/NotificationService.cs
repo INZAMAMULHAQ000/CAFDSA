@@ -1,4 +1,6 @@
 using System;
+using Microsoft.JSInterop;
+using System.Threading.Tasks;
 
 namespace BlazorApp1.Services
 {
@@ -6,11 +8,22 @@ namespace BlazorApp1.Services
 
     public class NotificationService
     {
+        private readonly IJSRuntime _js;
+
+        public NotificationService(IJSRuntime js)
+        {
+            _js = js;
+        }
+
         public event Action<string, string, NotificationType>? OnShow;
 
         public void ShowNotification(string title, string message, NotificationType type = NotificationType.Success)
         {
+            // Legacy event support
             OnShow?.Invoke(title, message, type);
+
+            // JS Notification - Fire and forget
+            _ = _js.InvokeVoidAsync("showAppNotification", title, message, type.ToString().ToLower());
         }
 
         public void ShowSuccess(string message, string title = "Success")

@@ -287,7 +287,7 @@
             }
 
             await context.SaveChangesAsync();
-            NotificationService.ShowNotification("Success", "User Account saved successfully.", NotificationType.Success);
+            NotificationService.ShowSuccess("User Account form submitted successfully.");
             
             if (Id == null || Id == 0)
             {
