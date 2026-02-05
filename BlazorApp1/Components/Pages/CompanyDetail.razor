@@ -90,6 +90,11 @@
                             <i class="bi bi-gear me-1"></i> Commercial & Other
                         </button>
                     </li>
+                    <li class="nav-item">
+                        <button type="button" class="nav-link @(activeTab == "Insurance" ? "active fw-bold text-primary" : "")" @onclick='() => activeTab = "Insurance"'>
+                            <i class="bi bi-shield-check me-1"></i> Insurance Details
+                        </button>
+                    </li>
                 </ul>
 
                 @if (activeTab == "Details")
@@ -172,6 +177,53 @@
                                     </div>
                                     }
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else if (activeTab == "Insurance")
+                {
+                    <div class="card shadow-sm border-0 bg-light p-4">
+                        <div class="fw-bold mb-4 border-bottom pb-1" style="font-size: 1.1rem;">Insurance Details</div>
+                        
+                        <div class="row mb-4 g-3 align-items-center">
+                            <div class="col-md-4">
+                                <div class="row align-items-center">
+                                    <label class="col-sm-4 small fw-bold text-muted">From Date</label>
+                                    <div class="col-sm-8">
+                                        <div class="input-group input-group-sm">
+                                            <InputDate @bind-Value="company.Insurance!.FromDate" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="row align-items-center">
+                                    <label class="col-sm-4 small fw-bold text-muted">Expiry Date</label>
+                                    <div class="col-sm-8">
+                                        <div class="input-group input-group-sm">
+                                            <InputDate @bind-Value="company.Insurance!.ExpiryDate" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="row align-items-center">
+                                    <label class="col-sm-4 small fw-bold text-muted text-md-end">Renewal Date</label>
+                                    <div class="col-sm-8">
+                                        <div class="input-group input-group-sm">
+                                            <InputDate @bind-Value="company.Insurance!.RenewalDate" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <label class="col-sm-4 col-md-2 small fw-bold text-muted">Policy Details</label>
+                            <div class="col-sm-8 col-md-10">
+                                <InputTextArea @bind-Value="company.Insurance!.PolicyDetails" class="form-control" rows="12" maxlength="2500" placeholder="Enter full policy details, numbers, and coverage info..." />
+                                <div class="text-muted small mt-1">@(company.Insurance?.PolicyDetails?.Length ?? 0)/2500</div>
                             </div>
                         </div>
                     </div>
@@ -281,6 +333,7 @@
             var dbCompany = await context.Companies
                 .Include(c => c.Addresses)
                 .Include(c => c.Financials)
+                .Include(c => c.Insurance)
                 .FirstOrDefaultAsync(c => c.CompanyID == Id.Value);
             
             if (dbCompany != null)
@@ -295,6 +348,7 @@
 
         // Ensure sub-objects exist
         if (company.Financials == null) company.Financials = new CompanyFinancial { CompanyID = company.CompanyID };
+        if (company.Insurance == null) company.Insurance = new CompanyInsurance { CompanyID = company.CompanyID };
         
         // Initialize/Sync address pointers
         SyncAddresses();
@@ -354,6 +408,11 @@
                     company.Financials.Company = company;
                 }
                 
+                if (company.Insurance != null)
+                {
+                    company.Insurance.Company = company;
+                }
+                
                 foreach (var addr in company.Addresses)
                 {
                     addr.Company = company;
@@ -370,6 +429,7 @@
                 var dbEntity = await context.Companies
                     .Include(c => c.Addresses)
                     .Include(c => c.Financials)
+                    .Include(c => c.Insurance)
                     .FirstOrDefaultAsync(c => c.CompanyID == company.CompanyID);
 
                 if (dbEntity == null) throw new Exception($"Record with ID {company.CompanyID} no longer exists in database.");
@@ -387,6 +447,17 @@
                         context.CompanyFinancials.Add(dbEntity.Financials);
                     }
                     context.Entry(dbEntity.Financials).CurrentValues.SetValues(company.Financials);
+                }
+
+                // Handle Insurance (1-to-1)
+                if (company.Insurance != null)
+                {
+                    if (dbEntity.Insurance == null)
+                    {
+                        dbEntity.Insurance = new CompanyInsurance { CompanyID = dbEntity.CompanyID };
+                        context.CompanyInsurances.Add(dbEntity.Insurance);
+                    }
+                    context.Entry(dbEntity.Insurance).CurrentValues.SetValues(company.Insurance);
                 }
 
                 // Handle Addresses (1-to-many)

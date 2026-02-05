@@ -36,6 +36,7 @@ public class CafmDbContext : DbContext
     public DbSet<Company> Companies { get; set; }
     public DbSet<CompanyAddress> CompanyAddresses { get; set; }
     public DbSet<CompanyFinancial> CompanyFinancials { get; set; }
+    public DbSet<CompanyInsurance> CompanyInsurances { get; set; }
 
 
 
@@ -93,8 +94,14 @@ public class CafmDbContext : DbContext
             .WithOne(a => a.Company)
             .HasForeignKey(a => a.CompanyID);
 
+        modelBuilder.Entity<Company>().ToTable("companies")
+            .HasOne(c => c.Insurance)
+            .WithOne(i => i.Company)
+            .HasForeignKey<CompanyInsurance>(i => i.CompanyID);
+
         modelBuilder.Entity<CompanyAddress>().ToTable("company_addresses");
         modelBuilder.Entity<CompanyFinancial>().ToTable("company_financials");
+        modelBuilder.Entity<CompanyInsurance>().ToTable("company_insurances");
         modelBuilder.Entity<Country>().ToTable("countries");
 
 

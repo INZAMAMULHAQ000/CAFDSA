@@ -3,6 +3,7 @@
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
 @using System.Timers
+@using System.Text
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject IJSRuntime JS
 @implements IDisposable
@@ -13,9 +14,14 @@
 <div class="tasks-page-wrapper d-flex flex-column h-100">
     <div class="d-flex justify-content-between align-items-center mb-2 flex-shrink-0">
         <h2 style="font-weight: 700; color: var(--text-main); margin: 0; font-size: 1.5rem;">Work Orders</h2>
-        <button class="btn btn-primary btn-sm" @onclick="OpenNewTaskWindow">
-            <i class="bi bi-plus-lg"></i> Create New Task
-        </button>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1" @onclick="ExportToCsv">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+            </button>
+            <button class="btn btn-primary btn-sm" @onclick="OpenNewTaskWindow">
+                <i class="bi bi-plus-lg"></i> Create New Task
+            </button>
+        </div>
     </div>
 
     <!-- In-App Tabs Bar -->
@@ -61,7 +67,7 @@
         </div>
 
         <div class="cafm-table-container shadow-sm border flex-grow-1" style="border-radius: 8px; overflow: auto; width: 100%; min-height: 0;">
-            <table class="table table-bordered enterprise-table mb-0">
+            <table id="tasksGrid" class="table table-bordered enterprise-table mb-0">
                 <thead>
                     <tr class="header-row">
                         @renderHeader("TaskNumber", "WO Number", "150px")
@@ -388,7 +394,7 @@
     }
 
     private RenderFragment renderHeader(string column, string label, string width) => __builder => {
-        <th style="min-width: @width; padding: 0 !important; vertical-align: top;">
+        <th style="min-width: @width; padding: 0 !important; vertical-align: top; position: relative;">
             <div class="header-cell-content">
                 <div class="d-flex justify-content-between align-items-center px-3 py-2 sortable-header" @onclick="@(() => ToggleSort(column))">
                     <span class="header-label">@label</span>
@@ -419,6 +425,7 @@
                     </div>
                 </div>
             </div>
+            <div class="column-resizer" @onclick:stopPropagation="true"></div>
         </th>
     };
 
@@ -439,6 +446,73 @@
         "Low" => "bg-success",
         _ => "bg-secondary"
     };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("smartGrid.setupResizers", "tasksGrid");
+        }
+    }
+
+    private async Task ExportToCsv()
+    {
+        var sb = new StringBuilder();
+        // Headers - Map labels to columns
+        var headers = new[] { 
+            "WO Number", "Task ID", "Req. ID", "Logged By", "Reported Date", "Reporter", "Email", "Phone", 
+            "Type", "Status", "Priority", "LoC", "From Building", "From Location", "To Building", 
+            "To Location", "Contract", "From Dept", "To Dept", "Category", "Discipline", "Item", 
+            "User Defined", "Cost Centre", "Cost Code", "Fault Code", "Asset Code", "Asset Name", 
+            "Due Date", "Time Left", "Problem", "Description" 
+        };
+        sb.AppendLine(string.Join(",", headers.Select(h => $"\"{h.Replace("\"", "\"\"")}\"")));
+
+        // Rows
+        foreach (var task in filteredWorkOrders)
+        {
+            var row = new List<string> {
+                task.TaskNumber ?? "",
+                task.TaskId ?? "",
+                task.ReqId ?? "",
+                task.LoggedBy ?? "",
+                task.ReportedDate.ToString("g"),
+                task.Reporter ?? "",
+                task.Email ?? "",
+                task.PhoneNo ?? "",
+                task.TaskType ?? "",
+                task.Status ?? "",
+                task.Priority ?? "",
+                task.LevelOfCompletion ?? "",
+                task.FromBuilding?.Name ?? "",
+                task.FromLocation?.Name ?? "",
+                task.ToBuilding?.Name ?? "",
+                task.ToLocation?.Name ?? "",
+                task.Contract?.Title ?? "",
+                task.FromDepartment ?? "",
+                task.ToDepartment ?? "",
+                task.Category ?? "",
+                task.Discipline ?? "",
+                task.Item ?? "",
+                task.UserDefined ?? "",
+                task.CostCentre ?? "",
+                task.CostCode ?? "",
+                task.FaultCode ?? "",
+                task.AssetCode ?? "",
+                task.AssetName ?? "",
+                task.DueDate?.ToShortDateString() ?? "",
+                task.TimeLeft ?? "",
+                task.Problem ?? "",
+                task.Description ?? ""
+            };
+            sb.AppendLine(string.Join(",", row.Select(v => $"\"{v.Replace("\"", "\"\"")}\"")));
+        }
+
+        var bytes = System.Text.Encoding.UTF8.GetBytes(sb.ToString());
+        var base64 = Convert.ToBase64String(bytes);
+        var filename = $"Tasks_{DateTime.Now:yyyyMMdd_HHmmss}.csv";
+        await JS.InvokeVoidAsync("downloadFile", filename, "text/csv", base64);
+    }
 
     public void Dispose()
     {
@@ -571,6 +645,13 @@
         text-overflow: clip;
         white-space: nowrap;
     }
+
+    .column-resizer {
+        position: absolute; right: 0; top: 0; bottom: 0; width: 6px;
+        cursor: col-resize; transition: background 0.2s;
+        z-index: 20;
+    }
+    .column-resizer:hover, .column-resizer.resizing { background: var(--primary); opacity: 0.5; }
 
     .cafm-table-container::-webkit-scrollbar {
         width: 10px;

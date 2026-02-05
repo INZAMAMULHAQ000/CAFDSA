@@ -28,4 +28,5 @@ public class Company
     // Navigation properties
     public virtual ICollection<CompanyAddress> Addresses { get; set; } = new List<CompanyAddress>();
     public virtual CompanyFinancial? Financials { get; set; }
+    public virtual CompanyInsurance? Insurance { get; set; }
 }
