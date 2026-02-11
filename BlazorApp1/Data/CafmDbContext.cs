@@ -15,6 +15,7 @@ public class CafmDbContext : DbContext
     public DbSet<Contract> Contracts { get; set; }
     public DbSet<Reporter> Reporters { get; set; }
     public DbSet<Priority> Priorities { get; set; }
+    public DbSet<SlaType> SlaTypes { get; set; }
     public DbSet<Category> Categories { get; set; }
     public DbSet<Discipline> Disciplines { get; set; }
     public DbSet<LevelOfCompletion> LevelOfCompletions { get; set; }
@@ -51,6 +52,8 @@ public class CafmDbContext : DbContext
     public DbSet<AutoCreateTaskPoOption> AutoCreateTaskPoOptions { get; set; }
     public DbSet<SorApprovalSource> SorApprovalSources { get; set; }
     public DbSet<ContractContractHours> ContractHours { get; set; }
+    public DbSet<ServicePaymentType> ServicePaymentTypes { get; set; }
+    public DbSet<ContractPaymentMechanism> ContractPaymentMechanisms { get; set; }
 
 
 
@@ -130,30 +133,38 @@ public class CafmDbContext : DbContext
 
         // Seed data for initial priorities
         modelBuilder.Entity<Priority>().HasData(
-            new Priority { Id = 1, Code = "P2", Description = "Critical" },
-            new Priority { Id = 2, Code = "P3", Description = "High" },
-            new Priority { Id = 3, Code = "P4", Description = "Medium" },
-            new Priority { Id = 4, Code = "P5", Description = "Low" },
-            new Priority { Id = 5, Code = "P6", Description = "Quoted" },
-            new Priority { Id = 6, Code = "P7", Description = "On Hold" },
-            new Priority { Id = 7, Code = "P8", Description = "Project Works" },
-            new Priority { Id = 8, Code = "PPM", Description = "PPM" },
-            new Priority { Id = 9, Code = "PPM", Description = "Weekly" },
-            new Priority { Id = 10, Code = "PPM", Description = "Monthly" },
-            new Priority { Id = 11, Code = "PPM", Description = "Quarterly" },
-            new Priority { Id = 12, Code = "PPM", Description = "Biannual" },
-            new Priority { Id = 13, Code = "PPM", Description = "Yearly" },
-            new Priority { Id = 14, Code = "PPM", Description = "Biennial" },
-            new Priority { Id = 15, Code = "PPM", Description = "Quinquennial" },
-            new Priority { Id = 16, Code = "SCHED", Description = "Scheduled Task" },
-            new Priority { Id = 17, Code = "SCHED", Description = "Hourly (ST)" },
-            new Priority { Id = 18, Code = "SCHED", Description = "Daily (ST)" },
-            new Priority { Id = 19, Code = "SCHED", Description = "Weekly (ST)" },
-            new Priority { Id = 20, Code = "SCHED", Description = "Monthly (ST)" },
-            new Priority { Id = 21, Code = "SCHED", Description = "Quarterly (ST)" },
-            new Priority { Id = 22, Code = "SFG20", Description = "Red" },
-            new Priority { Id = 23, Code = "SFG20", Description = "Pink" },
-            new Priority { Id = 24, Code = "SFG20", Description = "Amber" }
+            new Priority { Id = 1, Code = "P2", Name = "Critical", SchedulingWeight = 100 },
+            new Priority { Id = 2, Code = "P3", Name = "High", SchedulingWeight = 80 },
+            new Priority { Id = 3, Code = "P4", Name = "Medium", SchedulingWeight = 50 },
+            new Priority { Id = 4, Code = "P5", Name = "Low", SchedulingWeight = 20 },
+            new Priority { Id = 5, Code = "P6", Name = "Quoted", SchedulingWeight = 10 },
+            new Priority { Id = 6, Code = "P7", Name = "On Hold", SchedulingWeight = 0 },
+            new Priority { Id = 7, Code = "P8", Name = "Project Works", SchedulingWeight = 0 },
+            new Priority { Id = 8, Code = "PPM", Name = "PPM", SchedulingWeight = 0 },
+            new Priority { Id = 9, Code = "PPM", Name = "Weekly", SchedulingWeight = 0 },
+            new Priority { Id = 10, Code = "PPM", Name = "Monthly", SchedulingWeight = 0 },
+            new Priority { Id = 11, Code = "PPM", Name = "Quarterly", SchedulingWeight = 0 },
+            new Priority { Id = 12, Code = "PPM", Name = "Biannual", SchedulingWeight = 0 },
+            new Priority { Id = 13, Code = "PPM", Name = "Yearly", SchedulingWeight = 0 },
+            new Priority { Id = 14, Code = "PPM", Name = "Biennial", SchedulingWeight = 0 },
+            new Priority { Id = 15, Code = "PPM", Name = "Quinquennial", SchedulingWeight = 0 },
+            new Priority { Id = 16, Code = "SCHED", Name = "Scheduled Task", SchedulingWeight = 0 },
+            new Priority { Id = 17, Code = "SCHED", Name = "Hourly (ST)", SchedulingWeight = 0 },
+            new Priority { Id = 18, Code = "SCHED", Name = "Daily (ST)", SchedulingWeight = 0 },
+            new Priority { Id = 19, Code = "SCHED", Name = "Weekly (ST)", SchedulingWeight = 0 },
+            new Priority { Id = 20, Code = "SCHED", Name = "Monthly (ST)", SchedulingWeight = 0 },
+            new Priority { Id = 21, Code = "SCHED", Name = "Quarterly (ST)", SchedulingWeight = 0 },
+            new Priority { Id = 22, Code = "SFG20", Name = "Red", SchedulingWeight = 0 },
+            new Priority { Id = 23, Code = "SFG20", Name = "Pink", SchedulingWeight = 0 },
+            new Priority { Id = 24, Code = "SFG20", Name = "Amber", SchedulingWeight = 0 }
+        );
+
+        modelBuilder.Entity<SlaType>().ToTable("sla_types");
+        modelBuilder.Entity<SlaType>().HasData(
+            new SlaType { Id = 1, Name = "Standard SLA" },
+            new SlaType { Id = 2, Name = "Emergency SLA" },
+            new SlaType { Id = 3, Name = "Planned SLA" },
+            new SlaType { Id = 4, Name = "Contract SLA" }
         );
 
         // Seed data for initial dropdowns
@@ -204,6 +215,14 @@ public class CafmDbContext : DbContext
             .HasOne(c => c.ContractHours)
             .WithOne(h => h.Contract)
             .HasForeignKey<ContractContractHours>(h => h.ContractId);
+
+        modelBuilder.Entity<Contract>()
+            .HasOne(c => c.PaymentMechanism)
+            .WithOne(pm => pm.Contract)
+            .HasForeignKey<ContractPaymentMechanism>(pm => pm.ContractId);
+
+        modelBuilder.Entity<ServicePaymentType>().ToTable("service_payment_types");
+        modelBuilder.Entity<ContractPaymentMechanism>().ToTable("contract_payment_mechanism");
 
 
         modelBuilder.Entity<ContractGatewayOption>().HasData(

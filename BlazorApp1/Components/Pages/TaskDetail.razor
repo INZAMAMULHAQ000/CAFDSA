@@ -132,7 +132,7 @@
                                         </div>
                                     </div>
                                     <div class="row g-2 align-items-center mb-2">
-                                        <label class="col-4 small">Priority</label>
+                                        <label class="col-4 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenPriorityDetail">Priority</label>
                                         <div class="col-8">
                                             <div class="input-group input-group-sm position-relative">
                                                 <input type="text" class="form-control form-control-sm" 
@@ -150,7 +150,7 @@
                                                         @foreach (var p in prioritySuggestions)
                                                         {
                                                             <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectPriority(p)">
-                                                                <strong>@p.Code</strong> - @p.Description
+                                                                <strong>@p.Code</strong> - @p.Name
                                                             </div>
                                                         }
                                                     </div>
@@ -717,7 +717,7 @@
         {
             prioritySuggestions = allPriorities
                 .Where(p => p.Code.Contains(val, StringComparison.OrdinalIgnoreCase) || 
-                            p.Description.Contains(val, StringComparison.OrdinalIgnoreCase))
+                            p.Name.Contains(val, StringComparison.OrdinalIgnoreCase))
                 .Take(10)
                 .ToList();
             showPrioritySuggestions = prioritySuggestions.Any();
@@ -726,7 +726,7 @@
 
     private void SelectPriority(Priority p)
     {
-        task.Priority = p.Description;
+        task.Priority = p.Name;
         showPrioritySuggestions = false;
         StateHasChanged();
     }
@@ -748,6 +748,19 @@
     private async Task OpenPriorityLookup()
     {
         await JS.InvokeVoidAsync("window.open", "/priority-lookup", "PriorityLookup", "width=800,height=600");
+    }
+
+    private async Task OpenPriorityDetail()
+    {
+        int? priorityId = null;
+        if (!string.IsNullOrEmpty(task.Priority))
+        {
+            var p = allPriorities.FirstOrDefault(x => x.Name.Equals(task.Priority, StringComparison.OrdinalIgnoreCase));
+            if (p != null) priorityId = p.Id;
+        }
+
+        string url = priorityId.HasValue ? $"/priority/edit/{priorityId}" : "/priority/edit"; 
+        await JS.InvokeVoidAsync("window.open", url, "PriorityDetailWindow", "width=800,height=600");
     }
 
     // Category methods

@@ -1,0 +1,223 @@
+@page "/priority/edit/{Id:int?}"
+@page "/priority/edit"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using BlazorApp1.Components.Controls
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject IJSRuntime JS
+@inject BlazorApp1.Services.NotificationService NotificationService
+@layout TaskDetailLayout
+@rendermode InteractiveServer
+
+<div class="priority-detail-container">
+    <div class="toolbar d-flex align-items-center gap-2 p-2 bg-light border-bottom">
+        <button class="btn btn-sm btn-outline-secondary" @onclick="HandleSave"><i class="bi bi-save"></i> Save</button>
+        @if (Id.HasValue)
+        {
+            <button class="btn btn-sm btn-outline-danger" @onclick="HandleDelete"><i class="bi bi-trash"></i> Delete</button>
+        }
+        <button class="btn btn-sm btn-outline-secondary ms-auto" @onclick="CloseWindow"><i class="bi bi-x-circle"></i> Close</button>
+    </div>
+
+    <div class="p-4" style="max-width: 800px; margin: 0 auto;">
+        <h5 class="mb-4 text-primary fw-bold">@PageTitle</h5>
+
+        <EditForm Model="priority" OnValidSubmit="HandleSave">
+            <DataAnnotationsValidator />
+            
+            @if (showValidationMessages)
+            {
+                <div class="alert alert-danger">
+                     <ValidationSummary />
+                     @if (!string.IsNullOrEmpty(customError))
+                     {
+                         <div>@customError</div>
+                     }
+                </div>
+            }
+
+            <div class="mb-3 row align-items-center">
+                <label class="col-sm-3 col-form-label text-muted small">Priority</label>
+                <div class="col-sm-9">
+                    <InputText @bind-Value="priority.Name" class="form-control form-control-sm" placeholder="Priority Name" />
+                </div>
+            </div>
+
+            <div class="mb-3 row align-items-center">
+                <label class="col-sm-3 col-form-label text-muted small">Code</label>
+                <div class="col-sm-9">
+                    <InputText @bind-Value="priority.Code" class="form-control form-control-sm" placeholder="Code" />
+                </div>
+            </div>
+
+            <div class="mb-3 row align-items-center">
+                <label class="col-sm-3 col-form-label text-muted small">Scheduling Weight</label>
+                <div class="col-sm-9">
+                    <InputNumber @bind-Value="priority.SchedulingWeight" class="form-control form-control-sm" />
+                </div>
+            </div>
+
+            <div class="mb-3 row align-items-center">
+                <label class="col-sm-3 col-form-label text-muted small">Pre Scheduling SLA Type</label>
+                <div class="col-sm-9">
+                    <SearchableDropdown TItem="SlaType" TValue="int?"
+                                      Items="slaTypes"
+                                      Value="priority.PreSchedulingSlaTypeId"
+                                      ValueChanged="@(val => priority.PreSchedulingSlaTypeId = val)"
+                                      TextSelector="@(i => i.Name)"
+                                      ValueSelector="@(i => i.Id)"
+                                      Placeholder="Search SLA Type..." />
+                </div>
+            </div>
+
+            <div class="mb-3 row align-items-center">
+                <label class="col-sm-3 col-form-label text-muted small">Post Scheduling SLA Type</label>
+                <div class="col-sm-9">
+                    <SearchableDropdown TItem="SlaType" TValue="int?"
+                                      Items="slaTypes"
+                                      Value="priority.PostSchedulingSlaTypeId"
+                                      ValueChanged="@(val => priority.PostSchedulingSlaTypeId = val)"
+                                      TextSelector="@(i => i.Name)"
+                                      ValueSelector="@(i => i.Id)"
+                                      Placeholder="Search SLA Type..." />
+                </div>
+            </div>
+
+        </EditForm>
+    </div>
+</div>
+
+<style>
+    .priority-detail-container {
+        height: 100vh;
+        width: 100vw;
+        background-color: white;
+        display: flex;
+        flex-direction: column;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .text-primary {
+       color: #0d6efd !important;
+    }
+    .form-control-sm {
+        min-height: 30px;
+    }
+</style>
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    private Priority priority = new();
+    private List<SlaType> slaTypes = new();
+    private string PageTitle => Id.HasValue ? "Edit Priority" : "New Entity";
+    private bool showValidationMessages = false;
+    private string customError = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try {
+            using var context = DbFactory.CreateDbContext();
+            slaTypes = await context.SlaTypes.ToListAsync();
+
+            if (Id.HasValue)
+            {
+                var existing = await context.Priorities.FindAsync(Id.Value);
+                if (existing != null)
+                {
+                    priority = existing;
+                }
+                else
+                {
+                    priority = new Priority();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error initializing PriorityDetail: {ex.Message}");
+        }
+    }
+
+    private async Task HandleSave()
+    {
+        showValidationMessages = false;
+        customError = "";
+
+        using var context = DbFactory.CreateDbContext();
+        
+        // Validation: Unique Name
+        bool exists = false;
+        if (priority.Id == 0)
+        {
+            exists = await context.Priorities.AnyAsync(p => p.Name == priority.Name);
+        }
+        else
+        {
+            exists = await context.Priorities.AnyAsync(p => p.Name == priority.Name && p.Id != priority.Id);
+        }
+
+        if (exists)
+        {
+            customError = "A priority with this Name already exists.";
+            showValidationMessages = true;
+            return;
+        }
+        
+        // Check for duplicate Code as well
+        bool codeExists = false;
+        if (priority.Id == 0)
+        {
+             codeExists = await context.Priorities.AnyAsync(p => p.Code == priority.Code);
+        }
+        else
+        {
+             codeExists = await context.Priorities.AnyAsync(p => p.Code == priority.Code && p.Id != priority.Id);
+        }
+        
+        if (codeExists)
+        {
+             customError = "A priority with this Code already exists.";
+             showValidationMessages = true;
+             return;
+        }
+
+        if (priority.Id == 0)
+        {
+            priority.CreatedDate = DateTime.Now;
+            priority.CreatedBy = "System"; 
+            context.Priorities.Add(priority);
+        }
+        else
+        {
+            priority.ModifiedDate = DateTime.Now;
+            priority.ModifiedBy = "System";
+            context.Priorities.Update(priority);
+        }
+
+        await context.SaveChangesAsync();
+        NotificationService.ShowSuccess("Priority saved successfully.", "Saved");
+    }
+    
+    private async Task HandleDelete()
+    {
+        if (!Id.HasValue) return;
+        
+        if (!await JS.InvokeAsync<bool>("confirm", "Are you sure you want to delete this Priority?"))
+             return;
+
+        using var context = DbFactory.CreateDbContext();
+        var p = await context.Priorities.FindAsync(Id.Value);
+        if (p != null)
+        {
+            context.Priorities.Remove(p);
+            await context.SaveChangesAsync();
+            NotificationService.ShowSuccess("Priority deleted.", "Deleted");
+            await CloseWindow();
+        }
+    }
+
+    private async Task CloseWindow()
+    {
+        await JS.InvokeVoidAsync("window.close");
+    }
+}

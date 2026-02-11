@@ -79,7 +79,7 @@
                 <button class="tab-btn @(activeTab == "Purchasing" ? "active" : "") @(contract.ContractId == 0 ? "disabled" : "")" @onclick='() => SetTab("Purchasing")' disabled="@(contract.ContractId == 0)">Purchasing</button>
                 <button class="tab-btn @(activeTab == "ContractHours" ? "active" : "") @(contract.ContractId == 0 ? "disabled" : "")" @onclick='() => SetTab("ContractHours")' disabled="@(contract.ContractId == 0)">Contract Hours</button>
 
-                <button class="tab-btn @(activeTab == "PaymentMechanism" ? "active" : "") shadow-none" disabled>Payment Mechanism</button>
+                <button class="tab-btn @(activeTab == "PaymentMechanism" ? "active" : "") @(contract.ContractId == 0 ? "disabled" : "")" @onclick='() => SetTab("PaymentMechanism")' disabled="@(contract.ContractId == 0)">Payment Mechanism</button>
             </div>
 
             <div class="form-wrapper p-4">
@@ -561,6 +561,95 @@
                         </div>
                     }
 
+                    @if (activeTab == "PaymentMechanism" && contract.PaymentMechanism != null)
+                    {
+                        <div class="payment-mechanism-tab">
+                             <!-- Payment Mechanism -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Payment Mechanism</div>
+                                
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-4 small text-muted text-primary text-decoration-underline cursor-pointer">Service Payment</label>
+                                    <div class="col-md-8">
+                                        <SearchableDropdown TItem="ServicePaymentType" TValue="int?"
+                                            Items="@servicePaymentTypes"
+                                            Value="@contract.PaymentMechanism.ServicePaymentId"
+                                            ValueChanged="@((val) => contract.PaymentMechanism.ServicePaymentId = val)"
+                                            TextSelector="@(i => i.Name)"
+                                            ValueSelector="@(i => i.Id)"
+                                            Placeholder="No selection" 
+                                            InputClass="bg-white" />
+                                    </div>
+                                </div>
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-4 small text-muted">Percentage</label>
+                                    <div class="col-md-8">
+                                        <InputNumber @bind-Value="contract.PaymentMechanism.Percentage" class="form-control form-control-sm" min="0" max="100" step="0.01" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Task Periods -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Task Periods</div>
+                                
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-6 small text-muted">Generate Task Periods per calendar session not per SLA response period</label>
+                                    <div class="col-md-6"><InputCheckbox @bind-Value="contract.PaymentMechanism.GeneratePerCalendarSession" class="form-check-input" /></div>
+                                </div>
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-6 small text-muted">Generate Failed Periods for Incomplete Tasks up to Batch End</label>
+                                    <div class="col-md-6"><InputCheckbox @bind-Value="contract.PaymentMechanism.GenerateFailedPeriods" class="form-check-input" /></div>
+                                </div>
+                            </div>
+
+                             <!-- Response periods requiring Task Periods -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Response periods requiring Task Periods</div>
+                                
+                                <div class="row mb-2">
+                                    <div class="col d-flex align-items-center gap-2">
+                                        <label class="small text-muted">Response</label>
+                                        <InputCheckbox @bind-Value="contract.PaymentMechanism.Response" class="form-check-input" />
+                                    </div>
+                                    <div class="col d-flex align-items-center gap-2">
+                                        <label class="small text-muted">Attend</label>
+                                        <InputCheckbox @bind-Value="contract.PaymentMechanism.Attend" class="form-check-input" />
+                                    </div>
+                                    <div class="col d-flex align-items-center gap-2">
+                                        <label class="small text-muted">Contain</label>
+                                        <InputCheckbox @bind-Value="contract.PaymentMechanism.Contain" class="form-check-input" />
+                                    </div>
+                                    <div class="col d-flex align-items-center gap-2">
+                                        <label class="small text-muted">Fix</label>
+                                        <InputCheckbox @bind-Value="contract.PaymentMechanism.Fix" class="form-check-input" />
+                                    </div>
+                                    <div class="col d-flex align-items-center gap-2">
+                                        <label class="small text-muted">User Defined</label>
+                                        <InputCheckbox @bind-Value="contract.PaymentMechanism.UserDefined" class="form-check-input" />
+                                    </div>
+                                </div>
+                            </div>
+
+                             <!-- SLA Calendar -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">SLA Calendar</div>
+                                
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-4 small text-muted">Calendar Session Response Time</label>
+                                    <div class="col-md-8">
+                                        <InputSelect @bind-Value="contract.PaymentMechanism.CalendarSessionResponseTime" class="form-select form-select-sm">
+                                            <option value="">No selection</option>
+                                            <option value="Due At End Of Session And Exclude Current Session">Due At End Of Session And Exclude Current Session</option>
+                                            <option value="Due At End Of Session And Include Current Session">Due At End Of Session And Include Current Session</option>
+                                            <option value="Due Immediately">Due Immediately</option>
+                                        </InputSelect>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
                 </EditForm>
             </div>
         </div>
@@ -674,6 +763,7 @@
     private List<PpmIssueTemplate> ppmIssueTemplates = new();
     private List<AutoCreateTaskPoOption> autoCreateTaskPoOptions = new();
     private List<SorApprovalSource> sorApprovalSources = new();
+    private List<ServicePaymentType> servicePaymentTypes = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -691,7 +781,7 @@
                 .Include(c => c.Options)
                 .Include(c => c.Purchasing)
                 .Include(c => c.ContractHours)
-
+                .Include(c => c.PaymentMechanism)
                 .FirstOrDefaultAsync(c => c.ContractId == ContractId.Value) ?? new Contract();
                 
             if (contract.Options == null)
@@ -715,6 +805,22 @@
                 { 
                     ContractId = contract.ContractId,
                     UseAvailabilityTimes = false 
+                };
+            }
+
+            if (contract.PaymentMechanism == null)
+            {
+                contract.PaymentMechanism = new ContractPaymentMechanism
+                {
+                    ContractId = contract.ContractId,
+                    Percentage = 0.00m,
+                    GeneratePerCalendarSession = false,
+                    GenerateFailedPeriods = false,
+                    Response = false,
+                    Attend = false,
+                    Contain = false,
+                    Fix = false,
+                    UserDefined = false
                 };
             }
 
@@ -742,6 +848,7 @@
         ppmIssueTemplates = await context.PpmIssueTemplates.ToListAsync();
         autoCreateTaskPoOptions = await context.AutoCreateTaskPoOptions.ToListAsync();
         sorApprovalSources = await context.SorApprovalSources.ToListAsync();
+        servicePaymentTypes = await context.ServicePaymentTypes.ToListAsync();
     }
 
     private void SetTab(string tab)

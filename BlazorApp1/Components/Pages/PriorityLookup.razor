@@ -66,7 +66,7 @@
                                 {
                                     <div class="card p-2 cursor-pointer shadow-sm hover-bg" style="width: 120px;" @onclick="() => SelectPriority(p)">
                                         <div class="fw-bold text-center border-bottom mb-1">@p.Code</div>
-                                        <div class="small text-center text-muted text-truncate">@p.Description</div>
+                                        <div class="small text-center text-muted text-truncate">@p.Name</div>
                                     </div>
                                 }
                             </div>
@@ -79,7 +79,7 @@
                     {
                         <tr @onclick="() => SelectPriority(p)" class="cursor-pointer">
                             <td class="border-end">@p.Code</td>
-                            <td>@p.Description</td>
+                            <td>@p.Name</td>
                         </tr>
                     }
                 }
@@ -124,8 +124,8 @@
                         <input type="text" class="form-control form-control-sm" @bind="newPriority.Code" placeholder="e.g. P1" />
                     </div>
                     <div class="mb-0">
-                        <label class="form-label small mb-1">Description</label>
-                        <input type="text" class="form-control form-control-sm" @bind="newPriority.Description" placeholder="e.g. Immediate" />
+                        <label class="form-label small mb-1">Name</label>
+                        <input type="text" class="form-control form-control-sm" @bind="newPriority.Name" placeholder="e.g. Immediate" />
                     </div>
                 </div>
                 <div class="modal-footer py-2">
@@ -232,9 +232,9 @@
 @code {
     private List<Priority> priorities = new();
     private List<Priority> filteredPriorities => priorities
-        .Where(p => (string.IsNullOrEmpty(searchTerm) || p.Code.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) || p.Description.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+        .Where(p => (string.IsNullOrEmpty(searchTerm) || p.Code.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) || p.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
                     && (string.IsNullOrEmpty(codeFilter) || p.Code.Contains(codeFilter, StringComparison.OrdinalIgnoreCase))
-                    && (string.IsNullOrEmpty(descFilter) || p.Description.Contains(descFilter, StringComparison.OrdinalIgnoreCase)))
+                    && (string.IsNullOrEmpty(descFilter) || p.Name.Contains(descFilter, StringComparison.OrdinalIgnoreCase)))
         .ToList();
 
     private int currentPage = 1;
@@ -292,7 +292,7 @@
     {
         try 
         {
-            await JS.InvokeVoidAsync("eval", $"if(window.opener && window.opener.selectPriority) window.opener.selectPriority('{p.Code}', '{p.Description}')");
+            await JS.InvokeVoidAsync("eval", $"if(window.opener && window.opener.selectPriority) window.opener.selectPriority('{p.Code}', '{p.Name}')");
         }
         catch { }
         await Close();
@@ -316,7 +316,7 @@
 
     private async Task SaveNewPriority()
     {
-        if (string.IsNullOrWhiteSpace(newPriority.Code) || string.IsNullOrWhiteSpace(newPriority.Description))
+        if (string.IsNullOrWhiteSpace(newPriority.Code) || string.IsNullOrWhiteSpace(newPriority.Name))
             return;
 
         using var context = DbFactory.CreateDbContext();
@@ -345,10 +345,10 @@
     private async Task ExportToExcel()
     {
         var csv = new StringBuilder();
-        csv.AppendLine("Priority Code,Priority Description");
+        csv.AppendLine("Priority Code,Priority Name");
         foreach (var p in filteredPriorities)
         {
-            csv.AppendLine($"{p.Code},{p.Description}");
+            csv.AppendLine($"{p.Code},{p.Name}");
         }
         
         var bytes = Encoding.UTF8.GetBytes(csv.ToString());
