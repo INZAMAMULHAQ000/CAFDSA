@@ -84,4 +84,6 @@ public class Contract
 
     public virtual ContractOption? Options { get; set; }
     public virtual ContractPurchasing? Purchasing { get; set; }
+    public virtual ContractContractHours? ContractHours { get; set; }
+
 }

@@ -1,0 +1,77 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+
+<div class="d-flex align-items-center gap-1">
+    <input type="number" 
+           value="@Hours" 
+           @onchange="OnHoursChanged" 
+           class="@InputClass text-center" 
+           style="width: 60px;" 
+           min="0" max="23" 
+           disabled="@Disabled" 
+           placeholder="HH" />
+    <span class="fw-bold">:</span>
+    <input type="number" 
+           value="@Minutes" 
+           @onchange="OnMinutesChanged" 
+           class="@InputClass text-center" 
+           style="width: 60px;" 
+           min="0" max="59" 
+           disabled="@Disabled" 
+           placeholder="MM" />
+</div>
+
+@code {
+    [Parameter]
+    public TimeSpan? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<TimeSpan?> ValueChanged { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+    
+    [Parameter]
+    public string InputClass { get; set; } = "form-control form-control-sm";
+
+    private int? Hours => Value?.Hours;
+    private int? Minutes => Value?.Minutes;
+
+    private async Task OnHoursChanged(ChangeEventArgs e)
+    {
+        var val = e.Value?.ToString();
+        
+        if (string.IsNullOrEmpty(val))
+        {
+             // clearing hour clears value
+             await ValueChanged.InvokeAsync(null);
+             return;
+        }
+
+        if (int.TryParse(val, out var h))
+        {
+             h = Math.Clamp(h, 0, 23);
+             var m = Minutes ?? 0;
+             await ValueChanged.InvokeAsync(new TimeSpan(h, m, 0));
+        }
+    }
+
+    private async Task OnMinutesChanged(ChangeEventArgs e)
+    {
+        var val = e.Value?.ToString();
+        var h = Hours ?? 0;
+
+        if (string.IsNullOrEmpty(val))
+        {
+             // clearing minute sets to 0
+             await ValueChanged.InvokeAsync(new TimeSpan(h, 0, 0));
+             return;
+        }
+
+        if (int.TryParse(val, out var m))
+        {
+             m = Math.Clamp(m, 0, 59);
+             await ValueChanged.InvokeAsync(new TimeSpan(h, m, 0));
+        }
+    }
+}

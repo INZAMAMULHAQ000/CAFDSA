@@ -50,6 +50,8 @@ public class CafmDbContext : DbContext
     public DbSet<ContractPurchasing> ContractPurchasing { get; set; }
     public DbSet<AutoCreateTaskPoOption> AutoCreateTaskPoOptions { get; set; }
     public DbSet<SorApprovalSource> SorApprovalSources { get; set; }
+    public DbSet<ContractContractHours> ContractHours { get; set; }
+
 
 
 
@@ -188,6 +190,8 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<MonthOfYear>().ToTable("months_of_year");
         modelBuilder.Entity<PpmIssueTemplate>().ToTable("ppm_issue_templates");
         modelBuilder.Entity<ContractPurchasing>().ToTable("contract_purchasing");
+        modelBuilder.Entity<ContractContractHours>().ToTable("contract_contract_hours");
+
         modelBuilder.Entity<AutoCreateTaskPoOption>().ToTable("auto_create_task_po_options");
         modelBuilder.Entity<SorApprovalSource>().ToTable("sor_approval_sources");
 
@@ -195,6 +199,12 @@ public class CafmDbContext : DbContext
             .HasOne(c => c.Purchasing)
             .WithOne(p => p.Contract)
             .HasForeignKey<ContractPurchasing>(p => p.ContractId);
+
+        modelBuilder.Entity<Contract>()
+            .HasOne(c => c.ContractHours)
+            .WithOne(h => h.Contract)
+            .HasForeignKey<ContractContractHours>(h => h.ContractId);
+
 
         modelBuilder.Entity<ContractGatewayOption>().HasData(
             new ContractGatewayOption { Id = 1, Name = "Yes" },
