@@ -47,6 +47,9 @@ public class CafmDbContext : DbContext
     public DbSet<WeekDay> WeekDays { get; set; }
     public DbSet<MonthOfYear> MonthsOfYear { get; set; }
     public DbSet<PpmIssueTemplate> PpmIssueTemplates { get; set; }
+    public DbSet<ContractPurchasing> ContractPurchasing { get; set; }
+    public DbSet<AutoCreateTaskPoOption> AutoCreateTaskPoOptions { get; set; }
+    public DbSet<SorApprovalSource> SorApprovalSources { get; set; }
 
 
 
@@ -184,6 +187,14 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<WeekDay>().ToTable("week_days");
         modelBuilder.Entity<MonthOfYear>().ToTable("months_of_year");
         modelBuilder.Entity<PpmIssueTemplate>().ToTable("ppm_issue_templates");
+        modelBuilder.Entity<ContractPurchasing>().ToTable("contract_purchasing");
+        modelBuilder.Entity<AutoCreateTaskPoOption>().ToTable("auto_create_task_po_options");
+        modelBuilder.Entity<SorApprovalSource>().ToTable("sor_approval_sources");
+
+        modelBuilder.Entity<Contract>()
+            .HasOne(c => c.Purchasing)
+            .WithOne(p => p.Contract)
+            .HasForeignKey<ContractPurchasing>(p => p.ContractId);
 
         modelBuilder.Entity<ContractGatewayOption>().HasData(
             new ContractGatewayOption { Id = 1, Name = "Yes" },
@@ -228,6 +239,19 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<PpmIssueTemplate>().HasData(
             new PpmIssueTemplate { Id = 1, Name = "Standard Template" },
             new PpmIssueTemplate { Id = 2, Name = "Safety Check Template" }
+        );
+
+        modelBuilder.Entity<AutoCreateTaskPoOption>().HasData(
+            new AutoCreateTaskPoOption { Id = 1, Name = "Not Enabled" },
+            new AutoCreateTaskPoOption { Id = 2, Name = "Enabled (Manual)" },
+            new AutoCreateTaskPoOption { Id = 3, Name = "Enabled (Automatic)" }
+        );
+
+        modelBuilder.Entity<SorApprovalSource>().HasData(
+            new SorApprovalSource { Id = 1, Name = "All Sources" },
+            new SorApprovalSource { Id = 2, Name = "Internal Only" },
+            new SorApprovalSource { Id = 3, Name = "External Only" },
+            new SorApprovalSource { Id = 4, Name = "Selected Source Only" }
         );
 
         modelBuilder.Entity<Reporter>().HasData(

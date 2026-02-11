@@ -76,7 +76,7 @@
             <div class="tabs-nav border-bottom px-3 d-flex bg-white sticky-top">
                 <button class="tab-btn @(activeTab == "Details" ? "active" : "")" @onclick='() => SetTab("Details")'>Details</button>
                 <button class="tab-btn @(activeTab == "Options" ? "active" : "") @(contract.ContractId == 0 ? "disabled" : "")" @onclick='() => SetTab("Options")' disabled="@(contract.ContractId == 0)">Options</button>
-                <button class="tab-btn @(activeTab == "Purchasing" ? "active" : "") shadow-none" disabled>Purchasing</button>
+                <button class="tab-btn @(activeTab == "Purchasing" ? "active" : "") @(contract.ContractId == 0 ? "disabled" : "")" @onclick='() => SetTab("Purchasing")' disabled="@(contract.ContractId == 0)">Purchasing</button>
                 <button class="tab-btn @(activeTab == "ContractHours" ? "active" : "") shadow-none" disabled>Contract Hours</button>
                 <button class="tab-btn @(activeTab == "PaymentMechanism" ? "active" : "") shadow-none" disabled>Payment Mechanism</button>
             </div>
@@ -413,6 +413,82 @@
                             </div>
                         </div>
                     }
+
+                    @if (activeTab == "Purchasing" && contract.Purchasing != null)
+                    {
+                        <div class="purchasing-tab">
+                             <!-- Standard Purchase Orders for Tasks -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Standard Purchase Orders for Tasks</div>
+                                
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-6 small text-muted">Allow multi-task Purchase Orders <i class="bi bi-info-circle text-info" title="Info tooltip"></i></label>
+                                    <div class="col-md-6"><InputCheckbox @bind-Value="contract.Purchasing.AllowMultiTaskPurchaseOrders" class="form-check-input" /></div>
+                                </div>
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-6 small text-muted">Allow creation of Standard Purchase Orders from the Advanced Helpdesk <i class="bi bi-info-circle text-info" title="Info tooltip"></i></label>
+                                    <div class="col-md-6"><InputCheckbox @bind-Value="contract.Purchasing.AllowAdvancedHelpdeskPOCreation" class="form-check-input" /></div>
+                                </div>
+                            </div>
+
+                            <!-- Task Work Order PO Preferences -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Task Work Order PO Preferences</div>
+                                
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-6 small text-muted">Enable generation of Task Work Order POs for the value of the Task Estimates <i class="bi bi-info-circle text-info" title="Info tooltip"></i></label>
+                                    <div class="col-md-6"><InputCheckbox @bind-Value="contract.Purchasing.EnableTaskWorkOrderPOFromEstimates" class="form-check-input" /></div>
+                                </div>
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-6 small text-muted">Create Task Work Order PO Lines from Task Actions (if present) <i class="bi bi-info-circle text-info" title="Info tooltip"></i></label>
+                                    <div class="col-md-6"><InputCheckbox @bind-Value="contract.Purchasing.CreatePOLinesFromTaskActions" class="form-check-input" /></div>
+                                </div>
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-6 small text-muted">Auto-Receipt Line Items for Completed Task Work Order POs</label>
+                                    <div class="col-md-6"><InputCheckbox @bind-Value="contract.Purchasing.AutoReceiptCompletedTaskPOs" class="form-check-input" /></div>
+                                </div>
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-6 small text-muted">Auto-Create Task Work Order POs <i class="bi bi-info-circle text-info" title="Info tooltip"></i></label>
+                                    <div class="col-md-6">
+                                        <InputSelect @bind-Value="contract.Purchasing.AutoCreateTaskWorkOrderPOsId" class="form-select form-select-sm">
+                                            @foreach (var item in autoCreateTaskPoOptions)
+                                            {
+                                                <option value="@item.Id">@item.Name</option>
+                                            }
+                                        </InputSelect>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Task Schedule of Rate Preferences -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Task Schedule of Rate Preferences</div>
+                                
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-6 small text-muted">Require Approval for new SORs <i class="bi bi-info-circle text-info" title="Info tooltip"></i></label>
+                                    <div class="col-md-6"><InputCheckbox @bind-Value="contract.Purchasing.RequireApprovalForNewSORs" class="form-check-input" /></div>
+                                </div>
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-6 small text-muted">Approval Required for SOR Sources <i class="bi bi-info-circle text-info" title="Info tooltip"></i></label>
+                                    <div class="col-md-6">
+                                        <InputSelect @bind-Value="contract.Purchasing.SORApprovalSourceId" class="form-select form-select-sm">
+                                            <option value="">No selection</option>
+                                            @foreach (var item in sorApprovalSources)
+                                            {
+                                                <option value="@item.Id">@item.Name</option>
+                                            }
+                                        </InputSelect>
+                                    </div>
+                                </div>
+                                <div class="row mb-2 align-items-center">
+                                    <label class="col-md-6 small text-muted">SOR Approval Threshold <i class="bi bi-info-circle text-info" title="Info tooltip"></i></label>
+                                    <div class="col-md-6">
+                                        <InputNumber @bind-Value="contract.Purchasing.SORApprovalThreshold" class="form-control form-control-sm text-end" min="0" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
                 </EditForm>
             </div>
         </div>
@@ -524,6 +600,8 @@
     private List<WeekDay> weekDays = new();
     private List<MonthOfYear> monthsOfYear = new();
     private List<PpmIssueTemplate> ppmIssueTemplates = new();
+    private List<AutoCreateTaskPoOption> autoCreateTaskPoOptions = new();
+    private List<SorApprovalSource> sorApprovalSources = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -539,11 +617,22 @@
                 .Include(c => c.Supplier)
                     .ThenInclude(s => s.Addresses)
                 .Include(c => c.Options)
+                .Include(c => c.Purchasing)
                 .FirstOrDefaultAsync(c => c.ContractId == ContractId.Value) ?? new Contract();
                 
             if (contract.Options == null)
             {
                 contract.Options = new ContractOption { ContractId = contract.ContractId };
+            }
+
+            if (contract.Purchasing == null)
+            {
+                contract.Purchasing = new ContractPurchasing 
+                { 
+                    ContractId = contract.ContractId,
+                    AutoCreateTaskWorkOrderPOsId = 1, // Default "Not Enabled"
+                    SORApprovalThreshold = 0.00m
+                };
             }
             
             UpdateContractStatus();
@@ -567,6 +656,8 @@
         weekDays = await context.WeekDays.ToListAsync();
         monthsOfYear = await context.MonthsOfYear.ToListAsync();
         ppmIssueTemplates = await context.PpmIssueTemplates.ToListAsync();
+        autoCreateTaskPoOptions = await context.AutoCreateTaskPoOptions.ToListAsync();
+        sorApprovalSources = await context.SorApprovalSources.ToListAsync();
     }
 
     private void SetTab(string tab)

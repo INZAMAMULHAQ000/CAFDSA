@@ -83,4 +83,5 @@ public class Contract
     public bool IsActive { get; set; } = true;
 
     public virtual ContractOption? Options { get; set; }
+    public virtual ContractPurchasing? Purchasing { get; set; }
 }
