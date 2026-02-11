@@ -81,4 +81,6 @@ public class Contract
     public string? ModifiedBy { get; set; }
 
     public bool IsActive { get; set; } = true;
+
+    public virtual ContractOption? Options { get; set; }
 }

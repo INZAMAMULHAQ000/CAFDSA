@@ -39,6 +39,14 @@ public class CafmDbContext : DbContext
     public DbSet<CompanyInsurance> CompanyInsurances { get; set; }
     public DbSet<UserAccount> UserAccounts { get; set; }
     public DbSet<Skill> Skills { get; set; }
+    public DbSet<ContractOption> ContractOptions { get; set; }
+    public DbSet<TaskEventMatrix> TaskEventMatrices { get; set; }
+    public DbSet<ContractGatewayOption> ContractGatewayOptions { get; set; }
+    public DbSet<ContractCostCalcType> ContractCostCalcTypes { get; set; }
+    public DbSet<ContractAutoDespatchOption> ContractAutoDespatchOptions { get; set; }
+    public DbSet<WeekDay> WeekDays { get; set; }
+    public DbSet<MonthOfYear> MonthsOfYear { get; set; }
+    public DbSet<PpmIssueTemplate> PpmIssueTemplates { get; set; }
 
 
 
@@ -161,6 +169,65 @@ public class CafmDbContext : DbContext
 
         modelBuilder.Entity<Contract>().HasData(
             Enumerable.Range(1, 10).Select(i => new Contract { ContractId = i, Title = $"Contract {i}", Reference = $"REF-{i:000}", IsActive = true, CreatedDate = DateTime.Now }).ToArray()
+        );
+
+        modelBuilder.Entity<Contract>()
+            .HasOne(c => c.Options)
+            .WithOne(o => o.Contract)
+            .HasForeignKey<ContractOption>(o => o.ContractId);
+
+        modelBuilder.Entity<ContractOption>().ToTable("contract_options");
+        modelBuilder.Entity<TaskEventMatrix>().ToTable("task_event_matrices");
+        modelBuilder.Entity<ContractGatewayOption>().ToTable("contract_gateway_options");
+        modelBuilder.Entity<ContractCostCalcType>().ToTable("contract_cost_calc_types");
+        modelBuilder.Entity<ContractAutoDespatchOption>().ToTable("contract_auto_despatch_options");
+        modelBuilder.Entity<WeekDay>().ToTable("week_days");
+        modelBuilder.Entity<MonthOfYear>().ToTable("months_of_year");
+        modelBuilder.Entity<PpmIssueTemplate>().ToTable("ppm_issue_templates");
+
+        modelBuilder.Entity<ContractGatewayOption>().HasData(
+            new ContractGatewayOption { Id = 1, Name = "Yes" },
+            new ContractGatewayOption { Id = 2, Name = "No" }
+        );
+        modelBuilder.Entity<ContractCostCalcType>().HasData(
+            new ContractCostCalcType { Id = 1, Name = "Distribute from Task Estimates" },
+            new ContractCostCalcType { Id = 2, Name = "Fixed Cost" },
+            new ContractCostCalcType { Id = 3, Name = "Time and Materials" }
+        );
+        modelBuilder.Entity<ContractAutoDespatchOption>().HasData(
+            new ContractAutoDespatchOption { Id = 1, Name = "Despatch Manually Only" },
+            new ContractAutoDespatchOption { Id = 2, Name = "Auto Despatch" }
+        );
+        modelBuilder.Entity<WeekDay>().HasData(
+            new WeekDay { Id = 1, Name = "Monday" },
+            new WeekDay { Id = 2, Name = "Tuesday" },
+            new WeekDay { Id = 3, Name = "Wednesday" },
+            new WeekDay { Id = 4, Name = "Thursday" },
+            new WeekDay { Id = 5, Name = "Friday" },
+            new WeekDay { Id = 6, Name = "Saturday" },
+            new WeekDay { Id = 7, Name = "Sunday" }
+        );
+        modelBuilder.Entity<MonthOfYear>().HasData(
+            new MonthOfYear { Id = 1, Name = "January" },
+            new MonthOfYear { Id = 2, Name = "February" },
+            new MonthOfYear { Id = 3, Name = "March" },
+            new MonthOfYear { Id = 4, Name = "April" },
+            new MonthOfYear { Id = 5, Name = "May" },
+            new MonthOfYear { Id = 6, Name = "June" },
+            new MonthOfYear { Id = 7, Name = "July" },
+            new MonthOfYear { Id = 8, Name = "August" },
+            new MonthOfYear { Id = 9, Name = "September" },
+            new MonthOfYear { Id = 10, Name = "October" },
+            new MonthOfYear { Id = 11, Name = "November" },
+            new MonthOfYear { Id = 12, Name = "December" }
+        );
+        modelBuilder.Entity<TaskEventMatrix>().HasData(
+            new TaskEventMatrix { Id = 1, Name = "Standard Matrix" },
+            new TaskEventMatrix { Id = 2, Name = "Strict Matrix" }
+        );
+        modelBuilder.Entity<PpmIssueTemplate>().HasData(
+            new PpmIssueTemplate { Id = 1, Name = "Standard Template" },
+            new PpmIssueTemplate { Id = 2, Name = "Safety Check Template" }
         );
 
         modelBuilder.Entity<Reporter>().HasData(
