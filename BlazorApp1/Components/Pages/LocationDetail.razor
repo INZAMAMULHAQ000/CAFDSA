@@ -96,10 +96,14 @@
                             <div class="row mb-2 align-items-center">
                                 <label class="col-md-3 small text-muted">Building (Master)</label>
                                 <div class="col-md-9">
-                                    <div class="input-group input-group-sm">
-                                        <input type="text" class="form-control form-control-sm" value="@masterBuildingName" readonly />
-                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/building-lookup", "MasterBuilding")'><i class="bi bi-search"></i></button>
-                                    </div>
+                                    <SearchableDropdown TItem="Building" TValue="int?"
+                                        Items="@buildings"
+                                        Value="@((int?)location.BuildingId)"
+                                        ValueChanged="@((val) => location.BuildingId = val ?? 0)"
+                                        TextSelector="@(i => i.Name)"
+                                        ValueSelector="@(i => i.Id)"
+                                        Placeholder="No selection" 
+                                        InputClass="bg-white" />
                                 </div>
                             </div>
                              <div class="row mb-2 align-items-center">
@@ -130,10 +134,14 @@
                                         <div class="row mb-2 align-items-center">
                                             <label class="col-4 small text-muted">Building</label>
                                             <div class="col-8">
-                                                <div class="input-group input-group-sm">
-                                                    <input type="text" class="form-control" value="@generalBuildingName" readonly placeholder="No selection" />
-                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/building-lookup", "GeneralBuilding")'><i class="bi bi-search"></i></button>
-                                                </div>
+                                                <SearchableDropdown TItem="Building" TValue="int?"
+                                                    Items="@buildings"
+                                                    Value="@location.General!.BuildingId"
+                                                    ValueChanged="@((val) => location.General!.BuildingId = val)"
+                                                    TextSelector="@(i => i.Name)"
+                                                    ValueSelector="@(i => i.Id)"
+                                                    Placeholder="No selection" 
+                                                    InputClass="bg-white" />
                                             </div>
                                         </div>
                                         <div class="row mb-2 align-items-center">
@@ -161,12 +169,16 @@
                                             </div>
                                         </div>
                                          <div class="row mb-2 align-items-center">
-                                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/calendar-lookup", "Calendar")'>Calendar</label>
+                                            <label class="col-4 small text-muted">Calendar</label>
                                             <div class="col-8">
-                                                <div class="input-group input-group-sm">
-                                                    <input type="text" class="form-control" value="@calendarName" readonly placeholder="No selection" />
-                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/calendar-lookup", "Calendar")'><i class="bi bi-search"></i></button>
-                                                </div>
+                                                <SearchableDropdown TItem="Calendar" TValue="int?"
+                                                    Items="@calendars"
+                                                    Value="@location.General!.CalendarId"
+                                                    ValueChanged="@((val) => location.General!.CalendarId = val)"
+                                                    TextSelector="@(i => i.Name)"
+                                                    ValueSelector="@(i => i.Id)"
+                                                    Placeholder="No selection" 
+                                                    InputClass="bg-white" />
                                             </div>
                                         </div>
                                     </div>
@@ -174,19 +186,27 @@
                                         <div class="row mb-2 align-items-center">
                                             <label class="col-4 small text-muted">Floor</label>
                                             <div class="col-8">
-                                                <div class="input-group input-group-sm">
-                                                    <input type="text" class="form-control" value="@floorName" readonly placeholder="No selection" />
-                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/floor-lookup", "Floor")'><i class="bi bi-search"></i></button>
-                                                </div>
+                                                <SearchableDropdown TItem="Floor" TValue="int?"
+                                                    Items="@floors"
+                                                    Value="@location.General!.FloorId"
+                                                    ValueChanged="@((val) => location.General!.FloorId = val)"
+                                                    TextSelector="@(i => i.Name)"
+                                                    ValueSelector="@(i => i.Id)"
+                                                    Placeholder="No selection" 
+                                                    InputClass="bg-white" />
                                             </div>
                                         </div>
                                         <div class="row mb-2 align-items-center">
                                             <label class="col-4 small text-muted">Area</label>
                                             <div class="col-8">
-                                                <div class="input-group input-group-sm">
-                                                    <input type="text" class="form-control" value="@areaName" readonly placeholder="No selection" />
-                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/area-lookup", "Area")'><i class="bi bi-search"></i></button>
-                                                </div>
+                                                <SearchableDropdown TItem="Area" TValue="int?"
+                                                    Items="@areas"
+                                                    Value="@location.General!.AreaId"
+                                                    ValueChanged="@((val) => location.General!.AreaId = val)"
+                                                    TextSelector="@(i => i.Name)"
+                                                    ValueSelector="@(i => i.Id)"
+                                                    Placeholder="No selection" 
+                                                    InputClass="bg-white" />
                                             </div>
                                         </div>
                                         <div class="row mb-2 align-items-center">
@@ -278,21 +298,29 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="row mb-2 align-items-center">
-                                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/locational-status-lookup", "LocationalStatus")'>Locational Status</label>
+                                            <label class="col-4 small text-muted">Locational Status</label>
                                             <div class="col-8">
-                                                <div class="input-group input-group-sm">
-                                                    <input type="text" class="form-control" value="@locationalStatusName" readonly placeholder="No selection" />
-                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/locational-status-lookup", "LocationalStatus")'><i class="bi bi-search"></i></button>
-                                                </div>
+                                                <SearchableDropdown TItem="LocationalStatus" TValue="int?"
+                                                    Items="@locationalStatuses"
+                                                    Value="@location.General!.LocationalStatusId"
+                                                    ValueChanged="@((val) => location.General!.LocationalStatusId = val)"
+                                                    TextSelector="@(i => i.Name)"
+                                                    ValueSelector="@(i => i.Id)"
+                                                    Placeholder="No selection" 
+                                                    InputClass="bg-white" />
                                             </div>
                                         </div>
                                         <div class="row mb-2 align-items-center">
-                                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/space-function-lookup", "SpaceFunction")'>Space Function</label>
+                                            <label class="col-4 small text-muted">Space Function</label>
                                             <div class="col-8">
-                                                <div class="input-group input-group-sm">
-                                                    <input type="text" class="form-control" value="@spaceFunctionName" readonly placeholder="No selection" />
-                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/space-function-lookup", "SpaceFunction")'><i class="bi bi-search"></i></button>
-                                                </div>
+                                                <SearchableDropdown TItem="SpaceFunction" TValue="int?"
+                                                    Items="@spaceFunctions"
+                                                    Value="@location.General!.SpaceFunctionId"
+                                                    ValueChanged="@((val) => location.General!.SpaceFunctionId = val)"
+                                                    TextSelector="@(i => i.Name)"
+                                                    ValueSelector="@(i => i.Id)"
+                                                    Placeholder="No selection" 
+                                                    InputClass="bg-white" />
                                             </div>
                                         </div>
                                         <div class="row mb-2 align-items-center">
@@ -306,21 +334,29 @@
                                     </div>
                                     <div class="col-md-6">
                                         <div class="row mb-2 align-items-center">
-                                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/location-type-lookup", "LocationType")'>Location Type</label>
+                                            <label class="col-4 small text-muted">Location Type</label>
                                             <div class="col-8">
-                                                <div class="input-group input-group-sm">
-                                                    <input type="text" class="form-control" value="@locationTypeName" readonly placeholder="No selection" />
-                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/location-type-lookup", "LocationType")'><i class="bi bi-search"></i></button>
-                                                </div>
+                                                <SearchableDropdown TItem="LocationType" TValue="int?"
+                                                    Items="@locationTypes"
+                                                    Value="@location.General!.LocationTypeId"
+                                                    ValueChanged="@((val) => location.General!.LocationTypeId = val)"
+                                                    TextSelector="@(i => i.Name)"
+                                                    ValueSelector="@(i => i.Id)"
+                                                    Placeholder="No selection" 
+                                                    InputClass="bg-white" />
                                             </div>
                                         </div>
                                         <div class="row mb-2 align-items-center">
-                                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/condition-lookup", "Condition")'>Condition</label>
+                                            <label class="col-4 small text-muted">Condition</label>
                                             <div class="col-8">
-                                                <div class="input-group input-group-sm">
-                                                    <input type="text" class="form-control" value="@conditionName" readonly placeholder="No selection" />
-                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/condition-lookup", "Condition")'><i class="bi bi-search"></i></button>
-                                                </div>
+                                                <SearchableDropdown TItem="LocationCondition" TValue="int?"
+                                                    Items="@conditions"
+                                                    Value="@location.General!.ConditionId"
+                                                    ValueChanged="@((val) => location.General!.ConditionId = val)"
+                                                    TextSelector="@(i => i.Name)"
+                                                    ValueSelector="@(i => i.Id)"
+                                                    Placeholder="No selection" 
+                                                    InputClass="bg-white" />
                                             </div>
                                         </div>
                                         <div class="row mb-2 align-items-center">
@@ -371,6 +407,16 @@
     private string spaceFunctionName = "No selection";
     private string conditionName = "No selection";
 
+    // Lookup lists
+    private List<Building> buildings = new();
+    private List<Floor> floors = new();
+    private List<Area> areas = new();
+    private List<Calendar> calendars = new();
+    private List<LocationalStatus> locationalStatuses = new();
+    private List<LocationType> locationTypes = new();
+    private List<SpaceFunction> spaceFunctions = new();
+    private List<LocationCondition> conditions = new();
+
     protected override async Task OnInitializedAsync()
     {
         if (LocationId.HasValue && LocationId.Value > 0)
@@ -382,6 +428,21 @@
         {
             location = new Location();
         }
+
+        await LoadLookupLists();
+    }
+
+    private async Task LoadLookupLists()
+    {
+        using var context = DbFactory.CreateDbContext();
+        buildings = await context.Buildings.OrderBy(b => b.Name).ToListAsync();
+        floors = await context.Floors.OrderBy(f => f.Name).ToListAsync();
+        areas = await context.Areas.OrderBy(a => a.Name).ToListAsync();
+        calendars = await context.Calendars.OrderBy(c => c.Name).ToListAsync();
+        locationalStatuses = await context.LocationalStatuses.OrderBy(s => s.Name).ToListAsync();
+        locationTypes = await context.LocationTypes.OrderBy(t => t.Name).ToListAsync();
+        spaceFunctions = await context.SpaceFunctions.OrderBy(f => f.Name).ToListAsync();
+        conditions = await context.LocationConditions.OrderBy(c => c.Name).ToListAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
