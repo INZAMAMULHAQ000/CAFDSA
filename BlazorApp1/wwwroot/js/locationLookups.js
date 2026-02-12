@@ -57,3 +57,15 @@ window.selectCondition = (id, name) => {
         window.dotNetLocationRef.invokeMethodAsync('ProcessLookupSelection', window.lookupTarget, id, name);
     }
 };
+
+window.selectChargePeriodType = (id, name) => {
+    if (window.dotNetLocationRef) {
+        window.dotNetLocationRef.invokeMethodAsync('ProcessLookupSelection', window.lookupTarget, id, name);
+    }
+};
+
+window.selectCostCentre = (id, name) => {
+    if (window.dotNetLocationRef) {
+        window.dotNetLocationRef.invokeMethodAsync('ProcessLookupSelection', window.lookupTarget, id, name);
+    }
+};

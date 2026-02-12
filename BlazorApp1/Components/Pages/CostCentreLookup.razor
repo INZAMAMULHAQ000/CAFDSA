@@ -280,7 +280,7 @@
     {
         try 
         {
-            await JS.InvokeVoidAsync("eval", $"if(window.opener && window.opener.selectCostCentre) window.opener.selectCostCentre('{c.Key}', '{c.Name}')");
+            await JS.InvokeVoidAsync("eval", $"if(window.opener && window.opener.selectCostCentre) window.opener.selectCostCentre({c.Id}, '{c.Name}')");
         }
         catch { }
         await Close();

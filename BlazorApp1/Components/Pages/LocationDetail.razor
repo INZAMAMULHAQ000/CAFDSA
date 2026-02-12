@@ -368,11 +368,157 @@
                             </div>
                         </div>
                     }
-                    else if (activeTab == "Other")
+                    else if (activeTab == "Other" && location.Other != null)
                     {
-                        <div class="p-4 text-center text-muted">
-                            <i class="bi bi-gear fs-1 d-block mb-3"></i>
-                            Other tab content is not yet implemented.
+                        <div class="other-tab">
+                            <!-- User Defined Fields Section -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">User Defined Fields</div>
+                                <div class="row mb-2">
+                                    <div class="col-md-3">
+                                        <div class="row mb-2 align-items-center">
+                                            <div class="col-auto"><InputCheckbox @bind-Value="location.Other.IsAV" class="form-check-input" /></div>
+                                            <label class="col small text-muted">AV</label>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <div class="col-auto"><InputCheckbox @bind-Value="location.Other.HasWindow" class="form-check-input" /></div>
+                                            <label class="col small text-muted">Window</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="row mb-2 align-items-center">
+                                            <div class="col-auto"><InputCheckbox @bind-Value="location.Other.IsVideoConf" class="form-check-input" /></div>
+                                            <label class="col small text-muted">Video Conf</label>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <div class="col-auto"><InputCheckbox @bind-Value="location.Other.HasITFacilities" class="form-check-input" /></div>
+                                            <label class="col small text-muted">IT Facilities</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="row mb-2 align-items-center">
+                                            <div class="col-auto"><InputCheckbox @bind-Value="location.Other.IsTeleConf" class="form-check-input" /></div>
+                                            <label class="col small text-muted">Tele Conf</label>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <div class="col-auto"><InputCheckbox @bind-Value="location.Other.HasDisabledAccess" class="form-check-input" /></div>
+                                            <label class="col small text-muted">Disabled Access</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="row mb-2 align-items-center">
+                                            <div class="col-auto"><InputCheckbox @bind-Value="location.Other.IsCatering" class="form-check-input" /></div>
+                                            <label class="col small text-muted">Catering</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Charges Section -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Charges</div>
+                                <div class="row mb-2">
+                                    <div class="col-md-6">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Net Usable Space</label>
+                                            <div class="col-8">
+                                                <InputNumber @bind-Value="location.Other.NetUsableSpace" class="form-control form-control-sm text-end" placeholder="0.00" step="0.01" />
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Rate</label>
+                                            <div class="col-8">
+                                                <InputNumber @bind-Value="location.Other.Rate" class="form-control form-control-sm text-end" placeholder="0.00" step="0.01" />
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Cost Centre</label>
+                                            <div class="col-8">
+                                                <SearchableDropdown TItem="CostCentre" TValue="int?"
+                                                    Items="@costCentres"
+                                                    Value="@location.Other.CostCentreId"
+                                                    ValueChanged="@((val) => location.Other.CostCentreId = val)"
+                                                    TextSelector="@(i => i.Name)"
+                                                    ValueSelector="@(i => i.Id)"
+                                                    Placeholder="No selection" 
+                                                    InputClass="bg-white" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Service Charge</label>
+                                            <div class="col-8">
+                                                <InputNumber @bind-Value="location.Other.ServiceCharge" class="form-control form-control-sm text-end" placeholder="0.00" step="0.01" />
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Per</label>
+                                            <div class="col-8">
+                                                <SearchableDropdown TItem="ChargePeriodType" TValue="int?"
+                                                    Items="@chargePeriodTypes"
+                                                    Value="@location.Other.PerId"
+                                                    ValueChanged="@((val) => location.Other.PerId = val)"
+                                                    TextSelector="@(i => i.Name)"
+                                                    ValueSelector="@(i => i.Id)"
+                                                    Placeholder="No selection" 
+                                                    InputClass="bg-white" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BIM / GIS Section -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">BIM / GIS</div>
+                                <div class="row mb-2">
+                                    <div class="col-md-6">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Latitude</label>
+                                            <div class="col-8">
+                                                <InputNumber @bind-Value="location.Other.Latitude" class="form-control form-control-sm text-end" placeholder="0.000000" step="0.000001" />
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Longitude</label>
+                                            <div class="col-8">
+                                                <InputNumber @bind-Value="location.Other.Longitude" class="form-control form-control-sm text-end" placeholder="0.000000" step="0.000001" />
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Elevation</label>
+                                            <div class="col-8">
+                                                <InputNumber @bind-Value="location.Other.Elevation" class="form-control form-control-sm text-end" placeholder="0.000" step="0.001" />
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Ceiling Height</label>
+                                            <div class="col-8">
+                                                <InputNumber @bind-Value="location.Other.CeilingHeight" class="form-control form-control-sm text-end" placeholder="0.000" step="0.001" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">External System</label>
+                                            <div class="col-8"><InputText @bind-Value="location.Other.ExternalSystem" class="form-control form-control-sm" /></div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">External Object</label>
+                                            <div class="col-8"><InputText @bind-Value="location.Other.ExternalObject" class="form-control form-control-sm" /></div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">External Identifier</label>
+                                            <div class="col-8"><InputText @bind-Value="location.Other.ExternalIdentifier" class="form-control form-control-sm" /></div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">GIS Reference</label>
+                                            <div class="col-8"><InputText @bind-Value="location.Other.GISReference" class="form-control form-control-sm" /></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     }
                     else if (activeTab == "Notes")
@@ -406,6 +552,8 @@
     private string locationTypeName = "No selection";
     private string spaceFunctionName = "No selection";
     private string conditionName = "No selection";
+    private string perName = "No selection";
+    private string costCentreName = "No selection";
 
     // Lookup lists
     private List<Building> buildings = new();
@@ -416,6 +564,8 @@
     private List<LocationType> locationTypes = new();
     private List<SpaceFunction> spaceFunctions = new();
     private List<LocationCondition> conditions = new();
+    private List<ChargePeriodType> chargePeriodTypes = new();
+    private List<CostCentre> costCentres = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -443,6 +593,8 @@
         locationTypes = await context.LocationTypes.OrderBy(t => t.Name).ToListAsync();
         spaceFunctions = await context.SpaceFunctions.OrderBy(f => f.Name).ToListAsync();
         conditions = await context.LocationConditions.OrderBy(c => c.Name).ToListAsync();
+        chargePeriodTypes = await context.ChargePeriodTypes.OrderBy(p => p.Name).ToListAsync();
+        costCentres = await context.CostCentres.OrderBy(c => c.Name).ToListAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -464,12 +616,18 @@
         using var context = DbFactory.CreateDbContext();
         location = await context.Locations
             .Include(l => l.General)
+            .Include(l => l.Other)
             .Include(l => l.Building)
             .FirstOrDefaultAsync(l => l.Id == LocationId.Value) ?? new Location();
 
         if (location.General == null)
         {
             location.General = new LocationGeneral { LocationId = location.Id };
+        }
+
+        if (location.Other == null)
+        {
+            location.Other = new LocationOther { LocationId = location.Id };
         }
         
         // Resolve names
@@ -494,6 +652,15 @@
                 spaceFunctionName = (await context.SpaceFunctions.FindAsync(gen.SpaceFunctionId))?.Name ?? "No selection";
             if (gen.ConditionId.HasValue)
                 conditionName = (await context.LocationConditions.FindAsync(gen.ConditionId))?.Name ?? "No selection";
+        }
+
+        if (location.Other != null && location.Other.Id != 0)
+        {
+            var other = location.Other;
+            if (other.PerId.HasValue)
+                perName = (await context.ChargePeriodTypes.FindAsync(other.PerId))?.Name ?? "No selection";
+            if (other.CostCentreId.HasValue)
+                costCentreName = (await context.CostCentres.FindAsync(other.CostCentreId))?.Name ?? "No selection";
         }
     }
 
@@ -522,6 +689,10 @@
             // Initialize Child
             location.General = new LocationGeneral { LocationId = location.Id };
             context.LocationsGeneral.Add(location.General);
+            
+            location.Other = new LocationOther { LocationId = location.Id };
+            context.LocationsOther.Add(location.Other);
+
             await context.SaveChangesAsync();
             
             NotificationService.ShowNotification("Location created successfully.", "Success");
@@ -553,6 +724,34 @@
                 location.General.ModifiedDate = DateTime.UtcNow;
                 if (location.General.Id == 0) context.LocationsGeneral.Add(location.General);
                 else context.LocationsGeneral.Update(location.General);
+            }
+
+            // Update Other
+            if (location.Other != null)
+            {
+                // Validation for numeric fields (must be >= 0)
+                if (location.Other.NetUsableSpace < 0 || location.Other.ServiceCharge < 0 || location.Other.Rate < 0 || 
+                    location.Other.Elevation < 0 || location.Other.CeilingHeight < 0)
+                {
+                    NotificationService.ShowNotification("Numeric fields (Charges, Elevation, Ceiling Height) must be greater than or equal to 0.", "Error");
+                    return;
+                }
+
+                // Lat/Long validation
+                if (location.Other.Latitude < -90 || location.Other.Latitude > 90)
+                {
+                    NotificationService.ShowNotification("Latitude must be between -90 and 90.", "Error");
+                    return;
+                }
+                if (location.Other.Longitude < -180 || location.Other.Longitude > 180)
+                {
+                    NotificationService.ShowNotification("Longitude must be between -180 and 180.", "Error");
+                    return;
+                }
+
+                location.Other.ModifiedDate = DateTime.UtcNow;
+                if (location.Other.Id == 0) context.LocationsOther.Add(location.Other);
+                else context.LocationsOther.Update(location.Other);
             }
             
             await context.SaveChangesAsync();
@@ -608,6 +807,14 @@
             case "Condition":
                 location.General!.ConditionId = id;
                 conditionName = name;
+                break;
+            case "Per":
+                location.Other!.PerId = id;
+                perName = name;
+                break;
+            case "CostCentre":
+                location.Other!.CostCentreId = id;
+                costCentreName = name;
                 break;
         }
         StateHasChanged();

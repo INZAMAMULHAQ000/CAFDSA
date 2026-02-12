@@ -62,6 +62,8 @@ public class CafmDbContext : DbContext
     public DbSet<LocationType> LocationTypes { get; set; }
     public DbSet<SpaceFunction> SpaceFunctions { get; set; }
     public DbSet<LocationCondition> LocationConditions { get; set; }
+    public DbSet<LocationOther> LocationsOther { get; set; }
+    public DbSet<ChargePeriodType> ChargePeriodTypes { get; set; }
 
 
 
@@ -246,6 +248,15 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<LocationType>().ToTable("location_types");
         modelBuilder.Entity<SpaceFunction>().ToTable("space_functions");
         modelBuilder.Entity<LocationCondition>().ToTable("location_conditions");
+
+        // Location Other configuration
+        modelBuilder.Entity<Location>().ToTable("Locations")
+            .HasOne(l => l.Other)
+            .WithOne(o => o.Location)
+            .HasForeignKey<LocationOther>(o => o.LocationId);
+
+        modelBuilder.Entity<LocationOther>().ToTable("location_other");
+        modelBuilder.Entity<ChargePeriodType>().ToTable("charge_period_types");
 
 
         modelBuilder.Entity<ContractGatewayOption>().HasData(
@@ -536,6 +547,13 @@ public class CafmDbContext : DbContext
             new LocationCondition { Id = 2, Name = "Good" },
             new LocationCondition { Id = 3, Name = "Fair" },
             new LocationCondition { Id = 4, Name = "Poor" }
+        );
+
+        modelBuilder.Entity<ChargePeriodType>().HasData(
+            new ChargePeriodType { Id = 1, Name = "Per Hour" },
+            new ChargePeriodType { Id = 2, Name = "Per Day" },
+            new ChargePeriodType { Id = 3, Name = "Per Month" },
+            new ChargePeriodType { Id = 4, Name = "Per Year" }
         );
     }
 }

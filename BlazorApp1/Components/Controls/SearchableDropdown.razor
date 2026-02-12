@@ -75,11 +75,17 @@
         }
     }
 
+    private TValue? _lastValue;
+
     protected override void OnParametersSet()
     {
-        if (!_internalChange && !IsDropdownVisible)
+        if (!EqualityComparer<TValue>.Default.Equals(Value, _lastValue))
         {
-            UpdateSearchTextFromValue();
+            _lastValue = Value;
+            if (!IsDropdownVisible)
+            {
+                UpdateSearchTextFromValue();
+            }
         }
     }
 
@@ -138,6 +144,7 @@
         if (!EqualityComparer<TValue>.Default.Equals(Value, newValue))
         {
             Value = newValue;
+            _lastValue = newValue;
             await ValueChanged.InvokeAsync(Value);
         }
         SearchText = TextSelector(item);
@@ -149,6 +156,7 @@
     {
         _internalChange = true;
         Value = default;
+        _lastValue = default;
         await ValueChanged.InvokeAsync(Value);
         SearchText = "";
         IsDropdownVisible = false;
