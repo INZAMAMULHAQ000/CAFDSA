@@ -63,6 +63,7 @@ public class CafmDbContext : DbContext
     public DbSet<SpaceFunction> SpaceFunctions { get; set; }
     public DbSet<LocationCondition> LocationConditions { get; set; }
     public DbSet<LocationOther> LocationsOther { get; set; }
+    public DbSet<LocationNote> LocationsNotes { get; set; }
     public DbSet<ChargePeriodType> ChargePeriodTypes { get; set; }
 
 
@@ -257,6 +258,14 @@ public class CafmDbContext : DbContext
 
         modelBuilder.Entity<LocationOther>().ToTable("location_other");
         modelBuilder.Entity<ChargePeriodType>().ToTable("charge_period_types");
+
+        // Location Notes configuration
+        modelBuilder.Entity<Location>().ToTable("Locations")
+            .HasOne(l => l.Notes)
+            .WithOne(n => n.Location)
+            .HasForeignKey<LocationNote>(n => n.LocationId);
+
+        modelBuilder.Entity<LocationNote>().ToTable("location_notes");
 
 
         modelBuilder.Entity<ContractGatewayOption>().HasData(

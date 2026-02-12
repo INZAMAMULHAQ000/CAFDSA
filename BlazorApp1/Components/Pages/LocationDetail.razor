@@ -521,11 +521,36 @@
                             </div>
                         </div>
                     }
-                    else if (activeTab == "Notes")
+                    else if (activeTab == "Notes" && location.Notes != null)
                     {
-                        <div class="p-4 text-center text-muted">
-                            <i class="bi bi-journal-text fs-1 d-block mb-3"></i>
-                            Notes tab content is not yet implemented.
+                        <div class="notes-tab">
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark d-flex justify-content-between align-items-center">
+                                    <span>Location Notes</span>
+                                    <button type="button" class="btn btn-sm btn-primary" style="font-size: 0.75rem;" @onclick="HandleSaveNotes">
+                                        <i class="bi bi-save me-1"></i> Save Tab
+                                    </button>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12">
+                                        <textarea @bind="location.Notes.Notes" 
+                                                  @bind:event="oninput"
+                                                  class="form-control" 
+                                                  rows="15" 
+                                                  maxlength="1500" 
+                                                  placeholder="Type your notes here..."
+                                                  style="resize: none;"></textarea>
+                                        <div class="d-flex justify-content-between mt-2 px-1">
+                                            <div class="text-muted small fw-bold">
+                                                @(location.Notes.Notes?.Length ?? 0) / 1500
+                                            </div>
+                                            <div class="text-muted small" style="font-size: 0.75rem;">
+                                                <i class="bi bi-info-circle me-1"></i>MAX 1500 CHARACTERS
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     }
                 </EditForm>
@@ -617,6 +642,7 @@
         location = await context.Locations
             .Include(l => l.General)
             .Include(l => l.Other)
+            .Include(l => l.Notes)
             .Include(l => l.Building)
             .FirstOrDefaultAsync(l => l.Id == LocationId.Value) ?? new Location();
 
@@ -628,6 +654,11 @@
         if (location.Other == null)
         {
             location.Other = new LocationOther { LocationId = location.Id };
+        }
+
+        if (location.Notes == null)
+        {
+            location.Notes = new LocationNote { LocationId = location.Id };
         }
         
         // Resolve names
@@ -692,6 +723,9 @@
             
             location.Other = new LocationOther { LocationId = location.Id };
             context.LocationsOther.Add(location.Other);
+
+            location.Notes = new LocationNote { LocationId = location.Id };
+            context.LocationsNotes.Add(location.Notes);
 
             await context.SaveChangesAsync();
             
@@ -758,6 +792,37 @@
             NotificationService.ShowNotification("Location updated successfully.", "Success");
         }
         
+        StateHasChanged();
+    }
+
+    private async Task HandleSaveNotes()
+    {
+        if (location.Id == 0)
+        {
+            NotificationService.ShowNotification("Please save the master location first.", "Warning");
+            return;
+        }
+
+        using var context = DbFactory.CreateDbContext();
+        
+        if (location.Notes == null)
+        {
+            location.Notes = new LocationNote { LocationId = location.Id };
+        }
+
+        location.Notes.ModifiedDate = DateTime.UtcNow;
+
+        if (location.Notes.Id == 0)
+        {
+            context.LocationsNotes.Add(location.Notes);
+        }
+        else
+        {
+            context.LocationsNotes.Update(location.Notes);
+        }
+
+        await context.SaveChangesAsync();
+        NotificationService.ShowNotification("Notes saved successfully.", "Success");
         StateHasChanged();
     }
 

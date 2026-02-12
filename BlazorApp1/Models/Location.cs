@@ -11,4 +11,5 @@ public class Location
     public string? LocationNo { get; set; }
     public LocationGeneral? General { get; set; }
     public LocationOther? Other { get; set; }
+    public LocationNote? Notes { get; set; }
 }
