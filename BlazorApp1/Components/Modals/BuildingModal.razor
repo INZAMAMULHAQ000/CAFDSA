@@ -36,8 +36,8 @@
                         <div class="row mb-3">
                             <label class="col-sm-3 col-form-label small text-muted">Address</label>
                             <div class="col-sm-9">
-                                <InputTextArea @bind-Value="building.Address" class="form-control form-control-sm" rows="4" maxlength="300" />
-                                <div class="text-end small text-muted">@(building.Address?.Length ?? 0)/300</div>
+                                <InputTextArea @bind-Value="building.General!.Address" class="form-control form-control-sm" rows="4" maxlength="300" />
+                                <div class="text-end small text-muted">@(building.General?.Address?.Length ?? 0)/300</div>
                             </div>
                         </div>
 
@@ -45,7 +45,7 @@
                             <label class="col-sm-3 col-form-label small text-muted">Country</label>
                             <div class="col-sm-9">
                                 <div class="input-group input-group-sm">
-                                    <InputSelect @bind-Value="building.Country" class="form-select form-select-sm">
+                                    <InputSelect @bind-Value="building.General!.Country" class="form-select form-select-sm">
                                         <option value="">No selection</option>
                                         <option value="UK">United Kingdom</option>
                                         <option value="USA">USA</option>
@@ -59,7 +59,7 @@
                         <div class="row mb-4 align-items-center">
                             <label class="col-sm-3 col-form-label small text-muted">PostCode</label>
                             <div class="col-sm-9">
-                                <InputText @bind-Value="building.PostCode" class="form-control form-control-sm" />
+                                <InputText @bind-Value="building.General!.Postcode" class="form-control form-control-sm" />
                             </div>
                         </div>
 
@@ -110,7 +110,7 @@
     [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; }
     [Parameter] public EventCallback<Building> OnBuildingAdded { get; set; }
 
-    private Building building = new();
+    private Building building = new() { General = new() };
 
     private async Task Close()
     {
@@ -123,12 +123,26 @@
         if (string.IsNullOrWhiteSpace(building.Name)) return;
 
         using var context = DbFactory.CreateDbContext();
+        
+        // Ensure child records are initialized if they aren't already
+        if (building.General == null) building.General = new BuildingGeneral();
+        building.Details = new BuildingDetails();
+        building.Geographic = new BuildingGeographic();
+        building.Other = new BuildingOther();
+        building.Notes = new BuildingNote();
+
         context.Buildings.Add(building);
         await context.SaveChangesAsync();
+
+        // Foreign keys are handled by EF because of the navigation properties
+        // but let's be explicit if needed. Since they are new objects added with the building,
+        // EF will set BuildingId automatically.
+
         NotificationService.ShowSuccess($"Building '{building.Name}' has been created.", "Building Saved");
 
         await OnBuildingAdded.InvokeAsync(building);
-        building = new Building(); // Reset for next time
+        building = new Building { General = new() }; // Reset for next time
         await Close();
     }
 }
+

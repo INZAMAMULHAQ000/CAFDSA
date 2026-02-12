@@ -65,6 +65,16 @@ public class CafmDbContext : DbContext
     public DbSet<LocationOther> LocationsOther { get; set; }
     public DbSet<LocationNote> LocationsNotes { get; set; }
     public DbSet<ChargePeriodType> ChargePeriodTypes { get; set; }
+    public DbSet<BuildingGeneral> BuildingsGeneral { get; set; }
+    public DbSet<BuildingDetails> BuildingsDetails { get; set; }
+    public DbSet<BuildingGeographic> BuildingsGeographic { get; set; }
+    public DbSet<BuildingOther> BuildingsOther { get; set; }
+    public DbSet<BuildingNote> BuildingsNotes { get; set; }
+    public DbSet<BuildingComplex> BuildingComplexes { get; set; }
+    public DbSet<TimeZoneLookup> TimeZoneLookups { get; set; }
+    public DbSet<BuildingType> BuildingTypes { get; set; }
+    public DbSet<BuildingClient> BuildingClients { get; set; }
+    public DbSet<BuildingBranch> BuildingBranches { get; set; }
 
 
 
@@ -180,9 +190,9 @@ public class CafmDbContext : DbContext
 
         // Seed data for initial dropdowns
         modelBuilder.Entity<Building>().HasData(
-            new Building { Id = 1, Name = "Main Campus", Code = "MC01", Address = "123 University Ave", Country = "USA", PostCode = "12345" },
-            new Building { Id = 2, Name = "Research Lab", Code = "RL02", Address = "456 Science Park", Country = "USA", PostCode = "67890" },
-            new Building { Id = 3, Name = "Admin Office", Code = "AO03", Address = "789 Business Rd", Country = "USA", PostCode = "13579" },
+            new Building { Id = 1, Name = "Main Campus", Code = "MC01" },
+            new Building { Id = 2, Name = "Research Lab", Code = "RL02" },
+            new Building { Id = 3, Name = "Admin Office", Code = "AO03" },
             new Building { Id = 4, Name = "Building 4" },
             new Building { Id = 5, Name = "Building 5" },
             new Building { Id = 6, Name = "Building 6" },
@@ -266,6 +276,43 @@ public class CafmDbContext : DbContext
             .HasForeignKey<LocationNote>(n => n.LocationId);
 
         modelBuilder.Entity<LocationNote>().ToTable("location_notes");
+
+        // Building configuration
+        modelBuilder.Entity<Building>().ToTable("Buildings")
+            .HasOne(b => b.General)
+            .WithOne(g => g.Building)
+            .HasForeignKey<BuildingGeneral>(g => g.BuildingId);
+        modelBuilder.Entity<BuildingGeneral>().ToTable("building_general");
+
+        modelBuilder.Entity<Building>().ToTable("Buildings")
+            .HasOne(b => b.Details)
+            .WithOne(d => d.Building)
+            .HasForeignKey<BuildingDetails>(d => d.BuildingId);
+        modelBuilder.Entity<BuildingDetails>().ToTable("building_details");
+
+        modelBuilder.Entity<Building>().ToTable("Buildings")
+            .HasOne(b => b.Geographic)
+            .WithOne(g => g.Building)
+            .HasForeignKey<BuildingGeographic>(g => g.BuildingId);
+        modelBuilder.Entity<BuildingGeographic>().ToTable("building_geographic");
+
+        modelBuilder.Entity<Building>().ToTable("Buildings")
+            .HasOne(b => b.Other)
+            .WithOne(o => o.Building)
+            .HasForeignKey<BuildingOther>(o => o.BuildingId);
+        modelBuilder.Entity<BuildingOther>().ToTable("building_other");
+
+        modelBuilder.Entity<Building>().ToTable("Buildings")
+            .HasOne(b => b.Notes)
+            .WithOne(n => n.Building)
+            .HasForeignKey<BuildingNote>(n => n.BuildingId);
+        modelBuilder.Entity<BuildingNote>().ToTable("building_notes");
+
+        modelBuilder.Entity<BuildingComplex>().ToTable("building_complexes");
+        modelBuilder.Entity<TimeZoneLookup>().ToTable("time_zone_lookups");
+        modelBuilder.Entity<BuildingType>().ToTable("building_types");
+        modelBuilder.Entity<BuildingClient>().ToTable("building_clients");
+        modelBuilder.Entity<BuildingBranch>().ToTable("building_branches");
 
 
         modelBuilder.Entity<ContractGatewayOption>().HasData(
@@ -563,6 +610,36 @@ public class CafmDbContext : DbContext
             new ChargePeriodType { Id = 2, Name = "Per Day" },
             new ChargePeriodType { Id = 3, Name = "Per Month" },
             new ChargePeriodType { Id = 4, Name = "Per Year" }
+        );
+        modelBuilder.Entity<BuildingComplex>().HasData(
+            new BuildingComplex { Id = 1, Name = "North Campus" },
+            new BuildingComplex { Id = 2, Name = "South Industrial Park" },
+            new BuildingComplex { Id = 3, Name = "City Center Plaza" }
+        );
+
+        modelBuilder.Entity<TimeZoneLookup>().HasData(
+            new TimeZoneLookup { Id = 1, Name = "GST - (GMT+4) Gulf Standard Time", Offset = "+04:00" },
+            new TimeZoneLookup { Id = 2, Name = "GMT - Greenwich Mean Time", Offset = "+00:00" },
+            new TimeZoneLookup { Id = 3, Name = "EST - Eastern Standard Time", Offset = "-05:00" }
+        );
+
+        modelBuilder.Entity<BuildingType>().HasData(
+            new BuildingType { Id = 1, Name = "Office" },
+            new BuildingType { Id = 2, Name = "Warehouse" },
+            new BuildingType { Id = 3, Name = "Retail" },
+            new BuildingType { Id = 4, Name = "Laboratory" }
+        );
+
+        modelBuilder.Entity<BuildingClient>().HasData(
+            new BuildingClient { Id = 1, Name = "Global Corp" },
+            new BuildingClient { Id = 2, Name = "Local Govt" },
+            new BuildingClient { Id = 3, Name = "Private Owner" }
+        );
+
+        modelBuilder.Entity<BuildingBranch>().HasData(
+            new BuildingBranch { Id = 1, Name = "Dubai Main" },
+            new BuildingBranch { Id = 2, Name = "London North" },
+            new BuildingBranch { Id = 3, Name = "New York East" }
         );
     }
 }

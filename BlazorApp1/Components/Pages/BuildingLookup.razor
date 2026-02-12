@@ -37,7 +37,7 @@
                     <tr @onclick="() => SelectBuilding(b)" class="cursor-pointer">
                         <td class="border-end">@b.Code</td>
                         <td>@b.Name</td>
-                        <td>@b.Country</td>
+                        <td>@b.General?.Country</td>
                     </tr>
                 }
             </tbody>
@@ -62,14 +62,19 @@
     private List<Building> filteredBuildings => buildings
         .Where(b => string.IsNullOrEmpty(searchTerm) || 
                    (b.Name?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) || 
-                   (b.Code?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false))
+                   (b.Code?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                   (b.General?.Country?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false))
         .ToList();
 
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        buildings = await context.Buildings.OrderBy(b => b.Name).ToListAsync();
+        buildings = await context.Buildings
+            .Include(b => b.General)
+            .OrderBy(b => b.Name)
+            .ToListAsync();
     }
+
 
     private async Task SelectBuilding(Building b)
     {
