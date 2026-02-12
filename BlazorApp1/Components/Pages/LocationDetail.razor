@@ -1,0 +1,592 @@
+@page "/location-detail/{LocationId:int?}"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@layout TaskDetailLayout
+@implements IDisposable
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject NavigationManager NavManager
+@inject IJSRuntime JS
+@inject BlazorApp1.Services.NotificationService NotificationService
+@rendermode InteractiveServer
+
+<div class="location-container d-flex flex-row h-100">
+    <!-- Left Sidebar -->
+    <div class="inner-sidebar @(sidebarCollapsed ? "collapsed" : "") d-flex flex-column border-end bg-light">
+        <div class="sidebar-header p-3 d-flex align-items-center justify-content-between">
+            <span class="fw-bold text-muted small">Location Detail</span>
+        </div>
+        <div class="sidebar-nav flex-grow-1">
+            <button class="nav-item-btn @(activeSidebarItem == "General" ? "active" : "")" @onclick='() => activeSidebarItem = "General"'>
+                <i class="bi bi-geo-alt fs-5"></i>
+                <span class="nav-label">General</span>
+            </button>
+        </div>
+        <div class="sidebar-footer border-top p-2 d-flex justify-content-end">
+            <button class="btn btn-sm text-muted" @onclick="() => sidebarCollapsed = !sidebarCollapsed">
+                <i class="bi bi-chevron-double-@(sidebarCollapsed ? "right" : "left")"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-workspace flex-grow-1 d-flex flex-column bg-white overflow-hidden">
+        <!-- Tool Bar -->
+        <div class="profile-header d-flex align-items-center justify-content-between p-2 border-bottom shadow-sm">
+            <div class="d-flex align-items-center gap-2">
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" @onclick="HandleSave">
+                        <i class="bi bi-save"></i> Save
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown">
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" @onclick:preventDefault @onclick="HandleSave">Save and Close</a></li>
+                    </ul>
+                </div>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="CloseWindow">
+                    <i class="bi bi-x-circle text-danger"></i>
+                </button>
+            </div>
+            <div class="text-muted small fw-medium">Location Module</div>
+            <div class="search-box me-2">
+                <i class="bi bi-search text-muted small"></i>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="workspace-content overflow-auto flex-grow-1">
+            <!-- Title Bar -->
+            <div class="title-bar p-3 bg-light border-bottom">
+                <h4 class="m-0 text-dark fw-bold">@(location.Id == 0 ? "New Entity" : location.Name)</h4>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="tabs-nav border-bottom px-3 d-flex bg-white sticky-top">
+                <button class="tab-btn @(activeTab == "Details" ? "active" : "")" @onclick='() => activeTab = "Details"'>Basic Info</button>
+                <button class="tab-btn @(activeTab == "General" ? "active" : "") @(location.Id == 0 ? "disabled" : "")" 
+                        @onclick='() => SetTab("General")' disabled="@(location.Id == 0)">General</button>
+                <button class="tab-btn @(activeTab == "Other" ? "active" : "") @(location.Id == 0 ? "disabled" : "")" 
+                        @onclick='() => SetTab("Other")' disabled="@(location.Id == 0)">Other</button>
+                <button class="tab-btn @(activeTab == "Notes" ? "active" : "") @(location.Id == 0 ? "disabled" : "")" 
+                        @onclick='() => SetTab("Notes")' disabled="@(location.Id == 0)">Notes</button>
+            </div>
+
+            <div class="form-wrapper p-4">
+                <EditForm Model="location" OnValidSubmit="HandleSave">
+                    <DataAnnotationsValidator />
+                    
+                    @if (activeTab == "Details")
+                    {
+                        <div class="section-container mb-4">
+                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Master Location Info</div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-md-3 small text-muted">Location Name</label>
+                                <div class="col-md-9">
+                                    <InputText @bind-Value="location.Name" class="form-control form-control-sm bg-highlight" />
+                                    <ValidationMessage For="@(() => location.Name)" />
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-md-3 small text-muted">Location No</label>
+                                <div class="col-md-9">
+                                    <InputText @bind-Value="location.LocationNo" class="form-control form-control-sm" />
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-md-3 small text-muted">Building (Master)</label>
+                                <div class="col-md-9">
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" class="form-control form-control-sm" value="@masterBuildingName" readonly />
+                                        <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/building-lookup", "MasterBuilding")'><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                             <div class="row mb-2 align-items-center">
+                                <label class="col-md-3 small text-muted">Floor (String)</label>
+                                <div class="col-md-9">
+                                    <InputText @bind-Value="location.Floor" class="form-control form-control-sm" />
+                                </div>
+                            </div>
+                            <div class="row mb-2 align-items-center">
+                                <label class="col-md-3 small text-muted">Description (Master)</label>
+                                <div class="col-md-9">
+                                    <InputText @bind-Value="location.Description" class="form-control form-control-sm" />
+                                </div>
+                            </div>
+                             <div class="mt-4 p-3 bg-light rounded border">
+                                <p class="small text-muted mb-0"><i class="bi bi-info-circle me-2"></i>Please save the basic information first to enable the General, Other, and Notes tabs.</p>
+                            </div>
+                        </div>
+                    }
+                    else if (activeTab == "General" && location.General != null)
+                    {
+                        <div class="general-tab">
+                            <!-- Details Section -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Details</div>
+                                <div class="row mb-2">
+                                    <div class="col-md-6">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Building</label>
+                                            <div class="col-8">
+                                                <div class="input-group input-group-sm">
+                                                    <input type="text" class="form-control" value="@generalBuildingName" readonly placeholder="No selection" />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/building-lookup", "GeneralBuilding")'><i class="bi bi-search"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Description</label>
+                                            <div class="col-8">
+                                                <InputText @bind-Value="location.General.Description" class="form-control form-control-sm" />
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Telephone</label>
+                                            <div class="col-8">
+                                                <InputText @bind-Value="location.General.Telephone" class="form-control form-control-sm" />
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Barcode</label>
+                                            <div class="col-8">
+                                                <InputText @bind-Value="location.General.Barcode" class="form-control form-control-sm" />
+                                            </div>
+                                        </div>
+                                         <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Power Points</label>
+                                            <div class="col-8">
+                                                <InputNumber @bind-Value="location.General.PowerPoints" class="form-control form-control-sm text-end" min="0" />
+                                            </div>
+                                        </div>
+                                         <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/calendar-lookup", "Calendar")'>Calendar</label>
+                                            <div class="col-8">
+                                                <div class="input-group input-group-sm">
+                                                    <input type="text" class="form-control" value="@calendarName" readonly placeholder="No selection" />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/calendar-lookup", "Calendar")'><i class="bi bi-search"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Floor</label>
+                                            <div class="col-8">
+                                                <div class="input-group input-group-sm">
+                                                    <input type="text" class="form-control" value="@floorName" readonly placeholder="No selection" />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/floor-lookup", "Floor")'><i class="bi bi-search"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Area</label>
+                                            <div class="col-8">
+                                                <div class="input-group input-group-sm">
+                                                    <input type="text" class="form-control" value="@areaName" readonly placeholder="No selection" />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/area-lookup", "Area")'><i class="bi bi-search"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Location Number</label>
+                                            <div class="col-8">
+                                                <InputText @bind-Value="location.General.LocationNumber" class="form-control form-control-sm" />
+                                            </div>
+                                        </div>
+                                        <div style="height: 31px;"></div> <!-- Spacer -->
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Network Points</label>
+                                            <div class="col-8">
+                                                <InputNumber @bind-Value="location.General.NetworkPoints" class="form-control form-control-sm text-end" min="0" />
+                                            </div>
+                                        </div>
+                                         <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Scheduling Weight</label>
+                                            <div class="col-8">
+                                                <InputNumber @bind-Value="location.General.SchedulingWeight" class="form-control form-control-sm text-end" min="0" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Facilities Booking Section -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Facilities Booking Details</div>
+                                <div class="row mb-2">
+                                    <div class="col-md-6">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">24 Hours</label>
+                                            <div class="col-8"><InputCheckbox @bind-Value="location.General.Is24Hours" class="form-check-input" /></div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Start Time</label>
+                                            <div class="col-8">
+                                                 <TimeEntry @bind-Value="location.General.StartTime" />
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Setup Time</label>
+                                            <div class="col-8"><InputNumber @bind-Value="location.General.SetupTimeMinutes" class="form-control form-control-sm text-end" min="0" /></div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Standard Seats</label>
+                                            <div class="col-8"><InputNumber @bind-Value="location.General.StandardSeats" class="form-control form-control-sm text-end" min="0" /></div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Exam Seats</label>
+                                            <div class="col-8"><InputNumber @bind-Value="location.General.ExamSeats" class="form-control form-control-sm text-end" min="0" /></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Exam Capable</label>
+                                            <div class="col-8"><InputCheckbox @bind-Value="location.General.IsExamCapable" class="form-check-input" /></div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Finish Time</label>
+                                            <div class="col-8">
+                                                <TimeEntry @bind-Value="location.General.FinishTime" />
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Closure Time</label>
+                                            <div class="col-8"><InputNumber @bind-Value="location.General.ClosureTimeMinutes" class="form-control form-control-sm text-end" min="0" /></div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Max Seats</label>
+                                            <div class="col-8"><InputNumber @bind-Value="location.General.MaxSeats" class="form-control form-control-sm text-end" min="0" /></div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Location URL</label>
+                                            <div class="col-8">
+                                                <div class="input-group input-group-sm">
+                                                    <InputText @bind-Value="location.General.LocationUrl" class="form-control" />
+                                                    <button type="button" class="btn btn-outline-primary" @onclick="OpenUrl"><i class="bi bi-globe"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Status and Type Section -->
+                            <div class="section-container mb-4">
+                                <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Status and Type</div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/locational-status-lookup", "LocationalStatus")'>Locational Status</label>
+                                            <div class="col-8">
+                                                <div class="input-group input-group-sm">
+                                                    <input type="text" class="form-control" value="@locationalStatusName" readonly placeholder="No selection" />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/locational-status-lookup", "LocationalStatus")'><i class="bi bi-search"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/space-function-lookup", "SpaceFunction")'>Space Function</label>
+                                            <div class="col-8">
+                                                <div class="input-group input-group-sm">
+                                                    <input type="text" class="form-control" value="@spaceFunctionName" readonly placeholder="No selection" />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/space-function-lookup", "SpaceFunction")'><i class="bi bi-search"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Stock Location</label>
+                                            <div class="col-8"><InputCheckbox @bind-Value="location.General.IsStockLocation" class="form-check-input" /></div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Stock Issue Approval Required</label>
+                                            <div class="col-8"><InputCheckbox @bind-Value="location.General.IsStockIssueApprovalRequired" class="form-check-input" /></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/location-type-lookup", "LocationType")'>Location Type</label>
+                                            <div class="col-8">
+                                                <div class="input-group input-group-sm">
+                                                    <input type="text" class="form-control" value="@locationTypeName" readonly placeholder="No selection" />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/location-type-lookup", "LocationType")'><i class="bi bi-search"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted text-primary text-decoration-underline cursor-pointer" @onclick='() => OpenLookup("/condition-lookup", "Condition")'>Condition</label>
+                                            <div class="col-8">
+                                                <div class="input-group input-group-sm">
+                                                    <input type="text" class="form-control" value="@conditionName" readonly placeholder="No selection" />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick='() => OpenLookup("/condition-lookup", "Condition")'><i class="bi bi-search"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2 align-items-center">
+                                            <label class="col-4 small text-muted">Mobile Location</label>
+                                            <div class="col-8"><InputCheckbox @bind-Value="location.General.IsMobileLocation" class="form-check-input" /></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else if (activeTab == "Other")
+                    {
+                        <div class="p-4 text-center text-muted">
+                            <i class="bi bi-gear fs-1 d-block mb-3"></i>
+                            Other tab content is not yet implemented.
+                        </div>
+                    }
+                    else if (activeTab == "Notes")
+                    {
+                        <div class="p-4 text-center text-muted">
+                            <i class="bi bi-journal-text fs-1 d-block mb-3"></i>
+                            Notes tab content is not yet implemented.
+                        </div>
+                    }
+                </EditForm>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public int? LocationId { get; set; }
+    private Location location = new();
+    private string activeTab = "Details";
+    private string activeSidebarItem = "General";
+    private bool sidebarCollapsed = false;
+    private DotNetObjectReference<LocationDetail>? dotNetObjRef;
+
+    // Display names for IDs
+    private string masterBuildingName = "No selection";
+    private string generalBuildingName = "No selection";
+    private string floorName = "No selection";
+    private string areaName = "No selection";
+    private string calendarName = "No selection";
+    private string locationalStatusName = "No selection";
+    private string locationTypeName = "No selection";
+    private string spaceFunctionName = "No selection";
+    private string conditionName = "No selection";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (LocationId.HasValue && LocationId.Value > 0)
+        {
+            await LoadLocation();
+            activeTab = "General";
+        }
+        else
+        {
+            location = new Location();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            dotNetObjRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("registerLookupCallbacks", dotNetObjRef);
+        }
+    }
+
+    public void Dispose()
+    {
+        dotNetObjRef?.Dispose();
+    }
+
+    private async Task LoadLocation()
+    {
+        using var context = DbFactory.CreateDbContext();
+        location = await context.Locations
+            .Include(l => l.General)
+            .Include(l => l.Building)
+            .FirstOrDefaultAsync(l => l.Id == LocationId.Value) ?? new Location();
+
+        if (location.General == null)
+        {
+            location.General = new LocationGeneral { LocationId = location.Id };
+        }
+        
+        // Resolve names
+        masterBuildingName = location.Building?.Name ?? "No selection";
+        
+        if (location.General.Id != 0)
+        {
+            var gen = location.General;
+            if (gen.BuildingId.HasValue) 
+                generalBuildingName = (await context.Buildings.FindAsync(gen.BuildingId))?.Name ?? "No selection";
+            if (gen.FloorId.HasValue)
+                floorName = (await context.Floors.FindAsync(gen.FloorId))?.Name ?? "No selection";
+            if (gen.AreaId.HasValue)
+                areaName = (await context.Areas.FindAsync(gen.AreaId))?.Name ?? "No selection";
+            if (gen.CalendarId.HasValue)
+                calendarName = (await context.Calendars.FindAsync(gen.CalendarId))?.Name ?? "No selection";
+            if (gen.LocationalStatusId.HasValue)
+                locationalStatusName = (await context.LocationalStatuses.FindAsync(gen.LocationalStatusId))?.Name ?? "No selection";
+            if (gen.LocationTypeId.HasValue)
+                locationTypeName = (await context.LocationTypes.FindAsync(gen.LocationTypeId))?.Name ?? "No selection";
+            if (gen.SpaceFunctionId.HasValue)
+                spaceFunctionName = (await context.SpaceFunctions.FindAsync(gen.SpaceFunctionId))?.Name ?? "No selection";
+            if (gen.ConditionId.HasValue)
+                conditionName = (await context.LocationConditions.FindAsync(gen.ConditionId))?.Name ?? "No selection";
+        }
+    }
+
+    private void SetTab(string tab)
+    {
+        if (location.Id == 0) return;
+        activeTab = tab;
+    }
+
+    private async Task HandleSave()
+    {
+        if (string.IsNullOrWhiteSpace(location.Name))
+        {
+            NotificationService.ShowNotification("Location Name is required.", "Error");
+            return;
+        }
+
+        using var context = DbFactory.CreateDbContext();
+        
+        if (location.Id == 0)
+        {
+            // Insert Master
+            context.Locations.Add(location);
+            await context.SaveChangesAsync();
+            
+            // Initialize Child
+            location.General = new LocationGeneral { LocationId = location.Id };
+            context.LocationsGeneral.Add(location.General);
+            await context.SaveChangesAsync();
+            
+            NotificationService.ShowNotification("Location created successfully.", "Success");
+            activeTab = "General";
+        }
+        else
+        {
+            // Update Master
+            context.Locations.Update(location);
+            
+            // Update Child
+            if (location.General != null)
+            {
+                // Validation for Time Fields
+                if (location.General.StartTime.HasValue && location.General.FinishTime.HasValue)
+                {
+                    if (location.General.StartTime >= location.General.FinishTime)
+                    {
+                        NotificationService.ShowNotification("Start Time must be earlier than Finish Time.", "Error");
+                        return;
+                    }
+                }
+                else if (location.General.StartTime.HasValue != location.General.FinishTime.HasValue)
+                {
+                    NotificationService.ShowNotification("Both Start and Finish times must be filled or both empty.", "Error");
+                    return;
+                }
+
+                location.General.ModifiedDate = DateTime.UtcNow;
+                if (location.General.Id == 0) context.LocationsGeneral.Add(location.General);
+                else context.LocationsGeneral.Update(location.General);
+            }
+            
+            await context.SaveChangesAsync();
+            NotificationService.ShowNotification("Location updated successfully.", "Success");
+        }
+        
+        StateHasChanged();
+    }
+
+    private async Task OpenLookup(string url, string target)
+    {
+        await JS.InvokeVoidAsync("window.open", url, "Lookup", "width=800,height=600");
+        await JS.InvokeVoidAsync("setLookupTarget", target);
+    }
+
+    [JSInvokable]
+    public async Task ProcessLookupSelection(string target, int id, string name)
+    {
+        switch (target)
+        {
+            case "MasterBuilding":
+                location.BuildingId = id;
+                masterBuildingName = name;
+                break;
+            case "GeneralBuilding":
+                location.General!.BuildingId = id;
+                generalBuildingName = name;
+                break;
+            case "Floor":
+                location.General!.FloorId = id;
+                floorName = name;
+                break;
+            case "Area":
+                location.General!.AreaId = id;
+                areaName = name;
+                break;
+            case "Calendar":
+                location.General!.CalendarId = id;
+                calendarName = name;
+                break;
+            case "LocationalStatus":
+                location.General!.LocationalStatusId = id;
+                locationalStatusName = name;
+                break;
+            case "LocationType":
+                location.General!.LocationTypeId = id;
+                locationTypeName = name;
+                break;
+            case "SpaceFunction":
+                location.General!.SpaceFunctionId = id;
+                spaceFunctionName = name;
+                break;
+            case "Condition":
+                location.General!.ConditionId = id;
+                conditionName = name;
+                break;
+        }
+        StateHasChanged();
+    }
+
+    private async Task OpenUrl()
+    {
+        if (!string.IsNullOrEmpty(location.General?.LocationUrl))
+        {
+            await JS.InvokeVoidAsync("window.open", location.General.LocationUrl, "_blank");
+        }
+    }
+
+    private async Task CloseWindow()
+    {
+        await JS.InvokeVoidAsync("window.close");
+    }
+}
+
+<style>
+    .location-container { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; height: 100vh !important; }
+    
+    .inner-sidebar { width: 220px; background-color: #f7f9fa !important; transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1); z-index: 100; }
+    .inner-sidebar.collapsed { width: 50px; }
+    .sidebar-header { height: 48px; border-bottom: 1px solid #dee2e6; }
+    .inner-sidebar.collapsed .nav-label { display: none; }
+    
+    .nav-item-btn { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border: none; background: transparent; color: #555; border-left: 4px solid transparent; transition: all 0.2s; text-align: left; }
+    .nav-item-btn:hover { background: #e9ecef; }
+    .nav-item-btn.active { background: #f1f8fe; color: #000; border-left: 4px solid #0056b3; font-weight: 500; }
+
+    .profile-header { height: 48px; background: #f8f9fa; }
+    
+    .tab-btn { padding: 10px 20px; border: none; background: transparent; color: #666; font-size: 0.9rem; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; }
+    .tab-btn:hover:not([disabled]) { color: #000; background: #f8f9fa; }
+    .tab-btn.active { color: #0056b3; font-weight: 500; border-bottom-color: #0056b3; }
+    .tab-btn[disabled] { cursor: not-allowed; opacity: 0.5; }
+
+    .section-title { color: #005f73; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 10px; }
+    .form-control-sm { border-radius: 4px; border: 1px solid #ced4da; }
+    .bg-highlight { background-color: #f0f7ff !important; }
+    .cursor-pointer { cursor: pointer; }
+</style>

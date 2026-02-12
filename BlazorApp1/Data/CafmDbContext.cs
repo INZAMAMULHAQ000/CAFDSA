@@ -54,6 +54,14 @@ public class CafmDbContext : DbContext
     public DbSet<ContractContractHours> ContractHours { get; set; }
     public DbSet<ServicePaymentType> ServicePaymentTypes { get; set; }
     public DbSet<ContractPaymentMechanism> ContractPaymentMechanisms { get; set; }
+    public DbSet<LocationGeneral> LocationsGeneral { get; set; }
+    public DbSet<Floor> Floors { get; set; }
+    public DbSet<Area> Areas { get; set; }
+    public DbSet<Calendar> Calendars { get; set; }
+    public DbSet<LocationalStatus> LocationalStatuses { get; set; }
+    public DbSet<LocationType> LocationTypes { get; set; }
+    public DbSet<SpaceFunction> SpaceFunctions { get; set; }
+    public DbSet<LocationCondition> LocationConditions { get; set; }
 
 
 
@@ -223,6 +231,21 @@ public class CafmDbContext : DbContext
 
         modelBuilder.Entity<ServicePaymentType>().ToTable("service_payment_types");
         modelBuilder.Entity<ContractPaymentMechanism>().ToTable("contract_payment_mechanism");
+
+        // Location General configuration
+        modelBuilder.Entity<Location>().ToTable("Locations")
+            .HasOne(l => l.General)
+            .WithOne(g => g.Location)
+            .HasForeignKey<LocationGeneral>(g => g.LocationId);
+
+        modelBuilder.Entity<LocationGeneral>().ToTable("location_general");
+        modelBuilder.Entity<Floor>().ToTable("floors");
+        modelBuilder.Entity<Area>().ToTable("areas");
+        modelBuilder.Entity<Calendar>().ToTable("calendars");
+        modelBuilder.Entity<LocationalStatus>().ToTable("locational_status");
+        modelBuilder.Entity<LocationType>().ToTable("location_types");
+        modelBuilder.Entity<SpaceFunction>().ToTable("space_functions");
+        modelBuilder.Entity<LocationCondition>().ToTable("location_conditions");
 
 
         modelBuilder.Entity<ContractGatewayOption>().HasData(
@@ -469,6 +492,51 @@ public class CafmDbContext : DbContext
             new Skill { Id = 5, Name = "Carpentry" }
         );
 
+        // Seed data for Location lookups
+        modelBuilder.Entity<Floor>().HasData(
+            new Floor { Id = 1, Name = "Basement" },
+            new Floor { Id = 2, Name = "Ground Floor" },
+            new Floor { Id = 3, Name = "First Floor" },
+            new Floor { Id = 4, Name = "Second Floor" }
+        );
+
+        modelBuilder.Entity<Area>().HasData(
+            new Area { Id = 1, Name = "Common Area" },
+            new Area { Id = 2, Name = "Restricted Area" },
+            new Area { Id = 3, Name = "Public Space" }
+        );
+
+        modelBuilder.Entity<Calendar>().HasData(
+            new Calendar { Id = 1, Name = "Academic Calendar" },
+            new Calendar { Id = 2, Name = "Standard Working Days" },
+            new Calendar { Id = 3, Name = "24/7 Support" }
+        );
+
+        modelBuilder.Entity<LocationalStatus>().HasData(
+            new LocationalStatus { Id = 1, Name = "In Use" },
+            new LocationalStatus { Id = 2, Name = "Out of Service" },
+            new LocationalStatus { Id = 3, Name = "Under Maintenance" }
+        );
+
+        modelBuilder.Entity<LocationType>().HasData(
+            new LocationType { Id = 1, Name = "Office" },
+            new LocationType { Id = 2, Name = "Laboratory" },
+            new LocationType { Id = 3, Name = "Classroom" },
+            new LocationType { Id = 4, Name = "Warehouse" }
+        );
+
+        modelBuilder.Entity<SpaceFunction>().HasData(
+            new SpaceFunction { Id = 1, Name = "Educational" },
+            new SpaceFunction { Id = 2, Name = "Administrative" },
+            new SpaceFunction { Id = 3, Name = "Storage" }
+        );
+
+        modelBuilder.Entity<LocationCondition>().HasData(
+            new LocationCondition { Id = 1, Name = "Excelent" },
+            new LocationCondition { Id = 2, Name = "Good" },
+            new LocationCondition { Id = 3, Name = "Fair" },
+            new LocationCondition { Id = 4, Name = "Poor" }
+        );
     }
 }
 

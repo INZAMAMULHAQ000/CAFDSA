@@ -1,0 +1,77 @@
+@page "/space-function-lookup"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject IJSRuntime JS
+@layout TaskDetailLayout
+
+<div class="lookup-container">
+    <div class="lookup-header border-bottom bg-white d-flex align-items-center p-1">
+        <div class="lookup-top-actions d-flex align-items-center gap-2 px-2 border-end me-2">
+            <i class="bi bi-cursor-fill text-muted"></i>
+            <i class="bi bi-x-circle text-danger cursor-pointer" @onclick="ClearFilters"></i>
+        </div>
+        <div class="flex-grow-1 position-relative d-flex align-items-center">
+            <input type="text" class="form-control form-control-sm border-0 shadow-none search-input" 
+                   placeholder="Search Space Functions..." @bind="SearchTerm" @bind:event="oninput" />
+            <i class="bi bi-search ms-auto me-2 text-muted"></i>
+        </div>
+        <div class="ms-2 pe-1 border-start">
+            <button class="btn btn-sm text-muted" @onclick="Close"><i class="bi bi-x-lg"></i></button>
+        </div>
+    </div>
+
+    <div class="lookup-table-container flex-grow-1 overflow-auto">
+        <table class="table table-sm table-hover mb-0">
+            <thead class="bg-light sticky-top">
+                <tr>
+                    <th>Function Name</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in filteredFunctions)
+                {
+                    <tr @onclick="() => SelectFunction(f)" class="cursor-pointer">
+                        <td>@f.Name</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .lookup-container { height: 100vh; width: 100vw; display: flex; flex-direction: column; font-family: 'Segoe UI', Arial, sans-serif; font-size: 0.8rem; }
+    .search-input { border: 1px solid #ddd; border-radius: 0; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-pointer:hover { background-color: #f5faff !important; }
+    .table thead th { background-color: #fcfcfc; padding: 8px; font-weight: 600; }
+    .table tbody td { padding: 8px; border-bottom: 1px solid #f0f0f0; }
+</style>
+
+@code {
+    private List<SpaceFunction> functions = new();
+    private string searchTerm = "";
+    private string SearchTerm { get => searchTerm; set { searchTerm = value; StateHasChanged(); } }
+
+    private List<SpaceFunction> filteredFunctions => functions
+        .Where(f => string.IsNullOrEmpty(searchTerm) || 
+                   (f.Name?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false))
+        .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        functions = await context.SpaceFunctions.OrderBy(f => f.Name).ToListAsync();
+    }
+
+    private async Task SelectFunction(SpaceFunction f)
+    {
+        await JS.InvokeVoidAsync("eval", $"if(window.opener && window.opener.selectSpaceFunction) window.opener.selectSpaceFunction({f.Id}, '{f.Name}')");
+        await Close();
+    }
+
+    private void ClearFilters() => searchTerm = "";
+    private async Task Close() => await JS.InvokeVoidAsync("window.close");
+}
