@@ -2,62 +2,98 @@
 @using BlazorApp1.Models
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
+@using System.Text
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject IJSRuntime JS
-@inject NavigationManager NavManager
-@layout TaskDetailLayout
 @rendermode InteractiveServer
 
-<div class="contracts-page-wrapper d-flex flex-column h-100 p-0">
-    <!-- Header/Toolbar -->
-    <div class="toolbar d-flex align-items-center gap-2 p-2 bg-light border-bottom">
-        <button class="btn btn-sm btn-primary-custom d-flex align-items-center gap-1" @onclick="CreateNew">
-            <i class="bi bi-plus-lg"></i> Create New Contract
-        </button>
-        <button class="btn btn-sm btn-outline-secondary" @onclick="LoadData">
-            <i class="bi bi-arrow-clockwise"></i> Refresh
-        </button>
-        <div class="ms-auto pe-2">
-            <button class="btn-close" @onclick="CloseWindow"></button>
+<PageTitle>Contracts - Advanced CAFM</PageTitle>
+
+<div class="contracts-page-wrapper d-flex flex-column h-100 p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-shrink-0">
+        <h2 style="font-weight: 700; color: #1f2937; margin: 0; font-size: 1.5rem;"><i class="bi bi-file-earmark-text me-2 text-primary"></i>Contract Management</h2>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1" @onclick="ExportToCsv">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+            </button>
+            <button class="btn btn-primary btn-sm" @onclick="OpenNewContractWindow">
+                <i class="bi bi-plus-lg"></i> Create New Contract
+            </button>
+            <button class="btn btn-outline-secondary btn-sm" @onclick="CloseWindow">
+                <i class="bi bi-x-lg"></i> Close
+            </button>
         </div>
     </div>
 
-    <div class="header-banner p-3 border-bottom bg-white">
-        <h4 class="m-0 text-dark fw-bold"><i class="bi bi-file-earmark-text text-primary me-2"></i>Contract Management</h4>
-    </div>
+    <!-- In-App Tabs Bar -->
+    <div class="in-app-tabs-container mb-2 flex-shrink-0">
+        <div class="d-flex align-items-center gap-1 overflow-auto pb-1" style="scrollbar-width: none;">
+            <!-- Main List Tab -->
+            <div class="in-app-tab @(activeTabId == 0 ? "active" : "")" @onclick="() => SelectTab(0)">
+                <i class="bi bi-list-stars me-1"></i>
+                <span class="tab-title">Contract List</span>
+            </div>
 
-    <!-- Search/Filter -->
-    <div class="p-3 bg-white border-bottom">
-        <div class="search-container position-relative" style="max-width: 400px;">
-            <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
-            <input type="text" class="form-control form-control-sm ps-5 py-2 rounded-pill border-highlight" 
-                   placeholder="Search by Title or Reference..." 
-                   @bind="searchTerm" @bind:event="oninput" @onkeyup="HandleSearch" />
+            <!-- Individual Contract Tabs -->
+            @foreach (var tab in openTabs)
+            {
+                <div class="in-app-tab @(activeTabId == tab.ContractId ? "active" : "")" @onclick="() => SelectTab(tab.ContractId)">
+                    <i class="bi bi-file-earmark-fill me-1"></i>
+                    <span class="tab-title">@tab.Title</span>
+                    <i class="bi bi-x ms-2 tab-close" @onclick:stopPropagation="true" @onclick="() => CloseTab(tab.ContractId)"></i>
+                </div>
+            }
         </div>
     </div>
 
-    <!-- Grid Section -->
-    <div class="grid-section flex-grow-1 overflow-auto p-3 bg-light">
-        <div class="card shadow-sm border-0">
-            <table class="table table-hover mb-0">
-                <thead class="table-light border-bottom">
-                    <tr>
-                        <th class="px-3">Reference</th>
-                        <th>Title</th>
-                        <th>Type</th>
-                        <th>Status</th>
-                        <th>Start Date</th>
-                        <th>Finish Date</th>
-                        <th class="text-end px-3">Actions</th>
+    @if (activeTabId == 0)
+    {
+        <!-- Search Bar -->
+        <div class="search-wrapper mb-3 flex-shrink-0">
+            <div class="input-group search-container">
+                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" class="form-control border-start-0 shadow-none search-input" 
+                       placeholder="Global Search (Ref, Title, Supplier, Status...)"
+                       @bind="searchTerm" @bind:event="oninput" />
+                @if (!string.IsNullOrWhiteSpace(searchTerm))
+                {
+                    <span class="input-group-text bg-white text-muted small">@filteredContracts.Count matches</span>
+                }
+            </div>
+        </div>
+
+        <div class="cafm-table-container shadow-sm border rounded bg-white flex-grow-1 overflow-auto">
+            <table id="contractsGrid" class="table table-bordered enterprise-table mb-0">
+                <thead>
+                    <tr class="header-row">
+                        @renderHeader("Reference", "Reference", "150px")
+                        @renderHeader("Title", "Contract Title", "300px")
+                        @renderHeader("Supplier.CompanyName", "Supplier", "250px")
+                        @renderHeader("Type", "Type", "120px")
+                        @renderHeader("ContractStatus", "Status", "150px")
+                        @renderHeader("StartDate", "Start Date", "130px")
+                        @renderHeader("FinishDate", "Finish Date", "130px")
+                        <th class="text-end" style="width: 100px; position: relative;">
+                            <div class="header-cell-content h-100">
+                                <div class="px-4 py-2 d-flex justify-content-end align-items-center" style="min-height: 40px;">
+                                    <span>Actions</span>
+                                </div>
+                                <div class="px-2 pb-2">
+                                    <div style="height: 31px;"></div>
+                                </div>
+                            </div>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
-                    @if (!filteredContracts.Any())
+                    @if (filteredContracts == null || !filteredContracts.Any())
                     {
                         <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">
-                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-                                No contracts found.
+                            <td colspan="8" class="text-center py-5 bg-white">
+                                <div class="text-muted">
+                                    <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                                    No contracts match your criteria.
+                                </div>
                             </td>
                         </tr>
                     }
@@ -65,17 +101,20 @@
                     {
                         @foreach (var c in filteredContracts)
                         {
-                            <tr @onclick="() => OpenDetail(c.ContractId)" class="cursor-pointer">
-                                <td class="px-3 fw-medium text-primary">@c.Reference</td>
-                                <td>@c.Title</td>
-                                <td>@c.Type</td>
-                                <td>
-                                    <span class="badge @(GetStatusClass(c.ContractStatus)) px-2 py-1">@(c.ContractStatus ?? "Inactive")</span>
+                            <tr @onclick="() => HandleRowClick(c)" @ondblclick="() => HandleRowDblClick(c)" class="cursor-pointer">
+                                <td class="px-4 py-3 fw-bold text-primary">@c.Reference</td>
+                                <td class="px-4 py-3">@c.Title</td>
+                                <td class="px-4 py-3">@c.Supplier?.CompanyName</td>
+                                <td class="px-4 py-3 text-muted">@c.Type</td>
+                                <td class="px-4 py-3">
+                                    <span class="badge @(GetStatusClass(c.ContractStatus))">
+                                        @(c.ContractStatus ?? "Inactive")
+                                    </span>
                                 </td>
-                                <td>@(c.StartDate?.ToShortDateString() ?? "-")</td>
-                                <td>@(c.FinishDate?.ToShortDateString() ?? "-")</td>
-                                <td class="text-end px-3">
-                                    <button class="btn btn-sm btn-link p-0 text-primary" title="Edit">
+                                <td class="px-4 py-3 text-muted">@(c.StartDate?.ToString("dd/MM/yyyy") ?? "-")</td>
+                                <td class="px-4 py-3 text-muted">@(c.FinishDate?.ToString("dd/MM/yyyy") ?? "-")</td>
+                                <td class="text-end px-4 py-3">
+                                    <button class="btn btn-sm btn-outline-secondary border-0" @onclick:stopPropagation="true" @onclick="() => HandleRowDblClick(c)">
                                         <i class="bi bi-pencil-square"></i>
                                     </button>
                                 </td>
@@ -85,77 +124,343 @@
                 </tbody>
             </table>
         </div>
-    </div>
-
-    <!-- Footer -->
-    <div class="footer p-2 bg-white border-top text-muted small px-3">
-        Total Contracts: @filteredContracts.Count
-    </div>
+    }
+    else
+    {
+        <!-- In-App Detail View -->
+        <div class="tab-content-detail flex-grow-1 border rounded bg-white overflow-hidden shadow-sm">
+            <ContractDetail ContractId="@activeTabId" />
+        </div>
+    }
 </div>
 
 <style>
     .contracts-page-wrapper {
-        height: 100vh;
-        background-color: #f8f9fc;
+        background-color: #f8fafc;
+        height: 100%;
     }
-    .btn-primary-custom {
-        background-color: #0056b3;
-        color: white;
-        border: none;
+    .in-app-tabs-container {
+        border-bottom: 1px solid #e2e8f0;
+        padding-top: 8px;
+        background: #fff;
     }
-    .btn-primary-custom:hover {
-        background-color: #004494;
-        color: white;
-    }
-    .border-highlight {
-        border: 1px solid #c9d6df;
-    }
-    .cursor-pointer {
+    .in-app-tab {
+        padding: 10px 20px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        border-bottom: none;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #64748b;
         cursor: pointer;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        margin-right: 6px;
+        position: relative;
+        white-space: nowrap;
     }
-    .table-hover tbody tr:hover {
-        background-color: #f0f7ff;
+    .in-app-tab:hover {
+        background: #e2e8f0;
+        color: #334155;
     }
-    .badge-success { background-color: #28a745; }
-    .badge-warning { background-color: #ffc107; color: #212529; }
-    .badge-danger { background-color: #dc3545; }
-    .badge-secondary { background-color: #6c757d; }
+    .in-app-tab.active {
+        background: #fff;
+        color: #2563eb;
+        border-bottom: 2px solid #fff;
+        margin-bottom: -1px;
+        z-index: 10;
+        box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+    .in-app-tab.active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: #2563eb;
+        border-radius: 3px 3px 0 0;
+    }
+    .search-container {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        background: white;
+    }
+    .search-container:focus-within {
+        border-color: #3b82f6;
+        box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.1);
+        transform: translateY(-1px);
+    }
+    .search-input {
+        border: none !important;
+        padding: 0.75rem 1rem;
+    }
+    .enterprise-table {
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .enterprise-table th {
+        background: #f8fafc;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: #64748b;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid #e2e8f0 !important;
+        border-top: none;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        padding: 0 !important;
+        transition: background 0.2s ease;
+        border-right: 1px solid #e2e8f0;
+    }
+    .header-cell-content { display: flex; flex-direction: column; }
+    .sortable-header { 
+        cursor: pointer; 
+        transition: all 0.2s; 
+    }
+    .sortable-header:hover { 
+        background: #f1f5f9;
+        color: #2563eb;
+    }
+    .column-filter-input { 
+        border: 1px solid #e2e8f0; 
+        font-size: 0.75rem; 
+        border-radius: 6px; 
+        padding: 0.4rem 0.75rem; 
+        width: 100%;
+        transition: all 0.2s;
+        background: #fff;
+    }
+    .column-filter-input:focus {
+        border-color: #3b82f6;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+    }
+    .column-resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 4px; cursor: col-resize; z-index: 20; opacity: 0; transition: opacity 0.2s; }
+    th:hover .column-resizer { opacity: 1; background: #cbd5e1; }
+    .column-resizer:hover { background: #3b82f6 !important; }
+    
+    .enterprise-table tr {
+        transition: background 0.15s ease;
+    }
+    .enterprise-table tbody tr:hover {
+        background-color: #f1f5f9 !important;
+    }
+    .enterprise-table td {
+        font-size: 0.9rem;
+        border-bottom: 1px solid #f1f5f9;
+        border-right: 1px solid #f1f5f9;
+        vertical-align: middle;
+        color: #334155;
+    }
+    .cursor-pointer { cursor: pointer; }
+    .tab-content-detail {
+        position: relative;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+    }
+    .tab-close:hover {
+        color: #ef4444;
+    }
+    .badge {
+        padding: 0.5em 0.8em;
+        font-weight: 600;
+        border-radius: 6px;
+    }
+    .badge-success { background-color: #dcfce7 !important; color: #166534 !important; }
+    .badge-warning { background-color: #fef9c3 !important; color: #854d0e !important; }
+    .badge-danger { background-color: #fee2e2 !important; color: #991b1b !important; }
+    .badge-secondary { background-color: #f1f5f9 !important; color: #475569 !important; }
 </style>
 
 @code {
     private List<Contract> allContracts = new();
-    private string searchTerm = "";
+    private List<Contract> filteredContracts = new();
+    private string _searchTerm = "";
+    private Dictionary<string, string> columnFilters = new();
+    private string currentSortColumn = "Reference";
+    private bool isSortDescending = false;
 
-    private List<Contract> filteredContracts => allContracts
-        .Where(c => string.IsNullOrWhiteSpace(searchTerm) || 
-                   c.Title.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) || 
-                   c.Reference.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
-        .ToList();
+    private string searchTerm {
+        get => _searchTerm;
+        set {
+            if (_searchTerm != value) {
+                _searchTerm = value;
+                FilterAndSort();
+            }
+        }
+    }
+
+    // Tabbing State
+    private int activeTabId = 0; // 0 = List
+    private List<TabItem> openTabs = new();
+
+    public class TabItem
+    {
+        public int ContractId { get; set; }
+        public string Title { get; set; } = string.Empty;
+    }
 
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("smartGrid.setupResizers", "contractsGrid");
+        }
+    }
+
     private async Task LoadData()
     {
         using var context = DbFactory.CreateDbContext();
-        allContracts = await context.Contracts.OrderByDescending(c => c.CreatedDate).ToListAsync();
+        allContracts = await context.Contracts
+            .Include(c => c.Supplier)
+            .OrderByDescending(c => c.CreatedDate)
+            .ToListAsync();
+        FilterAndSort();
     }
 
-    private void HandleSearch()
+    private void FilterAndSort()
     {
-        StateHasChanged();
+        IEnumerable<Contract> query = allContracts;
+
+        // Global Search
+        if (!string.IsNullOrWhiteSpace(_searchTerm))
+        {
+            var term = _searchTerm.ToLower();
+            query = query.Where(c => 
+                (c.Reference?.ToLower().Contains(term) ?? false) || 
+                (c.Title?.ToLower().Contains(term) ?? false) ||
+                (c.Supplier?.CompanyName?.ToLower().Contains(term) ?? false) ||
+                (c.ContractStatus?.ToLower().Contains(term) ?? false)
+            );
+        }
+
+        // Column Filters
+        foreach (var filter in columnFilters)
+        {
+            if (!string.IsNullOrWhiteSpace(filter.Value))
+            {
+                var term = filter.Value.ToLower();
+                query = query.Where(c => GetPropertyValue(c, filter.Key)?.ToString()?.ToLower().Contains(term) ?? false);
+            }
+        }
+
+        // Sorting
+        query = isSortDescending 
+            ? query.OrderByDescending(c => GetPropertyValue(c, currentSortColumn))
+            : query.OrderBy(c => GetPropertyValue(c, currentSortColumn));
+
+        filteredContracts = query.ToList();
     }
 
-    private void OpenDetail(int id)
+    private object? GetPropertyValue(Contract c, string path)
     {
-        NavManager.NavigateTo($"/contract-detail/{id}");
+        if (string.IsNullOrEmpty(path)) return null;
+
+        object? obj = c;
+        foreach (var part in path.Split('.'))
+        {
+            if (obj == null) return null;
+            var prop = obj.GetType().GetProperty(part);
+            if (prop == null) return null;
+            obj = prop.GetValue(obj);
+        }
+        return obj;
     }
 
-    private void CreateNew()
+    private void ToggleSort(string column)
     {
-        NavManager.NavigateTo("/contract-detail");
+        if (currentSortColumn == column) isSortDescending = !isSortDescending;
+        else { currentSortColumn = column; isSortDescending = false; }
+        FilterAndSort();
+    }
+
+    private void UpdateColumnFilter(string column, string value)
+    {
+        columnFilters[column] = value;
+        FilterAndSort();
+    }
+
+    private RenderFragment renderHeader(string column, string label, string width) => __builder => {
+        <th style="min-width: @width; position: relative;">
+            <div class="header-cell-content">
+                <div class="d-flex justify-content-between align-items-center px-4 py-2 sortable-header" @onclick="@(() => ToggleSort(column))" style="min-height: 40px;">
+                    <span>@label</span>
+                    @if (currentSortColumn == column) {
+                        <i class="bi bi-sort-@(isSortDescending ? "down" : "up") text-primary"></i>
+                    }
+                </div>
+                <div class="px-2 pb-2">
+                    <input type="text" class="column-filter-input" placeholder="Filter..."
+                           @oninput="@(e => UpdateColumnFilter(column, e.Value?.ToString() ?? ""))" />
+                </div>
+            </div>
+            <div class="column-resizer"></div>
+        </th>
+    };
+
+    private void SelectTab(int id)
+    {
+        activeTabId = id;
+    }
+
+    private void CloseTab(int id)
+    {
+        var tab = openTabs.FirstOrDefault(t => t.ContractId == id);
+        if (tab != null)
+        {
+            openTabs.Remove(tab);
+            if (activeTabId == id) activeTabId = 0;
+        }
+    }
+
+    private void OpenInTab(Contract c)
+    {
+        if (!openTabs.Any(t => t.ContractId == c.ContractId))
+        {
+            openTabs.Add(new TabItem { ContractId = c.ContractId, Title = c.Reference });
+        }
+        activeTabId = c.ContractId;
+    }
+
+    private int _pendingClickId = -1;
+
+    private async Task HandleRowClick(Contract c)
+    {
+        var myId = c.ContractId;
+        if (_pendingClickId == myId) return;
+        _pendingClickId = myId;
+        await Task.Delay(300);
+        if (_pendingClickId == myId)
+        {
+            OpenInTab(c);
+            _pendingClickId = -1;
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandleRowDblClick(Contract c)
+    {
+        _pendingClickId = -1;
+        await JS.InvokeVoidAsync("window.open", $"/contract-detail/{c.ContractId}", "_blank", "width=1200,height=800");
+    }
+
+    private async Task OpenNewContractWindow()
+    {
+        await JS.InvokeVoidAsync("window.open", "/contract-detail", "_blank", "width=1200,height=800");
     }
 
     private async Task CloseWindow()
@@ -170,4 +475,17 @@
         "Expired" => "badge-danger",
         _ => "badge-secondary"
     };
+
+    private async Task ExportToCsv()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("Reference,Title,Supplier,Type,Status,Start Date,Finish Date");
+        foreach (var c in filteredContracts)
+        {
+            sb.AppendLine($"\"{c.Reference}\",\"{c.Title}\",\"{c.Supplier?.CompanyName}\",\"{c.Type}\",\"{c.ContractStatus}\",\"{c.StartDate?.ToShortDateString()}\",\"{c.FinishDate?.ToShortDateString()}\"");
+        }
+        var bytes = Encoding.UTF8.GetBytes(sb.ToString());
+        var base64 = Convert.ToBase64String(bytes);
+        await JS.InvokeVoidAsync("downloadFile", $"Contracts_{DateTime.Now:yyyyMMdd}.csv", "text/csv", base64);
+    }
 }

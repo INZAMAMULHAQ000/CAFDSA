@@ -67,7 +67,16 @@
                         @renderHeader("Name", "Building Name", "300px")
                         @renderHeader("IsActive", "Status", "120px")
                         @renderHeader("CreatedDate", "Created Date", "180px")
-                        <th class="py-3 text-end px-4" style="width: 100px;">Actions</th>
+                        <th class="text-end" style="width: 100px; position: relative;">
+                            <div class="header-cell-content h-100">
+                                <div class="px-4 py-2 d-flex justify-content-end align-items-center" style="min-height: 40px;">
+                                    <span>Actions</span>
+                                </div>
+                                <div class="px-2 pb-2">
+                                    <div style="height: 31px;"></div>
+                                </div>
+                            </div>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -88,14 +97,14 @@
                         {
                             <tr @onclick="() => HandleRowClick(b)" @ondblclick="() => HandleRowDblClick(b)" class="cursor-pointer">
                                 <td class="px-4 py-3 fw-bold text-primary">@b.Code</td>
-                                <td class="py-3">@b.Name</td>
-                                <td class="py-3">
+                                <td class="px-4 py-3">@b.Name</td>
+                                <td class="px-4 py-3">
                                     <span class="badge @(b.IsActive ? "bg-success" : "bg-danger")">
                                         @(b.IsActive ? "Active" : "Inactive")
                                     </span>
                                 </td>
-                                <td class="py-3 text-muted">@b.CreatedDate.ToShortDateString()</td>
-                                <td class="text-end px-4">
+                                <td class="px-4 py-3 text-muted">@b.CreatedDate.ToShortDateString()</td>
+                                <td class="text-end px-4 py-3">
                                     <button class="btn btn-sm btn-outline-secondary border-0" @onclick:stopPropagation="true" @onclick="() => HandleRowDblClick(b)">
                                         <i class="bi bi-pencil-square"></i>
                                     </button>
@@ -118,80 +127,141 @@
 
 <style>
     .buildings-page-wrapper {
-        background-color: #f3f4f6;
+        background-color: #f8fafc;
         height: 100%;
     }
     .in-app-tabs-container {
-        border-bottom: 2px solid #e5e7eb;
-        padding-top: 5px;
-        background: #f9fafb;
+        border-bottom: 1px solid #e2e8f0;
+        padding-top: 8px;
+        background: #fff;
     }
     .in-app-tab {
-        padding: 8px 16px;
-        background: #fff;
-        border: 1px solid #e5e7eb;
+        padding: 10px 20px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
         border-bottom: none;
-        border-top-left-radius: 8px;
-        border-top-right-radius: 8px;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
         font-size: 0.85rem;
-        font-weight: 500;
-        color: #6b7280;
+        font-weight: 600;
+        color: #64748b;
         cursor: pointer;
-        transition: all 0.2s;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         display: inline-flex;
         align-items: center;
-        margin-right: 4px;
-        box-shadow: 0 -2px 5px rgba(0,0,0,0.02);
+        margin-right: 6px;
+        position: relative;
     }
     .in-app-tab:hover {
-        background: #f9fafb;
-        color: #111827;
+        background: #e2e8f0;
+        color: #334155;
     }
     .in-app-tab.active {
         background: #fff;
         color: #2563eb;
-        border-bottom: 3px solid #2563eb;
-        padding-bottom: 7px;
+        border-bottom: 2px solid #fff;
+        margin-bottom: -1px;
         z-index: 10;
-        box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.05);
     }
-    .tab-close:hover {
-        color: #ef4444;
+    .in-app-tab.active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: #2563eb;
+        border-radius: 3px 3px 0 0;
+    }
+    .search-container {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        background: white;
+    }
+    .search-container:focus-within {
+        border-color: #3b82f6;
+        box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.1);
+        transform: translateY(-1px);
+    }
+    .search-input {
+        border: none !important;
+        padding: 0.75rem 1rem;
     }
     .enterprise-table {
         border-collapse: separate;
         border-spacing: 0;
     }
     .enterprise-table th {
-        background: #f1f5f9;
+        background: #f8fafc;
         font-size: 0.75rem;
         text-transform: uppercase;
-        color: #4b5563;
+        color: #64748b;
         font-weight: 700;
         letter-spacing: 0.05em;
-        border-bottom: 2px solid #e2e8f0 !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        border-top: none;
         position: sticky;
         top: 0;
         z-index: 10;
         padding: 0 !important;
+        transition: background 0.2s ease;
     }
     .header-cell-content { display: flex; flex-direction: column; }
-    .sortable-header { cursor: pointer; transition: background 0.2s; }
-    .sortable-header:hover { background: #e2e8f0; }
-    .column-filter-input { border: 1px solid #cbd5e1; font-size: 0.75rem; border-radius: 4px; padding: 0.25rem 0.5rem; width: 100%; }
-    .column-resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 4px; cursor: col-resize; z-index: 20; }
-    .column-resizer:hover { background: #2563eb; opacity: 0.5; }
+    .sortable-header { 
+        cursor: pointer; 
+        transition: all 0.2s; 
+    }
+    .sortable-header:hover { 
+        background: #f1f5f9;
+        color: #2563eb;
+    }
+    .column-filter-input { 
+        border: 1px solid #e2e8f0; 
+        font-size: 0.75rem; 
+        border-radius: 6px; 
+        padding: 0.4rem 0.75rem; 
+        width: 100%;
+        transition: all 0.2s;
+        background: #fff;
+    }
+    .column-filter-input:focus {
+        border-color: #3b82f6;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+    }
+    .column-resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 4px; cursor: col-resize; z-index: 20; opacity: 0; transition: opacity 0.2s; }
+    th:hover .column-resizer { opacity: 1; background: #cbd5e1; }
+    .column-resizer:hover { background: #3b82f6 !important; }
     
+    .enterprise-table tr {
+        transition: background 0.15s ease;
+    }
+    .enterprise-table tbody tr:hover {
+        background-color: #f1f5f9 !important;
+    }
     .enterprise-table td {
         font-size: 0.9rem;
-        border-bottom: 1px solid #f3f4f6;
+        border-bottom: 1px solid #f1f5f9;
         vertical-align: middle;
+        color: #334155;
     }
     .cursor-pointer { cursor: pointer; }
     .tab-content-detail {
         position: relative;
         background: #fff;
+        border: 1px solid #e2e8f0;
     }
+    .badge {
+        padding: 0.5em 0.8em;
+        font-weight: 600;
+        border-radius: 6px;
+    }
+    .bg-success { background-color: #dcfce7 !important; color: #166534 !important; }
+    .bg-danger { background-color: #fee2e2 !important; color: #991b1b !important; }
 </style>
 
 @code {
@@ -295,7 +365,7 @@
     private RenderFragment renderHeader(string column, string label, string width) => __builder => {
         <th style="min-width: @width; position: relative;">
             <div class="header-cell-content">
-                <div class="d-flex justify-content-between align-items-center px-3 py-2 sortable-header" @onclick="@(() => ToggleSort(column))">
+                <div class="d-flex justify-content-between align-items-center px-4 py-2 sortable-header" @onclick="@(() => ToggleSort(column))" style="min-height: 40px;">
                     <span>@label</span>
                     @if (currentSortColumn == column) {
                         <i class="bi bi-sort-@(isSortDescending ? "down" : "up") text-primary"></i>
