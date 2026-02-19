@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using System.IO;
 
@@ -17,7 +18,8 @@ public class CafmDbContextFactory : IDesignTimeDbContextFactory<CafmDbContext>
         var builder = new DbContextOptionsBuilder<CafmDbContext>();
         var connectionString = configuration.GetConnectionString("DefaultConnection");
 
-        builder.UseSqlServer(connectionString);
+        builder.UseSqlServer(connectionString)
+               .ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
 
         return new CafmDbContext(builder.Options);
     }

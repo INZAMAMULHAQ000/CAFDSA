@@ -1,0 +1,13 @@
+The Entity Framework tools version '9.0.7' is older than that of the runtime '10.0.2'. Update the tools for the latest features and bug fixes. See https://aka.ms/AAc1fbw for more information.
+20260127075351_InitialCreate
+20260127092129_ExpandWorkOrder
+20260128061337_UpdateBuildingFields
+20260128075935_AddReporterTableV2
+20260128084415_UpdateLocationTable
+20260128101646_AddPriorityTable
+20260129061704_UpdateContractTable
+20260129133420_AddDisciplines (Pending)
+20260130062206_AddFaultCodes (Pending)
+20260202121257_AddReporterEmployment (Pending)
+20260204121603_AddCompanyTables (Pending)
+20260218102350_Enforce_Building_1to1_UniqueIndexes (Pending)

@@ -22,7 +22,396 @@ namespace BlazorApp1.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("BlazorApp1.Models.Area", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("areas", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Common Area"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Restricted Area"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Public Space"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.AutoCreateTaskPoOption", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("auto_create_task_po_options", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Not Enabled"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Enabled (Manual)"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Enabled (Automatic)"
+                        });
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.Building", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Buildings", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "MC01",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 374, DateTimeKind.Local).AddTicks(2163),
+                            IsActive = true,
+                            Name = "Main Campus"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "RL02",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 374, DateTimeKind.Local).AddTicks(2565),
+                            IsActive = true,
+                            Name = "Research Lab"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "AO03",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 374, DateTimeKind.Local).AddTicks(2567),
+                            IsActive = true,
+                            Name = "Admin Office"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 374, DateTimeKind.Local).AddTicks(2568),
+                            IsActive = true,
+                            Name = "Building 4"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 374, DateTimeKind.Local).AddTicks(2569),
+                            IsActive = true,
+                            Name = "Building 5"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 374, DateTimeKind.Local).AddTicks(2570),
+                            IsActive = true,
+                            Name = "Building 6"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 374, DateTimeKind.Local).AddTicks(2570),
+                            IsActive = true,
+                            Name = "Building 7"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 374, DateTimeKind.Local).AddTicks(2571),
+                            IsActive = true,
+                            Name = "Building 8"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 374, DateTimeKind.Local).AddTicks(2572),
+                            IsActive = true,
+                            Name = "Building 9"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 374, DateTimeKind.Local).AddTicks(2573),
+                            IsActive = true,
+                            Name = "Building 10"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.BuildingBranch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("building_branches", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Dubai Main"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "London North"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "New York East"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.BuildingClient", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("building_clients", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Global Corp"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Local Govt"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Private Owner"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.BuildingComplex", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("building_complexes", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "North Campus"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "South Industrial Park"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "City Center Plaza"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.BuildingDetails", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("BuildingFunction")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("BuildingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("BuildingShape")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("BuildingType")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ConstructionType")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal?>("CoreArea")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FireAuthority")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal?>("GrossExternalArea")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("GrossInternalArea")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("HeatingType")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("LocalAuthority")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("NetInternalArea")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("NoOfContractStaff")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("NoOfDisabledBays")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("NoOfEntrances")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("NoOfEscalators")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("NoOfFullTimeStaff")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("NoOfGoodsLifts")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("NoOfPassengerLifts")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("NoOfStaffBays")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("NoOfVisitorBays")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("OnSiteCoolingHeatingPlants")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PoliceAuthority")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ServiceTopology")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal?>("TotalLettableArea")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("TotalParkingBays")
+                        .HasColumnType("int");
+
+                    b.Property<string>("WaterAuthority")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuildingId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_building_details_BuildingId");
+
+                    b.ToTable("building_details", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.BuildingGeneral", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -33,85 +422,268 @@ namespace BlazorApp1.Migrations
                     b.Property<string>("Address")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Code")
+                    b.Property<int?>("BranchId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BuildingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("BuildingInsurer")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("BuildingTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CalendarId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ClientId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ComplexId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CostCentreId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Country")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Freeholder")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Friday")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasDisabledAccess")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("InsuranceValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("IsDeliveryAddress")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsListedBuilding")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LackOfNetworkCoverage")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Monday")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("NoOfFloors")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("NoOfOccupiedFloors")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OccupancyType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<TimeSpan?>("OpenFrom")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan?>("OpenTo")
+                        .HasColumnType("time");
+
+                    b.Property<string>("Postcode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("PropertyValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("PurchaseDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("PurchasePrice")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("Saturday")
+                        .HasColumnType("bit");
+
+                    b.Property<TimeSpan?>("SchedulingAddTime")
+                        .HasColumnType("time");
+
+                    b.Property<bool>("Sunday")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Thursday")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("TimeZoneId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Tuesday")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Wednesday")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuildingId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_building_general_BuildingId");
+
+                    b.ToTable("building_general", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.BuildingGeographic", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BuildingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuildingId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_building_geographic_BuildingId");
+
+                    b.ToTable("building_geographic", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.BuildingNote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BuildingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuildingId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_building_notes_BuildingId");
+
+                    b.ToTable("building_notes", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.BuildingOther", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BuildingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuildingId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_building_other_BuildingId");
+
+                    b.ToTable("building_other", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.BuildingType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("PostCode")
-                        .HasColumnType("nvarchar(max)");
-
                     b.HasKey("Id");
 
-                    b.ToTable("Buildings");
+                    b.ToTable("building_types", (string)null);
 
                     b.HasData(
                         new
                         {
                             Id = 1,
-                            Address = "123 University Ave",
-                            Code = "MC01",
-                            Country = "USA",
-                            Name = "Main Campus",
-                            PostCode = "12345"
+                            Name = "Office"
                         },
                         new
                         {
                             Id = 2,
-                            Address = "456 Science Park",
-                            Code = "RL02",
-                            Country = "USA",
-                            Name = "Research Lab",
-                            PostCode = "67890"
+                            Name = "Warehouse"
                         },
                         new
                         {
                             Id = 3,
-                            Address = "789 Business Rd",
-                            Code = "AO03",
-                            Country = "USA",
-                            Name = "Admin Office",
-                            PostCode = "13579"
+                            Name = "Retail"
                         },
                         new
                         {
                             Id = 4,
-                            Name = "Building 4"
+                            Name = "Laboratory"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.Calendar", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("calendars", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Academic Calendar"
                         },
                         new
                         {
-                            Id = 5,
-                            Name = "Building 5"
+                            Id = 2,
+                            Name = "Standard Working Days"
                         },
                         new
                         {
-                            Id = 6,
-                            Name = "Building 6"
-                        },
-                        new
-                        {
-                            Id = 7,
-                            Name = "Building 7"
-                        },
-                        new
-                        {
-                            Id = 8,
-                            Name = "Building 8"
-                        },
-                        new
-                        {
-                            Id = 9,
-                            Name = "Building 9"
-                        },
-                        new
-                        {
-                            Id = 10,
-                            Name = "Building 10"
+                            Id = 3,
+                            Name = "24/7 Support"
                         });
                 });
 
@@ -278,6 +850,53 @@ namespace BlazorApp1.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.ChargePeriodType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("charge_period_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsActive = true,
+                            Name = "Per Hour"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IsActive = true,
+                            Name = "Per Day"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            IsActive = true,
+                            Name = "Per Month"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            IsActive = true,
+                            Name = "Per Year"
+                        });
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.CommunicationPreference", b =>
                 {
                     b.Property<int>("Id")
@@ -292,7 +911,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("communication_preferences");
+                    b.ToTable("communication_preferences", (string)null);
 
                     b.HasData(
                         new
@@ -361,7 +980,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("CompanyID");
 
-                    b.ToTable("Companies");
+                    b.ToTable("companies", (string)null);
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.CompanyAddress", b =>
@@ -411,7 +1030,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasIndex("CompanyID");
 
-                    b.ToTable("CompanyAddresses");
+                    b.ToTable("company_addresses", (string)null);
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.CompanyFinancial", b =>
@@ -445,7 +1064,30 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("CompanyID");
 
-                    b.ToTable("CompanyFinancials");
+                    b.ToTable("company_financials", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.CompanyInsurance", b =>
+                {
+                    b.Property<int>("CompanyID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ExpiryDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FromDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PolicyDetails")
+                        .HasMaxLength(2500)
+                        .HasColumnType("nvarchar(2500)");
+
+                    b.Property<DateTime?>("RenewalDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("CompanyID");
+
+                    b.ToTable("company_insurances", (string)null);
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.ContactPreference", b =>
@@ -462,7 +1104,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("contact_preferences");
+                    b.ToTable("contact_preferences", (string)null);
 
                     b.HasData(
                         new
@@ -494,85 +1136,657 @@ namespace BlazorApp1.Migrations
 
             modelBuilder.Entity("BlazorApp1.Models.Contract", b =>
                 {
+                    b.Property<int>("ContractId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ContractId"));
+
+                    b.Property<string>("ContractStatus")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<bool>("ExcludesPpmsFromSla")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("FamilyTaskOverride")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Fax")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("FinishDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("FullPpmId")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Hours")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IgnoreDatesForContractStatus")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("PrefixTaskIds")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("ReviewDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("SchedulableByDefault")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("Skill360Id")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Sum")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.Property<string>("Supervisors")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int?>("SupplierId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TaskPrefix")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("TaxCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("TaxRate")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.Property<string>("Telephone")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Type")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Web")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("ContractId");
+
+                    b.HasIndex("SupplierId");
+
+                    b.ToTable("contracts", "dbo");
+
+                    b.HasData(
+                        new
+                        {
+                            ContractId = 1,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 375, DateTimeKind.Local).AddTicks(4576),
+                            ExcludesPpmsFromSla = false,
+                            FamilyTaskOverride = true,
+                            FullPpmId = false,
+                            Hours = 0,
+                            IgnoreDatesForContractStatus = false,
+                            IsActive = true,
+                            PrefixTaskIds = false,
+                            Reference = "REF-001",
+                            SchedulableByDefault = false,
+                            Sum = 0m,
+                            TaxRate = 0m,
+                            Title = "Contract 1"
+                        },
+                        new
+                        {
+                            ContractId = 2,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 375, DateTimeKind.Local).AddTicks(4770),
+                            ExcludesPpmsFromSla = false,
+                            FamilyTaskOverride = true,
+                            FullPpmId = false,
+                            Hours = 0,
+                            IgnoreDatesForContractStatus = false,
+                            IsActive = true,
+                            PrefixTaskIds = false,
+                            Reference = "REF-002",
+                            SchedulableByDefault = false,
+                            Sum = 0m,
+                            TaxRate = 0m,
+                            Title = "Contract 2"
+                        },
+                        new
+                        {
+                            ContractId = 3,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 375, DateTimeKind.Local).AddTicks(4774),
+                            ExcludesPpmsFromSla = false,
+                            FamilyTaskOverride = true,
+                            FullPpmId = false,
+                            Hours = 0,
+                            IgnoreDatesForContractStatus = false,
+                            IsActive = true,
+                            PrefixTaskIds = false,
+                            Reference = "REF-003",
+                            SchedulableByDefault = false,
+                            Sum = 0m,
+                            TaxRate = 0m,
+                            Title = "Contract 3"
+                        },
+                        new
+                        {
+                            ContractId = 4,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 375, DateTimeKind.Local).AddTicks(4777),
+                            ExcludesPpmsFromSla = false,
+                            FamilyTaskOverride = true,
+                            FullPpmId = false,
+                            Hours = 0,
+                            IgnoreDatesForContractStatus = false,
+                            IsActive = true,
+                            PrefixTaskIds = false,
+                            Reference = "REF-004",
+                            SchedulableByDefault = false,
+                            Sum = 0m,
+                            TaxRate = 0m,
+                            Title = "Contract 4"
+                        },
+                        new
+                        {
+                            ContractId = 5,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 375, DateTimeKind.Local).AddTicks(4779),
+                            ExcludesPpmsFromSla = false,
+                            FamilyTaskOverride = true,
+                            FullPpmId = false,
+                            Hours = 0,
+                            IgnoreDatesForContractStatus = false,
+                            IsActive = true,
+                            PrefixTaskIds = false,
+                            Reference = "REF-005",
+                            SchedulableByDefault = false,
+                            Sum = 0m,
+                            TaxRate = 0m,
+                            Title = "Contract 5"
+                        },
+                        new
+                        {
+                            ContractId = 6,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 375, DateTimeKind.Local).AddTicks(4791),
+                            ExcludesPpmsFromSla = false,
+                            FamilyTaskOverride = true,
+                            FullPpmId = false,
+                            Hours = 0,
+                            IgnoreDatesForContractStatus = false,
+                            IsActive = true,
+                            PrefixTaskIds = false,
+                            Reference = "REF-006",
+                            SchedulableByDefault = false,
+                            Sum = 0m,
+                            TaxRate = 0m,
+                            Title = "Contract 6"
+                        },
+                        new
+                        {
+                            ContractId = 7,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 375, DateTimeKind.Local).AddTicks(4794),
+                            ExcludesPpmsFromSla = false,
+                            FamilyTaskOverride = true,
+                            FullPpmId = false,
+                            Hours = 0,
+                            IgnoreDatesForContractStatus = false,
+                            IsActive = true,
+                            PrefixTaskIds = false,
+                            Reference = "REF-007",
+                            SchedulableByDefault = false,
+                            Sum = 0m,
+                            TaxRate = 0m,
+                            Title = "Contract 7"
+                        },
+                        new
+                        {
+                            ContractId = 8,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 375, DateTimeKind.Local).AddTicks(4802),
+                            ExcludesPpmsFromSla = false,
+                            FamilyTaskOverride = true,
+                            FullPpmId = false,
+                            Hours = 0,
+                            IgnoreDatesForContractStatus = false,
+                            IsActive = true,
+                            PrefixTaskIds = false,
+                            Reference = "REF-008",
+                            SchedulableByDefault = false,
+                            Sum = 0m,
+                            TaxRate = 0m,
+                            Title = "Contract 8"
+                        },
+                        new
+                        {
+                            ContractId = 9,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 375, DateTimeKind.Local).AddTicks(4804),
+                            ExcludesPpmsFromSla = false,
+                            FamilyTaskOverride = true,
+                            FullPpmId = false,
+                            Hours = 0,
+                            IgnoreDatesForContractStatus = false,
+                            IsActive = true,
+                            PrefixTaskIds = false,
+                            Reference = "REF-009",
+                            SchedulableByDefault = false,
+                            Sum = 0m,
+                            TaxRate = 0m,
+                            Title = "Contract 9"
+                        },
+                        new
+                        {
+                            ContractId = 10,
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 375, DateTimeKind.Local).AddTicks(4810),
+                            ExcludesPpmsFromSla = false,
+                            FamilyTaskOverride = true,
+                            FullPpmId = false,
+                            Hours = 0,
+                            IgnoreDatesForContractStatus = false,
+                            IsActive = true,
+                            PrefixTaskIds = false,
+                            Reference = "REF-010",
+                            SchedulableByDefault = false,
+                            Sum = 0m,
+                            TaxRate = 0m,
+                            Title = "Contract 10"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ContractAutoDespatchOption", b =>
+                {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Reference")
+                    b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Contracts");
+                    b.ToTable("contract_auto_despatch_options", (string)null);
 
                     b.HasData(
                         new
                         {
                             Id = 1,
-                            Reference = "REF-001",
-                            Title = "Contract 1"
+                            Name = "Despatch Manually Only"
                         },
                         new
                         {
                             Id = 2,
-                            Reference = "REF-002",
-                            Title = "Contract 2"
+                            Name = "Auto Despatch"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ContractContractHours", b =>
+                {
+                    b.Property<int>("ContractContractHoursId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ContractContractHoursId"));
+
+                    b.Property<string>("Comments")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<int>("ContractId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<TimeSpan?>("FridayFrom")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan?>("FridayTo")
+                        .HasColumnType("time");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<TimeSpan?>("MondayFrom")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan?>("MondayTo")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan?>("SaturdayFrom")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan?>("SaturdayTo")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan?>("SundayFrom")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan?>("SundayTo")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan?>("ThursdayFrom")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan?>("ThursdayTo")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan?>("TuesdayFrom")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan?>("TuesdayTo")
+                        .HasColumnType("time");
+
+                    b.Property<bool>("UseAvailabilityTimes")
+                        .HasColumnType("bit");
+
+                    b.Property<TimeSpan?>("WednesdayFrom")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan?>("WednesdayTo")
+                        .HasColumnType("time");
+
+                    b.HasKey("ContractContractHoursId");
+
+                    b.HasIndex("ContractId")
+                        .IsUnique();
+
+                    b.ToTable("contract_contract_hours", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ContractCostCalcType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("contract_cost_calc_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Distribute from Task Estimates"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Fixed Cost"
                         },
                         new
                         {
                             Id = 3,
-                            Reference = "REF-003",
-                            Title = "Contract 3"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            Reference = "REF-004",
-                            Title = "Contract 4"
-                        },
-                        new
-                        {
-                            Id = 5,
-                            Reference = "REF-005",
-                            Title = "Contract 5"
-                        },
-                        new
-                        {
-                            Id = 6,
-                            Reference = "REF-006",
-                            Title = "Contract 6"
-                        },
-                        new
-                        {
-                            Id = 7,
-                            Reference = "REF-007",
-                            Title = "Contract 7"
-                        },
-                        new
-                        {
-                            Id = 8,
-                            Reference = "REF-008",
-                            Title = "Contract 8"
-                        },
-                        new
-                        {
-                            Id = 9,
-                            Reference = "REF-009",
-                            Title = "Contract 9"
-                        },
-                        new
-                        {
-                            Id = 10,
-                            Reference = "REF-010",
-                            Title = "Contract 10"
+                            Name = "Time and Materials"
                         });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ContractGatewayOption", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("contract_gateway_options", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Yes"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "No"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ContractOption", b =>
+                {
+                    b.Property<int>("ContractOptionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ContractOptionId"));
+
+                    b.Property<int?>("AutoDespatchAppointmentsId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AutoSendTasksToGatewayId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("BuildDormantPpmsYearsInAdvance")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ContractId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DefaultCostCalculationTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DefaultLevelOfCompletionId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("EnableAppointments")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("EnableRequestedStatusForNewBreakdownTasks")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("FirstDayOfWeekId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FirstMonthOfYearId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("MakeTimesheetReferenceCompulsory")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("PpmIssueTemplateId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("PromptBeforeReschedulingShiftablePpms")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("TaskEventMatrixId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("UseTimeRecordsForMarkedAsCompleteDate")
+                        .HasColumnType("bit");
+
+                    b.HasKey("ContractOptionId");
+
+                    b.HasIndex("AutoDespatchAppointmentsId");
+
+                    b.HasIndex("AutoSendTasksToGatewayId");
+
+                    b.HasIndex("ContractId")
+                        .IsUnique();
+
+                    b.HasIndex("DefaultCostCalculationTypeId");
+
+                    b.HasIndex("DefaultLevelOfCompletionId");
+
+                    b.HasIndex("FirstDayOfWeekId");
+
+                    b.HasIndex("FirstMonthOfYearId");
+
+                    b.HasIndex("PpmIssueTemplateId");
+
+                    b.HasIndex("TaskEventMatrixId");
+
+                    b.ToTable("contract_options", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ContractPaymentMechanism", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Attend")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CalendarSessionResponseTime")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("Contain")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ContractId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Fix")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("GenerateFailedPeriods")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("GeneratePerCalendarSession")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Percentage")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.Property<bool>("Response")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ServicePaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("UserDefined")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContractId")
+                        .IsUnique();
+
+                    b.HasIndex("ServicePaymentId");
+
+                    b.ToTable("contract_payment_mechanism", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ContractPurchasing", b =>
+                {
+                    b.Property<int>("ContractPurchasingId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ContractPurchasingId"));
+
+                    b.Property<bool>("AllowAdvancedHelpdeskPOCreation")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AllowMultiTaskPurchaseOrders")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("AutoCreateTaskWorkOrderPOsId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("AutoReceiptCompletedTaskPOs")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ContractId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("CreatePOLinesFromTaskActions")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("EnableStandardPurchaseOrdersForTasks")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("EnableTaskWorkOrderPOFromEstimates")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("RequireApprovalForNewSORs")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("SORApprovalSourceId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("SORApprovalThreshold")
+                        .HasColumnType("decimal(18, 2)");
+
+                    b.HasKey("ContractPurchasingId");
+
+                    b.HasIndex("AutoCreateTaskWorkOrderPOsId");
+
+                    b.HasIndex("ContractId")
+                        .IsUnique();
+
+                    b.HasIndex("SORApprovalSourceId");
+
+                    b.ToTable("contract_purchasing", (string)null);
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.CostCentre", b =>
@@ -709,7 +1923,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Countries");
+                    b.ToTable("countries", (string)null);
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.Department", b =>
@@ -729,7 +1943,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("departments");
+                    b.ToTable("departments", (string)null);
 
                     b.HasData(
                         new
@@ -775,7 +1989,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("dept_groups");
+                    b.ToTable("dept_groups", (string)null);
 
                     b.HasData(
                         new
@@ -970,7 +2184,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("elements");
+                    b.ToTable("elements", (string)null);
 
                     b.HasData(
                         new
@@ -1049,6 +2263,45 @@ namespace BlazorApp1.Migrations
                             Id = 6,
                             Code = "Vandalism",
                             Description = "Euipemnt has been damaged by unknown agressor"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.Floor", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("floors", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Basement"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Ground Floor"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "First Floor"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Second Floor"
                         });
                 });
 
@@ -1247,7 +2500,481 @@ namespace BlazorApp1.Migrations
 
                     b.HasIndex("BuildingId");
 
-                    b.ToTable("Locations");
+                    b.ToTable("Locations", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.LocationCondition", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("location_conditions", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Excelent"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Good"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Fair"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Poor"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.LocationGeneral", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AreaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Barcode")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("BuildingId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CalendarId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ClosureTimeMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ConditionId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("ExamSeats")
+                        .HasColumnType("int");
+
+                    b.Property<TimeSpan?>("FinishTime")
+                        .HasColumnType("time");
+
+                    b.Property<int?>("FloorId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Is24Hours")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsExamCapable")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsMobileLocation")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsStockIssueApprovalRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsStockLocation")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LocationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LocationNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("LocationTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LocationUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("LocationalStatusId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxSeats")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("NetworkPoints")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PowerPoints")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SchedulingWeight")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SetupTimeMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SpaceFunctionId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("StandardSeats")
+                        .HasColumnType("int");
+
+                    b.Property<TimeSpan?>("StartTime")
+                        .HasColumnType("time");
+
+                    b.Property<string>("Telephone")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AreaId");
+
+                    b.HasIndex("BuildingId");
+
+                    b.HasIndex("CalendarId");
+
+                    b.HasIndex("ConditionId");
+
+                    b.HasIndex("FloorId");
+
+                    b.HasIndex("LocationId")
+                        .IsUnique();
+
+                    b.HasIndex("LocationTypeId");
+
+                    b.HasIndex("LocationalStatusId");
+
+                    b.HasIndex("SpaceFunctionId");
+
+                    b.ToTable("location_general", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.LocationNote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LocationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1500)
+                        .HasColumnType("nvarchar(1500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LocationId")
+                        .IsUnique();
+
+                    b.ToTable("location_notes", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.LocationOther", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("CeilingHeight")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int?>("CostCentreId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("Elevation")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("ExternalIdentifier")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ExternalObject")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ExternalSystem")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("GISReference")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("HasDisabledAccess")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasITFacilities")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasWindow")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsAV")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsCatering")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsTeleConf")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsVideoConf")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("Latitude")
+                        .HasColumnType("decimal(10,6)");
+
+                    b.Property<int>("LocationId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Longitude")
+                        .HasColumnType("decimal(10,6)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("NetUsableSpace")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("PerId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Rate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ServiceCharge")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CostCentreId");
+
+                    b.HasIndex("LocationId")
+                        .IsUnique();
+
+                    b.HasIndex("PerId");
+
+                    b.ToTable("location_other", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.LocationType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("location_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Office"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Laboratory"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Classroom"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Warehouse"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.LocationalStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("locational_status", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "In Use"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Out of Service"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Under Maintenance"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.MonthOfYear", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("months_of_year", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "January"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "February"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "March"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "April"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "May"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "June"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Name = "July"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Name = "August"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Name = "September"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Name = "October"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Name = "November"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Name = "December"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.PpmIssueTemplate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ppm_issue_templates", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Standard Template"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Safety Check Template"
+                        });
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.Priority", b =>
@@ -1263,12 +2990,41 @@ namespace BlazorApp1.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("Description")
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int?>("PostSchedulingSlaTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PreSchedulingSlaTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SchedulingWeight")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("PostSchedulingSlaTypeId");
+
+                    b.HasIndex("PreSchedulingSlaTypeId");
 
                     b.ToTable("Priorities");
 
@@ -1277,145 +3033,241 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 1,
                             Code = "P2",
-                            Description = "Critical"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 372, DateTimeKind.Local).AddTicks(9380),
+                            IsActive = true,
+                            Name = "Critical",
+                            SchedulingWeight = 100
                         },
                         new
                         {
                             Id = 2,
                             Code = "P3",
-                            Description = "High"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6962),
+                            IsActive = true,
+                            Name = "High",
+                            SchedulingWeight = 80
                         },
                         new
                         {
                             Id = 3,
                             Code = "P4",
-                            Description = "Medium"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6970),
+                            IsActive = true,
+                            Name = "Medium",
+                            SchedulingWeight = 50
                         },
                         new
                         {
                             Id = 4,
                             Code = "P5",
-                            Description = "Low"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6971),
+                            IsActive = true,
+                            Name = "Low",
+                            SchedulingWeight = 20
                         },
                         new
                         {
                             Id = 5,
                             Code = "P6",
-                            Description = "Quoted"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6972),
+                            IsActive = true,
+                            Name = "Quoted",
+                            SchedulingWeight = 10
                         },
                         new
                         {
                             Id = 6,
                             Code = "P7",
-                            Description = "On Hold"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6973),
+                            IsActive = true,
+                            Name = "On Hold",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 7,
                             Code = "P8",
-                            Description = "Project Works"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6974),
+                            IsActive = true,
+                            Name = "Project Works",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 8,
                             Code = "PPM",
-                            Description = "PPM"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6975),
+                            IsActive = true,
+                            Name = "PPM",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 9,
                             Code = "PPM",
-                            Description = "Weekly"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6976),
+                            IsActive = true,
+                            Name = "Weekly",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 10,
                             Code = "PPM",
-                            Description = "Monthly"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6977),
+                            IsActive = true,
+                            Name = "Monthly",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 11,
                             Code = "PPM",
-                            Description = "Quarterly"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6977),
+                            IsActive = true,
+                            Name = "Quarterly",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 12,
                             Code = "PPM",
-                            Description = "Biannual"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6978),
+                            IsActive = true,
+                            Name = "Biannual",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 13,
                             Code = "PPM",
-                            Description = "Yearly"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6979),
+                            IsActive = true,
+                            Name = "Yearly",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 14,
                             Code = "PPM",
-                            Description = "Biennial"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6980),
+                            IsActive = true,
+                            Name = "Biennial",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 15,
                             Code = "PPM",
-                            Description = "Quinquennial"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6981),
+                            IsActive = true,
+                            Name = "Quinquennial",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 16,
                             Code = "SCHED",
-                            Description = "Scheduled Task"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6994),
+                            IsActive = true,
+                            Name = "Scheduled Task",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 17,
                             Code = "SCHED",
-                            Description = "Hourly (ST)"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6995),
+                            IsActive = true,
+                            Name = "Hourly (ST)",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 18,
                             Code = "SCHED",
-                            Description = "Daily (ST)"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6996),
+                            IsActive = true,
+                            Name = "Daily (ST)",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 19,
                             Code = "SCHED",
-                            Description = "Weekly (ST)"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6997),
+                            IsActive = true,
+                            Name = "Weekly (ST)",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 20,
                             Code = "SCHED",
-                            Description = "Monthly (ST)"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6998),
+                            IsActive = true,
+                            Name = "Monthly (ST)",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 21,
                             Code = "SCHED",
-                            Description = "Quarterly (ST)"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(6999),
+                            IsActive = true,
+                            Name = "Quarterly (ST)",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 22,
                             Code = "SFG20",
-                            Description = "Red"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(7011),
+                            IsActive = true,
+                            Name = "Red",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 23,
                             Code = "SFG20",
-                            Description = "Pink"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(7012),
+                            IsActive = true,
+                            Name = "Pink",
+                            SchedulingWeight = 0
                         },
                         new
                         {
                             Id = 24,
                             Code = "SFG20",
-                            Description = "Amber"
+                            CreatedBy = "System",
+                            CreatedDate = new DateTime(2026, 2, 19, 10, 37, 34, 373, DateTimeKind.Local).AddTicks(7012),
+                            IsActive = true,
+                            Name = "Amber",
+                            SchedulingWeight = 0
                         });
                 });
 
@@ -1585,7 +3437,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasIndex("LocationId");
 
-                    b.ToTable("reporter_profiles");
+                    b.ToTable("reporter_profiles", (string)null);
 
                     b.HasData(
                         new
@@ -1632,7 +3484,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasIndex("ContactPreferenceId");
 
-                    b.ToTable("reporter_profile_communications");
+                    b.ToTable("reporter_profile_communications", (string)null);
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.ReporterProfileEmployment", b =>
@@ -1682,7 +3534,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasIndex("ManagerId");
 
-                    b.ToTable("reporter_profile_employment");
+                    b.ToTable("reporter_profile_employment", (string)null);
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.ReporterProfileGeneral", b =>
@@ -1752,7 +3604,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("ReporterProfileId");
 
-                    b.ToTable("reporter_profiles_general");
+                    b.ToTable("reporter_profiles_general", (string)null);
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.ReporterProfileNote", b =>
@@ -1771,7 +3623,361 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("ReporterProfileId");
 
-                    b.ToTable("reporter_profile_notes");
+                    b.ToTable("reporter_profile_notes", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ServicePaymentType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("service_payment_types", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.Skill", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Skills");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "All Skills"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Electrical"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Mechanical"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Plumbing"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Carpentry"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.SlaType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("sla_types", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Standard SLA"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Emergency SLA"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Planned SLA"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Contract SLA"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.SorApprovalSource", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("sor_approval_sources", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "All Sources"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Internal Only"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "External Only"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Selected Source Only"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.SpaceFunction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("space_functions", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Educational"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Administrative"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Storage"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.TaskEventMatrix", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("task_event_matrices", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Standard Matrix"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Strict Matrix"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.TimeZoneLookup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Offset")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("time_zone_lookups", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "GST - (GMT+4) Gulf Standard Time",
+                            Offset = "+04:00"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "GMT - Greenwich Mean Time",
+                            Offset = "+00:00"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "EST - Eastern Standard Time",
+                            Offset = "-05:00"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.UserAccount", b =>
+                {
+                    b.Property<int>("UserID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserID"));
+
+                    b.Property<bool>("AccountDisabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("AccountProfile")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime?>("ExpiryDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("ForceChangePassword")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("GuestAccount")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IntuitiveContractFiltersEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IntuitiveUser")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("IntuitiveUserRole")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("LDAPAccount")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("LockedOut")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LoginName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("PasswordNeverExpires")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("TranslationSet")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("UseWindowsAuth")
+                        .HasColumnType("bit");
+
+                    b.HasKey("UserID");
+
+                    b.ToTable("user_accounts", (string)null);
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.UserDefinedItem", b =>
@@ -1856,6 +4062,61 @@ namespace BlazorApp1.Migrations
                             Id = 10,
                             Description = "L10 Description",
                             Name = "L10"
+                        });
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.WeekDay", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("week_days", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Monday"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Tuesday"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Wednesday"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Thursday"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Friday"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "Saturday"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Name = "Sunday"
                         });
                 });
 
@@ -2066,6 +4327,61 @@ namespace BlazorApp1.Migrations
                     b.ToTable("WorkOrders");
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.BuildingDetails", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Building", "Building")
+                        .WithOne("Details")
+                        .HasForeignKey("BlazorApp1.Models.BuildingDetails", "BuildingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Building");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.BuildingGeneral", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Building", "Building")
+                        .WithOne("General")
+                        .HasForeignKey("BlazorApp1.Models.BuildingGeneral", "BuildingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Building");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.BuildingGeographic", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Building", "Building")
+                        .WithOne("Geographic")
+                        .HasForeignKey("BlazorApp1.Models.BuildingGeographic", "BuildingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Building");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.BuildingNote", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Building", "Building")
+                        .WithOne("Notes")
+                        .HasForeignKey("BlazorApp1.Models.BuildingNote", "BuildingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Building");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.BuildingOther", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Building", "Building")
+                        .WithOne("Other")
+                        .HasForeignKey("BlazorApp1.Models.BuildingOther", "BuildingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Building");
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.CompanyAddress", b =>
                 {
                     b.HasOne("BlazorApp1.Models.Company", "Company")
@@ -2088,6 +4404,136 @@ namespace BlazorApp1.Migrations
                     b.Navigation("Company");
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.CompanyInsurance", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Company", "Company")
+                        .WithOne("Insurance")
+                        .HasForeignKey("BlazorApp1.Models.CompanyInsurance", "CompanyID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.Contract", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Company", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("SupplierId");
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ContractContractHours", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Contract", "Contract")
+                        .WithOne("ContractHours")
+                        .HasForeignKey("BlazorApp1.Models.ContractContractHours", "ContractId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Contract");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ContractOption", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.ContractAutoDespatchOption", "AutoDespatchAppointments")
+                        .WithMany()
+                        .HasForeignKey("AutoDespatchAppointmentsId");
+
+                    b.HasOne("BlazorApp1.Models.ContractGatewayOption", "AutoSendTasksToGateway")
+                        .WithMany()
+                        .HasForeignKey("AutoSendTasksToGatewayId");
+
+                    b.HasOne("BlazorApp1.Models.Contract", "Contract")
+                        .WithOne("Options")
+                        .HasForeignKey("BlazorApp1.Models.ContractOption", "ContractId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BlazorApp1.Models.ContractCostCalcType", "DefaultCostCalculationType")
+                        .WithMany()
+                        .HasForeignKey("DefaultCostCalculationTypeId");
+
+                    b.HasOne("BlazorApp1.Models.LevelOfCompletion", "DefaultLevelOfCompletion")
+                        .WithMany()
+                        .HasForeignKey("DefaultLevelOfCompletionId");
+
+                    b.HasOne("BlazorApp1.Models.WeekDay", "FirstDayOfWeek")
+                        .WithMany()
+                        .HasForeignKey("FirstDayOfWeekId");
+
+                    b.HasOne("BlazorApp1.Models.MonthOfYear", "FirstMonthOfYear")
+                        .WithMany()
+                        .HasForeignKey("FirstMonthOfYearId");
+
+                    b.HasOne("BlazorApp1.Models.PpmIssueTemplate", "PpmIssueTemplate")
+                        .WithMany()
+                        .HasForeignKey("PpmIssueTemplateId");
+
+                    b.HasOne("BlazorApp1.Models.TaskEventMatrix", "TaskEventMatrix")
+                        .WithMany()
+                        .HasForeignKey("TaskEventMatrixId");
+
+                    b.Navigation("AutoDespatchAppointments");
+
+                    b.Navigation("AutoSendTasksToGateway");
+
+                    b.Navigation("Contract");
+
+                    b.Navigation("DefaultCostCalculationType");
+
+                    b.Navigation("DefaultLevelOfCompletion");
+
+                    b.Navigation("FirstDayOfWeek");
+
+                    b.Navigation("FirstMonthOfYear");
+
+                    b.Navigation("PpmIssueTemplate");
+
+                    b.Navigation("TaskEventMatrix");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ContractPaymentMechanism", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Contract", "Contract")
+                        .WithOne("PaymentMechanism")
+                        .HasForeignKey("BlazorApp1.Models.ContractPaymentMechanism", "ContractId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BlazorApp1.Models.ServicePaymentType", "ServicePayment")
+                        .WithMany()
+                        .HasForeignKey("ServicePaymentId");
+
+                    b.Navigation("Contract");
+
+                    b.Navigation("ServicePayment");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.ContractPurchasing", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.AutoCreateTaskPoOption", "AutoCreateTaskWorkOrderPOs")
+                        .WithMany()
+                        .HasForeignKey("AutoCreateTaskWorkOrderPOsId");
+
+                    b.HasOne("BlazorApp1.Models.Contract", "Contract")
+                        .WithOne("Purchasing")
+                        .HasForeignKey("BlazorApp1.Models.ContractPurchasing", "ContractId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BlazorApp1.Models.SorApprovalSource", "SORApprovalSource")
+                        .WithMany()
+                        .HasForeignKey("SORApprovalSourceId");
+
+                    b.Navigation("AutoCreateTaskWorkOrderPOs");
+
+                    b.Navigation("Contract");
+
+                    b.Navigation("SORApprovalSource");
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.Location", b =>
                 {
                     b.HasOne("BlazorApp1.Models.Building", "Building")
@@ -2097,6 +4543,114 @@ namespace BlazorApp1.Migrations
                         .IsRequired();
 
                     b.Navigation("Building");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.LocationGeneral", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Area", "Area")
+                        .WithMany()
+                        .HasForeignKey("AreaId");
+
+                    b.HasOne("BlazorApp1.Models.Building", "Building")
+                        .WithMany()
+                        .HasForeignKey("BuildingId");
+
+                    b.HasOne("BlazorApp1.Models.Calendar", "Calendar")
+                        .WithMany()
+                        .HasForeignKey("CalendarId");
+
+                    b.HasOne("BlazorApp1.Models.LocationCondition", "Condition")
+                        .WithMany()
+                        .HasForeignKey("ConditionId");
+
+                    b.HasOne("BlazorApp1.Models.Floor", "Floor")
+                        .WithMany()
+                        .HasForeignKey("FloorId");
+
+                    b.HasOne("BlazorApp1.Models.Location", "Location")
+                        .WithOne("General")
+                        .HasForeignKey("BlazorApp1.Models.LocationGeneral", "LocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BlazorApp1.Models.LocationType", "LocationType")
+                        .WithMany()
+                        .HasForeignKey("LocationTypeId");
+
+                    b.HasOne("BlazorApp1.Models.LocationalStatus", "LocationalStatus")
+                        .WithMany()
+                        .HasForeignKey("LocationalStatusId");
+
+                    b.HasOne("BlazorApp1.Models.SpaceFunction", "SpaceFunction")
+                        .WithMany()
+                        .HasForeignKey("SpaceFunctionId");
+
+                    b.Navigation("Area");
+
+                    b.Navigation("Building");
+
+                    b.Navigation("Calendar");
+
+                    b.Navigation("Condition");
+
+                    b.Navigation("Floor");
+
+                    b.Navigation("Location");
+
+                    b.Navigation("LocationType");
+
+                    b.Navigation("LocationalStatus");
+
+                    b.Navigation("SpaceFunction");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.LocationNote", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Location", "Location")
+                        .WithOne("Notes")
+                        .HasForeignKey("BlazorApp1.Models.LocationNote", "LocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Location");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.LocationOther", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.CostCentre", "CostCentre")
+                        .WithMany()
+                        .HasForeignKey("CostCentreId");
+
+                    b.HasOne("BlazorApp1.Models.Location", "Location")
+                        .WithOne("Other")
+                        .HasForeignKey("BlazorApp1.Models.LocationOther", "LocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BlazorApp1.Models.ChargePeriodType", "Per")
+                        .WithMany()
+                        .HasForeignKey("PerId");
+
+                    b.Navigation("CostCentre");
+
+                    b.Navigation("Location");
+
+                    b.Navigation("Per");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.Priority", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.SlaType", "PostSchedulingSlaType")
+                        .WithMany()
+                        .HasForeignKey("PostSchedulingSlaTypeId");
+
+                    b.HasOne("BlazorApp1.Models.SlaType", "PreSchedulingSlaType")
+                        .WithMany()
+                        .HasForeignKey("PreSchedulingSlaTypeId");
+
+                    b.Navigation("PostSchedulingSlaType");
+
+                    b.Navigation("PreSchedulingSlaType");
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.Reporter", b =>
@@ -2273,11 +4827,46 @@ namespace BlazorApp1.Migrations
                     b.Navigation("ToLocation");
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.Building", b =>
+                {
+                    b.Navigation("Details");
+
+                    b.Navigation("General");
+
+                    b.Navigation("Geographic");
+
+                    b.Navigation("Notes");
+
+                    b.Navigation("Other");
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.Company", b =>
                 {
                     b.Navigation("Addresses");
 
                     b.Navigation("Financials");
+
+                    b.Navigation("Insurance");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.Contract", b =>
+                {
+                    b.Navigation("ContractHours");
+
+                    b.Navigation("Options");
+
+                    b.Navigation("PaymentMechanism");
+
+                    b.Navigation("Purchasing");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.Location", b =>
+                {
+                    b.Navigation("General");
+
+                    b.Navigation("Notes");
+
+                    b.Navigation("Other");
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.ReporterProfile", b =>

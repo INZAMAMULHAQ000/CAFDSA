@@ -277,36 +277,61 @@ public class CafmDbContext : DbContext
 
         modelBuilder.Entity<LocationNote>().ToTable("location_notes");
 
-        // Building configuration
+        // Building configuration — strict 1:1 with unique index on BuildingId
         modelBuilder.Entity<Building>().ToTable("Buildings")
             .HasOne(b => b.General)
             .WithOne(g => g.Building)
-            .HasForeignKey<BuildingGeneral>(g => g.BuildingId);
+            .HasForeignKey<BuildingGeneral>(g => g.BuildingId)
+            .OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<BuildingGeneral>().ToTable("building_general");
+        modelBuilder.Entity<BuildingGeneral>()
+            .HasIndex(g => g.BuildingId)
+            .IsUnique()
+            .HasDatabaseName("UX_building_general_BuildingId");
 
         modelBuilder.Entity<Building>().ToTable("Buildings")
             .HasOne(b => b.Details)
             .WithOne(d => d.Building)
-            .HasForeignKey<BuildingDetails>(d => d.BuildingId);
+            .HasForeignKey<BuildingDetails>(d => d.BuildingId)
+            .OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<BuildingDetails>().ToTable("building_details");
+        modelBuilder.Entity<BuildingDetails>()
+            .HasIndex(d => d.BuildingId)
+            .IsUnique()
+            .HasDatabaseName("UX_building_details_BuildingId");
 
         modelBuilder.Entity<Building>().ToTable("Buildings")
             .HasOne(b => b.Geographic)
             .WithOne(g => g.Building)
-            .HasForeignKey<BuildingGeographic>(g => g.BuildingId);
+            .HasForeignKey<BuildingGeographic>(g => g.BuildingId)
+            .OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<BuildingGeographic>().ToTable("building_geographic");
+        modelBuilder.Entity<BuildingGeographic>()
+            .HasIndex(g => g.BuildingId)
+            .IsUnique()
+            .HasDatabaseName("UX_building_geographic_BuildingId");
 
         modelBuilder.Entity<Building>().ToTable("Buildings")
             .HasOne(b => b.Other)
             .WithOne(o => o.Building)
-            .HasForeignKey<BuildingOther>(o => o.BuildingId);
+            .HasForeignKey<BuildingOther>(o => o.BuildingId)
+            .OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<BuildingOther>().ToTable("building_other");
+        modelBuilder.Entity<BuildingOther>()
+            .HasIndex(o => o.BuildingId)
+            .IsUnique()
+            .HasDatabaseName("UX_building_other_BuildingId");
 
         modelBuilder.Entity<Building>().ToTable("Buildings")
             .HasOne(b => b.Notes)
             .WithOne(n => n.Building)
-            .HasForeignKey<BuildingNote>(n => n.BuildingId);
+            .HasForeignKey<BuildingNote>(n => n.BuildingId)
+            .OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<BuildingNote>().ToTable("building_notes");
+        modelBuilder.Entity<BuildingNote>()
+            .HasIndex(n => n.BuildingId)
+            .IsUnique()
+            .HasDatabaseName("UX_building_notes_BuildingId");
 
         modelBuilder.Entity<BuildingComplex>().ToTable("building_complexes");
         modelBuilder.Entity<TimeZoneLookup>().ToTable("time_zone_lookups");

@@ -329,12 +329,321 @@
                         </div>
                     </div>
                 }
+                else if (activeTab == "Details" && building.Details != null)
+                {
+                    <div class="tab-panel">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="m-0 text-dark fw-bold">Building Details</h5>
+                            <button type="button" class="btn btn-primary btn-sm px-4 d-flex align-items-center gap-2" @onclick="HandleSaveDetails">
+                                <i class="bi bi-save"></i> Save Details
+                            </button>
+                        </div>
+
+                        <!-- SECTION 1: Building Area Information -->
+                        <div class="section-container mb-4">
+                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
+                                <i class="bi bi-rulers me-2"></i>Building Area Information
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Gross External Area</label>
+                                        <div class="col-md-7">
+                                            <InputNumber @bind-Value="building.Details.GrossExternalArea" class="form-control form-control-sm text-end" placeholder="0.00" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Net Internal Area</label>
+                                        <div class="col-md-7">
+                                            <InputNumber @bind-Value="building.Details.NetInternalArea" class="form-control form-control-sm text-end" placeholder="0.00" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Total Lettable Area</label>
+                                        <div class="col-md-7">
+                                            <InputNumber @bind-Value="building.Details.TotalLettableArea" class="form-control form-control-sm text-end" placeholder="0.00" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Gross Internal Area</label>
+                                        <div class="col-md-7">
+                                            <InputNumber @bind-Value="building.Details.GrossInternalArea" class="form-control form-control-sm text-end" placeholder="0.00" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Core Area</label>
+                                        <div class="col-md-7">
+                                            <InputNumber @bind-Value="building.Details.CoreArea" class="form-control form-control-sm text-end" placeholder="0.00" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 2: Authorities Information -->
+                        <div class="section-container mb-4">
+                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
+                                <i class="bi bi-shield-check me-2"></i>Authorities Information
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Local Authority</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Details.LocalAuthority" class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Police Authority</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Details.PoliceAuthority" class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Fire Authority</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Details.FireAuthority" class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Water Authority</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Details.WaterAuthority" class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 3: Internal Details -->
+                        <div class="section-container mb-4">
+                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
+                                <i class="bi bi-building-up me-2"></i>Internal Details
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-7 small text-muted">No. of Full Time Staff</label>
+                                        <div class="col-md-5">
+                                            <InputNumber @bind-Value="building.Details.NoOfFullTimeStaff" class="form-control form-control-sm text-end" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-7 small text-muted">No. of Passenger Lifts</label>
+                                        <div class="col-md-5">
+                                            <InputNumber @bind-Value="building.Details.NoOfPassengerLifts" class="form-control form-control-sm text-end" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-7 small text-muted">No. of Escalators</label>
+                                        <div class="col-md-5">
+                                            <InputNumber @bind-Value="building.Details.NoOfEscalators" class="form-control form-control-sm text-end" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-7 small text-muted">Total Parking Bays</label>
+                                        <div class="col-md-5">
+                                            <InputNumber @bind-Value="building.Details.TotalParkingBays" class="form-control form-control-sm text-end" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-7 small text-muted">No. of Visitor Bays</label>
+                                        <div class="col-md-5">
+                                            <InputNumber @bind-Value="building.Details.NoOfVisitorBays" class="form-control form-control-sm text-end" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-7 small text-muted">No. of Entrances</label>
+                                        <div class="col-md-5">
+                                            <InputNumber @bind-Value="building.Details.NoOfEntrances" class="form-control form-control-sm text-end" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-7 small text-muted">No. of Goods Lifts</label>
+                                        <div class="col-md-5">
+                                            <InputNumber @bind-Value="building.Details.NoOfGoodsLifts" class="form-control form-control-sm text-end" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-7 small text-muted">No. of Contract Staff</label>
+                                        <div class="col-md-5">
+                                            <InputNumber @bind-Value="building.Details.NoOfContractStaff" class="form-control form-control-sm text-end" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-7 small text-muted">No. of Disabled Bays</label>
+                                        <div class="col-md-5">
+                                            <InputNumber @bind-Value="building.Details.NoOfDisabledBays" class="form-control form-control-sm text-end" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-7 small text-muted">No. of Staff Bays</label>
+                                        <div class="col-md-5">
+                                            <InputNumber @bind-Value="building.Details.NoOfStaffBays" class="form-control form-control-sm text-end" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 4: Property Details -->
+                        <div class="section-container mb-4">
+                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
+                                <i class="bi bi-info-square me-2"></i>Property Details
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Building Type</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Details.BuildingType" class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Building Function</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Details.BuildingFunction" class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Construction Type</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Details.ConstructionType" class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">On Site Cooling/Heating Plants</label>
+                                        <div class="col-md-7">
+                                            <InputCheckbox @bind-Value="building.Details.OnSiteCoolingHeatingPlants" class="form-check-input" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Heating Type</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Details.HeatingType" class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Building Shape</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Details.BuildingShape" class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Service Topology</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Details.ServiceTopology" class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- METADATA SECTION -->
+                        <div class="row g-4 mt-2">
+                            <div class="col-md-6">
+                                <div class="d-flex gap-4">
+                                    <div class="metadata-item">
+                                        <label class="small text-muted d-block">Created Date</label>
+                                        <span class="text-dark small fw-medium">@building.Details.CreatedDate.ToLocalTime().ToString("g")</span>
+                                    </div>
+                                    <div class="metadata-item">
+                                        <label class="small text-muted d-block">Modified Date</label>
+                                        <span class="text-dark small fw-medium">@(building.Details.ModifiedDate?.ToLocalTime().ToString("g") ?? "Never")</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else if (activeTab == "Geographic" && building.Geographic != null)
+                {
+                    <div class="tab-panel">
+                        <div class="section-container mb-4">
+                            <div class="section-title border-bottom pb-1 mb-4 fw-bold text-dark">Geographic Profile</div>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="row mb-3 align-items-center">
+                                        <label class="col-md-4 small text-muted">Created Date</label>
+                                        <div class="col-md-8">
+                                            <span class="text-dark small">@building.Geographic.CreatedDate.ToLocalTime().ToString("g")</span>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3 align-items-center">
+                                        <label class="col-md-4 small text-muted">Modified Date</label>
+                                        <div class="col-md-8">
+                                            <span class="text-dark small">@(building.Geographic.ModifiedDate?.ToLocalTime().ToString("g") ?? "Never")</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else if (activeTab == "Other" && building.Other != null)
+                {
+                    <div class="tab-panel">
+                        <div class="section-container mb-4">
+                            <div class="section-title border-bottom pb-1 mb-4 fw-bold text-dark">Other Configuration</div>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="row mb-3 align-items-center">
+                                        <label class="col-md-4 small text-muted">Created Date</label>
+                                        <div class="col-md-8">
+                                            <span class="text-dark small">@building.Other.CreatedDate.ToLocalTime().ToString("g")</span>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3 align-items-center">
+                                        <label class="col-md-4 small text-muted">Modified Date</label>
+                                        <div class="col-md-8">
+                                            <span class="text-dark small">@(building.Other.ModifiedDate?.ToLocalTime().ToString("g") ?? "Never")</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else if (activeTab == "Notes" && building.Notes != null)
+                {
+                    <div class="tab-panel">
+                        <div class="section-container mb-4">
+                            <div class="section-title border-bottom pb-1 mb-4 fw-bold text-dark">Internal Notes</div>
+                            <div class="row g-4">
+                                <div class="col-md-6">
+                                    <div class="row mb-3 align-items-center">
+                                        <label class="col-md-4 small text-muted">Created Date</label>
+                                        <div class="col-md-8">
+                                            <span class="text-dark small">@building.Notes.CreatedDate.ToLocalTime().ToString("g")</span>
+                                        </div>
+                                    </div>
+                                    <div class="row mb-3 align-items-center">
+                                        <label class="col-md-4 small text-muted">Modified Date</label>
+                                        <div class="col-md-8">
+                                            <span class="text-dark small">@(building.Notes.ModifiedDate?.ToLocalTime().ToString("g") ?? "Never")</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
                 else
                 {
-                    <div class="tab-panel d-flex flex-column align-items-center justify-content-center py-5">
-                        <i class="bi bi-clock-history fs-1 text-muted mb-3"></i>
-                        <h5 class="text-muted">Part of Future Development</h5>
-                        <p class="text-muted small">This tab is currently under construction.</p>
+                   <div class="tab-panel d-flex flex-column align-items-center justify-content-center py-5">
+                        <i class="bi bi-exclamation-triangle fs-1 text-warning mb-3"></i>
+                        <h5 class="text-muted">Data Not Found</h5>
+                        <p class="text-muted small">Could not load profile data for this tab.</p>
                     </div>
                 }
             </EditForm>
@@ -471,6 +780,34 @@
     private void SetTab(string tab)
     {
         activeTab = tab;
+    }
+
+    private async Task HandleSaveDetails()
+    {
+        if (building.Details == null) return;
+
+        // Simple validation for negative numbers as requested
+        if ((building.Details.GrossExternalArea < 0) || (building.Details.NetInternalArea < 0) || 
+            (building.Details.TotalLettableArea < 0) || (building.Details.GrossInternalArea < 0) || 
+            (building.Details.CoreArea < 0) || (building.Details.NoOfFullTimeStaff < 0) ||
+            (building.Details.NoOfPassengerLifts < 0) || (building.Details.NoOfEscalators < 0) ||
+            (building.Details.TotalParkingBays < 0) || (building.Details.NoOfVisitorBays < 0) ||
+            (building.Details.NoOfEntrances < 0) || (building.Details.NoOfGoodsLifts < 0) ||
+            (building.Details.NoOfContractStaff < 0) || (building.Details.NoOfDisabledBays < 0) ||
+            (building.Details.NoOfStaffBays < 0))
+        {
+            NotificationService.ShowNotification("Numeric fields cannot be negative.", "Validation Error");
+            return;
+        }
+
+        using var context = DbFactory.CreateDbContext();
+        building.Details.ModifiedDate = DateTime.UtcNow;
+        
+        // Attaching and updating only the details table
+        context.BuildingsDetails.Update(building.Details);
+        await context.SaveChangesAsync();
+        
+        NotificationService.ShowNotification("Details saved successfully.", "Success");
     }
 
     private async Task HandleSave()
