@@ -569,21 +569,119 @@
                 else if (activeTab == "Geographic" && building.Geographic != null)
                 {
                     <div class="tab-panel">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="m-0 text-dark fw-bold">Geographic Profile</h5>
+                            <button type="button" class="btn btn-primary btn-sm px-4 d-flex align-items-center gap-2" @onclick="HandleSaveGeographic">
+                                <i class="bi bi-save"></i> Save Geographic
+                            </button>
+                        </div>
+
+                        <!-- SECTION 1: Mapping Coordinates -->
                         <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-4 fw-bold text-dark">Geographic Profile</div>
-                            <div class="row g-4">
+                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
+                                <i class="bi bi-geo-alt me-2"></i>Mapping Coordinates
+                            </div>
+                            <div class="row g-3">
                                 <div class="col-md-6">
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Created Date</label>
-                                        <div class="col-md-8">
-                                            <span class="text-dark small">@building.Geographic.CreatedDate.ToLocalTime().ToString("g")</span>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">O/S Reference</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Geographic.OSReference" class="form-control form-control-sm" />
                                         </div>
                                     </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Modified Date</label>
-                                        <div class="col-md-8">
-                                            <span class="text-dark small">@(building.Geographic.ModifiedDate?.ToLocalTime().ToString("g") ?? "Never")</span>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Eastings</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Geographic.Eastings" class="form-control form-control-sm" />
                                         </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">Northings</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Geographic.Northings" class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="row mb-2">
+                                        <div class="col-6">
+                                            <label class="small text-muted d-block mb-1">Latitude</label>
+                                            <InputNumber @bind-Value="building.Geographic.Latitude" class="form-control form-control-sm" step="0.000001" placeholder="0.000000" />
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="small text-muted d-block mb-1">Longitude</label>
+                                            <InputNumber @bind-Value="building.Geographic.Longitude" class="form-control form-control-sm" step="0.000001" placeholder="0.000000" />
+                                        </div>
+                                    </div>
+                                    <div class="row mt-2 align-items-center">
+                                        <label class="col-md-6 small text-muted">Elevation</label>
+                                        <div class="col-md-6">
+                                            <InputNumber @bind-Value="building.Geographic.Elevation" class="form-control form-control-sm text-end" step="0.01" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 2: GIS Reference -->
+                        <div class="section-container mb-4">
+                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
+                                <i class="bi bi-layers me-2"></i>GIS Reference
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <div class="row align-items-center">
+                                        <label class="col-md-2 small text-muted">GIS Reference</label>
+                                        <div class="col-md-10">
+                                            <InputText @bind-Value="building.Geographic.GISReference" class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 3: External System Integration -->
+                        <div class="section-container mb-4">
+                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>External System Integration
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">External System</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Geographic.ExternalSystem" class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                    <div class="row mb-2 align-items-center">
+                                        <label class="col-md-5 small text-muted">External Object</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Geographic.ExternalObject" class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="row align-items-center">
+                                        <label class="col-md-5 small text-muted">External Identifier</label>
+                                        <div class="col-md-7">
+                                            <InputText @bind-Value="building.Geographic.ExternalIdentifier" class="form-control form-control-sm" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- METADATA SECTION -->
+                        <div class="row g-4 mt-2">
+                            <div class="col-md-6">
+                                <div class="d-flex gap-4">
+                                    <div class="metadata-item">
+                                        <label class="small text-muted d-block">Created Date</label>
+                                        <span class="text-dark small fw-medium">@building.Geographic.CreatedDate.ToLocalTime().ToString("g")</span>
+                                    </div>
+                                    <div class="metadata-item">
+                                        <label class="small text-muted d-block">Modified Date</label>
+                                        <span class="text-dark small fw-medium">@(building.Geographic.ModifiedDate?.ToLocalTime().ToString("g") ?? "Never")</span>
                                     </div>
                                 </div>
                             </div>
@@ -808,6 +906,31 @@
         await context.SaveChangesAsync();
         
         NotificationService.ShowNotification("Details saved successfully.", "Success");
+    }
+
+    private async Task HandleSaveGeographic()
+    {
+        if (building.Geographic == null) return;
+
+        // Validation for numeric ranges
+        if (building.Geographic.Latitude < -90 || building.Geographic.Latitude > 90)
+        {
+            NotificationService.ShowNotification("Latitude must be between -90 and 90.", "Validation Error");
+            return;
+        }
+        if (building.Geographic.Longitude < -180 || building.Geographic.Longitude > 180)
+        {
+            NotificationService.ShowNotification("Longitude must be between -180 and 180.", "Validation Error");
+            return;
+        }
+
+        using var context = DbFactory.CreateDbContext();
+        building.Geographic.ModifiedDate = DateTime.UtcNow;
+        
+        context.BuildingsGeographic.Update(building.Geographic);
+        await context.SaveChangesAsync();
+        
+        NotificationService.ShowNotification("Geographic data saved successfully.", "Success");
     }
 
     private async Task HandleSave()

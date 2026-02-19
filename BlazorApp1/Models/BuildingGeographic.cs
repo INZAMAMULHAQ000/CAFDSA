@@ -15,6 +15,17 @@ public class BuildingGeographic
     [ForeignKey("BuildingId")]
     public Building? Building { get; set; }
 
+    public string? OSReference { get; set; }
+    public string? Eastings { get; set; }
+    public string? Northings { get; set; }
+    public decimal? Latitude { get; set; }
+    public decimal? Longitude { get; set; }
+    public decimal? Elevation { get; set; }
+    public string? GISReference { get; set; }
+    public string? ExternalSystem { get; set; }
+    public string? ExternalObject { get; set; }
+    public string? ExternalIdentifier { get; set; }
+
     public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
     public DateTime? ModifiedDate { get; set; }
 }
