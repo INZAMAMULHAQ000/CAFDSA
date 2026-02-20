@@ -669,11 +669,20 @@ public class CafmDbContext : DbContext
         );
 
         modelBuilder.Entity<UniversalLookup>().ToTable("universal_lookup_values");
+        modelBuilder.Entity<UniversalLookup>()
+            .HasIndex(u => new { u.Category, u.ModuleScope, u.Value })
+            .IsUnique()
+            .HasDatabaseName("UX_universal_lookup_Category_Scope_Value");
+
         modelBuilder.Entity<UniversalLookup>().HasData(
             new UniversalLookup { UniversalLookupId = 1, Category = "Condition", Value = "Excellent", ModuleScope = "Location", IsActive = true, SortOrder = 1, CreatedDate = DateTime.Parse("2026-02-20") },
             new UniversalLookup { UniversalLookupId = 2, Category = "Condition", Value = "Good", ModuleScope = "Location", IsActive = true, SortOrder = 2, CreatedDate = DateTime.Parse("2026-02-20") },
             new UniversalLookup { UniversalLookupId = 3, Category = "Condition", Value = "Fair", ModuleScope = "Location", IsActive = true, SortOrder = 3, CreatedDate = DateTime.Parse("2026-02-20") },
-            new UniversalLookup { UniversalLookupId = 4, Category = "Condition", Value = "Poor", ModuleScope = "Location", IsActive = true, SortOrder = 4, CreatedDate = DateTime.Parse("2026-02-20") }
+            new UniversalLookup { UniversalLookupId = 4, Category = "Condition", Value = "Poor", ModuleScope = "Location", IsActive = true, SortOrder = 4, CreatedDate = DateTime.Parse("2026-02-20") },
+            new UniversalLookup { UniversalLookupId = 5, Category = "Condition", Value = "Excellent", ModuleScope = "Building", IsActive = true, SortOrder = 1, CreatedDate = DateTime.Parse("2026-02-20") },
+            new UniversalLookup { UniversalLookupId = 6, Category = "Condition", Value = "Good", ModuleScope = "Building", IsActive = true, SortOrder = 2, CreatedDate = DateTime.Parse("2026-02-20") },
+            new UniversalLookup { UniversalLookupId = 7, Category = "Condition", Value = "Fair", ModuleScope = "Building", IsActive = true, SortOrder = 3, CreatedDate = DateTime.Parse("2026-02-20") },
+            new UniversalLookup { UniversalLookupId = 8, Category = "Condition", Value = "Poor", ModuleScope = "Building", IsActive = true, SortOrder = 4, CreatedDate = DateTime.Parse("2026-02-20") }
         );
     }
 }

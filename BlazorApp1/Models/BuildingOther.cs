@@ -15,6 +15,11 @@ public class BuildingOther
     [ForeignKey("BuildingId")]
     public Building? Building { get; set; }
 
+    public int? ConditionId { get; set; }
+
+    [ForeignKey("ConditionId")]
+    public UniversalLookup? Condition { get; set; }
+
     public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
     public DateTime? ModifiedDate { get; set; }
 }

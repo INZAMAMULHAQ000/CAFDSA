@@ -691,10 +691,29 @@
                 else if (activeTab == "Other" && building.Other != null)
                 {
                     <div class="tab-panel">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="m-0 text-dark fw-bold">Other Configuration</h5>
+                            <button type="button" class="btn btn-primary btn-sm px-4 d-flex align-items-center gap-2" @onclick="HandleSaveOther">
+                                <i class="bi bi-save"></i> Save Other
+                            </button>
+                        </div>
+
                         <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-4 fw-bold text-dark">Other Configuration</div>
+                            <div class="section-title border-bottom pb-1 mb-4 fw-bold text-dark">Additional Details</div>
                             <div class="row g-4">
                                 <div class="col-md-6">
+                                    <div class="row mb-3 align-items-center">
+                                        <label class="col-md-4 small text-muted">Condition</label>
+                                        <div class="col-md-8">
+                                            <SearchableDropdown TItem="UniversalLookup" TValue="int?"
+                                                Items="@conditions"
+                                                Value="@building.Other.ConditionId"
+                                                ValueChanged="@(val => building.Other.ConditionId = val)"
+                                                TextSelector="@(i => i.Value)"
+                                                ValueSelector="@(i => i.UniversalLookupId)"
+                                                Placeholder="No selection" />
+                                        </div>
+                                    </div>
                                     <div class="row mb-3 align-items-center">
                                         <label class="col-md-4 small text-muted">Created Date</label>
                                         <div class="col-md-8">
@@ -800,6 +819,7 @@
     private List<BuildingType> buildingTypes = new();
     private List<BuildingClient> clients = new();
     private List<BuildingBranch> branches = new();
+    private List<UniversalLookup> conditions = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -873,6 +893,11 @@
         buildingTypes = await context.BuildingTypes.OrderBy(c => c.Name).ToListAsync();
         clients = await context.BuildingClients.OrderBy(c => c.Name).ToListAsync();
         branches = await context.BuildingBranches.OrderBy(c => c.Name).ToListAsync();
+        conditions = await context.UniversalLookups
+            .Where(c => c.Category == "Condition" && c.ModuleScope == "Building" && c.IsActive)
+            .OrderBy(c => c.SortOrder)
+            .ThenBy(c => c.Value)
+            .ToListAsync();
     }
 
     private void SetTab(string tab)
@@ -931,6 +956,19 @@
         await context.SaveChangesAsync();
         
         NotificationService.ShowNotification("Geographic data saved successfully.", "Success");
+    }
+
+    private async Task HandleSaveOther()
+    {
+        if (building.Other == null) return;
+
+        using var context = DbFactory.CreateDbContext();
+        building.Other.ModifiedDate = DateTime.UtcNow;
+        
+        context.BuildingsOther.Update(building.Other);
+        await context.SaveChangesAsync();
+        
+        NotificationService.ShowNotification("Other data saved successfully.", "Success");
     }
 
     private async Task HandleSave()
