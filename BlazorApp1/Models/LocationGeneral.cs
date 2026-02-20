@@ -81,7 +81,7 @@ public class LocationGeneral
 
     public int? ConditionId { get; set; }
     [ForeignKey("ConditionId")]
-    public LocationCondition? Condition { get; set; }
+    public UniversalLookup? Condition { get; set; }
 
     public bool IsStockLocation { get; set; }
     public bool IsMobileLocation { get; set; }

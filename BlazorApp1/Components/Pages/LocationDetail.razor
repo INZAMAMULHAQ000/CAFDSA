@@ -349,12 +349,12 @@
                                         <div class="row mb-2 align-items-center">
                                             <label class="col-4 small text-muted">Condition</label>
                                             <div class="col-8">
-                                                <SearchableDropdown TItem="LocationCondition" TValue="int?"
+                                                <SearchableDropdown TItem="UniversalLookup" TValue="int?"
                                                     Items="@conditions"
                                                     Value="@location.General!.ConditionId"
                                                     ValueChanged="@((val) => location.General!.ConditionId = val)"
-                                                    TextSelector="@(i => i.Name)"
-                                                    ValueSelector="@(i => i.Id)"
+                                                    TextSelector="@(i => i.Value)"
+                                                    ValueSelector="@(i => i.UniversalLookupId)"
                                                     Placeholder="No selection" 
                                                     InputClass="bg-white" />
                                             </div>
@@ -588,7 +588,7 @@
     private List<LocationalStatus> locationalStatuses = new();
     private List<LocationType> locationTypes = new();
     private List<SpaceFunction> spaceFunctions = new();
-    private List<LocationCondition> conditions = new();
+    private List<UniversalLookup> conditions = new();
     private List<ChargePeriodType> chargePeriodTypes = new();
     private List<CostCentre> costCentres = new();
 
@@ -617,7 +617,11 @@
         locationalStatuses = await context.LocationalStatuses.OrderBy(s => s.Name).ToListAsync();
         locationTypes = await context.LocationTypes.OrderBy(t => t.Name).ToListAsync();
         spaceFunctions = await context.SpaceFunctions.OrderBy(f => f.Name).ToListAsync();
-        conditions = await context.LocationConditions.OrderBy(c => c.Name).ToListAsync();
+        conditions = await context.UniversalLookups
+            .Where(c => c.Category == "Condition" && (c.ModuleScope == "Location" || c.ModuleScope == "Global") && c.IsActive)
+            .OrderBy(c => c.SortOrder)
+            .ThenBy(c => c.Value)
+            .ToListAsync();
         chargePeriodTypes = await context.ChargePeriodTypes.OrderBy(p => p.Name).ToListAsync();
         costCentres = await context.CostCentres.OrderBy(c => c.Name).ToListAsync();
     }
@@ -682,7 +686,7 @@
             if (gen.SpaceFunctionId.HasValue)
                 spaceFunctionName = (await context.SpaceFunctions.FindAsync(gen.SpaceFunctionId))?.Name ?? "No selection";
             if (gen.ConditionId.HasValue)
-                conditionName = (await context.LocationConditions.FindAsync(gen.ConditionId))?.Name ?? "No selection";
+                conditionName = (await context.UniversalLookups.FindAsync(gen.ConditionId))?.Value ?? "No selection";
         }
 
         if (location.Other != null && location.Other.Id != 0)

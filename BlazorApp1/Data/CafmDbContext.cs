@@ -75,6 +75,7 @@ public class CafmDbContext : DbContext
     public DbSet<BuildingType> BuildingTypes { get; set; }
     public DbSet<BuildingClient> BuildingClients { get; set; }
     public DbSet<BuildingBranch> BuildingBranches { get; set; }
+    public DbSet<UniversalLookup> UniversalLookups { get; set; }
 
 
 
@@ -665,6 +666,14 @@ public class CafmDbContext : DbContext
             new BuildingBranch { Id = 1, Name = "Dubai Main" },
             new BuildingBranch { Id = 2, Name = "London North" },
             new BuildingBranch { Id = 3, Name = "New York East" }
+        );
+
+        modelBuilder.Entity<UniversalLookup>().ToTable("universal_lookup_values");
+        modelBuilder.Entity<UniversalLookup>().HasData(
+            new UniversalLookup { UniversalLookupId = 1, Category = "Condition", Value = "Excellent", ModuleScope = "Location", IsActive = true, SortOrder = 1, CreatedDate = DateTime.Parse("2026-02-20") },
+            new UniversalLookup { UniversalLookupId = 2, Category = "Condition", Value = "Good", ModuleScope = "Location", IsActive = true, SortOrder = 2, CreatedDate = DateTime.Parse("2026-02-20") },
+            new UniversalLookup { UniversalLookupId = 3, Category = "Condition", Value = "Fair", ModuleScope = "Location", IsActive = true, SortOrder = 3, CreatedDate = DateTime.Parse("2026-02-20") },
+            new UniversalLookup { UniversalLookupId = 4, Category = "Condition", Value = "Poor", ModuleScope = "Location", IsActive = true, SortOrder = 4, CreatedDate = DateTime.Parse("2026-02-20") }
         );
     }
 }

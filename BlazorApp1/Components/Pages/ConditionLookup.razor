@@ -33,7 +33,7 @@
                 @foreach (var c in filteredConditions)
                 {
                     <tr @onclick="() => SelectCondition(c)" class="cursor-pointer">
-                        <td>@c.Name</td>
+                        <td>@c.Value</td>
                     </tr>
                 }
             </tbody>
@@ -51,24 +51,28 @@
 </style>
 
 @code {
-    private List<LocationCondition> conditions = new();
+    private List<UniversalLookup> conditions = new();
     private string searchTerm = "";
     private string SearchTerm { get => searchTerm; set { searchTerm = value; StateHasChanged(); } }
 
-    private List<LocationCondition> filteredConditions => conditions
+    private List<UniversalLookup> filteredConditions => conditions
         .Where(c => string.IsNullOrEmpty(searchTerm) || 
-                   (c.Name?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false))
+                   (c.Value?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false))
         .ToList();
 
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        conditions = await context.LocationConditions.OrderBy(c => c.Name).ToListAsync();
+        conditions = await context.UniversalLookups
+            .Where(c => c.Category == "Condition" && (c.ModuleScope == "Location" || c.ModuleScope == "Global") && c.IsActive)
+            .OrderBy(c => c.SortOrder)
+            .ThenBy(c => c.Value)
+            .ToListAsync();
     }
 
-    private async Task SelectCondition(LocationCondition c)
+    private async Task SelectCondition(UniversalLookup c)
     {
-        await JS.InvokeVoidAsync("eval", $"if(window.opener && window.opener.selectCondition) window.opener.selectCondition({c.Id}, '{c.Name}')");
+        await JS.InvokeVoidAsync("eval", $"if(window.opener && window.opener.selectCondition) window.opener.selectCondition({c.UniversalLookupId}, '{c.Value}')");
         await Close();
     }
 
