@@ -11,15 +11,20 @@ public class BuildingGeographic
 
     [Required]
     public int BuildingId { get; set; }
-    
+
     [ForeignKey("BuildingId")]
     public Building? Building { get; set; }
 
     public string? OSReference { get; set; }
     public string? Eastings { get; set; }
     public string? Northings { get; set; }
+    [Column(TypeName = "decimal(10,6)")]
     public decimal? Latitude { get; set; }
+
+    [Column(TypeName = "decimal(10,6)")]
     public decimal? Longitude { get; set; }
+
+    [Column(TypeName = "decimal(10,2)")]
     public decimal? Elevation { get; set; }
     public string? GISReference { get; set; }
     public string? ExternalSystem { get; set; }

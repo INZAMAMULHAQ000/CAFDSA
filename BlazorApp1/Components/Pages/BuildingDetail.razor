@@ -915,21 +915,34 @@
                 else if (activeTab == "Notes" && building.Notes != null)
                 {
                     <div class="tab-panel">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h5 class="m-0 text-dark fw-bold">Internal Notes</h5>
+                            <button type="button" class="btn btn-primary btn-sm px-4 d-flex align-items-center gap-2" @onclick="HandleSaveNotes">
+                                <i class="bi bi-save"></i> Save Notes
+                            </button>
+                        </div>
                         <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-4 fw-bold text-dark">Internal Notes</div>
                             <div class="row g-4">
-                                <div class="col-md-6">
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Created Date</label>
-                                        <div class="col-md-8">
-                                            <span class="text-dark small">@building.Notes.CreatedDate.ToLocalTime().ToString("g")</span>
-                                        </div>
+                                <div class="col-12">
+                                    <div class="form-group position-relative">
+                                        <InputTextArea @bind-Value="building.Notes.Notes" class="form-control" rows="15" maxlength="1000" placeholder="Enter notes here..." />
+                                        <div class="small text-muted text-end mt-1">@((building.Notes.Notes?.Length ?? 0))/1000</div>
                                     </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Modified Date</label>
-                                        <div class="col-md-8">
-                                            <span class="text-dark small">@(building.Notes.ModifiedDate?.ToLocalTime().ToString("g") ?? "Never")</span>
-                                        </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- METADATA SECTION -->
+                        <div class="row g-4 mt-2">
+                            <div class="col-md-6">
+                                <div class="d-flex gap-4">
+                                    <div class="metadata-item">
+                                        <label class="small text-muted d-block">Created Date</label>
+                                        <span class="text-dark small fw-medium">@building.Notes.CreatedDate.ToLocalTime().ToString("g")</span>
+                                    </div>
+                                    <div class="metadata-item">
+                                        <label class="small text-muted d-block">Modified Date</label>
+                                        <span class="text-dark small fw-medium">@(building.Notes.ModifiedDate?.ToLocalTime().ToString("g") ?? "Never")</span>
                                     </div>
                                 </div>
                             </div>
@@ -1168,6 +1181,19 @@
         await context.SaveChangesAsync();
         
         NotificationService.ShowNotification("Other data saved successfully.", "Success");
+    }
+
+    private async Task HandleSaveNotes()
+    {
+        if (building.Notes == null) return;
+
+        using var context = DbFactory.CreateDbContext();
+        building.Notes.ModifiedDate = DateTime.UtcNow;
+        
+        context.BuildingsNotes.Update(building.Notes);
+        await context.SaveChangesAsync();
+        
+        NotificationService.ShowNotification("Notes saved successfully.", "Success");
     }
 
     private async Task HandleSave()

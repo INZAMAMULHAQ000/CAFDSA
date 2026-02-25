@@ -312,6 +312,18 @@ public class CafmDbContext : DbContext
             .IsUnique()
             .HasDatabaseName("UX_building_geographic_BuildingId");
 
+        modelBuilder.Entity<BuildingGeographic>()
+            .Property(g => g.Latitude)
+            .HasPrecision(10, 6);
+
+        modelBuilder.Entity<BuildingGeographic>()
+            .Property(g => g.Longitude)
+            .HasPrecision(10, 6);
+
+        modelBuilder.Entity<BuildingGeographic>()
+            .Property(g => g.Elevation)
+            .HasPrecision(10, 2);
+
         modelBuilder.Entity<Building>().ToTable("Buildings")
             .HasOne(b => b.Other)
             .WithOne(o => o.Building)
@@ -328,11 +340,8 @@ public class CafmDbContext : DbContext
             .WithOne(n => n.Building)
             .HasForeignKey<BuildingNote>(n => n.BuildingId)
             .OnDelete(DeleteBehavior.Cascade);
-        modelBuilder.Entity<BuildingNote>().ToTable("building_notes");
-        modelBuilder.Entity<BuildingNote>()
-            .HasIndex(n => n.BuildingId)
-            .IsUnique()
-            .HasDatabaseName("UX_building_notes_BuildingId");
+        modelBuilder.Entity<BuildingNote>().ToTable("building_notes")
+            .HasKey(n => n.BuildingId);
 
         modelBuilder.Entity<BuildingComplex>().ToTable("building_complexes");
         modelBuilder.Entity<TimeZoneLookup>().ToTable("time_zone_lookups");
