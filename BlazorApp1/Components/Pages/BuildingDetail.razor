@@ -9,958 +9,890 @@
 @inject IJSRuntime JS
 @rendermode InteractiveServer
 
-<div class="building-module h-100 d-flex flex-column bg-white">
-    <!-- Header -->
-    <div class="module-header d-flex align-items-center justify-content-between p-2 border-bottom shadow-sm bg-light">
-        <div class="d-flex align-items-center gap-3">
-            <div class="building-identity">
-                <h4 class="m-0 fw-bold text-dark">@(building.Name ?? "New Building")</h4>
-                <div class="text-muted small">@building.Code</div>
-            </div>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <button class="btn btn-primary d-flex align-items-center gap-2" @onclick="HandleSave">
-                <i class="bi bi-save"></i> Save
-            </button>
-            <button class="btn btn-outline-secondary" @onclick="CloseWindow">
-                <i class="bi bi-x-lg"></i>
-            </button>
-        </div>
-    </div>
-
-    <!-- Tabs Navigation -->
-    <div class="tabs-nav border-bottom px-3 d-flex bg-white">
-        <button class="tab-btn @(activeTab == "General" ? "active" : "")" @onclick='() => SetTab("General")'>General</button>
-        <button class="tab-btn @(activeTab == "Details" ? "active" : "")" @onclick='() => SetTab("Details")'>Details</button>
-        <button class="tab-btn @(activeTab == "Geographic" ? "active" : "")" @onclick='() => SetTab("Geographic")'>Geographic</button>
-        <button class="tab-btn @(activeTab == "Other" ? "active" : "")" @onclick='() => SetTab("Other")'>Other</button>
-        <button class="tab-btn @(activeTab == "Notes" ? "active" : "")" @onclick='() => SetTab("Notes")'>Notes</button>
-    </div>
-
-    <!-- Scrollable Content Area -->
-    <div class="module-content flex-grow-1 overflow-auto p-4">
-        @if (building.Id == 0 && Id != "new")
-        {
-            <div class="d-flex justify-content-center align-items-center h-100">
-                <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Loading...</span>
+<BuildingShell BuildingId="@Id" BuildingName="@(building.Name ?? "Building")" @bind-ActiveItem="shellActiveItem">
+    @if (shellActiveItem == "General")
+    {
+        <div class="building-module h-100 d-flex flex-column bg-white">
+            <!-- Header -->
+            <div class="module-header d-flex align-items-center justify-content-between p-2 border-bottom shadow-sm bg-light">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="building-identity">
+                        <h4 class="m-0 fw-bold text-dark">@(building.Name ?? "New Building")</h4>
+                        <div class="text-muted small">@building.Code</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-primary d-flex align-items-center gap-2" @onclick="HandleSave">
+                        <i class="bi bi-save"></i> Save
+                    </button>
+                    <button class="btn btn-outline-secondary" @onclick="CloseWindow">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
                 </div>
             </div>
-        }
-        else
-        {
-            <EditForm Model="building" OnValidSubmit="HandleSave">
-                @if (activeTab == "General" && building.General != null)
+
+            <!-- Tabs Navigation -->
+            <div class="tabs-nav border-bottom px-3 d-flex bg-white">
+                <button class="tab-btn @(activeTab == "General" ? "active" : "")" @onclick='() => SetTab("General")'>General</button>
+                <button class="tab-btn @(activeTab == "Details" ? "active" : "")" @onclick='() => SetTab("Details")'>Details</button>
+                <button class="tab-btn @(activeTab == "Geographic" ? "active" : "")" @onclick='() => SetTab("Geographic")'>Geographic</button>
+                <button class="tab-btn @(activeTab == "Other" ? "active" : "")" @onclick='() => SetTab("Other")'>Other</button>
+                <button class="tab-btn @(activeTab == "Notes" ? "active" : "")" @onclick='() => SetTab("Notes")'>Notes</button>
+            </div>
+
+            <!-- Scrollable Content Area -->
+            <div class="module-content flex-grow-1 overflow-auto p-4">
+                @if (building.Id == 0 && Id != "new")
                 {
-                    <div class="tab-panel">
-                        <!-- SECTION 1: General Building Information -->
-                        <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-4 fw-bold text-dark">General Building Information</div>
-                            <div class="row g-4">
-                                <!-- Group 1 -->
-                                <div class="col-md-6">
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Code</label>
-                                        <div class="col-md-8">
-                                            <InputText @bind-Value="building.Code" class="form-control form-control-sm bg-highlight" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Complex / Site</label>
-                                        <div class="col-md-8">
-                                            <SearchableDropdown TItem="BuildingComplex" TValue="int?"
-                                                Items="@complexes"
-                                                Value="@building.General.ComplexId"
-                                                ValueChanged="@(val => building.General.ComplexId = val)"
-                                                TextSelector="@(i => i.Name)"
-                                                ValueSelector="@(i => i.Id)"
-                                                Placeholder="No selection" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-start">
-                                        <label class="col-md-4 small text-muted">Address</label>
-                                        <div class="col-md-8">
-                                            <InputTextArea @bind-Value="building.General.Address" class="form-control form-control-sm" rows="4" placeholder="0/300" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Postcode</label>
-                                        <div class="col-md-8">
-                                            <InputText @bind-Value="building.General.Postcode" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Country</label>
-                                        <div class="col-md-8">
-                                            <SearchableDropdown TItem="Country" TValue="string"
-                                                Items="@countries"
-                                                Value="@building.General.Country"
-                                                ValueChanged="@(val => building.General.Country = val)"
-                                                TextSelector="@(i => i.Name)"
-                                                ValueSelector="@(i => i.Name)"
-                                                Placeholder="No selection" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Calendar</label>
-                                        <div class="col-md-8">
-                                            <SearchableDropdown TItem="Calendar" TValue="int?"
-                                                Items="@calendars"
-                                                Value="@building.General.CalendarId"
-                                                ValueChanged="@(val => building.General.CalendarId = val)"
-                                                TextSelector="@(i => i.Name)"
-                                                ValueSelector="@(i => i.Id)"
-                                                Placeholder="No selection" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Lack Of Network Coverage</label>
-                                        <div class="col-md-8">
-                                            <InputCheckbox @bind-Value="building.General.LackOfNetworkCoverage" class="form-check-input ms-0" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- Group 2 -->
-                                <div class="col-md-6">
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Building Name</label>
-                                        <div class="col-md-8">
-                                            <InputText @bind-Value="building.Name" class="form-control form-control-sm bg-highlight" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Time Zone</label>
-                                        <div class="col-md-8">
-                                            <SearchableDropdown TItem="TimeZoneLookup" TValue="int?"
-                                                Items="@timeZones"
-                                                Value="@building.General.TimeZoneId"
-                                                ValueChanged="@(val => building.General.TimeZoneId = val)"
-                                                TextSelector="@(i => i.Name)"
-                                                ValueSelector="@(i => i.Id)"
-                                                Placeholder="No selection" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Freeholder</label>
-                                        <div class="col-md-8">
-                                            <InputText @bind-Value="building.General.Freeholder" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">In use as a delivery address</label>
-                                        <div class="col-md-8">
-                                            <InputCheckbox @bind-Value="building.General.IsDeliveryAddress" class="form-check-input ms-0" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Type</label>
-                                        <div class="col-md-8">
-                                            <SearchableDropdown TItem="BuildingType" TValue="int?"
-                                                Items="@buildingTypes"
-                                                Value="@building.General.BuildingTypeId"
-                                                ValueChanged="@(val => building.General.BuildingTypeId = val)"
-                                                TextSelector="@(i => i.Name)"
-                                                ValueSelector="@(i => i.Id)"
-                                                Placeholder="No selection" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Client ID</label>
-                                        <div class="col-md-8">
-                                            <SearchableDropdown TItem="BuildingClient" TValue="int?"
-                                                Items="@clients"
-                                                Value="@building.General.ClientId"
-                                                ValueChanged="@(val => building.General.ClientId = val)"
-                                                TextSelector="@(i => i.Name)"
-                                                ValueSelector="@(i => i.Id)"
-                                                Placeholder="No selection" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Branch</label>
-                                        <div class="col-md-8">
-                                            <SearchableDropdown TItem="BuildingBranch" TValue="int?"
-                                                Items="@branches"
-                                                Value="@building.General.BranchId"
-                                                ValueChanged="@(val => building.General.BranchId = val)"
-                                                TextSelector="@(i => i.Name)"
-                                                ValueSelector="@(i => i.Id)"
-                                                Placeholder="No selection" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Disabled Access</label>
-                                        <div class="col-md-8">
-                                            <InputCheckbox @bind-Value="building.General.HasDisabledAccess" class="form-check-input ms-0" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Scheduling Add Time</label>
-                                        <div class="col-md-8">
-                                            <TimeEntry @bind-Value="building.General.SchedulingAddTime" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- SECTION 2: Property Details -->
-                        <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-4 fw-bold text-dark">Property Details</div>
-                            <div class="row g-4">
-                                <div class="col-md-6">
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Purchase Price</label>
-                                        <div class="col-md-8">
-                                            <InputNumber @bind-Value="building.General.PurchasePrice" class="form-control form-control-sm text-end" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Property Value</label>
-                                        <div class="col-md-8">
-                                            <InputNumber @bind-Value="building.General.PropertyValue" class="form-control form-control-sm text-end" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Building Insurer</label>
-                                        <div class="col-md-8">
-                                            <InputText @bind-Value="building.General.BuildingInsurer" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">No. of Floors</label>
-                                        <div class="col-md-8">
-                                            <InputNumber @bind-Value="building.General.NoOfFloors" class="form-control form-control-sm text-end" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Listed Building</label>
-                                        <div class="col-md-8">
-                                            <InputCheckbox @bind-Value="building.General.IsListedBuilding" class="form-check-input ms-0" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Open from</label>
-                                        <div class="col-md-8">
-                                            <TimeEntry @bind-Value="building.General.OpenFrom" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Purchase Date</label>
-                                        <div class="col-md-8">
-                                            <InputDate @bind-Value="building.General.PurchaseDate" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Insurance Value</label>
-                                        <div class="col-md-8">
-                                            <InputNumber @bind-Value="building.General.InsuranceValue" class="form-control form-control-sm text-end" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Occupancy Type</label>
-                                        <div class="col-md-8">
-                                            <InputText @bind-Value="building.General.OccupancyType" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">No. of Occupied Floors</label>
-                                        <div class="col-md-8">
-                                            <InputNumber @bind-Value="building.General.NoOfOccupiedFloors" class="form-control form-control-sm text-end" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Cost Centre</label>
-                                        <div class="col-md-8">
-                                            <SearchableDropdown TItem="CostCentre" TValue="int?"
-                                                Items="@costCentres"
-                                                Value="@building.General.CostCentreId"
-                                                ValueChanged="@(val => building.General.CostCentreId = val)"
-                                                TextSelector="@(i => i.Name)"
-                                                ValueSelector="@(i => i.Id)"
-                                                Placeholder="No selection" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-3 align-items-center">
-                                        <label class="col-md-4 small text-muted">Open to</label>
-                                        <div class="col-md-8">
-                                            <TimeEntry @bind-Value="building.General.OpenTo" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- Operation Days -->
-                            <div class="row mt-4">
-                                <div class="col-12">
-                                    <div class="d-flex flex-wrap gap-4 p-3 bg-white border rounded">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <InputCheckbox @bind-Value="building.General.Monday" class="form-check-input" id="mon" />
-                                            <label for="mon" class="small text-muted">Monday</label>
-                                        </div>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <InputCheckbox @bind-Value="building.General.Tuesday" class="form-check-input" id="tue" />
-                                            <label for="tue" class="small text-muted">Tuesday</label>
-                                        </div>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <InputCheckbox @bind-Value="building.General.Wednesday" class="form-check-input" id="wed" />
-                                            <label for="wed" class="small text-muted">Wednesday</label>
-                                        </div>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <InputCheckbox @bind-Value="building.General.Thursday" class="form-check-input" id="thu" />
-                                            <label for="thu" class="small text-muted">Thursday</label>
-                                        </div>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <InputCheckbox @bind-Value="building.General.Friday" class="form-check-input" id="fri" />
-                                            <label for="fri" class="small text-muted">Friday</label>
-                                        </div>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <InputCheckbox @bind-Value="building.General.Saturday" class="form-check-input" id="sat" />
-                                            <label for="sat" class="small text-muted">Saturday</label>
-                                        </div>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <InputCheckbox @bind-Value="building.General.Sunday" class="form-check-input" id="sun" />
-                                            <label for="sun" class="small text-muted">Sunday</label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                }
-                else if (activeTab == "Details" && building.Details != null)
-                {
-                    <div class="tab-panel">
-                        <div class="d-flex justify-content-between align-items-center mb-4">
-                            <h5 class="m-0 text-dark fw-bold">Building Details</h5>
-                            <button type="button" class="btn btn-primary btn-sm px-4 d-flex align-items-center gap-2" @onclick="HandleSaveDetails">
-                                <i class="bi bi-save"></i> Save Details
-                            </button>
-                        </div>
-
-                        <!-- SECTION 1: Building Area Information -->
-                        <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
-                                <i class="bi bi-rulers me-2"></i>Building Area Information
-                            </div>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Gross External Area</label>
-                                        <div class="col-md-7">
-                                            <InputNumber @bind-Value="building.Details.GrossExternalArea" class="form-control form-control-sm text-end" placeholder="0.00" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Net Internal Area</label>
-                                        <div class="col-md-7">
-                                            <InputNumber @bind-Value="building.Details.NetInternalArea" class="form-control form-control-sm text-end" placeholder="0.00" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Total Lettable Area</label>
-                                        <div class="col-md-7">
-                                            <InputNumber @bind-Value="building.Details.TotalLettableArea" class="form-control form-control-sm text-end" placeholder="0.00" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Gross Internal Area</label>
-                                        <div class="col-md-7">
-                                            <InputNumber @bind-Value="building.Details.GrossInternalArea" class="form-control form-control-sm text-end" placeholder="0.00" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Core Area</label>
-                                        <div class="col-md-7">
-                                            <InputNumber @bind-Value="building.Details.CoreArea" class="form-control form-control-sm text-end" placeholder="0.00" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- SECTION 2: Authorities Information -->
-                        <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
-                                <i class="bi bi-shield-check me-2"></i>Authorities Information
-                            </div>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Local Authority</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Details.LocalAuthority" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Police Authority</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Details.PoliceAuthority" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Fire Authority</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Details.FireAuthority" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Water Authority</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Details.WaterAuthority" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- SECTION 3: Internal Details -->
-                        <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
-                                <i class="bi bi-building-up me-2"></i>Internal Details
-                            </div>
-                            <div class="row g-3">
-                                <div class="col-md-4">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-7 small text-muted">No. of Full Time Staff</label>
-                                        <div class="col-md-5">
-                                            <InputNumber @bind-Value="building.Details.NoOfFullTimeStaff" class="form-control form-control-sm text-end" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-7 small text-muted">No. of Passenger Lifts</label>
-                                        <div class="col-md-5">
-                                            <InputNumber @bind-Value="building.Details.NoOfPassengerLifts" class="form-control form-control-sm text-end" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-7 small text-muted">No. of Escalators</label>
-                                        <div class="col-md-5">
-                                            <InputNumber @bind-Value="building.Details.NoOfEscalators" class="form-control form-control-sm text-end" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-7 small text-muted">Total Parking Bays</label>
-                                        <div class="col-md-5">
-                                            <InputNumber @bind-Value="building.Details.TotalParkingBays" class="form-control form-control-sm text-end" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-7 small text-muted">No. of Visitor Bays</label>
-                                        <div class="col-md-5">
-                                            <InputNumber @bind-Value="building.Details.NoOfVisitorBays" class="form-control form-control-sm text-end" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-7 small text-muted">No. of Entrances</label>
-                                        <div class="col-md-5">
-                                            <InputNumber @bind-Value="building.Details.NoOfEntrances" class="form-control form-control-sm text-end" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-7 small text-muted">No. of Goods Lifts</label>
-                                        <div class="col-md-5">
-                                            <InputNumber @bind-Value="building.Details.NoOfGoodsLifts" class="form-control form-control-sm text-end" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-7 small text-muted">No. of Contract Staff</label>
-                                        <div class="col-md-5">
-                                            <InputNumber @bind-Value="building.Details.NoOfContractStaff" class="form-control form-control-sm text-end" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-7 small text-muted">No. of Disabled Bays</label>
-                                        <div class="col-md-5">
-                                            <InputNumber @bind-Value="building.Details.NoOfDisabledBays" class="form-control form-control-sm text-end" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-7 small text-muted">No. of Staff Bays</label>
-                                        <div class="col-md-5">
-                                            <InputNumber @bind-Value="building.Details.NoOfStaffBays" class="form-control form-control-sm text-end" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- SECTION 4: Property Details -->
-                        <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
-                                <i class="bi bi-info-square me-2"></i>Property Details
-                            </div>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Building Type</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Details.BuildingType" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Building Function</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Details.BuildingFunction" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Construction Type</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Details.ConstructionType" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">On Site Cooling/Heating Plants</label>
-                                        <div class="col-md-7">
-                                            <InputCheckbox @bind-Value="building.Details.OnSiteCoolingHeatingPlants" class="form-check-input" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Heating Type</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Details.HeatingType" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Building Shape</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Details.BuildingShape" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Service Topology</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Details.ServiceTopology" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- METADATA SECTION -->
-                        <div class="row g-4 mt-2">
-                            <div class="col-md-6">
-                                <div class="d-flex gap-4">
-                                    <div class="metadata-item">
-                                        <label class="small text-muted d-block">Created Date</label>
-                                        <span class="text-dark small fw-medium">@building.Details.CreatedDate.ToLocalTime().ToString("g")</span>
-                                    </div>
-                                    <div class="metadata-item">
-                                        <label class="small text-muted d-block">Modified Date</label>
-                                        <span class="text-dark small fw-medium">@(building.Details.ModifiedDate?.ToLocalTime().ToString("g") ?? "Never")</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                }
-                else if (activeTab == "Geographic" && building.Geographic != null)
-                {
-                    <div class="tab-panel">
-                        <div class="d-flex justify-content-between align-items-center mb-4">
-                            <h5 class="m-0 text-dark fw-bold">Geographic Profile</h5>
-                            <button type="button" class="btn btn-primary btn-sm px-4 d-flex align-items-center gap-2" @onclick="HandleSaveGeographic">
-                                <i class="bi bi-save"></i> Save Geographic
-                            </button>
-                        </div>
-
-                        <!-- SECTION 1: Mapping Coordinates -->
-                        <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
-                                <i class="bi bi-geo-alt me-2"></i>Mapping Coordinates
-                            </div>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">O/S Reference</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Geographic.OSReference" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Eastings</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Geographic.Eastings" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Northings</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Geographic.Northings" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="row mb-2">
-                                        <div class="col-6">
-                                            <label class="small text-muted d-block mb-1">Latitude</label>
-                                            <InputNumber @bind-Value="building.Geographic.Latitude" class="form-control form-control-sm" step="0.000001" placeholder="0.000000" />
-                                        </div>
-                                        <div class="col-6">
-                                            <label class="small text-muted d-block mb-1">Longitude</label>
-                                            <InputNumber @bind-Value="building.Geographic.Longitude" class="form-control form-control-sm" step="0.000001" placeholder="0.000000" />
-                                        </div>
-                                    </div>
-                                    <div class="row mt-2 align-items-center">
-                                        <label class="col-md-6 small text-muted">Elevation</label>
-                                        <div class="col-md-6">
-                                            <InputNumber @bind-Value="building.Geographic.Elevation" class="form-control form-control-sm text-end" step="0.01" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- SECTION 2: GIS Reference -->
-                        <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
-                                <i class="bi bi-layers me-2"></i>GIS Reference
-                            </div>
-                            <div class="row g-3">
-                                <div class="col-md-12">
-                                    <div class="row align-items-center">
-                                        <label class="col-md-2 small text-muted">GIS Reference</label>
-                                        <div class="col-md-10">
-                                            <InputText @bind-Value="building.Geographic.GISReference" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- SECTION 3: External System Integration -->
-                        <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
-                                <i class="bi bi-box-arrow-in-right me-2"></i>External System Integration
-                            </div>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">External System</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Geographic.ExternalSystem" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">External Object</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Geographic.ExternalObject" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="row align-items-center">
-                                        <label class="col-md-5 small text-muted">External Identifier</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Geographic.ExternalIdentifier" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- METADATA SECTION -->
-                        <div class="row g-4 mt-2">
-                            <div class="col-md-6">
-                                <div class="d-flex gap-4">
-                                    <div class="metadata-item">
-                                        <label class="small text-muted d-block">Created Date</label>
-                                        <span class="text-dark small fw-medium">@building.Geographic.CreatedDate.ToLocalTime().ToString("g")</span>
-                                    </div>
-                                    <div class="metadata-item">
-                                        <label class="small text-muted d-block">Modified Date</label>
-                                        <span class="text-dark small fw-medium">@(building.Geographic.ModifiedDate?.ToLocalTime().ToString("g") ?? "Never")</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                }
-                else if (activeTab == "Other" && building.Other != null)
-                {
-                    <div class="tab-panel">
-                        <div class="d-flex justify-content-between align-items-center mb-4">
-                            <h5 class="m-0 text-dark fw-bold">Other Configuration</h5>
-                            <button type="button" class="btn btn-primary btn-sm px-4 d-flex align-items-center gap-2" @onclick="HandleSaveOther">
-                                <i class="bi bi-save"></i> Save Other
-                            </button>
-                        </div>
-
-                        <!-- SECTION 1: Lease Details -->
-                        <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">Lease Details</div>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Leasehold</label>
-                                        <div class="col-md-7">
-                                            <select class="form-select form-select-sm" value="@(building.Other.Leasehold == true ? "Yes" : (building.Other.Leasehold == false ? "No" : ""))" @onchange='@(e => { building.Other.Leasehold = e.Value?.ToString() == "Yes" ? true : (e.Value?.ToString() == "No" ? false : null); })'>
-                                                <option value="">No selection</option>
-                                                <option value="Yes">Yes</option>
-                                                <option value="No">No</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Lease Start</label>
-                                        <div class="col-md-7">
-                                            <InputDate @bind-Value="building.Other.LeaseStart" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Def Serv Charge (per unit)</label>
-                                        <div class="col-md-7">
-                                            <InputNumber @bind-Value="building.Other.DefServiceChargePerUnit" class="form-control form-control-sm" TValue="decimal?" placeholder="0.00" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Lease Type</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Other.LeaseType" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Lease Finish</label>
-                                        <div class="col-md-7">
-                                            <InputDate @bind-Value="building.Other.LeaseFinish" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Payment Terms</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Other.PaymentTerms" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- SECTION 2: Other Information -->
-                        <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">Other Information</div>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Year Built</label>
-                                        <div class="col-md-7">
-                                            <InputNumber @bind-Value="building.Other.YearBuilt" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Current Age</label>
-                                        <div class="col-md-7">
-                                            <input type="text" class="form-control form-control-sm bg-light" value="@building.Other.CurrentAge" readonly />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Disposal Date</label>
-                                        <div class="col-md-7">
-                                            <InputDate @bind-Value="building.Other.DisposalDate" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Lifespan</label>
-                                        <div class="col-md-7">
-                                            <InputNumber @bind-Value="building.Other.Lifespan" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Disposal Details</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Other.DisposalDetails" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Condition</label>
-                                        <div class="col-md-7">
-                                            <SearchableDropdown TItem="UniversalLookup" TValue="int?"
-                                                Items="@conditions"
-                                                Value="@building.Other.ConditionId"
-                                                ValueChanged="@(val => building.Other.ConditionId = val)"
-                                                TextSelector="@(i => i.Value)"
-                                                ValueSelector="@(i => i.UniversalLookupId)"
-                                                Placeholder="No selection" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- SECTION 3: Fire Certificate -->
-                        <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">Fire Certificate</div>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Certificate No</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Other.FireCertificateNumber" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Renewal Date</label>
-                                        <div class="col-md-7">
-                                            <InputDate @bind-Value="building.Other.FireCertificateRenewalDate" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- SECTION 4: User Definable Information -->
-                        <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">User Definable Information</div>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">User Defined 1</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Other.UserDefined1" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">User Defined 3</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Other.UserDefined3" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">User Defined 5</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Other.UserDefined5" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">User Defined 2</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Other.UserDefined2" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">User Defined 4</label>
-                                        <div class="col-md-7">
-                                            <InputText @bind-Value="building.Other.UserDefined4" class="form-control form-control-sm" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- SECTION 5: Preferences -->
-                        <div class="section-container mb-4">
-                            <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">Preferences</div>
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-7 small text-muted">Asset Classifications are compulsory for new Assets</label>
-                                        <div class="col-md-5">
-                                            <InputCheckbox @bind-Value="building.Other.AssetClassificationCompulsory" class="form-check-input ms-0" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="row mb-2 align-items-center">
-                                        <label class="col-md-5 small text-muted">Default Contract</label>
-                                        <div class="col-md-7">
-                                            <SearchableDropdown TItem="Contract" TValue="int?"
-                                                Items="@contracts"
-                                                Value="@building.Other.DefaultContractId"
-                                                ValueChanged="@(val => building.Other.DefaultContractId = val)"
-                                                TextSelector="@(i => string.IsNullOrWhiteSpace(i.Title) ? i.Reference : i.Reference + " - " + i.Title)"
-                                                ValueSelector="@(i => i.ContractId)"
-                                                Placeholder="No selection" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- METADATA SECTION -->
-                        <div class="row g-4 mt-2">
-                            <div class="col-md-6">
-                                <div class="d-flex gap-4">
-                                    <div class="metadata-item">
-                                        <label class="small text-muted d-block">Created Date</label>
-                                        <span class="text-dark small fw-medium">@building.Other.CreatedDate.ToLocalTime().ToString("g")</span>
-                                    </div>
-                                    <div class="metadata-item">
-                                        <label class="small text-muted d-block">Modified Date</label>
-                                        <span class="text-dark small fw-medium">@(building.Other.ModifiedDate?.ToLocalTime().ToString("g") ?? "Never")</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                }
-                else if (activeTab == "Notes" && building.Notes != null)
-                {
-                    <div class="tab-panel">
-                        <div class="d-flex justify-content-between align-items-center mb-4">
-                            <h5 class="m-0 text-dark fw-bold">Internal Notes</h5>
-                            <button type="button" class="btn btn-primary btn-sm px-4 d-flex align-items-center gap-2" @onclick="HandleSaveNotes">
-                                <i class="bi bi-save"></i> Save Notes
-                            </button>
-                        </div>
-                        <div class="section-container mb-4">
-                            <div class="row g-4">
-                                <div class="col-12">
-                                    <div class="form-group position-relative">
-                                        <InputTextArea @bind-Value="building.Notes.Notes" class="form-control" rows="15" maxlength="1000" placeholder="Enter notes here..." />
-                                        <div class="small text-muted text-end mt-1">@((building.Notes.Notes?.Length ?? 0))/1000</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- METADATA SECTION -->
-                        <div class="row g-4 mt-2">
-                            <div class="col-md-6">
-                                <div class="d-flex gap-4">
-                                    <div class="metadata-item">
-                                        <label class="small text-muted d-block">Created Date</label>
-                                        <span class="text-dark small fw-medium">@building.Notes.CreatedDate.ToLocalTime().ToString("g")</span>
-                                    </div>
-                                    <div class="metadata-item">
-                                        <label class="small text-muted d-block">Modified Date</label>
-                                        <span class="text-dark small fw-medium">@(building.Notes.ModifiedDate?.ToLocalTime().ToString("g") ?? "Never")</span>
-                                    </div>
-                                </div>
-                            </div>
+                    <div class="d-flex justify-content-center align-items-center h-100">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
                         </div>
                     </div>
                 }
                 else
                 {
-                   <div class="tab-panel d-flex flex-column align-items-center justify-content-center py-5">
-                        <i class="bi bi-exclamation-triangle fs-1 text-warning mb-3"></i>
-                        <h5 class="text-muted">Data Not Found</h5>
-                        <p class="text-muted small">Could not load profile data for this tab.</p>
-                    </div>
+                    <EditForm Model="building" OnValidSubmit="HandleSave">
+                        @if (activeTab == "General" && building.General != null)
+                        {
+                            <div class="tab-panel">
+                                <!-- SECTION 1: General Building Information -->
+                                <div class="section-container mb-4">
+                                    <div class="section-title border-bottom pb-1 mb-4 fw-bold text-dark">General Building Information</div>
+                                    <div class="row g-4">
+                                        <!-- Group 1 -->
+                                        <div class="col-md-6">
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Code</label>
+                                                <div class="col-md-8">
+                                                    <InputText @bind-Value="building.Code" class="form-control form-control-sm bg-highlight" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Complex / Site</label>
+                                                <div class="col-md-8">
+                                                    <SearchableDropdown TItem="BuildingComplex" TValue="int?"
+                                                        Items="@complexes"
+                                                        Value="@building.General.ComplexId"
+                                                        ValueChanged="@(val => building.General.ComplexId = val)"
+                                                        TextSelector="@(i => i.Name)"
+                                                        ValueSelector="@(i => i.Id)"
+                                                        Placeholder="No selection" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-start">
+                                                <label class="col-md-4 small text-muted">Address</label>
+                                                <div class="col-md-8">
+                                                    <InputTextArea @bind-Value="building.General.Address" class="form-control form-control-sm" rows="4" placeholder="0/300" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Postcode</label>
+                                                <div class="col-md-8">
+                                                    <InputText @bind-Value="building.General.Postcode" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Country</label>
+                                                <div class="col-md-8">
+                                                    <SearchableDropdown TItem="Country" TValue="string"
+                                                        Items="@countries"
+                                                        Value="@building.General.Country"
+                                                        ValueChanged="@(val => building.General.Country = val)"
+                                                        TextSelector="@(i => i.Name)"
+                                                        ValueSelector="@(i => i.Name)"
+                                                        Placeholder="No selection" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Calendar</label>
+                                                <div class="col-md-8">
+                                                    <SearchableDropdown TItem="Calendar" TValue="int?"
+                                                        Items="@calendars"
+                                                        Value="@building.General.CalendarId"
+                                                        ValueChanged="@(val => building.General.CalendarId = val)"
+                                                        TextSelector="@(i => i.Name)"
+                                                        ValueSelector="@(i => i.Id)"
+                                                        Placeholder="No selection" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Lack Of Network Coverage</label>
+                                                <div class="col-md-8">
+                                                    <InputCheckbox @bind-Value="building.General.LackOfNetworkCoverage" class="form-check-input ms-0" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- Group 2 -->
+                                        <div class="col-md-6">
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Building Name</label>
+                                                <div class="col-md-8">
+                                                    <InputText @bind-Value="building.Name" class="form-control form-control-sm bg-highlight" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Time Zone</label>
+                                                <div class="col-md-8">
+                                                    <SearchableDropdown TItem="TimeZoneLookup" TValue="int?"
+                                                        Items="@timeZones"
+                                                        Value="@building.General.TimeZoneId"
+                                                        ValueChanged="@(val => building.General.TimeZoneId = val)"
+                                                        TextSelector="@(i => i.Name)"
+                                                        ValueSelector="@(i => i.Id)"
+                                                        Placeholder="No selection" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Freeholder</label>
+                                                <div class="col-md-8">
+                                                    <InputText @bind-Value="building.General.Freeholder" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">In use as a delivery address</label>
+                                                <div class="col-md-8">
+                                                    <InputCheckbox @bind-Value="building.General.IsDeliveryAddress" class="form-check-input ms-0" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Type</label>
+                                                <div class="col-md-8">
+                                                    <SearchableDropdown TItem="BuildingType" TValue="int?"
+                                                        Items="@buildingTypes"
+                                                        Value="@building.General.BuildingTypeId"
+                                                        ValueChanged="@(val => building.General.BuildingTypeId = val)"
+                                                        TextSelector="@(i => i.Name)"
+                                                        ValueSelector="@(i => i.Id)"
+                                                        Placeholder="No selection" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Client ID</label>
+                                                <div class="col-md-8">
+                                                    <SearchableDropdown TItem="BuildingClient" TValue="int?"
+                                                        Items="@clients"
+                                                        Value="@building.General.ClientId"
+                                                        ValueChanged="@(val => building.General.ClientId = val)"
+                                                        TextSelector="@(i => i.Name)"
+                                                        ValueSelector="@(i => i.Id)"
+                                                        Placeholder="No selection" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Branch</label>
+                                                <div class="col-md-8">
+                                                    <SearchableDropdown TItem="BuildingBranch" TValue="int?"
+                                                        Items="@branches"
+                                                        Value="@building.General.BranchId"
+                                                        ValueChanged="@(val => building.General.BranchId = val)"
+                                                        TextSelector="@(i => i.Name)"
+                                                        ValueSelector="@(i => i.Id)"
+                                                        Placeholder="No selection" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Disabled Access</label>
+                                                <div class="col-md-8">
+                                                    <InputCheckbox @bind-Value="building.General.HasDisabledAccess" class="form-check-input ms-0" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Scheduling Add Time</label>
+                                                <div class="col-md-8">
+                                                    <TimeEntry @bind-Value="building.General.SchedulingAddTime" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- SECTION 2: Property Details -->
+                                <div class="section-container mb-4">
+                                    <div class="section-title border-bottom pb-1 mb-4 fw-bold text-dark">Property Details</div>
+                                    <div class="row g-4">
+                                        <div class="col-md-6">
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Purchase Price</label>
+                                                <div class="col-md-8">
+                                                    <InputNumber @bind-Value="building.General.PurchasePrice" class="form-control form-control-sm text-end" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Property Value</label>
+                                                <div class="col-md-8">
+                                                    <InputNumber @bind-Value="building.General.PropertyValue" class="form-control form-control-sm text-end" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Building Insurer</label>
+                                                <div class="col-md-8">
+                                                    <InputText @bind-Value="building.General.BuildingInsurer" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">No. of Floors</label>
+                                                <div class="col-md-8">
+                                                    <InputNumber @bind-Value="building.General.NoOfFloors" class="form-control form-control-sm text-end" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Listed Building</label>
+                                                <div class="col-md-8">
+                                                    <InputCheckbox @bind-Value="building.General.IsListedBuilding" class="form-check-input ms-0" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Open from</label>
+                                                <div class="col-md-8">
+                                                    <TimeEntry @bind-Value="building.General.OpenFrom" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Purchase Date</label>
+                                                <div class="col-md-8">
+                                                    <InputDate @bind-Value="building.General.PurchaseDate" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Insurance Value</label>
+                                                <div class="col-md-8">
+                                                    <InputNumber @bind-Value="building.General.InsuranceValue" class="form-control form-control-sm text-end" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Occupancy Type</label>
+                                                <div class="col-md-8">
+                                                    <InputText @bind-Value="building.General.OccupancyType" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">No. of Occupied Floors</label>
+                                                <div class="col-md-8">
+                                                    <InputNumber @bind-Value="building.General.NoOfOccupiedFloors" class="form-control form-control-sm text-end" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Cost Centre</label>
+                                                <div class="col-md-8">
+                                                    <SearchableDropdown TItem="CostCentre" TValue="int?"
+                                                        Items="@costCentres"
+                                                        Value="@building.General.CostCentreId"
+                                                        ValueChanged="@(val => building.General.CostCentreId = val)"
+                                                        TextSelector="@(i => i.Name)"
+                                                        ValueSelector="@(i => i.Id)"
+                                                        Placeholder="No selection" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Open to</label>
+                                                <div class="col-md-8">
+                                                    <TimeEntry @bind-Value="building.General.OpenTo" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Operation Days -->
+                                    <div class="row mt-4">
+                                        <div class="col-12">
+                                            <div class="d-flex flex-wrap gap-4 p-3 bg-white border rounded">
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <InputCheckbox @bind-Value="building.General.Monday" class="form-check-input" id="mon" />
+                                                    <label for="mon" class="small text-muted">Monday</label>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <InputCheckbox @bind-Value="building.General.Tuesday" class="form-check-input" id="tue" />
+                                                    <label for="tue" class="small text-muted">Tuesday</label>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <InputCheckbox @bind-Value="building.General.Wednesday" class="form-check-input" id="wed" />
+                                                    <label for="wed" class="small text-muted">Wednesday</label>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <InputCheckbox @bind-Value="building.General.Thursday" class="form-check-input" id="thu" />
+                                                    <label for="thu" class="small text-muted">Thursday</label>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <InputCheckbox @bind-Value="building.General.Friday" class="form-check-input" id="fri" />
+                                                    <label for="fri" class="small text-muted">Friday</label>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <InputCheckbox @bind-Value="building.General.Saturday" class="form-check-input" id="sat" />
+                                                    <label for="sat" class="small text-muted">Saturday</label>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <InputCheckbox @bind-Value="building.General.Sunday" class="form-check-input" id="sun" />
+                                                    <label for="sun" class="small text-muted">Sunday</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (activeTab == "Details" && building.Details != null)
+                        {
+                            <div class="tab-panel">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h5 class="m-0 text-dark fw-bold">Building Details</h5>
+                                    <button type="button" class="btn btn-primary btn-sm px-4 d-flex align-items-center gap-2" @onclick="HandleSaveDetails">
+                                        <i class="bi bi-save"></i> Save Details
+                                    </button>
+                                </div>
+
+                                <!-- SECTION 1: Building Area Information -->
+                                <div class="section-container mb-4">
+                                    <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
+                                        <i class="bi bi-rulers me-2"></i>Building Area Information
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Gross External Area</label>
+                                                <div class="col-md-7">
+                                                    <InputNumber @bind-Value="building.Details.GrossExternalArea" class="form-control form-control-sm text-end" placeholder="0.00" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Net Internal Area</label>
+                                                <div class="col-md-7">
+                                                    <InputNumber @bind-Value="building.Details.NetInternalArea" class="form-control form-control-sm text-end" placeholder="0.00" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Total Lettable Area</label>
+                                                <div class="col-md-7">
+                                                    <InputNumber @bind-Value="building.Details.TotalLettableArea" class="form-control form-control-sm text-end" placeholder="0.00" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Gross Internal Area</label>
+                                                <div class="col-md-7">
+                                                    <InputNumber @bind-Value="building.Details.GrossInternalArea" class="form-control form-control-sm text-end" placeholder="0.00" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Core Area</label>
+                                                <div class="col-md-7">
+                                                    <InputNumber @bind-Value="building.Details.CoreArea" class="form-control form-control-sm text-end" placeholder="0.00" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- SECTION 2: Authorities Information -->
+                                <div class="section-container mb-4">
+                                    <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
+                                        <i class="bi bi-shield-check me-2"></i>Authorities Information
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Local Authority</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Details.LocalAuthority" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Police Authority</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Details.PoliceAuthority" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Fire Authority</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Details.FireAuthority" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Water Authority</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Details.WaterAuthority" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- SECTION 3: Internal Details -->
+                                <div class="section-container mb-4">
+                                    <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
+                                        <i class="bi bi-building-up me-2"></i>Internal Details
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-7 small text-muted">No. of Full Time Staff</label>
+                                                <div class="col-md-5">
+                                                    <InputNumber @bind-Value="building.Details.NoOfFullTimeStaff" class="form-control form-control-sm text-end" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-7 small text-muted">No. of Passenger Lifts</label>
+                                                <div class="col-md-5">
+                                                    <InputNumber @bind-Value="building.Details.NoOfPassengerLifts" class="form-control form-control-sm text-end" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-7 small text-muted">No. of Escalators</label>
+                                                <div class="col-md-5">
+                                                    <InputNumber @bind-Value="building.Details.NoOfEscalators" class="form-control form-control-sm text-end" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-7 small text-muted">Total Parking Bays</label>
+                                                <div class="col-md-5">
+                                                    <InputNumber @bind-Value="building.Details.TotalParkingBays" class="form-control form-control-sm text-end" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-7 small text-muted">No. of Visitor Bays</label>
+                                                <div class="col-md-5">
+                                                    <InputNumber @bind-Value="building.Details.NoOfVisitorBays" class="form-control form-control-sm text-end" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-7 small text-muted">No. of Entrances</label>
+                                                <div class="col-md-5">
+                                                    <InputNumber @bind-Value="building.Details.NoOfEntrances" class="form-control form-control-sm text-end" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-7 small text-muted">No. of Goods Lifts</label>
+                                                <div class="col-md-5">
+                                                    <InputNumber @bind-Value="building.Details.NoOfGoodsLifts" class="form-control form-control-sm text-end" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-7 small text-muted">No. of Contract Staff</label>
+                                                <div class="col-md-5">
+                                                    <InputNumber @bind-Value="building.Details.NoOfContractStaff" class="form-control form-control-sm text-end" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-7 small text-muted">No. of Disabled Bays</label>
+                                                <div class="col-md-5">
+                                                    <InputNumber @bind-Value="building.Details.NoOfDisabledBays" class="form-control form-control-sm text-end" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-7 small text-muted">No. of Staff Bays</label>
+                                                <div class="col-md-5">
+                                                    <InputNumber @bind-Value="building.Details.NoOfStaffBays" class="form-control form-control-sm text-end" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- SECTION 4: Property Details -->
+                                <div class="section-container mb-4">
+                                    <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
+                                        <i class="bi bi-info-square me-2"></i>Property Details
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Building Type</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Details.BuildingType" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Building Function</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Details.BuildingFunction" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Construction Type</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Details.ConstructionType" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">On Site Cooling/Heating Plants</label>
+                                                <div class="col-md-7">
+                                                    <InputCheckbox @bind-Value="building.Details.OnSiteCoolingHeatingPlants" class="form-check-input" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Heating Type</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Details.HeatingType" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Building Shape</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Details.BuildingShape" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Service Topology</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Details.ServiceTopology" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- METADATA SECTION -->
+                                <div class="row g-4 mt-2">
+                                    <div class="col-md-6">
+                                        <div class="d-flex gap-4">
+                                            <div class="metadata-item">
+                                                <label class="small text-muted d-block">Created Date</label>
+                                                <span class="text-dark small fw-medium">@building.Details.CreatedDate.ToLocalTime().ToString("g")</span>
+                                            </div>
+                                            <div class="metadata-item">
+                                                <label class="small text-muted d-block">Modified Date</label>
+                                                <span class="text-dark small fw-medium">@(building.Details.ModifiedDate?.ToLocalTime().ToString("g") ?? "Never")</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (activeTab == "Geographic" && building.Geographic != null)
+                        {
+                            <div class="tab-panel">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h5 class="m-0 text-dark fw-bold">Geographic Profile</h5>
+                                    <button type="button" class="btn btn-primary btn-sm px-4 d-flex align-items-center gap-2" @onclick="HandleSaveGeographic">
+                                        <i class="bi bi-save"></i> Save Geographic
+                                    </button>
+                                </div>
+
+                                <!-- SECTION 1: Mapping Coordinates -->
+                                <div class="section-container mb-4">
+                                    <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
+                                        <i class="bi bi-geo-alt me-2"></i>Mapping Coordinates
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">O/S Reference</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Geographic.OSReference" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Eastings</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Geographic.Eastings" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Northings</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Geographic.Northings" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="row mb-2">
+                                                <div class="col-6">
+                                                    <label class="small text-muted d-block mb-1">Latitude</label>
+                                                    <InputNumber @bind-Value="building.Geographic.Latitude" class="form-control form-control-sm" step="0.000001" placeholder="0.000000" />
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="small text-muted d-block mb-1">Longitude</label>
+                                                    <InputNumber @bind-Value="building.Geographic.Longitude" class="form-control form-control-sm" step="0.000001" placeholder="0.000000" />
+                                                </div>
+                                            </div>
+                                            <div class="row mt-2 align-items-center">
+                                                <label class="col-md-6 small text-muted">Elevation</label>
+                                                <div class="col-md-6">
+                                                    <InputNumber @bind-Value="building.Geographic.Elevation" class="form-control form-control-sm text-end" step="0.01" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- SECTION 2: GIS Reference -->
+                                <div class="section-container mb-4">
+                                    <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
+                                        <i class="bi bi-layers me-2"></i>GIS Reference
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-md-12">
+                                            <div class="row align-items-center">
+                                                <label class="col-md-2 small text-muted">GIS Reference</label>
+                                                <div class="col-md-10">
+                                                    <InputText @bind-Value="building.Geographic.GISReference" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- SECTION 3: External System Integration -->
+                                <div class="section-container mb-4">
+                                    <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">
+                                        <i class="bi bi-box-arrow-in-right me-2"></i>External System Integration
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">External System</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Geographic.ExternalSystem" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">External Object</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Geographic.ExternalObject" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="row align-items-center">
+                                                <label class="col-md-5 small text-muted">External Identifier</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Geographic.ExternalIdentifier" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- METADATA SECTION -->
+                                <div class="row g-4 mt-2">
+                                    <div class="col-md-6">
+                                        <div class="d-flex gap-4">
+                                            <div class="metadata-item">
+                                                <label class="small text-muted d-block">Created Date</label>
+                                                <span class="text-dark small fw-medium">@building.Geographic.CreatedDate.ToLocalTime().ToString("g")</span>
+                                            </div>
+                                            <div class="metadata-item">
+                                                <label class="small text-muted d-block">Modified Date</label>
+                                                <span class="text-dark small fw-medium">@(building.Geographic.ModifiedDate?.ToLocalTime().ToString("g") ?? "Never")</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (activeTab == "Other" && building.Other != null)
+                        {
+                            <div class="tab-panel">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h5 class="m-0 text-dark fw-bold">Other Configuration</h5>
+                                    <button type="button" class="btn btn-primary btn-sm px-4 d-flex align-items-center gap-2" @onclick="HandleSaveOther">
+                                        <i class="bi bi-save"></i> Save Other
+                                    </button>
+                                </div>
+
+                                <!-- SECTION 1: Lease Details -->
+                                <div class="section-container mb-4">
+                                    <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">Lease Details</div>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Leasehold</label>
+                                                <div class="col-md-7">
+                                                    <select class="form-select form-select-sm" value="@(building.Other.Leasehold == true ? "Yes" : (building.Other.Leasehold == false ? "No" : ""))" @onchange='@(e => { building.Other.Leasehold = e.Value?.ToString() == "Yes" ? true : (e.Value?.ToString() == "No" ? false : null); })'>
+                                                        <option value="">No selection</option>
+                                                        <option value="Yes">Yes</option>
+                                                        <option value="No">No</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Lease Start</label>
+                                                <div class="col-md-7">
+                                                    <InputDate @bind-Value="building.Other.LeaseStart" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Def Serv Charge (per unit)</label>
+                                                <div class="col-md-7">
+                                                    <InputNumber @bind-Value="building.Other.DefServiceChargePerUnit" class="form-control form-control-sm" TValue="decimal?" placeholder="0.00" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Lease Type</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Other.LeaseType" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Lease Finish</label>
+                                                <div class="col-md-7">
+                                                    <InputDate @bind-Value="building.Other.LeaseFinish" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Payment Terms</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Other.PaymentTerms" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- SECTION 2: Other Information -->
+                                <div class="section-container mb-4">
+                                    <div class="section-title border-bottom pb-1 mb-3 fw-bold text-primary">Other Information</div>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Year Built</label>
+                                                <div class="col-md-7">
+                                                    <InputNumber @bind-Value="building.Other.YearBuilt" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Current Age</label>
+                                                <div class="col-md-7">
+                                                    <input type="text" class="form-control form-control-sm bg-light" value="@building.Other.CurrentAge" readonly />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Disposal Date</label>
+                                                <div class="col-md-7">
+                                                    <InputDate @bind-Value="building.Other.DisposalDate" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Lifespan</label>
+                                                <div class="col-md-7">
+                                                    <InputNumber @bind-Value="building.Other.Lifespan" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Disposal Details</label>
+                                                <div class="col-md-7">
+                                                    <InputText @bind-Value="building.Other.DisposalDetails" class="form-control form-control-sm" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-md-5 small text-muted">Condition</label>
+                                                <div class="col-md-7">
+                                                    <SearchableDropdown TItem="UniversalLookup" TValue="int?"
+                                                        Items="@conditions"
+                                                        Value="@building.Other.ConditionId"
+                                                        ValueChanged="@(val => building.Other.ConditionId = val)"
+                                                        TextSelector="@(i => i.Value)"
+                                                        ValueSelector="@(i => i.UniversalLookupId)"
+                                                        Placeholder="No selection" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (activeTab == "Notes" && building.Notes != null)
+                        {
+                            <div class="tab-panel">
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <h5 class="m-0 text-dark fw-bold">Internal Notes</h5>
+                                    <button type="button" class="btn btn-primary btn-sm px-4 d-flex align-items-center gap-2" @onclick="HandleSaveNotes">
+                                        <i class="bi bi-save"></i> Save Notes
+                                    </button>
+                                </div>
+                                <div class="section-container mb-4">
+                                    <div class="row g-4">
+                                        <div class="col-12">
+                                            <div class="form-group position-relative">
+                                                <InputTextArea @bind-Value="building.Notes.Notes" class="form-control" rows="15" maxlength="1000" placeholder="Enter notes here..." />
+                                                <div class="small text-muted text-end mt-1">@((building.Notes.Notes?.Length ?? 0))/1000</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- METADATA SECTION -->
+                                <div class="row g-4 mt-2">
+                                    <div class="col-md-6">
+                                        <div class="d-flex gap-4">
+                                            <div class="metadata-item">
+                                                <label class="small text-muted d-block">Created Date</label>
+                                                <span class="text-dark small fw-medium">@building.Notes.CreatedDate.ToLocalTime().ToString("g")</span>
+                                            </div>
+                                            <div class="metadata-item">
+                                                <label class="small text-muted d-block">Modified Date</label>
+                                                <span class="text-dark small fw-medium">@(building.Notes.ModifiedDate?.ToLocalTime().ToString("g") ?? "Never")</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="tab-panel d-flex flex-column align-items-center justify-content-center py-5">
+                                <i class="bi bi-exclamation-triangle fs-1 text-warning mb-3"></i>
+                                <h5 class="text-muted">Data Not Found</h5>
+                                <p class="text-muted small">Could not load profile data for this tab.</p>
+                            </div>
+                        }
+                    </EditForm>
                 }
-            </EditForm>
-        }
-    </div>
-</div>
+            </div>
+        </div>
+    }
+    else if (shellActiveItem == "Locations")
+    {
+        <div class="h-100 d-flex flex-column bg-white">
+            <div class="module-header d-flex align-items-center justify-content-between p-2 border-bottom shadow-sm bg-light">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="building-identity">
+                        <h4 class="m-0 fw-bold text-dark">@(building.Name ?? "Building") - Locations</h4>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-outline-primary btn-sm"><i class="bi bi-plus-lg"></i> New</button>
+                    <button class="btn btn-outline-secondary btn-sm" @onclick="CloseWindow"><i class="bi bi-x-lg"></i></button>
+                </div>
+            </div>
+            <div class="flex-grow-1 p-5 text-center text-muted">
+                <i class="bi bi-geo-alt fs-1 d-block mb-3"></i>
+                <h5>Locations Placeholder</h5>
+                <p>Location management for this building will be implemented here.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="h-100 d-flex flex-column bg-white">
+            <div class="module-header d-flex align-items-center justify-content-between p-2 border-bottom shadow-sm bg-light">
+                <div class="building-identity">
+                    <h4 class="m-0 fw-bold text-dark">@(building.Name ?? "Building") - @shellActiveItem</h4>
+                </div>
+                <button class="btn btn-outline-secondary btn-sm" @onclick="CloseWindow"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="flex-grow-1 p-5 text-center text-muted">
+                <i class="bi bi-app fs-1 d-block mb-3"></i>
+                <h5>@shellActiveItem Placeholder</h5>
+            </div>
+        </div>
+    }
+</BuildingShell>
 
 <style>
     .tab-btn {
@@ -972,35 +904,22 @@
         font-weight: 500;
         transition: all 0.2s;
     }
-    .tab-btn:hover {
-        color: #0d6efd;
-    }
-    .tab-btn.active {
-        color: #0d6efd;
-        border-bottom-color: #0d6efd;
-    }
+    .tab-btn:hover { color: #0d6efd; }
+    .tab-btn.active { color: #0d6efd; border-bottom-color: #0d6efd; }
     .section-container {
         border: 1px solid #dee2e6;
         border-radius: 0.5rem;
         padding: 1.5rem;
         background-color: #f8f9fa;
     }
-    .section-title {
-        font-size: 1.1rem;
-        color: #495057;
-    }
-    .form-control-sm {
-        font-size: 0.875rem;
-    }
-    .bg-highlight {
-        background-color: #eef2f7 !important;
-    }
-    .building-module {
-        height: 100%;
-    }
+    .section-title { font-size: 1.1rem; color: #495057; }
+    .form-control-sm { font-size: 0.875rem; }
+    .bg-highlight { background-color: #eef2f7 !important; }
+    .building-module { height: 100%; }
 </style>
 
 @code {
+    private string shellActiveItem = "General";
     [Parameter] public string Id { get; set; } = string.Empty;
     private Building building = new();
     private string activeTab = "General";
@@ -1067,11 +986,31 @@
         bool updated = false;
         if (building.Id != 0)
         {
-            if (building.General == null) { building.General = new BuildingGeneral { BuildingId = building.Id }; context.BuildingsGeneral.Add(building.General); updated = true; }
-            if (building.Details == null) { building.Details = new BuildingDetails { BuildingId = building.Id }; context.BuildingsDetails.Add(building.Details); updated = true; }
-            if (building.Geographic == null) { building.Geographic = new BuildingGeographic { BuildingId = building.Id }; context.BuildingsGeographic.Add(building.Geographic); updated = true; }
-            if (building.Other == null) { building.Other = new BuildingOther { BuildingId = building.Id }; context.BuildingsOther.Add(building.Other); updated = true; }
-            if (building.Notes == null) { building.Notes = new BuildingNote { BuildingId = building.Id }; context.BuildingsNotes.Add(building.Notes); updated = true; }
+            if (building.General == null)
+            {
+                building.General = new BuildingGeneral { BuildingId = building.Id };
+                context.BuildingsGeneral.Add(building.General); updated = true;
+            }
+            if (building.Details == null)
+            {
+                building.Details = new BuildingDetails { BuildingId = building.Id };
+                context.BuildingsDetails.Add(building.Details); updated = true;
+            }
+            if (building.Geographic == null)
+            {
+                building.Geographic = new BuildingGeographic { BuildingId = building.Id };
+                context.BuildingsGeographic.Add(building.Geographic); updated = true;
+            }
+            if (building.Other == null)
+            {
+                building.Other = new BuildingOther { BuildingId = building.Id };
+                context.BuildingsOther.Add(building.Other); updated = true;
+            }
+            if (building.Notes == null)
+            {
+                building.Notes = new BuildingNote { BuildingId = building.Id };
+                context.BuildingsNotes.Add(building.Notes); updated = true;
+            }
             
             if (updated) await context.SaveChangesAsync();
         }
@@ -1110,8 +1049,8 @@
         if (building.Details == null) return;
 
         // Simple validation for negative numbers as requested
-        if ((building.Details.GrossExternalArea < 0) || (building.Details.NetInternalArea < 0) || 
-            (building.Details.TotalLettableArea < 0) || (building.Details.GrossInternalArea < 0) || 
+        if ((building.Details.GrossExternalArea < 0) || (building.Details.NetInternalArea < 0) ||
+            (building.Details.TotalLettableArea < 0) || (building.Details.GrossInternalArea < 0) ||
             (building.Details.CoreArea < 0) || (building.Details.NoOfFullTimeStaff < 0) ||
             (building.Details.NoOfPassengerLifts < 0) || (building.Details.NoOfEscalators < 0) ||
             (building.Details.TotalParkingBays < 0) || (building.Details.NoOfVisitorBays < 0) ||
@@ -1125,11 +1064,8 @@
 
         using var context = DbFactory.CreateDbContext();
         building.Details.ModifiedDate = DateTime.UtcNow;
-        
-        // Attaching and updating only the details table
         context.BuildingsDetails.Update(building.Details);
         await context.SaveChangesAsync();
-        
         NotificationService.ShowNotification("Details saved successfully.", "Success");
     }
 
@@ -1151,10 +1087,8 @@
 
         using var context = DbFactory.CreateDbContext();
         building.Geographic.ModifiedDate = DateTime.UtcNow;
-        
         context.BuildingsGeographic.Update(building.Geographic);
         await context.SaveChangesAsync();
-        
         NotificationService.ShowNotification("Geographic data saved successfully.", "Success");
     }
 
@@ -1162,13 +1096,15 @@
     {
         if (building.Other == null) return;
 
-        if (building.Other.LeaseFinish.HasValue && building.Other.LeaseStart.HasValue && building.Other.LeaseFinish < building.Other.LeaseStart)
+        if (building.Other.LeaseFinish.HasValue && building.Other.LeaseStart.HasValue && 
+            building.Other.LeaseFinish < building.Other.LeaseStart)
         {
             NotificationService.ShowNotification("Lease Finish cannot be earlier than Lease Start.", "Validation Error");
             return;
         }
 
-        if (building.Other.DisposalDate.HasValue && building.Other.YearBuilt.HasValue && building.Other.DisposalDate.Value.Year < building.Other.YearBuilt.Value)
+        if (building.Other.DisposalDate.HasValue && building.Other.YearBuilt.HasValue && 
+            building.Other.DisposalDate.Value.Year < building.Other.YearBuilt.Value)
         {
             NotificationService.ShowNotification("Disposal Date cannot be earlier than Year Built.", "Validation Error");
             return;
@@ -1176,23 +1112,18 @@
 
         using var context = DbFactory.CreateDbContext();
         building.Other.ModifiedDate = DateTime.UtcNow;
-        
         context.BuildingsOther.Update(building.Other);
         await context.SaveChangesAsync();
-        
         NotificationService.ShowNotification("Other data saved successfully.", "Success");
     }
 
     private async Task HandleSaveNotes()
     {
         if (building.Notes == null) return;
-
         using var context = DbFactory.CreateDbContext();
         building.Notes.ModifiedDate = DateTime.UtcNow;
-        
         context.BuildingsNotes.Update(building.Notes);
         await context.SaveChangesAsync();
-        
         NotificationService.ShowNotification("Notes saved successfully.", "Success");
     }
 

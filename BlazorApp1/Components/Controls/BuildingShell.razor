@@ -1,0 +1,286 @@
+@using BlazorApp1.Models
+@inject IJSRuntime JS
+
+<div class="building-shell-layout @(IsNewBuilding ? "no-sidebar" : "")" style="--sidebar-width: @SidebarWidth">
+    @if (!IsNewBuilding)
+    {
+        <aside class="building-sidebar shadow-sm">
+            <div class="sidebar-header p-3 border-bottom bg-light">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-building fs-4 text-primary"></i>
+                    <span class="fw-bold text-dark text-truncate">@BuildingName</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-scroll-area">
+                <nav class="sidebar-nav">
+                    @foreach (var navSection in Sections)
+                    {
+                        <div class="nav-section">
+                            <div class="nav-section-title">@navSection.Title</div>
+                            <ul class="nav flex-column mb-3">
+                                @foreach (var item in navSection.Items)
+                                {
+                                    <li class="nav-item">
+                                        <button class="nav-link @(ActiveItem == item.Id ? "active" : "")"
+                                                @onclick="() => SelectItem(item.Id)">
+                                            <i class="@item.Icon me-3"></i>
+                                            <span class="item-text">@item.Label</span>
+                                        </button>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </nav>
+            </div>
+
+            <div class="sidebar-footer border-top p-2 bg-light">
+                <button class="btn btn-sm btn-link text-muted w-100 text-start" title="Collapse Sidebar">
+                    <i class="bi bi-chevron-double-left"></i>
+                </button>
+            </div>
+        </aside>
+
+        <div class="sidebar-resizer" @onmousedown="OnResizerMouseDown"></div>
+    }
+
+    <main class="building-main-content">
+        @ChildContent
+    </main>
+</div>
+
+<style>
+    .building-shell-layout {
+        display: flex;
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        background-color: #f8fafc;
+        --sidebar-width: 260px;
+    }
+
+    .no-sidebar {
+        --sidebar-width: 0px !important;
+    }
+
+    .building-sidebar {
+        width: var(--sidebar-width);
+        min-width: 180px;
+        max-width: 450px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        z-index: 100;
+        transition: width 0.05s linear;
+    }
+
+    .no-sidebar .building-sidebar {
+        display: none;
+    }
+
+    .sidebar-scroll-area {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .sidebar-scroll-area::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .sidebar-scroll-area::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .sidebar-scroll-area::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 3px;
+    }
+
+    .sidebar-scroll-area::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+
+    .nav-section-title {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #94a3b8;
+        padding: 1.5rem 1.25rem 0.5rem;
+        letter-spacing: 0.05em;
+    }
+
+    .nav-item {
+        padding: 0 0.75rem;
+        margin-bottom: 2px;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        padding: 0.6rem 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #475569;
+        border: none;
+        background: transparent;
+        border-radius: 8px;
+        width: 100%;
+        text-align: left;
+        transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+        background-color: #f1f5f9;
+        color: #2563eb;
+    }
+
+    .nav-link.active {
+        background: linear-gradient(90deg, #eff6ff 0%, #dbeafe 100%);
+        color: #2563eb;
+        font-weight: 600;
+        border-right: 3px solid #2563eb;
+    }
+
+    .nav-link i {
+        font-size: 1.15rem;
+        min-width: 24px;
+        display: inline-flex;
+        justify-content: center;
+        transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        color: #64748b;
+    }
+
+    .nav-link:hover i {
+        transform: translateX(2px) scale(1.1);
+        color: #2563eb;
+    }
+
+    .nav-link.active i {
+        color: #2563eb;
+    }
+
+    .sidebar-resizer {
+        width: 4px;
+        cursor: col-resize;
+        background: transparent;
+        transition: background 0.3s;
+        z-index: 101;
+    }
+
+    .sidebar-resizer:hover,
+    .sidebar-resizer:active {
+        background: #3b82f6;
+    }
+
+    .building-main-content {
+        flex: 1;
+        height: 100%;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        background: #fff;
+    }
+
+    .sidebar-header {
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+    }
+</style>
+
+@code {
+    [Parameter] public string BuildingId { get; set; } = "";
+    [Parameter] public string BuildingName { get; set; } = "Building";
+    [Parameter] public string ActiveItem { get; set; } = "General";
+    [Parameter] public EventCallback<string> ActiveItemChanged { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string SidebarWidth { get; set; } = "260px";
+    private bool IsNewBuilding => string.IsNullOrEmpty(BuildingId) || BuildingId == "0" || BuildingId.Equals("new",
+StringComparison.OrdinalIgnoreCase);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !IsNewBuilding)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("initResizer", ".building-sidebar", ".sidebar-resizer", true);
+            }
+            catch { /* Ignore if JS not ready */ }
+        }
+    }
+
+    private async Task SelectItem(string itemId)
+    {
+        ActiveItem = itemId;
+        await ActiveItemChanged.InvokeAsync(itemId);
+    }
+
+    private void OnResizerMouseDown(MouseEventArgs e)
+    {
+        // Simple client-side resize logic could be here, but for now we'll just handle it simply with JS if needed.
+        // For a basic implementation, we can just use a fixed width or simple CSS.
+        // Actually, let's implement a simple JS resize.
+    }
+
+    private List<NavSection> Sections = new()
+    {
+        new NavSection("Building", new()
+        {
+            new NavItem("General", "General", "bi bi-building"),
+            new NavItem("Locations", "Locations", "bi bi-geo-alt"),
+            new NavItem("Floors", "Floors", "bi bi-layers"),
+            new NavItem("Contacts", "Contacts", "bi bi-person-badge"),
+            new NavItem("Portfolios", "Portfolios", "bi bi-globe"),
+            new NavItem("Occupants", "Occupants", "bi bi-people")
+        }),
+        new NavSection("Services", new()
+        {
+            new NavItem("Associated Contracts", "Associated Contracts", "bi bi-file-earmark-text"),
+            new NavItem("Resources", "Resources", "bi bi-person-gear"),
+            new NavItem("Cost Centres", "Cost Centres", "bi bi-cash-stack"),
+            new NavItem("Asset Class Groups", "Asset Class Groups", "bi bi-diagram-3")
+        }),
+        new NavSection("Activity", new()
+        {
+            new NavItem("Tasks", "Tasks", "bi bi-clipboard-check")
+        }),
+        new NavSection("Register", new()
+        {
+            new NavItem("Assets", "Assets", "bi bi-gear"),
+            new NavItem("PPMs", "PPMs", "bi bi-tools")
+        }),
+        new NavSection("Estates Management", new()
+        {
+            new NavItem("Rates Register", "Rates Register", "bi bi-graph-up"),
+            new NavItem("Lease Register", "Lease Register", "bi bi-house-door"),
+            new NavItem("Rent Register", "Rent Register", "bi bi-currency-dollar"),
+            new NavItem("Building Utilities", "Building Utilities", "bi bi-lightning-charge")
+        }),
+        new NavSection("System", new()
+        {
+            new NavItem("Documents", "Documents", "bi bi-file-earmark-pdf"),
+            new NavItem("Hazards", "Hazards", "bi bi-exclamation-triangle")
+        })
+    };
+
+    public class NavSection
+    {
+        public string Title { get; set; }
+        public List<NavItem> Items { get; set; }
+        public NavSection(string title, List<NavItem> items) { Title = title; Items = items; }
+    }
+
+    public class NavItem
+    {
+        public string Id { get; set; }
+        public string Label { get; set; }
+        public string Icon { get; set; }
+        public NavItem(string id, string label, string icon) { Id = id; Label = label; Icon = icon; }
+    }
+}

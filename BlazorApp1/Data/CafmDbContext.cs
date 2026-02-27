@@ -248,6 +248,17 @@ public class CafmDbContext : DbContext
 
         // Location General configuration
         modelBuilder.Entity<Location>().ToTable("Locations")
+            .HasOne(l => l.Building)
+            .WithMany()
+            .HasForeignKey(l => l.BuildingId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Location>()
+            .HasIndex(l => l.BuildingId)
+            .HasDatabaseName("IX_Locations_BuildingId");
+
+        modelBuilder.Entity<Location>().ToTable("Locations")
             .HasOne(l => l.General)
             .WithOne(g => g.Location)
             .HasForeignKey<LocationGeneral>(g => g.LocationId);
