@@ -15,6 +15,15 @@ builder.Services.AddScoped<BlazorApp1.Services.NotificationService>();
 
 var app = builder.Build();
 
+// Initialize Development Seed Data
+if (app.Environment.IsDevelopment())
+{
+    var contextFactory = app.Services.GetRequiredService<IDbContextFactory<CafmDbContext>>();
+    using var context = contextFactory.CreateDbContext();
+    BlazorApp1.Data.DevDataSeeder.Seed(context);
+}
+
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
