@@ -45,7 +45,7 @@
                 <ul class="nav flex-column p-0 mb-3">
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "General" ? "active" : "")" @onclick='() => activeMainTab = "General"' href="javascript:void(0)"><i class="bi bi-info-circle"></i> General</a></li>
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Actions" ? "active" : "")" @onclick='() => activeMainTab = "Actions"' href="javascript:void(0)"><i class="bi bi-lightning"></i> Actions</a></li>
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Task Events" ? "active" : "")" @onclick='() => activeMainTab = "Task Events"' href="javascript:void(0)"><i class="bi bi-clock-history"></i> Task Events</a></li>
+                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Task Events" ? "active" : "")" @onclick='() => SelectMainTab("Task Events")' href="javascript:void(0)"><i class="bi bi-clock-history"></i> Task Events</a></li>
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Resources" ? "active" : "")" @onclick='() => activeMainTab = "Resources"' href="javascript:void(0)"><i class="bi bi-people"></i> Resources</a></li>
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Time Records" ? "active" : "")" @onclick='() => activeMainTab = "Time Records"' href="javascript:void(0)"><i class="bi bi-stopwatch"></i> Time Records</a></li>
                 </ul>
@@ -560,6 +560,86 @@
                     </div>
                 </EditForm>
             }
+            else if (activeMainTab == "Task Events")
+            {
+                <div class="p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="m-0"><i class="bi bi-clock-history me-2"></i>Task Events History</h5>
+                        <div class="text-muted small">Total Events: @taskEvents.Count</div>
+                    </div>
+
+                    <!-- Event List -->
+                    <div class="border rounded bg-white overflow-hidden mb-4 shadow-sm">
+                        <div class="table-responsive" style="max-height: 450px;">
+                            <table class="table table-sm table-hover mb-0 align-middle">
+                                <thead class="bg-light sticky-top">
+                                    <tr class="small text-uppercase fw-bold text-muted border-bottom">
+                                        <th class="px-3" style="width: 150px;">Event Type</th>
+                                        <th class="px-3">Description</th>
+                                        <th class="px-3 text-end" style="width: 200px;">Created Date (UTC)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (taskEvents.Any())
+                                    {
+                                        @foreach (var ev in taskEvents)
+                                        {
+                                            <tr>
+                                                <td class="px-3">
+                                                    <span class="badge @(ev.EventType == "System" ? "bg-light text-secondary border" : "bg-primary") px-2 pb-1 rounded-pill shadow-xs">
+                                                        @ev.EventType
+                                                    </span>
+                                                </td>
+                                                <td class="px-3 text-wrap">@ev.Description</td>
+                                                <td class="px-3 text-end text-muted font-monospace small">@ev.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="3" class="text-center py-5 text-muted">
+                                                <i class="bi bi-info-circle fs-2 d-block mb-2"></i>
+                                                No events recorded for this task yet.
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- New Event Form -->
+                    <div class="card border shadow-sm">
+                        <div class="card-header bg-light border-bottom py-2">
+                             <span class="small fw-bold text-primary"><i class="bi bi-plus-circle me-1"></i> RECORD NEW EVENT</span>
+                        </div>
+                        <div class="card-body p-3 bg-white">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold text-muted mb-1">Event Type</label>
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text bg-light"><i class="bi bi-tag"></i></span>
+                                        <input type="text" class="form-control" @bind="newEv.EventType" placeholder="e.g. Status Update, Note" @onkeydown="@(async e => { if(e.Key == "Enter") await SaveEvent(); })" />
+                                    </div>
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label small fw-bold text-muted mb-1">Description</label>
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text bg-light"><i class="bi bi-card-text"></i></span>
+                                        <textarea class="form-control" @bind="newEv.Description" rows="2" placeholder="Record details of what happened..."></textarea>
+                                    </div>
+                                </div>
+                                <div class="col-12 text-end">
+                                    <button class="btn btn-sm btn-primary px-4 shadow-sm" @onclick="SaveEvent">
+                                        <i class="bi bi-check2-circle me-1"></i> Add Event
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
             else
             {
                 <div class="p-5 text-center text-muted">
@@ -669,6 +749,8 @@
     private WorkOrder task = new();
     private string activeMainTab = "General";
     private string activeSubTab = "Details";
+    private List<WorkOrderEvent> taskEvents = new();
+    private WorkOrderEvent newEv = new();
     private List<Building> buildings = new();
     private List<Location> locations = new();
     private List<Contract> contracts = new();
@@ -1313,14 +1395,131 @@
         if (task.Id == 0)
         {
             context.WorkOrders.Add(task);
+            await context.SaveChangesAsync();
+            
+            // Log record creation
+            context.WorkOrderEvents.Add(new WorkOrderEvent {
+                WorkOrderId = task.Id,
+                EventType = "System",
+                Description = $"New work order record created.",
+                CreatedDate = DateTime.UtcNow
+            });
+            await context.SaveChangesAsync();
         }
         else
         {
-            context.Entry(task).State = EntityState.Modified;
+            // Fetch existing record for comparison
+            var existing = await context.WorkOrders.FindAsync(task.Id);
+            if (existing != null)
+            {
+                // Status Tracking
+                if (existing.Status != task.Status)
+                {
+                    context.WorkOrderEvents.Add(new WorkOrderEvent {
+                        WorkOrderId = task.Id,
+                        EventType = "System",
+                        Description = $"Status changed from '{existing.Status}' to '{task.Status}'",
+                        CreatedDate = DateTime.UtcNow
+                    });
+                }
+
+                // Priority Tracking
+                if (existing.Priority != task.Priority)
+                {
+                    context.WorkOrderEvents.Add(new WorkOrderEvent {
+                        WorkOrderId = task.Id,
+                        EventType = "System",
+                        Description = $"Priority changed from '{existing.Priority}' to '{task.Priority}'",
+                        CreatedDate = DateTime.UtcNow
+                    });
+                }
+
+                // From Location Tracking
+                if (existing.FromLocationId != task.FromLocationId)
+                {
+                    var oldLoc = locations.FirstOrDefault(x => x.Id == existing.FromLocationId)?.Name ?? "None";
+                    var newLoc = locations.FirstOrDefault(x => x.Id == task.FromLocationId)?.Name ?? "None";
+                    context.WorkOrderEvents.Add(new WorkOrderEvent {
+                        WorkOrderId = task.Id,
+                        EventType = "System",
+                        Description = $"From Location changed from '{oldLoc}' to '{newLoc}'",
+                        CreatedDate = DateTime.UtcNow
+                    });
+                }
+
+                // To Location Tracking
+                if (existing.ToLocationId != task.ToLocationId)
+                {
+                    var oldLoc = locations.FirstOrDefault(x => x.Id == existing.ToLocationId)?.Name ?? "None";
+                    var newLoc = locations.FirstOrDefault(x => x.Id == task.ToLocationId)?.Name ?? "None";
+                    context.WorkOrderEvents.Add(new WorkOrderEvent {
+                        WorkOrderId = task.Id,
+                        EventType = "System",
+                        Description = $"To Location changed from '{oldLoc}' to '{newLoc}'",
+                        CreatedDate = DateTime.UtcNow
+                    });
+                }
+
+                // Apply updates and save
+                context.Entry(existing).CurrentValues.SetValues(task);
+                await context.SaveChangesAsync();
+            }
         }
 
-        await context.SaveChangesAsync();
         NotificationService.ShowSuccess($"Task form submitted successfully. Reference: {task.TaskNumber}");
+        
+        if (activeMainTab == "Task Events") await LoadTaskEvents();
+    }
+
+    private async Task SelectMainTab(string tabName)
+    {
+        activeMainTab = tabName;
+        if (tabName == "Task Events")
+        {
+            await LoadTaskEvents();
+        }
+    }
+
+    private async Task LoadTaskEvents()
+    {
+        if (task.Id != 0)
+        {
+            using var context = DbFactory.CreateDbContext();
+            taskEvents = await context.WorkOrderEvents
+                .Where(e => e.WorkOrderId == task.Id)
+                .OrderByDescending(e => e.CreatedDate)
+                .ToListAsync();
+        }
+        else
+        {
+            taskEvents = new();
+        }
+    }
+
+    private async Task SaveEvent()
+    {
+        if (task.Id == 0)
+        {
+            NotificationService.ShowWarning("Notice: Please save the Work Order before adding events.");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(newEv.EventType))
+        {
+            NotificationService.ShowWarning("Notice: Event Type is required.");
+            return;
+        }
+
+        newEv.WorkOrderId = task.Id;
+        newEv.CreatedDate = DateTime.UtcNow;
+
+        using var context = DbFactory.CreateDbContext();
+        context.WorkOrderEvents.Add(newEv);
+        await context.SaveChangesAsync();
+
+        newEv = new WorkOrderEvent(); // Reset form
+        await LoadTaskEvents();
+        NotificationService.ShowSuccess("Success: Task event has been recorded.");
     }
 
     private async Task CloseWindow()

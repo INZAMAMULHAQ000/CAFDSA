@@ -35,5 +35,10 @@ namespace BlazorApp1.Services
         {
             ShowNotification(title, message, NotificationType.Danger);
         }
+
+        public void ShowWarning(string message, string title = "Warning")
+        {
+            ShowNotification(title, message, NotificationType.Warning);
+        }
     }
 }

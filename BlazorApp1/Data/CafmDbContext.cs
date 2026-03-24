@@ -76,6 +76,7 @@ public class CafmDbContext : DbContext
     public DbSet<BuildingClient> BuildingClients { get; set; }
     public DbSet<BuildingBranch> BuildingBranches { get; set; }
     public DbSet<UniversalLookup> UniversalLookups { get; set; }
+    public DbSet<WorkOrderEvent> WorkOrderEvents { get; set; }
 
 
 
@@ -144,6 +145,9 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<CompanyInsurance>().ToTable("company_insurances");
         modelBuilder.Entity<Country>().ToTable("countries");
         modelBuilder.Entity<UserAccount>().ToTable("user_accounts");
+
+        modelBuilder.Entity<WorkOrderEvent>().ToTable("work_order_events")
+            .HasIndex(e => e.WorkOrderId);
 
 
         // Configure Manager relationship (self-referencing via Employment)

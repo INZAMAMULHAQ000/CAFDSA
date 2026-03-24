@@ -83,4 +83,6 @@ public class WorkOrder
             $"{(int)(DueDate.Value - DateTime.Now).TotalDays}d {(int)(DueDate.Value - DateTime.Now).Hours}h" :
             "Overdue") :
         "N/A";
+
+    public virtual ICollection<WorkOrderEvent> Events { get; set; } = new List<WorkOrderEvent>();
 }

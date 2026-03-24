@@ -62,7 +62,6 @@
     private ElementReference InputElement;
     private string SearchText { get; set; } = "";
     private bool IsDropdownVisible { get; set; } = false;
-    private bool _internalChange = false;
 
     private IEnumerable<TItem> FilteredItems
     {
@@ -123,7 +122,6 @@
         IsDropdownVisible = false;
         
         // Reset text to match current value if user typed something but didn't select
-        _internalChange = false;
         UpdateSearchTextFromValue();
         StateHasChanged();
     }
@@ -139,7 +137,6 @@
 
     private async Task SelectItem(TItem item)
     {
-        _internalChange = true;
         var newValue = ValueSelector(item);
         if (!EqualityComparer<TValue>.Default.Equals(Value, newValue))
         {
@@ -149,17 +146,14 @@
         }
         SearchText = TextSelector(item);
         IsDropdownVisible = false;
-        _internalChange = false;
     }
 
     private async Task ClearSelection()
     {
-        _internalChange = true;
         Value = default;
         _lastValue = default;
         await ValueChanged.InvokeAsync(Value);
         SearchText = "";
         IsDropdownVisible = false;
-        _internalChange = false;
     }
 }
