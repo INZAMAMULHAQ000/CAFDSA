@@ -648,6 +648,10 @@
             {
                 <WorkOrderActions WorkOrderId="@task.Id" />
             }
+            else if (activeMainTab == "Time Records" && task.Id != 0)
+            {
+                <WorkOrderTimeRecords WorkOrderId="@task.Id" />
+            }
             else
             {
                 <div class="p-5 text-center text-muted">
