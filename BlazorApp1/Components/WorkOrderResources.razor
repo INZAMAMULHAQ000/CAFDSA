@@ -1,0 +1,122 @@
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<CafmDbContext> DbFactory
+
+<div class="resources-module d-flex flex-column gap-4 p-3">
+    <!-- Top Table: Resources -->
+    <div class="card border shadow-sm">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
+            <h6 class="m-0 fw-bold text-primary"><i class="bi bi-people me-2"></i>Resources</h6>
+            <div class="text-muted small">Total Resources: @resources.Count</div>
+        </div>
+        <div class="table-responsive" style="max-height: 300px;">
+            <table class="table table-sm table-hover mb-0 align-middle">
+                <thead class="bg-light sticky-top">
+                    <tr class="small text-uppercase fw-bold text-muted border-bottom">
+                        <th class="px-3">Weight</th>
+                        <th class="px-3">Name</th>
+                        <th class="px-3">Active</th>
+                        <th class="px-3">Breakdown</th>
+                        <th class="px-3">Available</th>
+                        <th class="px-3">Contact Order</th>
+                        <th class="px-3">Phone</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (resources.Any())
+                    {
+                        @foreach (var r in resources)
+                        {
+                            <tr>
+                                <td class="px-3">@(resources.IndexOf(r) + 1 * 10)</td>
+                                <td class="px-3 fw-bold">@r.FullName</td>
+                                <td class="px-3"><span class="badge bg-success">Yes</span></td>
+                                <td class="px-3 text-muted">No breakdown</td>
+                                <td class="px-3"><span class="badge bg-info">Yes</span></td>
+                                <td class="px-1 text-center">@((resources.IndexOf(r) + 1))</td>
+                                <td class="px-3 text-muted">@r.Mobile</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted small">No resources found in master record.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Bottom Table: Resource Time Entries -->
+    <div class="card border shadow-sm">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
+            <h6 class="m-0 fw-bold text-primary"><i class="bi bi-stopwatch me-2"></i>Resource Time Entries</h6>
+            <div class="text-muted small">Current Order Entries: @timeEntries.Count</div>
+        </div>
+        <div class="table-responsive" style="max-height: 350px;">
+            <table class="table table-sm table-hover mb-0 align-middle">
+                <thead class="bg-light sticky-top">
+                    <tr class="small text-uppercase fw-bold text-muted border-bottom">
+                        <th class="px-3">ID Number</th>
+                        <th class="px-3">Resource</th>
+                        <th class="px-3">Date Started</th>
+                        <th class="px-3">Date Finished</th>
+                        <th class="px-3 text-end">Total Hrs</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (timeEntries.Any())
+                    {
+                        @foreach (var te in timeEntries)
+                        {
+                            <tr>
+                                <td class="px-3 text-muted font-monospace">@te.Id.ToString("D4")</td>
+                                <td class="px-3 fw-bold">@te.ResourceName</td>
+                                <td class="px-3">@te.DateStarted.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td class="px-3">@te.DateFinished.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td class="px-3 text-end fw-bold text-primary">@te.TotalHours.ToString("F2")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>
+                                No time entries recorded for this Work Order.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public int WorkOrderId { get; set; }
+    private List<ReporterProfile> resources = new();
+    private List<WorkOrderTimeEntry> timeEntries = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        using var context = DbFactory.CreateDbContext();
+        
+        // Load Resources from ReporterProfile (Master Resource Source)
+        resources = await context.ReporterProfiles.ToListAsync();
+
+        // Load Time Entries for THIS Work Order, Latest first
+        timeEntries = await context.WorkOrderTimeEntries
+            .Where(te => te.WorkOrderId == WorkOrderId)
+            .OrderByDescending(te => te.DateStarted)
+            .ToListAsync();
+    }
+}

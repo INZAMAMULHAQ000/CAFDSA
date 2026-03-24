@@ -640,6 +640,10 @@
                     </div>
                 </div>
             }
+            else if (activeMainTab == "Resources" && task.Id != 0)
+            {
+                <WorkOrderResources WorkOrderId="@task.Id" />
+            }
             else if (activeMainTab == "Actions")
             {
                 <WorkOrderActions WorkOrderId="@task.Id" />

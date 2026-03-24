@@ -78,6 +78,7 @@ public class CafmDbContext : DbContext
     public DbSet<UniversalLookup> UniversalLookups { get; set; }
     public DbSet<WorkOrderEvent> WorkOrderEvents { get; set; }
     public DbSet<WorkOrderAction> WorkOrderActions { get; set; }
+    public DbSet<WorkOrderTimeEntry> WorkOrderTimeEntries { get; set; }
 
 
 
@@ -152,6 +153,9 @@ public class CafmDbContext : DbContext
 
         modelBuilder.Entity<WorkOrderAction>().ToTable("work_order_actions")
             .HasIndex(a => a.WorkOrderId);
+
+        modelBuilder.Entity<WorkOrderTimeEntry>().ToTable("work_order_time_entries")
+            .HasIndex(e => e.WorkOrderId);
 
 
         // Configure Manager relationship (self-referencing via Employment)
