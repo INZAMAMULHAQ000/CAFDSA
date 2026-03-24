@@ -1,0 +1,80 @@
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@using BlazorApp1.Components.Controls
+@inject IDbContextFactory<CafmDbContext> DbFactory
+
+<div class="actions-module h-100 d-flex flex-column">
+    <div class="actions-header p-3 border-bottom bg-light d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-lightning-charge me-2 text-warning"></i>Work Order Actions</h5>
+        <div class="d-flex gap-2">
+            <!-- Table actions could go here (e.g. Refresh) -->
+        </div>
+    </div>
+
+    <div class="actions-container flex-grow-1 p-3 overflow-hidden bg-white">
+        <SmartDataGrid TItem="WorkOrderAction" Items="actions" ModuleName="WO_Actions" ShowGlobalSearch="true" ExportEnabled="true">
+            <SmartColumn TItem="WorkOrderAction" Title="Sort Order" Property="SortOrder" Width="120px" />
+            <SmartColumn TItem="WorkOrderAction" Title="Name" Property="Name" Width="220px" />
+            <SmartColumn TItem="WorkOrderAction" Title="Actioned" Property="Actioned" Width="180px">
+                <ChildContent Context="action">
+                    @action.Actioned.ToString("yyyy-MM-dd HH:mm")
+                </ChildContent>
+            </SmartColumn>
+            <SmartColumn TItem="WorkOrderAction" Title="Asset" Property="Asset" Width="150px" />
+            <SmartColumn TItem="WorkOrderAction" Title="Building" Property="Building.Name" Width="200px" />
+            <SmartColumn TItem="WorkOrderAction" Title="Location" Property="Location.Name" Width="200px" />
+            <SmartColumn TItem="WorkOrderAction" Title="Comments" Property="Comments" Width="300px" CssClass="text-wrap" />
+            <SmartColumn TItem="WorkOrderAction" Title="Duration" Property="Duration" Width="120px">
+                <ChildContent Context="action">
+                    @action.Duration.ToString("N2")
+                </ChildContent>
+            </SmartColumn>
+        </SmartDataGrid>
+    </div>
+</div>
+
+@code {
+    [Parameter] public int WorkOrderId { get; set; }
+    private IEnumerable<WorkOrderAction> actions = Enumerable.Empty<WorkOrderAction>();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadActions();
+    }
+
+    private async Task LoadActions()
+    {
+        try
+        {
+            using var context = DbFactory.CreateDbContext();
+            actions = await context.WorkOrderActions
+                .Include(a => a.Building)
+                .Include(a => a.Location)
+                .Where(a => a.WorkOrderId == WorkOrderId)
+                .OrderBy(a => a.SortOrder)
+                .ThenByDescending(a => a.Actioned)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading actions: {ex.Message}");
+            actions = new List<WorkOrderAction>();
+        }
+    }
+}
+
+<style>
+    .actions-module {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    .actions-container {
+        position: relative;
+    }
+    /* Ensure the grid fits well within the container */
+    ::deep .smart-grid-wrapper {
+        min-height: 500px;
+    }
+</style>

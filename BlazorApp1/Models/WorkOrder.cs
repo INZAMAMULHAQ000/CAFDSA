@@ -85,4 +85,5 @@ public class WorkOrder
         "N/A";
 
     public virtual ICollection<WorkOrderEvent> Events { get; set; } = new List<WorkOrderEvent>();
+    public virtual ICollection<WorkOrderAction> Actions { get; set; } = new List<WorkOrderAction>();
 }

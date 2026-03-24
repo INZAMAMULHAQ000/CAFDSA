@@ -640,6 +640,10 @@
                     </div>
                 </div>
             }
+            else if (activeMainTab == "Actions")
+            {
+                <WorkOrderActions WorkOrderId="@task.Id" />
+            }
             else
             {
                 <div class="p-5 text-center text-muted">
