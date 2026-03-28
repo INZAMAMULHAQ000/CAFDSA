@@ -12,6 +12,8 @@ builder.Services.AddDbContextFactory<CafmDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<BlazorApp1.Services.NotificationService>();
+builder.Services.AddScoped<BlazorApp1.Services.AuthService>();
+
 
 var app = builder.Build();
 

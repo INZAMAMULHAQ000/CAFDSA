@@ -1,0 +1,89 @@
+@page "/mytasks"
+@using BlazorApp1.Services
+@inject AuthService AuthService
+
+<PageTitle>My Tasks - CAFM Portal</PageTitle>
+
+<div class="mytasks-container">
+    <div class="page-header">
+        <h1 class="premium-heading">My Assigned Tasks</h1>
+        <p class="secondary-text">Welcome back, @AuthService.CurrentUser?.FullName. Here are your active assignments.</p>
+    </div>
+
+    <div class="tasks-placeholder glass">
+        <div class="placeholder-content">
+            <i class="bi bi-card-checklist big-icon"></i>
+            <h3>No Tasks Found</h3>
+            <p>You currently don't have any tasks assigned to you. When new tasks are assigned, they will appear here.</p>
+            <button class="premium-btn-sm">Refresh List</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .mytasks-container {
+        padding: 40px;
+    }
+
+    .premium-heading {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--bs-heading-color, #1a1b3a);
+        margin-bottom: 8px;
+    }
+
+    .secondary-text {
+        color: #6b7280;
+        margin-bottom: 30px;
+    }
+
+    .glass {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    }
+
+    .tasks-placeholder {
+        padding: 80px;
+        text-align: center;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .big-icon {
+        font-size: 4rem;
+        color: #6366f1;
+        opacity: 0.5;
+        margin-bottom: 20px;
+        display: block;
+    }
+
+    .placeholder-content h3 {
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+
+    .placeholder-content p {
+        color: #6b7280;
+        max-width: 400px;
+        margin: 0 auto 24px;
+    }
+
+    .premium-btn-sm {
+        background: #6366f1;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 24px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .premium-btn-sm:hover {
+        background: #4f46e5;
+    }
+</style>

@@ -1,8 +1,14 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 @inject IJSRuntime JS
+@inject BlazorApp1.Services.AuthService AuthService
+@inject NavigationManager NavigationManager
 @implements IAsyncDisposable
 
+
+@if (AuthService.IsAuthenticated)
+{
 <div class="cafm-container">
+
     <!-- Left Sidebar -->
     <aside class="cafm-sidebar">
         <div class="cafm-logo">
@@ -43,12 +49,18 @@
                     <i class="bi @(isDarkMode ? "bi-sun-fill" : "bi-moon-fill")"></i>
                 </div>
                 <div class="user-profile">
-                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff" alt="Profile" />
-                    <span>Admin User</span>
+                    <img src="https://ui-avatars.com/api/?name=@(AuthService.CurrentUser?.FullName ?? "User")&background=6366f1&color=fff" alt="Profile" />
+                    <div class="user-info-text" style="display: flex; flex-direction: column; align-items: flex-start; margin-right: 15px;">
+                        <span class="user-name" style="font-weight: 600; font-size: 0.9rem;">@(AuthService.CurrentUser?.FullName ?? "Unknown User")</span>
+                        <span class="user-role" style="font-size: 0.75rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">@(AuthService.IsAdmin ? "Admin" : AuthService.IsResource ? "Resource" : "User")</span>
+                    </div>
                 </div>
                 <div class="logout-btn">
-                    <a href="/logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+                    <button @onclick="HandleLogout" class="btn-logout" style="background: transparent; border: none; color: #ef4444; font-weight: 600; display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 5px 10px; border-radius: 6px; transition: background 0.2s;">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </button>
                 </div>
+
             </div>
         </header>
 
@@ -97,9 +109,11 @@
         <hr />
         <h3>Quick Profile</h3>
         <div class="profile-summary">
-            <p><strong>Name:</strong> Admin User</p>
-            <p><strong>Role:</strong> Helpdesk Manager</p>
+            <p><strong>Name:</strong> @(AuthService.CurrentUser?.FullName ?? "Unknown")</p>
+            <p><strong>Role:</strong> @(AuthService.IsAdmin ? "Admin" : AuthService.IsResource ? "Resource" : "User")</p>
+            <p><strong>Login:</strong> @(AuthService.CurrentUser?.LoginName ?? "N/A")</p>
         </div>
+
     </aside>
     
     <button class="sidebar-expand-btn right-expand" id="right-expand-btn" onclick="toggleRightSidebar()" style="display: none;" title="Expand Notifications">
@@ -107,6 +121,8 @@
     </button>
     <NotificationToast />
 </div>
+}
+
 
 <div id="blazor-error-ui">
     An unhandled error has occurred.
@@ -118,7 +134,22 @@
 
     private bool isDarkMode;
 
+    protected override void OnInitialized()
+    {
+        if (!AuthService.IsAuthenticated)
+        {
+            NavigationManager.NavigateTo("/login");
+        }
+    }
+
+    private void HandleLogout()
+    {
+        AuthService.Logout();
+        NavigationManager.NavigateTo("/login");
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
+
     {
         if (firstRender)
         {

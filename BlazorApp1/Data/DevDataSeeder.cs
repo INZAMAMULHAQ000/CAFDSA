@@ -98,5 +98,58 @@ public static class DevDataSeeder
 
         context.Locations.AddRange(locations);
         context.SaveChanges();
+
+        // 4. Seed User Accounts
+        var adminUser = context.UserAccounts.FirstOrDefault(u => u.LoginName == "admin");
+        if (adminUser == null)
+        {
+            context.UserAccounts.Add(new UserAccount
+            {
+                LoginName = "admin",
+                Password = "password123",
+                FullName = "Administrator User",
+                Email = "admin@cafm.com",
+                AccountProfile = "Admin",
+                IntuitiveUserRole = "Admin",
+                AccountDisabled = false,
+                LockedOut = false,
+                CreatedDate = DateTime.Now,
+                ModifiedDate = DateTime.Now
+            });
+        }
+        else
+        {
+            adminUser.Password = "password123";
+            adminUser.AccountDisabled = false;
+            adminUser.LockedOut = false;
+        }
+
+        var resUser = context.UserAccounts.FirstOrDefault(u => u.LoginName == "resource");
+        if (resUser == null)
+        {
+            context.UserAccounts.Add(new UserAccount
+            {
+                LoginName = "resource",
+                Password = "password123",
+                FullName = "Resource Tech",
+                Email = "tech@cafm.com",
+                AccountProfile = "Resource",
+                IntuitiveUserRole = "Resource",
+                AccountDisabled = false,
+                LockedOut = false,
+                CreatedDate = DateTime.Now,
+                ModifiedDate = DateTime.Now
+            });
+        }
+        else
+        {
+            resUser.Password = "password123";
+            resUser.AccountDisabled = false;
+            resUser.LockedOut = false;
+        }
+
+        context.SaveChanges();
     }
 }
+
+
