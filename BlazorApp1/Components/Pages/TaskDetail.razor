@@ -49,6 +49,7 @@
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Task Events" ? "active" : "")" @onclick='() => SelectMainTab("Task Events")' href="javascript:void(0)"><i class="bi bi-clock-history"></i> Task Events</a></li>
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Resources" ? "active" : "")" @onclick='() => activeMainTab = "Resources"' href="javascript:void(0)"><i class="bi bi-people"></i> Resources</a></li>
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Time Records" ? "active" : "")" @onclick='() => activeMainTab = "Time Records"' href="javascript:void(0)"><i class="bi bi-stopwatch"></i> Time Records</a></li>
+                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Assignment History" ? "active" : "")" @onclick='() => SelectMainTab("Assignment History")' href="javascript:void(0)"><i class="bi bi-person-badge"></i> Assignment History</a></li>
                 </ul>
 
                 <!-- RELATIONSHIPS -->
@@ -725,6 +726,53 @@
             {
                 <WorkOrderTimeRecords WorkOrderId="@task.Id" />
             }
+            else if (activeMainTab == "Assignment History")
+            {
+                <div class="p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="m-0"><i class="bi bi-person-badge me-2"></i>Assignment History</h5>
+                        <div class="text-muted small">Total Changes: @assignmentHistories.Count</div>
+                    </div>
+
+                    <div class="border rounded bg-white overflow-hidden mb-4 shadow-sm">
+                        <div class="table-responsive" style="max-height: 500px;">
+                            <table class="table table-sm table-hover mb-0 align-middle">
+                                <thead class="bg-light sticky-top">
+                                    <tr class="small text-uppercase fw-bold text-muted border-bottom">
+                                        <th class="px-3">From User</th>
+                                        <th class="px-3">To User</th>
+                                        <th class="px-3">Changed By</th>
+                                        <th class="px-3 text-end">Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (assignmentHistories.Any())
+                                    {
+                                        @foreach (var h in assignmentHistories)
+                                        {
+                                            <tr>
+                                                <td class="px-3">@(h.FromUser?.FullName ?? "Unassigned")</td>
+                                                <td class="px-3">@(h.ToUser?.FullName ?? "Unassigned")</td>
+                                                <td class="px-3">@(h.ChangedByUser?.FullName ?? "System")</td>
+                                                <td class="px-3 text-end text-muted font-monospace small">@h.ChangedDate.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="4" class="text-center py-5 text-muted">
+                                                <i class="bi bi-info-circle fs-2 d-block mb-2"></i>
+                                                No assignment history found.
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
             else
             {
                 <div class="p-5 text-center text-muted">
@@ -841,6 +889,7 @@
     private List<Contract> contracts = new();
     private List<ReporterProfile> reporterProfiles = new();
     private List<UserAccount> resourceUsers = new();
+    private List<WorkOrderAssignmentHistory> assignmentHistories = new();
 
     private bool showBuildingModal = false;
     private bool showReporterModal = false;
@@ -1632,6 +1681,15 @@
                 Description = $"Assignment changed from '{oldU}' to '{newU}'",
                 CreatedDate = DateTime.UtcNow
             });
+
+            context.WorkOrderAssignmentHistories.Add(new WorkOrderAssignmentHistory
+            {
+                WorkOrderId = task.Id,
+                FromUserId = existing.AssignedUserId,
+                ToUserId = task.AssignedUserId,
+                ChangedByUserId = AuthService.CurrentUser?.UserID ?? 0,
+                ChangedDate = DateTime.Now
+            });
         }
 
         if (existing.FromLocationId != task.FromLocationId)
@@ -1674,6 +1732,29 @@
         if (tabName == "Task Events")
         {
             await LoadTaskEvents();
+        }
+        else if (tabName == "Assignment History")
+        {
+            await LoadAssignmentHistory();
+        }
+    }
+
+    private async Task LoadAssignmentHistory()
+    {
+        if (task.Id != 0)
+        {
+            using var context = DbFactory.CreateDbContext();
+            assignmentHistories = await context.WorkOrderAssignmentHistories
+                .Include(h => h.FromUser)
+                .Include(h => h.ToUser)
+                .Include(h => h.ChangedByUser)
+                .Where(h => h.WorkOrderId == task.Id)
+                .OrderByDescending(h => h.ChangedDate)
+                .ToListAsync();
+        }
+        else
+        {
+            assignmentHistories = new();
         }
     }
 

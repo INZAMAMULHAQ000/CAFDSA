@@ -79,6 +79,7 @@ public class CafmDbContext : DbContext
     public DbSet<WorkOrderEvent> WorkOrderEvents { get; set; }
     public DbSet<WorkOrderAction> WorkOrderActions { get; set; }
     public DbSet<WorkOrderTimeEntry> WorkOrderTimeEntries { get; set; }
+    public DbSet<WorkOrderAssignmentHistory> WorkOrderAssignmentHistories { get; set; }
 
 
 
@@ -161,6 +162,30 @@ public class CafmDbContext : DbContext
             .HasOne(w => w.AssignedUser)
             .WithMany()
             .HasForeignKey(w => w.AssignedUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<WorkOrderAssignmentHistory>().ToTable("work_order_assignment_history")
+            .HasOne(h => h.WorkOrder)
+            .WithMany(w => w.AssignmentHistories)
+            .HasForeignKey(h => h.WorkOrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<WorkOrderAssignmentHistory>()
+            .HasOne(h => h.FromUser)
+            .WithMany()
+            .HasForeignKey(h => h.FromUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<WorkOrderAssignmentHistory>()
+            .HasOne(h => h.ToUser)
+            .WithMany()
+            .HasForeignKey(h => h.ToUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<WorkOrderAssignmentHistory>()
+            .HasOne(h => h.ChangedByUser)
+            .WithMany()
+            .HasForeignKey(h => h.ChangedByUserId)
             .OnDelete(DeleteBehavior.Restrict);
 
 

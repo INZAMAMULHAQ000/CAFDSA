@@ -91,4 +91,5 @@ public class WorkOrder
 
     public virtual ICollection<WorkOrderEvent> Events { get; set; } = new List<WorkOrderEvent>();
     public virtual ICollection<WorkOrderAction> Actions { get; set; } = new List<WorkOrderAction>();
+    public virtual ICollection<WorkOrderAssignmentHistory> AssignmentHistories { get; set; } = new List<WorkOrderAssignmentHistory>();
 }
