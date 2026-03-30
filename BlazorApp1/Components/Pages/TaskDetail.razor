@@ -100,7 +100,9 @@
         <div class="flex-grow-1 overflow-auto p-0 bg-white">
             @if (activeMainTab == "General")
             {
-                <EditForm Model="task" OnValidSubmit="HandleSave">
+                if (isAdmin)
+                {
+                    <EditForm Model="task" OnValidSubmit="HandleSave">
                     <div class="row g-0">
                         <!-- Left Section: Details & Notes -->
                         <div class="col-8 border-end d-flex flex-column">
@@ -568,7 +570,68 @@
                             </div>
                         </div>
                     </div>
-                </EditForm>
+                    </EditForm>
+                }
+                else if (isResource)
+                {
+                    <div class="row g-0">
+                        <div class="col-8 border-end d-flex flex-column">
+                            <div class="tabs-header border-bottom bg-light px-3 py-1">
+                                <button type="button" class="btn btn-sm btn-link text-decoration-none @(activeSubTab == "Details" ? "active border-bottom border-primary fw-bold" : "text-muted")" @onclick='() => activeSubTab = "Details"'>Details</button>
+                                <button type="button" class="btn btn-sm btn-link text-decoration-none @(activeSubTab == "Notes" ? "active border-bottom border-primary fw-bold" : "text-muted")" @onclick='() => activeSubTab = "Notes"'>Notes</button>
+                            </div>
+                            <div class="p-3 flex-grow-1 overflow-auto">
+                                @if (activeSubTab == "Details")
+                                {
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-md-6 border-end pe-3">
+                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Reporter</label><div class="col-8 small fw-bold">@task.Reporter</div></div>
+                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Email</label><div class="col-8 small">@task.Email</div></div>
+                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Assigned To</label><div class="col-8 small fw-bold text-success">@(task.AssignedUser?.FullName ?? "Unassigned")</div></div>
+                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Building</label><div class="col-8 small">@buildings.FirstOrDefault(b => b.Id == task.FromBuildingId)?.Name</div></div>
+                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Location</label><div class="col-8 small">@locations.FirstOrDefault(l => l.Id == task.FromLocationId)?.Name</div></div>
+                                            <div class="row mb-2 align-items-center border-top pt-2"><label class="col-4 small text-muted">Priority</label><div class="col-8 small fw-bold">@task.Priority</div></div>
+                                        </div>
+                                        <div class="col-md-6 ps-3">
+                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Phone</label><div class="col-8 small">@task.PhoneNo</div></div>
+                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Req. ID</label><div class="col-8 small">@task.ReqId</div></div>
+                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Dept</label><div class="col-8 small">@task.FromDepartment</div></div>
+                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Category</label><div class="col-8 small">@task.Category</div></div>
+                                            <div class="row mb-2 align-items-center border-top pt-2">
+                                                <label class="col-4 small text-primary fw-bold">Update LoC</label>
+                                                <div class="col-8">
+                                                    <select @bind="task.LevelOfCompletion" class="form-select form-select-sm border-primary">
+                                                        @foreach(var l in allLevelOfCompletions) { <option value="@l.Name">@l.Name</option> }
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="border-top pt-2">
+                                        <label class="small text-muted mb-1 d-block">Problem</label><div class="p-2 bg-light rounded small mb-2">@task.Problem</div>
+                                        <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small">@task.Description</div>
+                                    </div>
+                                    <div class="mt-4 text-end"><button class="btn btn-primary shadow-sm" @onclick="HandleSave"><i class="bi bi-check-circle me-1"></i> Update Level of Completion</button></div>
+                                }
+                                else if (activeSubTab == "Notes")
+                                {
+                                    <div class="p-2"><textarea class="form-control" rows="12" readonly>@task.Description</textarea></div>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-4 bg-light p-3">
+                            <h6 class="border-bottom pb-2 small fw-bold text-muted uppercase">Dates & SLA</h6>
+                             <div class="row mb-1"><label class="col-5 small text-muted">Raised</label><div class="col-7 small">@task.ReportedDate.ToShortDateString()</div></div>
+                             <div class="row mb-1"><label class="col-5 small text-muted font-monospace">Due By</label><div class="col-7 small fw-bold text-danger">@(task.DueDate?.ToShortDateString() ?? "N/A")</div></div>
+                             <div class="row mb-1"><label class="col-5 small text-muted">Est Time</label><div class="col-7 small">@task.EstTime</div></div>
+                             <div class="mt-3 SLA-summary pt-2 border-top">
+                                 <div class="small mb-1 d-flex justify-content-between text-muted"><span>Respond:</span> <span>@(task.RespondDate?.ToShortDateString() ?? "N/A")</span></div>
+                                 <div class="small mb-1 d-flex justify-content-between text-muted"><span>Attend:</span> <span>@(task.AttendDate?.ToShortDateString() ?? "N/A")</span></div>
+                                 <div class="small mb-1 d-flex justify-content-between text-danger fw-bold"><span>Finished:</span> <span>@(task.FinishedDate?.ToShortDateString() ?? "N/A")</span></div>
+                             </div>
+                        </div>
+                    </div>
+                }
             }
             else if (activeMainTab == "Task Events")
             {
@@ -808,7 +871,9 @@
     private List<CostCentre> allCostCentres = new();
     private List<CostCentre> costCentreSuggestions = new();
     private bool showCostCentreSuggestions = false;
-    private bool IsReadOnly => AuthService.IsResource;
+    private bool isAdmin => AuthService.IsAdmin;
+    private bool isResource => AuthService.IsResource;
+    private bool IsReadOnly => isResource;
 
     private List<CostCode> allCostCodes = new();
     private List<CostCode> costCodeSuggestions = new();
@@ -1442,6 +1507,22 @@
 
     private async Task HandleSave()
     {
+        if (isResource)
+        {
+            if (task.Id != 0)
+            {
+                using var updateContext = DbFactory.CreateDbContext();
+                await updateContext.WorkOrders
+                    .Where(w => w.Id == task.Id)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(w => w.LevelOfCompletion, task.LevelOfCompletion)
+                    );
+                
+                NotificationService.ShowSuccess($"Task Status updated to: {task.LevelOfCompletion}");
+            }
+            return;
+        }
+
         using var context = DbFactory.CreateDbContext();
         if (task.Id == 0)
         {
