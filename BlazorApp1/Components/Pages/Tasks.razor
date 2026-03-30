@@ -82,6 +82,8 @@
                         @renderHeader("TaskType", "Type", "140px")
                         @renderHeader("Status", "Status", "130px")
                         @renderHeader("Priority", "Priority", "130px")
+                        @renderHeader("IsResponseBreached", "SLA Respond", "140px")
+                        @renderHeader("IsResolutionBreached", "SLA Resolution", "140px")
                         @renderHeader("LevelOfCompletion", "LoC", "180px")
                         @renderHeader("FromBuilding.Name", "From Building", "180px")
                         @renderHeader("FromLocation.Name", "From Location", "180px")
@@ -135,6 +137,16 @@
                                 <td>@task.TaskType</td>
                                 <td><span class="badge bg-secondary">@task.Status</span></td>
                                 <td><span class="badge @(GetPriorityClass(task.Priority))">@task.Priority</span></td>
+                                <td>
+                                    @if (task.IsResponseBreached) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
+                                    else if (task.RespondDate != null && !task.IsResponseBreached) { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
+                                    else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75">Pending</span> }
+                                </td>
+                                <td>
+                                    @if (task.IsResolutionBreached) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
+                                    else if (task.FinishedDate != null && !task.IsResolutionBreached) { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
+                                    else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75">Pending</span> }
+                                </td>
                                 <td>@task.LevelOfCompletion</td>
                                 <td>@(task.FromBuilding?.Name ?? "N/A")</td>
                                 <td>@(task.FromLocation?.Name ?? "N/A")</td>

@@ -995,7 +995,14 @@
             else
             {
                 // PHASE 4: Check for breaches on load
-                await SlaService.CheckAndLogBreaches(task);
+                var changed = await SlaService.CheckAndLogBreaches(task);
+                
+                // If we initialized SLA dates for an old record, save them now
+                if (changed)
+                {
+                    context.WorkOrders.Update(task);
+                    await context.SaveChangesAsync();
+                }
 
                 if (AuthService.IsResource && (AuthService.CurrentUser == null || task.AssignedUserId != AuthService.CurrentUser.UserID))
                 {
