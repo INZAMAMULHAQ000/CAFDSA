@@ -19,9 +19,6 @@
             <button class="btn btn-primary btn-sm" @onclick="OpenNewContractWindow">
                 <i class="bi bi-plus-lg"></i> Create New Contract
             </button>
-            <button class="btn btn-outline-secondary btn-sm" @onclick="CloseWindow">
-                <i class="bi bi-x-lg"></i> Close
-            </button>
         </div>
     </div>
 
@@ -461,11 +458,6 @@
     private async Task OpenNewContractWindow()
     {
         await JS.InvokeVoidAsync("window.open", "/contract-detail", "_blank", "width=1200,height=800");
-    }
-
-    private async Task CloseWindow()
-    {
-        await JS.InvokeVoidAsync("window.close");
     }
 
     private string GetStatusClass(string? status) => status switch
