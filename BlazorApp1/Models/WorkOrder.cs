@@ -24,7 +24,7 @@ public class WorkOrder
     // Details
     public string TaskType { get; set; } = "Maintenance";
     public string Description { get; set; } = string.Empty;
-    public string Status { get; set; } = "ACTIVE";
+    public string Status { get; set; } = "New";
     public string LockStatus { get; set; } = "Not Applied";
     public string HistoryStatus { get; set; } = "New";
     public string Category { get; set; } = string.Empty;

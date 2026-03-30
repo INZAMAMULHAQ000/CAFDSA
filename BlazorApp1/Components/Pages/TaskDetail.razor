@@ -1403,10 +1403,28 @@
             ReqId = $"TFM:{new Random().Next(100, 999)}",
             ReportedDate = DateTime.Now,
             DueDate = DateTime.Now.AddDays(1),
-            Status = "ACTIVE",
+            Status = "New",
             LockStatus = "Not Applied",
             LevelOfCompletion = "New Work Order"
         };
+    }
+
+    private int GetLocValue(string? loc)
+    {
+        if (string.IsNullOrWhiteSpace(loc) || loc.Equals("New Work Order", StringComparison.OrdinalIgnoreCase))
+            return 0;
+        
+        if (loc.Equals("Completed", StringComparison.OrdinalIgnoreCase))
+            return 100;
+
+        // Try extract numbers
+        string digits = new string(loc.Where(char.IsDigit).ToArray());
+        if (!string.IsNullOrEmpty(digits) && int.TryParse(digits, out int val))
+            return val;
+
+        // Default for known progress types in database if not explicitly numbered
+        // e.g. "Started", "Arrived", "Accepted" etc.
+        return 50; 
     }
 
     private async Task HandleBuildingAdded(Building b)
@@ -1507,111 +1525,145 @@
 
     private async Task HandleSave()
     {
-        if (isResource)
-        {
-            if (task.Id != 0)
-            {
-                using var updateContext = DbFactory.CreateDbContext();
-                await updateContext.WorkOrders
-                    .Where(w => w.Id == task.Id)
-                    .ExecuteUpdateAsync(setters => setters
-                        .SetProperty(w => w.LevelOfCompletion, task.LevelOfCompletion)
-                    );
-                
-                NotificationService.ShowSuccess($"Task Status updated to: {task.LevelOfCompletion}");
-            }
-            return;
-        }
-
         using var context = DbFactory.CreateDbContext();
+        
+        // --- NEW RECORD FLOW ---
         if (task.Id == 0)
         {
+            // Initial Status Mapping
+            int locVal = GetLocValue(task.LevelOfCompletion);
+            if (locVal == 0) task.Status = "New";
+            else if (locVal == 100) task.Status = "Completed";
+            else task.Status = "In Progress";
+
             context.WorkOrders.Add(task);
             await context.SaveChangesAsync();
             
-            // Log record creation
             context.WorkOrderEvents.Add(new WorkOrderEvent {
                 WorkOrderId = task.Id,
                 EventType = "System",
-                Description = $"New work order record created.",
+                Description = "New work order record created.",
                 CreatedDate = DateTime.UtcNow
             });
             await context.SaveChangesAsync();
+            
+            NotificationService.ShowSuccess($"Task Created: {task.TaskNumber}");
+            if (!isResource) Id = task.Id; // Redirect only for admins
+            return;
+        }
+
+        // --- UPDATE FLOW ---
+        var existing = await context.WorkOrders.FindAsync(task.Id);
+        if (existing == null) 
+        {
+            NotificationService.ShowError("Task not found.");
+            return;
+        }
+
+        // 1. Capture Old Values for Comparison
+        string oldLOC = existing.LevelOfCompletion;
+        string newLOC = task.LevelOfCompletion;
+        int oldLocVal = GetLocValue(oldLOC);
+        int newLocVal = GetLocValue(newLOC);
+        string oldStatus = existing.Status;
+
+        // 2. Apply LOC → Status Mapping (If LOC changed)
+        if (oldLOC != newLOC)
+        {
+            if (newLocVal == 0) task.Status = "New";
+            else if (newLocVal == 100) task.Status = "Completed";
+            else task.Status = "In Progress";
+        }
+
+        // 3. Auto Date Management
+        // Respond & Attend: 0 -> >0
+        if (oldLocVal == 0 && newLocVal > 0)
+        {
+            task.RespondDate ??= DateTime.Now;
+            task.AttendDate ??= DateTime.Now;
+        }
+        // Finished: -> 100
+        if (newLocVal == 100)
+        {
+            task.FinishedDate ??= DateTime.Now;
+        }
+
+        // 4. Record Events (Only if changed)
+        // LOC Change Event
+        if (oldLOC != newLOC)
+        {
+            context.WorkOrderEvents.Add(new WorkOrderEvent {
+                WorkOrderId = task.Id,
+                EventType = "System",
+                Description = $"LOC updated from {oldLocVal}% to {newLocVal}%",
+                CreatedDate = DateTime.UtcNow
+            });
+        }
+
+        // Status Change Event
+        if (oldStatus != task.Status)
+        {
+            context.WorkOrderEvents.Add(new WorkOrderEvent {
+                WorkOrderId = task.Id,
+                EventType = "System",
+                Description = $"Status changed from {oldStatus} to {task.Status}",
+                CreatedDate = DateTime.UtcNow
+            });
+        }
+
+        // Other tracking (from existing logic)
+        if (existing.Priority != task.Priority)
+        {
+            context.WorkOrderEvents.Add(new WorkOrderEvent {
+                WorkOrderId = task.Id,
+                EventType = "System",
+                Description = $"Priority changed from '{existing.Priority}' to '{task.Priority}'",
+                CreatedDate = DateTime.UtcNow
+            });
+        }
+
+        if (existing.AssignedUserId != task.AssignedUserId)
+        {
+            var oldU = resourceUsers.FirstOrDefault(x => x.UserID == existing.AssignedUserId)?.FullName ?? "Unassigned";
+            var newU = resourceUsers.FirstOrDefault(x => x.UserID == task.AssignedUserId)?.FullName ?? "Unassigned";
+            context.WorkOrderEvents.Add(new WorkOrderEvent {
+                WorkOrderId = task.Id,
+                EventType = "System",
+                Description = $"Assignment changed from '{oldU}' to '{newU}'",
+                CreatedDate = DateTime.UtcNow
+            });
+        }
+
+        if (existing.FromLocationId != task.FromLocationId)
+        {
+            var oldL = locations.FirstOrDefault(x => x.Id == existing.FromLocationId)?.Name ?? "None";
+            var newL = locations.FirstOrDefault(x => x.Id == task.FromLocationId)?.Name ?? "None";
+            context.WorkOrderEvents.Add(new WorkOrderEvent {
+                WorkOrderId = task.Id,
+                EventType = "System",
+                Description = $"From Location changed from '{oldL}' to '{newL}'",
+                CreatedDate = DateTime.UtcNow
+            });
+        }
+
+        // 5. Apply Updates to Database Record
+        if (isResource)
+        {
+            // Resources only update LOC and derived fields
+            existing.LevelOfCompletion = task.LevelOfCompletion;
+            existing.Status = task.Status;
+            existing.RespondDate = task.RespondDate;
+            existing.AttendDate = task.AttendDate;
+            existing.FinishedDate = task.FinishedDate;
         }
         else
         {
-            // Fetch existing record for comparison
-            var existing = await context.WorkOrders.FindAsync(task.Id);
-            if (existing != null)
-            {
-                // Status Tracking
-                if (existing.Status != task.Status)
-                {
-                    context.WorkOrderEvents.Add(new WorkOrderEvent {
-                        WorkOrderId = task.Id,
-                        EventType = "System",
-                        Description = $"Status changed from '{existing.Status}' to '{task.Status}'",
-                        CreatedDate = DateTime.UtcNow
-                    });
-                }
-
-                // Priority Tracking
-                if (existing.Priority != task.Priority)
-                {
-                    context.WorkOrderEvents.Add(new WorkOrderEvent {
-                        WorkOrderId = task.Id,
-                        EventType = "System",
-                        Description = $"Priority changed from '{existing.Priority}' to '{task.Priority}'",
-                        CreatedDate = DateTime.UtcNow
-                    });
-                }
-
-                // Assignment Tracking
-                if (existing.AssignedUserId != task.AssignedUserId)
-                {
-                    var oldUser = resourceUsers.FirstOrDefault(x => x.UserID == existing.AssignedUserId)?.FullName ?? "Unassigned";
-                    var newUser = resourceUsers.FirstOrDefault(x => x.UserID == task.AssignedUserId)?.FullName ?? "Unassigned";
-                    context.WorkOrderEvents.Add(new WorkOrderEvent {
-                        WorkOrderId = task.Id,
-                        EventType = "System",
-                        Description = $"Assignment changed from '{oldUser}' to '{newUser}'",
-                        CreatedDate = DateTime.UtcNow
-                    });
-                }
-
-                // From Location Tracking
-                if (existing.FromLocationId != task.FromLocationId)
-                {
-                    var oldLoc = locations.FirstOrDefault(x => x.Id == existing.FromLocationId)?.Name ?? "None";
-                    var newLoc = locations.FirstOrDefault(x => x.Id == task.FromLocationId)?.Name ?? "None";
-                    context.WorkOrderEvents.Add(new WorkOrderEvent {
-                        WorkOrderId = task.Id,
-                        EventType = "System",
-                        Description = $"From Location changed from '{oldLoc}' to '{newLoc}'",
-                        CreatedDate = DateTime.UtcNow
-                    });
-                }
-
-                // To Location Tracking
-                if (existing.ToLocationId != task.ToLocationId)
-                {
-                    var oldLoc = locations.FirstOrDefault(x => x.Id == existing.ToLocationId)?.Name ?? "None";
-                    var newLoc = locations.FirstOrDefault(x => x.Id == task.ToLocationId)?.Name ?? "None";
-                    context.WorkOrderEvents.Add(new WorkOrderEvent {
-                        WorkOrderId = task.Id,
-                        EventType = "System",
-                        Description = $"To Location changed from '{oldLoc}' to '{newLoc}'",
-                        CreatedDate = DateTime.UtcNow
-                    });
-                }
-
-                // Apply updates and save
-                context.Entry(existing).CurrentValues.SetValues(task);
-                await context.SaveChangesAsync();
-            }
+            // Admins update everything
+            context.Entry(existing).CurrentValues.SetValues(task);
         }
 
-        NotificationService.ShowSuccess($"Task form submitted successfully. Reference: {task.TaskNumber}");
+        await context.SaveChangesAsync();
+        NotificationService.ShowSuccess("Task saved successfully");
         
         if (activeMainTab == "Task Events") await LoadTaskEvents();
     }
