@@ -11,6 +11,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddDbContextFactory<CafmDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<BlazorApp1.Services.NotificationService>();
 builder.Services.AddScoped<BlazorApp1.Services.AuthService>();
 

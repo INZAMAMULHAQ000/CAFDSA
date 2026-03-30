@@ -78,6 +78,11 @@ public class WorkOrder
     public DateTime? ContainDate { get; set; }
     public DateTime? FinishedDate { get; set; }
 
+    // Assignment
+    public int? AssignedUserId { get; set; }
+    [ForeignKey("AssignedUserId")]
+    public UserAccount? AssignedUser { get; set; }
+
     public string TimeLeft => DueDate.HasValue ?
         (DueDate.Value > DateTime.Now ?
             $"{(int)(DueDate.Value - DateTime.Now).TotalDays}d {(int)(DueDate.Value - DateTime.Now).Hours}h" :

@@ -1,4 +1,5 @@
 @page "/tasks"
+@inject BlazorApp1.Services.AuthService AuthService
 @using BlazorApp1.Models
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
@@ -258,6 +259,9 @@
 
     protected override async Task OnInitializedAsync()
     {
+        await AuthService.EnsureInitializedAsync();
+        if (!AuthService.IsAuthenticated) return;
+        
         _debounceTimer = new Timer(300);
         _debounceTimer.Elapsed += OnDebounceElapsed;
         _debounceTimer.AutoReset = false;

@@ -5,7 +5,14 @@
 @implements IAsyncDisposable
 
 
-@if (AuthService.IsAuthenticated)
+@if (isInitializing)
+{
+    <div class="initial-loader" style="height: 100vh; width: 100vw; display: flex; align-items: center; justify-content: center; background: #0f172a; flex-direction: column; gap: 20px;">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem; border-width: 0.25em;" role="status"></div>
+        <div style="color: #64748b; font-size: 0.9rem; font-weight: 500; letter-spacing: 0.5px;">SECURE SESSION VALIDATION...</div>
+    </div>
+}
+else if (AuthService.IsAuthenticated)
 {
 <div class="cafm-container">
 
@@ -56,7 +63,7 @@
                     </div>
                 </div>
                 <div class="logout-btn">
-                    <button @onclick="HandleLogout" class="btn-logout" style="background: transparent; border: none; color: #ef4444; font-weight: 600; display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 5px 10px; border-radius: 6px; transition: background 0.2s;">
+                    <button @onclick="HandleLogout" class="btn-logout" style="background: transparent; border: none; color: #ef4444; font-weight: 600; font-items: center; gap: 5px; cursor: pointer; padding: 5px 10px; border-radius: 6px; transition: background 0.2s;">
                         <i class="bi bi-box-arrow-right"></i> Logout
                     </button>
                 </div>
@@ -123,46 +130,58 @@
 </div>
 }
 
-
 <div id="blazor-error-ui">
     An unhandled error has occurred.
     <a href="" class="reload">Reload</a>
     <a class="dismiss">🗙</a>
 </div>
+
 @code {
     private IJSObjectReference? module;
-
     private bool isDarkMode;
+    private bool isInitializing = true;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        // Now EnsureInitializedAsync can discover session even during pre-render pass via Cookies.
+        await AuthService.EnsureInitializedAsync();
+        isInitializing = false;
+        
         if (!AuthService.IsAuthenticated)
         {
             NavigationManager.NavigateTo("/login");
         }
     }
 
-    private void HandleLogout()
-    {
-        AuthService.Logout();
-        NavigationManager.NavigateTo("/login");
-    }
-
     protected override async Task OnAfterRenderAsync(bool firstRender)
-
     {
         if (firstRender)
         {
-            module = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Layout/MainLayout.razor.js");
+            // Interactive fallback if cookie was missing but localStorage exists
+            await AuthService.EnsureInitializedAsync();
+            isInitializing = false;
             
+            if (!AuthService.IsAuthenticated)
+            {
+                NavigationManager.NavigateTo("/login");
+            }
+            
+            module = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Layout/MainLayout.razor.js");
             var savedTheme = await module.InvokeAsync<string>("getTheme");
             isDarkMode = savedTheme == "dark";
             await module.InvokeVoidAsync("initTheme");
-            StateHasChanged();
-
+            
             await module.InvokeVoidAsync("initResizer", ".cafm-sidebar", "#left-resizer", true);
             await module.InvokeVoidAsync("initResizer", ".cafm-right-panel", "#right-resizer", false);
+            
+            StateHasChanged();
         }
+    }
+
+    private async Task HandleLogout()
+    {
+        await AuthService.Logout();
+        NavigationManager.NavigateTo("/login");
     }
 
     private async Task ToggleTheme()
@@ -178,13 +197,7 @@
     {
         if (module is not null)
         {
-            try
-            {
-                await module.DisposeAsync();
-            }
-            catch (JSDisconnectedException)
-            {
-            }
+            try { await module.DisposeAsync(); } catch (JSDisconnectedException) { }
         }
     }
 }

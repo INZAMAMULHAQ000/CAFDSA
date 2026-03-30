@@ -7,6 +7,7 @@
 @inject NavigationManager NavManager
 @inject IJSRuntime JS
 @inject BlazorApp1.Services.NotificationService NotificationService
+@inject BlazorApp1.Services.AuthService AuthService
 @layout TaskDetailLayout
 @rendermode InteractiveServer
 @implements IAsyncDisposable
@@ -14,7 +15,7 @@
 <div class="task-form-window">
     <!-- Top Toolbar -->
     <div class="toolbar d-flex align-items-center gap-2 p-2 bg-light border-bottom">
-        <button class="btn btn-sm btn-outline-secondary" @onclick="HandleSave"><i class="bi bi-save"></i> Save</button>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="HandleSave"><i class="bi bi-save"></i> Save Task</button>
         <button class="btn btn-sm btn-outline-secondary" @onclick="AddNew"><i class="bi bi-plus-lg"></i></button>
         <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-printer"></i> Print</button>
         <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-person-plus"></i> Assign</button>
@@ -767,6 +768,7 @@
     private List<Location> locations = new();
     private List<Contract> contracts = new();
     private List<ReporterProfile> reporterProfiles = new();
+    private List<UserAccount> resourceUsers = new();
 
     private bool showBuildingModal = false;
     private bool showReporterModal = false;
@@ -799,6 +801,8 @@
     private List<CostCentre> costCentreSuggestions = new();
     private bool showCostCentreSuggestions = false;
 
+    private bool IsReadOnly => AuthService.IsResource;
+
     private List<CostCode> allCostCodes = new();
     private List<CostCode> costCodeSuggestions = new();
     private bool showCostCodeSuggestions = false;
@@ -814,15 +818,40 @@
 
     protected override async Task OnInitializedAsync()
     {
+        await AuthService.EnsureInitializedAsync();
+        if (!AuthService.IsAuthenticated)
+        {
+            NavManager.NavigateTo("/login");
+            return;
+        }
+
         await LoadRefs();
 
         if (Id.HasValue)
         {
             using var context = DbFactory.CreateDbContext();
-            task = await context.WorkOrders.FindAsync(Id.Value) ?? new WorkOrder();
+            task = await context.WorkOrders
+                .Include(w => w.AssignedUser)
+                .FirstOrDefaultAsync(w => w.Id == Id.Value) ?? new WorkOrder();
+
+            if (task.Id == 0)
+            {
+                AddNew();
+            }
+            else if (AuthService.IsResource && task.AssignedUserId != AuthService.CurrentUser.UserID)
+            {
+                 NavManager.NavigateTo("/mytasks");
+                 return;
+            }
         }
         else
         {
+            if (AuthService.IsResource)
+            {
+                 // Resources shouldn't create tasks based on instructions (only access /mytasks and /taskdetail)
+                 NavManager.NavigateTo("/mytasks");
+                 return;
+            }
             AddNew();
         }
 
@@ -848,6 +877,9 @@
         allCostCentres = await context.CostCentres.ToListAsync();
         allCostCodes = await context.CostCodes.ToListAsync();
         allUserDefinedItems = await context.UserDefinedItems.ToListAsync();
+        resourceUsers = await context.UserAccounts
+            .Where(u => !u.AccountDisabled && (u.AccountProfile == "Resource" || u.IntuitiveUserRole == "Resource"))
+            .ToListAsync();
     }
 
 

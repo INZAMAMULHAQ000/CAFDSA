@@ -157,6 +157,12 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<WorkOrderTimeEntry>().ToTable("work_order_time_entries")
             .HasIndex(e => e.WorkOrderId);
 
+        modelBuilder.Entity<WorkOrder>()
+            .HasOne(w => w.AssignedUser)
+            .WithMany()
+            .HasForeignKey(w => w.AssignedUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
 
         // Configure Manager relationship (self-referencing via Employment)
         modelBuilder.Entity<ReporterProfileEmployment>()

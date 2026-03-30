@@ -1,89 +1,269 @@
 @page "/mytasks"
 @using BlazorApp1.Services
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
 @inject AuthService AuthService
+@inject NavigationManager NavManager
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@rendermode InteractiveServer
 
 <PageTitle>My Tasks - CAFM Portal</PageTitle>
 
 <div class="mytasks-container">
-    <div class="page-header">
-        <h1 class="premium-heading">My Assigned Tasks</h1>
-        <p class="secondary-text">Welcome back, @AuthService.CurrentUser?.FullName. Here are your active assignments.</p>
-    </div>
-
-    <div class="tasks-placeholder glass">
-        <div class="placeholder-content">
-            <i class="bi bi-card-checklist big-icon"></i>
-            <h3>No Tasks Found</h3>
-            <p>You currently don't have any tasks assigned to you. When new tasks are assigned, they will appear here.</p>
-            <button class="premium-btn-sm">Refresh List</button>
+    <div class="page-header d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h1 class="premium-heading">My Assigned Tasks</h1>
+            <p class="secondary-text">Welcome back, @(AuthService.CurrentUser?.FullName ?? "User"). Here are your active assignments.</p>
+        </div>
+        <div class="mb-3">
+            <button class="premium-btn-sm" @onclick="LoadTasks"><i class="bi bi-arrow-clockwise me-2"></i>Refresh List</button>
         </div>
     </div>
+
+    @if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else if (assignedTasks == null || !assignedTasks.Any())
+    {
+        <div class="tasks-placeholder glass">
+            <div class="placeholder-content">
+                <i class="bi bi-card-checklist big-icon"></i>
+                <h3>No Tasks Found</h3>
+                <p>You currently don't have any tasks assigned to you. When new tasks are assigned, they will appear here.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="tasks-table-container glass p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 custom-table">
+                    <thead>
+                        <tr>
+                            <th>Task ID</th>
+                            <th>Task Number</th>
+                            <th>Status</th>
+                            <th>Reported Date</th>
+                            <th>Priority</th>
+                            <th>Description</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var task in assignedTasks)
+                        {
+                            <tr @onclick="() => NavigateToTask(task.Id)" style="cursor:pointer">
+                                <td><span class="badge bg-light text-dark border">#@task.Id</span></td>
+                                <td><span class="fw-bold text-primary">@task.TaskNumber</span></td>
+                                <td>
+                                    <span class="status-badge @GetStatusClass(task.Status)">
+                                        @task.Status
+                                    </span>
+                                </td>
+                                <td><span class="text-muted small">@task.ReportedDate.ToShortDateString()</span></td>
+                                <td>
+                                    <span class="priority-label @GetPriorityClass(task.Priority)">
+                                        @task.Priority
+                                    </span>
+                                </td>
+                                <td class="text-truncate" style="max-width: 300px;">@task.Description</td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-outline-primary" @onclick="() => NavigateToTask(task.Id)" @onclick:stopPropagation>
+                                        <i class="bi bi-eye"></i> View
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
 </div>
+
+@code {
+    private List<WorkOrder> assignedTasks = new();
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await AuthService.EnsureInitializedAsync();
+        if (!AuthService.IsAuthenticated)
+        {
+            NavManager.NavigateTo("/login");
+            return;
+        }
+
+        await LoadTasks();
+    }
+
+    private async Task LoadTasks()
+    {
+        isLoading = true;
+        try
+        {
+            using var context = await DbFactory.CreateDbContextAsync();
+            assignedTasks = await context.WorkOrders
+                .Where(w => w.AssignedUserId == AuthService.CurrentUser.UserID)
+                .OrderByDescending(w => w.ReportedDate)
+                .ToListAsync();
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void NavigateToTask(int id)
+    {
+        NavManager.NavigateTo($"/task/edit/{id}");
+    }
+
+    private string GetStatusClass(string status) => status?.ToLower() switch
+    {
+        "new" => "status-new",
+        "in progress" => "status-progress",
+        "pending" => "status-pending",
+        "completed" => "status-completed",
+        _ => "status-default"
+    };
+
+    private string GetPriorityClass(string priority) => priority?.ToLower() switch
+    {
+        "high" or "emergency" => "priority-high",
+        "medium" => "priority-medium",
+        "low" => "priority-low",
+        _ => "priority-default"
+    };
+}
 
 <style>
     .mytasks-container {
         padding: 40px;
+        background: #f8fafc;
+        min-height: 100vh;
     }
 
     .premium-heading {
-        font-size: 2rem;
-        font-weight: 700;
-        color: var(--bs-heading-color, #1a1b3a);
-        margin-bottom: 8px;
+        font-size: 2.25rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        color: #0f172a;
+        margin-bottom: 4px;
     }
 
     .secondary-text {
-        color: #6b7280;
-        margin-bottom: 30px;
+        color: #64748b;
+        font-size: 1.1rem;
     }
 
     .glass {
-        background: rgba(255, 255, 255, 0.7);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 20px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
     }
 
     .tasks-placeholder {
-        padding: 80px;
+        padding: 100px;
         text-align: center;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+        margin-top: 20px;
     }
 
     .big-icon {
-        font-size: 4rem;
-        color: #6366f1;
-        opacity: 0.5;
-        margin-bottom: 20px;
+        font-size: 5rem;
+        background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 24px;
         display: block;
     }
 
     .placeholder-content h3 {
-        font-weight: 600;
-        margin-bottom: 12px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 8px;
     }
 
     .placeholder-content p {
-        color: #6b7280;
-        max-width: 400px;
-        margin: 0 auto 24px;
+        color: #64748b;
+        font-size: 1.1rem;
+        max-width: 450px;
+        margin: 0 auto;
     }
 
     .premium-btn-sm {
-        background: #6366f1;
+        background: #0f172a;
         color: white;
         border: none;
         border-radius: 8px;
-        padding: 10px 24px;
+        padding: 10px 20px;
         font-weight: 600;
-        cursor: pointer;
-        transition: background 0.2s;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
     }
 
     .premium-btn-sm:hover {
-        background: #4f46e5;
+        background: #1e293b;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     }
+
+    .custom-table {
+        margin-bottom: 0;
+    }
+
+    .custom-table thead th {
+        background: #f8fafc;
+        border-bottom: 2px solid #e2e8f0;
+        padding: 16px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #475569;
+    }
+
+    .custom-table tbody td {
+        padding: 20px 16px;
+        vertical-align: middle;
+        color: #334155;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.95rem;
+    }
+
+    .custom-table tbody tr:hover {
+        background-color: #f1f5f9;
+    }
+
+    .status-badge {
+        padding: 4px 10px;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .status-new { background: #e0f2fe; color: #0369a1; }
+    .status-progress { background: #fef9c3; color: #854d0e; }
+    .status-pending { background: #ffedd5; color: #9a3412; }
+    .status-completed { background: #dcfce7; color: #15803d; }
+    .status-default { background: #f1f5f9; color: #475569; }
+
+    .priority-label {
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    .priority-high { color: #dc2626; }
+    .priority-medium { color: #d97706; }
+    .priority-low { color: #2563eb; }
+    .priority-default { color: #64748b; }
 </style>
