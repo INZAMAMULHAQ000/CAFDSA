@@ -110,7 +110,7 @@
         {
             using var context = await DbFactory.CreateDbContextAsync();
             assignedTasks = await context.WorkOrders
-                .Where(w => w.AssignedUserId == AuthService.CurrentUser.UserID)
+                .Where(w => w.AssignedUserId == (AuthService.CurrentUser != null ? AuthService.CurrentUser.UserID : -1))
                 .OrderByDescending(w => w.ReportedDate)
                 .ToListAsync();
         }

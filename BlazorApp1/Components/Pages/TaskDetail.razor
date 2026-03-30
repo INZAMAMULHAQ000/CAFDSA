@@ -127,7 +127,16 @@
                                         </div>
                                         <div class="row g-2 align-items-center mb-2">
                                             <label class="col-4 small">Email</label>
-                                            <div class="col-8"><InputText @bind-Value="task.Email" class="form-control form-control-sm" /></div>
+                                            <div class="col-8"><InputText @bind-Value="task.Email" class="form-control form-control-sm" readonly="@IsReadOnly" /></div>
+                                         </div>
+                                         <div class="row g-2 align-items-center mb-2">
+                                            <label class="col-4 small">Assigned To</label>
+                                            <div class="col-8">
+                                                <InputSelect TValue="int?" @bind-Value="task.AssignedUserId" class="form-select form-select-sm" disabled="@(!AuthService.IsAdmin)">
+                                                    <option value="">Unassigned</option>
+                                                    @foreach(var u in resourceUsers) { <option value="@u.UserID">@u.FullName</option> }
+                                                </InputSelect>
+                                            </div>
                                         </div>
                                         <div class="row g-2 align-items-center mb-2">
                                             <label class="col-4 small">From Building</label>
@@ -796,11 +805,9 @@
     private List<FaultCode> allFaultCodes = new();
     private List<FaultCode> faultCodeSuggestions = new();
     private bool showFaultCodeSuggestions = false;
-
     private List<CostCentre> allCostCentres = new();
     private List<CostCentre> costCentreSuggestions = new();
     private bool showCostCentreSuggestions = false;
-
     private bool IsReadOnly => AuthService.IsResource;
 
     private List<CostCode> allCostCodes = new();
@@ -832,13 +839,13 @@
             using var context = DbFactory.CreateDbContext();
             task = await context.WorkOrders
                 .Include(w => w.AssignedUser)
-                .FirstOrDefaultAsync(w => w.Id == Id.Value) ?? new WorkOrder();
+                .FirstOrDefaultAsync(w => w.Id == Id) ?? new WorkOrder();
 
             if (task.Id == 0)
             {
                 AddNew();
             }
-            else if (AuthService.IsResource && task.AssignedUserId != AuthService.CurrentUser.UserID)
+            else if (AuthService.IsResource && (AuthService.CurrentUser == null || task.AssignedUserId != AuthService.CurrentUser.UserID))
             {
                  NavManager.NavigateTo("/mytasks");
                  return;
@@ -1474,6 +1481,19 @@
                         WorkOrderId = task.Id,
                         EventType = "System",
                         Description = $"Priority changed from '{existing.Priority}' to '{task.Priority}'",
+                        CreatedDate = DateTime.UtcNow
+                    });
+                }
+
+                // Assignment Tracking
+                if (existing.AssignedUserId != task.AssignedUserId)
+                {
+                    var oldUser = resourceUsers.FirstOrDefault(x => x.UserID == existing.AssignedUserId)?.FullName ?? "Unassigned";
+                    var newUser = resourceUsers.FirstOrDefault(x => x.UserID == task.AssignedUserId)?.FullName ?? "Unassigned";
+                    context.WorkOrderEvents.Add(new WorkOrderEvent {
+                        WorkOrderId = task.Id,
+                        EventType = "System",
+                        Description = $"Assignment changed from '{oldUser}' to '{newUser}'",
                         CreatedDate = DateTime.UtcNow
                     });
                 }
