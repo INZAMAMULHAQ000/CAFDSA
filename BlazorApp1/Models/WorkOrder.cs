@@ -78,6 +78,12 @@ public class WorkOrder
     public DateTime? ContainDate { get; set; }
     public DateTime? FinishedDate { get; set; }
 
+    // SLA Tracking
+    public DateTime? ResponseDueDate { get; set; }
+    public DateTime? ResolutionDueDate { get; set; }
+    public bool IsResponseBreached { get; set; }
+    public bool IsResolutionBreached { get; set; }
+
     // Assignment
     public int? AssignedUserId { get; set; }
     [ForeignKey("AssignedUserId")]

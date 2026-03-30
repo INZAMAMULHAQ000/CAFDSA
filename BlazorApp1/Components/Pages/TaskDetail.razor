@@ -8,6 +8,7 @@
 @inject IJSRuntime JS
 @inject BlazorApp1.Services.NotificationService NotificationService
 @inject BlazorApp1.Services.AuthService AuthService
+@inject BlazorApp1.Services.SlaService SlaService
 @layout TaskDetailLayout
 @rendermode InteractiveServer
 @implements IAsyncDisposable
@@ -551,20 +552,39 @@
                                 </div>
 
                                 <div class="sla-tracking border-top pt-2">
-                                    <div class="row g-1 small mb-1">
-                                        <div class="col-4 text-muted">Respond</div>
+                                    <div class="row g-1 small mb-1 align-items-center">
+                                        <div class="col-4 text-muted uppercase" style="font-size: 0.7rem;">Respond SLA</div>
+                                        <div class="col-8 d-flex align-items-center gap-2">
+                                            <span class="small font-monospace">@(task.ResponseDueDate?.ToString("yyyy-MM-dd HH:mm") ?? "N/A")</span>
+                                            @if (task.IsResponseBreached) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
+                                            else if (task.RespondDate != null && !task.IsResponseBreached) { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
+                                            else { <span class="badge bg-light text-muted border"><i class="bi bi-clock me-1"></i>Pending</span> }
+                                        </div>
+                                    </div>
+                                    <div class="row g-1 small mb-2 align-items-center">
+                                        <div class="col-4 text-muted uppercase" style="font-size: 0.7rem;">Resolution SLA</div>
+                                        <div class="col-8 d-flex align-items-center gap-2">
+                                            <span class="small font-monospace">@(task.ResolutionDueDate?.ToString("yyyy-MM-dd HH:mm") ?? "N/A")</span>
+                                            @if (task.IsResolutionBreached) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
+                                            else if (task.FinishedDate != null && !task.IsResolutionBreached) { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
+                                            else { <span class="badge bg-light text-muted border"><i class="bi bi-clock me-1"></i>Pending</span> }
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-1 small mb-1 border-top pt-2">
+                                        <div class="col-4 text-muted">Respond Date</div>
                                         <div class="col-8"><InputDate @bind-Value="task.RespondDate" class="form-control form-control-sm border-0 bg-transparent p-0" /></div>
                                     </div>
                                     <div class="row g-1 small mb-1">
-                                        <div class="col-4 text-muted">Attend</div>
+                                        <div class="col-4 text-muted">Attend Date</div>
                                         <div class="col-8"><InputDate @bind-Value="task.AttendDate" class="form-control form-control-sm border-0 bg-transparent p-0" /></div>
                                     </div>
                                     <div class="row g-1 small mb-1">
-                                        <div class="col-4 text-muted">Contain</div>
+                                        <div class="col-4 text-muted">Contain Date</div>
                                         <div class="col-8"><InputDate @bind-Value="task.ContainDate" class="form-control form-control-sm border-0 bg-transparent p-0" /></div>
                                     </div>
                                     <div class="row g-1 small mb-1">
-                                        <div class="col-4 text-muted">Finished</div>
+                                        <div class="col-4 text-muted">Finished Date</div>
                                         <div class="col-8"><InputDate @bind-Value="task.FinishedDate" class="form-control form-control-sm text-danger fw-bold border-0 bg-transparent p-0" /></div>
                                     </div>
                                 </div>
@@ -626,6 +646,19 @@
                              <div class="row mb-1"><label class="col-5 small text-muted font-monospace">Due By</label><div class="col-7 small fw-bold text-danger">@(task.DueDate?.ToShortDateString() ?? "N/A")</div></div>
                              <div class="row mb-1"><label class="col-5 small text-muted">Est Time</label><div class="col-7 small">@task.EstTime</div></div>
                              <div class="mt-3 SLA-summary pt-2 border-top">
+                                 <div class="small mb-1 d-flex justify-content-between align-items-center">
+                                     <span class="text-muted">Response SLA:</span>
+                                     @if (task.IsResponseBreached) { <span class="text-danger fw-bold">❌ Breached</span> }
+                                     else if (task.RespondDate != null && !task.IsResponseBreached) { <span class="text-success fw-bold">✔ On Time</span> }
+                                     else { <span class="text-muted">Pending</span> }
+                                 </div>
+                                 <div class="small mb-2 d-flex justify-content-between align-items-center border-bottom pb-2">
+                                     <span class="text-muted">Resolution SLA:</span>
+                                     @if (task.IsResolutionBreached) { <span class="text-danger fw-bold">❌ Breached</span> }
+                                     else if (task.FinishedDate != null && !task.IsResolutionBreached) { <span class="text-success fw-bold">✔ On Time</span> }
+                                     else { <span class="text-muted">Pending</span> }
+                                 </div>
+
                                  <div class="small mb-1 d-flex justify-content-between text-muted"><span>Respond:</span> <span>@(task.RespondDate?.ToShortDateString() ?? "N/A")</span></div>
                                  <div class="small mb-1 d-flex justify-content-between text-muted"><span>Attend:</span> <span>@(task.AttendDate?.ToShortDateString() ?? "N/A")</span></div>
                                  <div class="small mb-1 d-flex justify-content-between text-danger fw-bold"><span>Finished:</span> <span>@(task.FinishedDate?.ToShortDateString() ?? "N/A")</span></div>
@@ -959,10 +992,16 @@
             {
                 AddNew();
             }
-            else if (AuthService.IsResource && (AuthService.CurrentUser == null || task.AssignedUserId != AuthService.CurrentUser.UserID))
+            else
             {
-                 NavManager.NavigateTo("/mytasks");
-                 return;
+                // PHASE 4: Check for breaches on load
+                await SlaService.CheckAndLogBreaches(task);
+
+                if (AuthService.IsResource && (AuthService.CurrentUser == null || task.AssignedUserId != AuthService.CurrentUser.UserID))
+                {
+                     NavManager.NavigateTo("/mytasks");
+                     return;
+                }
             }
         }
         else
@@ -1456,6 +1495,7 @@
             LockStatus = "Not Applied",
             LevelOfCompletion = "New Work Order"
         };
+        SlaService.InitializeSla(task);
     }
 
     private int GetLocValue(string? loc)
@@ -1585,6 +1625,9 @@
             else if (locVal == 100) task.Status = "Completed";
             else task.Status = "In Progress";
 
+            // Initialize SLA dates for new records if not already set
+            if (task.ResponseDueDate == null) SlaService.InitializeSla(task);
+
             context.WorkOrders.Add(task);
             await context.SaveChangesAsync();
             
@@ -1636,6 +1679,9 @@
         {
             task.FinishedDate ??= DateTime.Now;
         }
+
+        // PHASE 4: Check for breaches on save
+        await SlaService.CheckAndLogBreaches(task);
 
         // 4. Record Events (Only if changed)
         // LOC Change Event
