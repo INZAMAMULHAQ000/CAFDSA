@@ -1644,8 +1644,16 @@
                 Description = "New work order record created.",
                 CreatedDate = DateTime.UtcNow
             });
-            await context.SaveChangesAsync();
-            
+            // Trigger Assignment Notification if assigned on creation
+            if (task.AssignedUserId.HasValue)
+            {
+                await NotificationService.CreateNotification(
+                    task.AssignedUserId.Value, 
+                    "Assigned New Task", 
+                    $"You have been assigned to newly created WorkOrder {task.TaskNumber}.", 
+                    task.Id);
+            }
+
             NotificationService.ShowSuccess($"Task Created: {task.TaskNumber}");
             if (!isResource) Id = task.Id; // Redirect only for admins
             return;
@@ -1711,6 +1719,30 @@
                 Description = $"Status changed from {oldStatus} to {task.Status}",
                 CreatedDate = DateTime.UtcNow
             });
+
+            // Trigger Completion Notification
+            if (task.Status == "Completed")
+            {
+                if (task.AssignedUserId.HasValue)
+                {
+                    await NotificationService.CreateNotification(
+                        task.AssignedUserId.Value, 
+                        "Task Completed", 
+                        $"WorkOrder {task.TaskNumber} has been marked as Completed.", 
+                        task.Id);
+                }
+                
+                // Fallback / Admin notification to ensure it isn't missed
+                // Assuming UserId = 1 is the main Admin for testing
+                if (!task.AssignedUserId.HasValue || task.AssignedUserId.Value != 1)
+                {
+                     await NotificationService.CreateNotification(
+                        1, 
+                        "Task Completed", 
+                        $"WorkOrder {task.TaskNumber} has been marked as Completed.", 
+                        task.Id);
+                }
+            }
         }
 
         // Other tracking (from existing logic)
@@ -1743,6 +1775,16 @@
                 ChangedByUserId = AuthService.CurrentUser?.UserID ?? 0,
                 ChangedDate = DateTime.Now
             });
+
+            // Trigger Assignment Notification
+            if (task.AssignedUserId.HasValue)
+            {
+                await NotificationService.CreateNotification(
+                    task.AssignedUserId.Value, 
+                    "Assigned New Task", 
+                    $"You have been assigned to WorkOrder {task.TaskNumber}.", 
+                    task.Id);
+            }
         }
 
         if (existing.FromLocationId != task.FromLocationId)

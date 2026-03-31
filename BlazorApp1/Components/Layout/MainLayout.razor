@@ -1,6 +1,7 @@
 @inherits LayoutComponentBase
 @inject IJSRuntime JS
 @inject BlazorApp1.Services.AuthService AuthService
+@inject BlazorApp1.Services.NotificationService PersistentNotificationService
 @inject NavigationManager NavigationManager
 @implements IAsyncDisposable
 
@@ -50,7 +51,10 @@ else if (AuthService.IsAuthenticated)
             <div class="header-right">
                 <div class="header-action" onclick="toggleRightSidebar()" title="Toggle Notifications">
                     <i class="bi bi-bell"></i>
-                    <span class="badge">3</span>
+                    @if (unreadCount > 0)
+                    {
+                        <span class="badge">@unreadCount</span>
+                    }
                 </div>
                 <div class="header-action" @onclick="ToggleTheme" title="Toggle Theme" style="margin-right: 15px;">
                     <i class="bi @(isDarkMode ? "bi-sun-fill" : "bi-moon-fill")"></i>
@@ -104,14 +108,27 @@ else if (AuthService.IsAuthenticated)
             </button>
         </div>
         <div class="notification-list">
-            <div class="notification-item">
-                <p>New task logged: WO-0012</p>
-                <small>2 mins ago</small>
-            </div>
-            <div class="notification-item">
-                <p>Task Overdue: WO-0005</p>
-                <small>1 hour ago</small>
-            </div>
+            @if (notifications.Any())
+            {
+                <div class="text-end mb-2 px-3 pt-2">
+                    <button class="btn btn-sm btn-link text-decoration-none p-0" @onclick="MarkAllAsRead">Mark All as Read</button>
+                </div>
+                @foreach (var n in notifications)
+                {
+                    <div class="notification-item border-bottom mb-2 pb-2" style="cursor:pointer;" @onclick="() => MarkAsRead(n.Id)">
+                        <p class="mb-1 fw-bold text-primary" style="font-size: 0.85rem;">@n.Title</p>
+                        <p class="mb-1 text-muted" style="font-size: 0.8rem; line-height: 1.2;">@n.Message</p>
+                        <small class="text-secondary" style="font-size: 0.7rem;">@n.CreatedDate.ToString("g")</small>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="p-4 text-center text-muted">
+                    <i class="bi bi-bell-slash fs-2 d-block mb-2 text-secondary"></i>
+                    <small>No new notifications</small>
+                </div>
+            }
         </div>
         <hr />
         <h3>Quick Profile</h3>
@@ -140,6 +157,8 @@ else if (AuthService.IsAuthenticated)
     private IJSObjectReference? module;
     private bool isDarkMode;
     private bool isInitializing = true;
+    private int unreadCount = 0;
+    private List<BlazorApp1.Models.Notification> notifications = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -150,6 +169,10 @@ else if (AuthService.IsAuthenticated)
         if (!AuthService.IsAuthenticated)
         {
             NavigationManager.NavigateTo("/login");
+        }
+        else
+        {
+            await LoadNotifications();
         }
     }
 
@@ -182,6 +205,30 @@ else if (AuthService.IsAuthenticated)
     {
         await AuthService.Logout();
         NavigationManager.NavigateTo("/login");
+    }
+
+    private async Task LoadNotifications()
+    {
+        if (AuthService.CurrentUser != null)
+        {
+            notifications = await PersistentNotificationService.GetUnreadNotifications(AuthService.CurrentUser.UserID);
+            unreadCount = notifications.Count;
+        }
+    }
+
+    private async Task MarkAsRead(int notificationId)
+    {
+        await PersistentNotificationService.MarkAsRead(notificationId);
+        await LoadNotifications();
+    }
+
+    private async Task MarkAllAsRead()
+    {
+        if (AuthService.CurrentUser != null)
+        {
+            await PersistentNotificationService.MarkAllAsRead(AuthService.CurrentUser.UserID);
+            await LoadNotifications();
+        }
     }
 
     private async Task ToggleTheme()

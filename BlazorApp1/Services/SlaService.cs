@@ -7,10 +7,12 @@ namespace BlazorApp1.Services;
 public class SlaService
 {
     private readonly IDbContextFactory<CafmDbContext> _dbFactory;
+    private readonly NotificationService _notificationService;
 
-    public SlaService(IDbContextFactory<CafmDbContext> dbFactory)
+    public SlaService(IDbContextFactory<CafmDbContext> dbFactory, NotificationService notificationService)
     {
         _dbFactory = dbFactory;
+        _notificationService = notificationService;
     }
 
     public void InitializeSla(WorkOrder task)
@@ -41,6 +43,10 @@ public class SlaService
         {
             task.IsResponseBreached = true;
             await LogSlaBreach(task.Id, "Response SLA breached");
+            if (task.AssignedUserId.HasValue)
+            {
+                await _notificationService.CreateNotification(task.AssignedUserId.Value, "Response SLA Breach", $"WorkOrder {task.TaskNumber} has breached its response SLA.", task.Id);
+            }
             changed = true;
         }
 
@@ -49,6 +55,10 @@ public class SlaService
         {
             task.IsResolutionBreached = true;
             await LogSlaBreach(task.Id, "Resolution SLA breached");
+            if (task.AssignedUserId.HasValue)
+            {
+                await _notificationService.CreateNotification(task.AssignedUserId.Value, "Resolution SLA Breach", $"WorkOrder {task.TaskNumber} has breached its resolution SLA.", task.Id);
+            }
             changed = true;
         }
 

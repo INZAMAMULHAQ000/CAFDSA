@@ -80,6 +80,7 @@ public class CafmDbContext : DbContext
     public DbSet<WorkOrderAction> WorkOrderActions { get; set; }
     public DbSet<WorkOrderTimeEntry> WorkOrderTimeEntries { get; set; }
     public DbSet<WorkOrderAssignmentHistory> WorkOrderAssignmentHistories { get; set; }
+    public DbSet<Notification> Notifications { get; set; }
 
 
 
@@ -187,6 +188,18 @@ public class CafmDbContext : DbContext
             .WithMany()
             .HasForeignKey(h => h.ChangedByUserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Notification>().ToTable("notifications")
+            .HasOne(n => n.UserAccount)
+            .WithMany()
+            .HasForeignKey(n => n.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Notification>()
+            .HasOne(n => n.WorkOrder)
+            .WithMany()
+            .HasForeignKey(n => n.WorkOrderId)
+            .OnDelete(DeleteBehavior.SetNull);
 
 
         // Configure Manager relationship (self-referencing via Employment)
