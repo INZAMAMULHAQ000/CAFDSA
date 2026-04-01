@@ -8,9 +8,9 @@
 
 @if (isInitializing)
 {
-    <div class="initial-loader" style="height: 100vh; width: 100vw; display: flex; align-items: center; justify-content: center; background: #0f172a; flex-direction: column; gap: 20px;">
+    <div class="initial-loader layout-loader">
         <div class="spinner-border text-primary" style="width: 3rem; height: 3rem; border-width: 0.25em;" role="status"></div>
-        <div style="color: #64748b; font-size: 0.9rem; font-weight: 500; letter-spacing: 0.5px;">SECURE SESSION VALIDATION...</div>
+        <div class="layout-loader-text">SECURE SESSION VALIDATION...</div>
     </div>
 }
 else if (AuthService.IsAuthenticated)
@@ -63,11 +63,11 @@ else if (AuthService.IsAuthenticated)
                     <img src="https://ui-avatars.com/api/?name=@(AuthService.CurrentUser?.FullName ?? "User")&background=6366f1&color=fff" alt="Profile" />
                     <div class="user-info-text" style="display: flex; flex-direction: column; align-items: flex-start; margin-right: 15px;">
                         <span class="user-name" style="font-weight: 600; font-size: 0.9rem;">@(AuthService.CurrentUser?.FullName ?? "Unknown User")</span>
-                        <span class="user-role" style="font-size: 0.75rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px;">@(AuthService.IsAdmin ? "Admin" : AuthService.IsResource ? "Resource" : "User")</span>
+                        <span class="user-role">@(AuthService.IsAdmin ? "Admin" : AuthService.IsResource ? "Resource" : "User")</span>
                     </div>
                 </div>
                 <div class="logout-btn">
-                    <button @onclick="HandleLogout" class="btn-logout" style="background: transparent; border: none; color: #ef4444; font-weight: 600; font-items: center; gap: 5px; cursor: pointer; padding: 5px 10px; border-radius: 6px; transition: background 0.2s;">
+                    <button @onclick="HandleLogout" class="btn-logout">
                         <i class="bi bi-box-arrow-right"></i> Logout
                     </button>
                 </div>

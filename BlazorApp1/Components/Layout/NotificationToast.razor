@@ -27,21 +27,22 @@
         bottom: 30px;
         right: 30px;
         z-index: 10000;
-        background: white;
+        background: var(--card-bg);
         min-width: 320px;
         max-width: 450px;
         border-radius: 12px;
-        box-shadow: 0 15px 35px rgba(0,0,0,0.15), 0 5px 15px rgba(0,0,0,0.08);
+        box-shadow: var(--shadow);
         overflow: hidden;
-        border-left: 6px solid var(--border-color, #10b981);
+        border: 1px solid var(--border-color);
+        border-left: 6px solid var(--border-color, var(--success));
         display: flex;
         flex-direction: column;
     }
 
-    .notification-popup.success { --border-color: #10b981; --bg-color: #ecfdf5; }
-    .notification-popup.info { --border-color: #3b82f6; --bg-color: #eff6ff; }
-    .notification-popup.warning { --border-color: #f59e0b; --bg-color: #fffbeb; }
-    .notification-popup.danger { --border-color: #ef4444; --bg-color: #fef2f2; }
+    .notification-popup.success { --border-color: var(--success); --bg-color: #edf7f0; }
+    .notification-popup.info { --border-color: var(--primary); --bg-color: #eef4f9; }
+    .notification-popup.warning { --border-color: var(--warning); --bg-color: #faf4e8; }
+    .notification-popup.danger { --border-color: var(--danger); --bg-color: #fbefee; }
 
 
     .notification-content {
@@ -72,20 +73,20 @@
 
     .notification-title {
         font-weight: 700;
-        color: #111827;
+        color: var(--text-main);
         font-size: 1rem;
         margin-bottom: 2px;
     }
 
     .notification-message {
-        color: #6b7280;
+        color: var(--text-muted);
         font-size: 0.9rem;
     }
 
     .notification-close {
         background: none;
         border: none;
-        color: #9ca3af;
+        color: var(--text-muted);
         cursor: pointer;
         font-size: 1.25rem;
         padding: 5px;
@@ -94,7 +95,7 @@
     }
 
     .notification-close:hover {
-        color: #4b5563;
+        color: var(--text-main);
     }
 
     .notification-progress {
