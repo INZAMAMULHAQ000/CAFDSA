@@ -1,0 +1,370 @@
+@page "/admin-dashboard"
+@inject BlazorApp1.Services.AuthService AuthService
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrator")]
+
+<PageTitle>Admin Dashboard - Advanced CAFM</PageTitle>
+
+<div class="dashboard-page-wrapper">
+    <div class="dashboard-header mb-4">
+        <h2 style="font-weight: 700; color: var(--text-main); margin: 0; font-size: 1.5rem;">Admin Operational Dashboard</h2>
+        <p class="text-muted mb-0">High-level operational overview</p>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="d-flex justify-content-center align-items-center" style="height: 200px;">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Phase 2: Core Metrics -->
+        <section class="mb-5">
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <span class="label">Total Work Orders</span>
+                    <span class="value text-primary">@metrics.TotalWorkOrders</span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">Open (New)</span>
+                    <span class="value text-info">@metrics.OpenWorkOrders</span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">In Progress</span>
+                    <span class="value text-warning">@metrics.InProgressWorkOrders</span>
+                </div>
+                <div class="stat-card">
+                    <span class="label">Completed</span>
+                    <span class="value text-success">@metrics.CompletedWorkOrders</span>
+                </div>
+                <div class="stat-card overdue border-danger border-opacity-50">
+                    <span class="label text-danger">SLA Breached</span>
+                    <span class="value text-danger">@metrics.SlaBreached</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Phase 3 & 4 Tables -->
+        <div class="row g-4">
+            <!-- Phase 3: Overdue Tasks Table -->
+            <div class="col-lg-7">
+                <div class="card shadow-sm h-100 border-0">
+                    <div class="card-header bg-white border-bottom-0 pt-4 pb-2">
+                        <h5 class="card-title fw-bold text-danger mb-0"><i class="bi bi-exclamation-triangle-fill me-2"></i> Overdue & SLA Breached Tasks</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                            <table class="table table-hover align-middle mb-0 enterprise-table">
+                                <thead class="table-light position-sticky top-0 shadow-sm" style="z-index: 1;">
+                                    <tr>
+                                        <th class="ps-4">Task Number</th>
+                                        <th>Building</th>
+                                        <th>Assigned To</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (!overdueTasks.Any())
+                                    {
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4 text-muted">No overdue or breached tasks.</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        foreach (var task in overdueTasks)
+                                        {
+                                            <tr>
+                                                <td class="ps-4 fw-bold text-primary">@task.TaskNumber</td>
+                                                <td>@(task.BuildingName ?? "N/A")</td>
+                                                <td>
+                                                    @if (string.IsNullOrEmpty(task.AssignedTo))
+                                                    {
+                                                        <span class="badge bg-light text-muted border border-secondary-subtle">Unassigned</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <div class="avatar-circle-sm bg-primary-subtle text-primary fw-bold">
+                                                                @task.AssignedTo.Substring(0, 1).ToUpper()
+                                                            </div>
+                                                            <span>@task.AssignedTo</span>
+                                                        </div>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (task.DueDate.HasValue)
+                                                    {
+                                                        <span class="@(task.DueDate < DateTime.Now ? "text-danger fw-medium" : "")">
+                                                            @task.DueDate.Value.ToShortDateString()
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted">N/A</span>
+                                                    }
+                                                </td>
+                                                <td><span class="badge bg-danger-subtle text-danger border border-danger-subtle">@task.Status</span></td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 4: Resource Performance -->
+            <div class="col-lg-5">
+                <div class="card shadow-sm h-100 border-0">
+                    <div class="card-header bg-white border-bottom-0 pt-4 pb-2">
+                        <h5 class="card-title fw-bold text-dark mb-0"><i class="bi bi-people-fill text-primary me-2"></i> Resource Performance</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                            <table class="table table-hover align-middle mb-0 enterprise-table">
+                                <thead class="table-light position-sticky top-0 shadow-sm" style="z-index: 1;">
+                                    <tr>
+                                        <th class="ps-4">Resource</th>
+                                        <th class="text-center">Total</th>
+                                        <th class="text-center">Pending</th>
+                                        <th class="text-center">Completed</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (!resourcePerformance.Any())
+                                    {
+                                        <tr>
+                                            <td colspan="4" class="text-center py-4 text-muted">No resource data available.</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        foreach (var resource in resourcePerformance)
+                                        {
+                                            <tr>
+                                                <td class="ps-4">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <div class="avatar-circle-sm bg-secondary-subtle text-secondary fw-bold">
+                                                            @(string.IsNullOrEmpty(resource.ResourceName) ? "?" : resource.ResourceName.Substring(0, 1).ToUpper())
+                                                        </div>
+                                                        <span class="fw-medium">@(string.IsNullOrEmpty(resource.ResourceName) ? "Unassigned" : resource.ResourceName)</span>
+                                                    </div>
+                                                </td>
+                                                <td class="text-center fw-bold">@resource.TotalTasks</td>
+                                                <td class="text-center text-warning fw-medium">@resource.PendingTasks</td>
+                                                <td class="text-center text-success fw-medium">@resource.CompletedTasks</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private bool isLoading = true;
+    private DashboardMetrics metrics = new();
+    private List<OverdueTaskDto> overdueTasks = new();
+    private List<ResourcePerformanceDto> resourcePerformance = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await AuthService.EnsureInitializedAsync();
+        
+        // Use custom role logic from our system if authorize attribute triggers but we want to double check
+        if (!AuthService.IsAuthenticated || !AuthService.IsAdmin)
+        {
+            // It might auto-redirect due to [Authorize] attribute, but just in case
+            return;
+        }
+
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        isLoading = true;
+        
+        try
+        {
+            using var context = DbFactory.CreateDbContext();
+            var now = DateTime.Now;
+
+            // Phase 6: Query Optimization (Calculate metrics in DB)
+            var counts = await context.WorkOrders
+                .GroupBy(w => 1) // Group by constant to get all aggregates in one DB query
+                .Select(g => new DashboardMetrics
+                {
+                    TotalWorkOrders = g.Count(),
+                    OpenWorkOrders = g.Count(w => w.Status == "New"),
+                    InProgressWorkOrders = g.Count(w => w.Status == "In Progress" || w.Status == "Started"),
+                    CompletedWorkOrders = g.Count(w => w.Status == "Completed" || w.Status == "Finished"),
+                    SlaBreached = g.Count(w => w.IsResponseBreached || w.IsResolutionBreached)
+                })
+                .FirstOrDefaultAsync() ?? new DashboardMetrics();
+                
+            metrics = counts;
+
+            // Phase 3: Overdue Tasks Query (Optimized projection)
+            overdueTasks = await context.WorkOrders
+                .Where(w => w.IsResponseBreached || w.IsResolutionBreached || (w.DueDate.HasValue && w.DueDate < now && w.Status != "Completed" && w.Status != "Finished"))
+                .Select(w => new OverdueTaskDto
+                {
+                    TaskNumber = w.TaskNumber,
+                    BuildingName = w.FromBuilding != null ? w.FromBuilding.Name : null,
+                    AssignedTo = w.AssignedUser != null ? w.AssignedUser.FullName : null,
+                    DueDate = w.DueDate,
+                    Status = w.Status
+                })
+                .OrderBy(w => w.DueDate)
+                .Take(50) // Limit rows for UI performance
+                .ToListAsync();
+
+            // Phase 4: Resource Performance Query (Optimized grouping)
+            resourcePerformance = await context.WorkOrders
+                .Where(w => w.AssignedUserId != null)
+                .GroupBy(w => new { w.AssignedUserId, w.AssignedUser.FullName })
+                .Select(g => new ResourcePerformanceDto
+                {
+                    ResourceName = g.Key.FullName,
+                    TotalTasks = g.Count(),
+                    CompletedTasks = g.Count(w => w.Status == "Completed" || w.Status == "Finished"),
+                    PendingTasks = g.Count(w => w.Status != "Completed" && w.Status != "Finished")
+                })
+                .OrderByDescending(r => r.TotalTasks)
+                .ToListAsync();
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private class DashboardMetrics
+    {
+        public int TotalWorkOrders { get; set; }
+        public int OpenWorkOrders { get; set; }
+        public int InProgressWorkOrders { get; set; }
+        public int CompletedWorkOrders { get; set; }
+        public int SlaBreached { get; set; }
+    }
+
+    private class OverdueTaskDto
+    {
+        public string TaskNumber { get; set; } = string.Empty;
+        public string? BuildingName { get; set; }
+        public string? AssignedTo { get; set; }
+        public DateTime? DueDate { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+
+    private class ResourcePerformanceDto
+    {
+        public string? ResourceName { get; set; }
+        public int TotalTasks { get; set; }
+        public int CompletedTasks { get; set; }
+        public int PendingTasks { get; set; }
+    }
+}
+
+<style>
+    .dashboard-page-wrapper {
+        background-color: #f8fafc;
+        height: 100%;
+        padding: 1.5rem;
+        overflow-y: auto;
+    }
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #e2e8f0;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    .stat-card .label {
+        font-size: 0.875rem;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+    .stat-card .value {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    .stat-card.overdue {
+        background: #fef2f2;
+    }
+    
+    .enterprise-table th {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: #64748b;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid #e2e8f0;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+    .enterprise-table td {
+        font-size: 0.9rem;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+        color: #334155;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+    .avatar-circle-sm {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+    }
+    
+    /* Scrollbar styling for table wrappers */
+    .table-responsive::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    .table-responsive::-webkit-scrollbar-track {
+        background: #f8fafc;
+        border-radius: 4px;
+    }
+    .table-responsive::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+    }
+    .table-responsive::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
+</style>
