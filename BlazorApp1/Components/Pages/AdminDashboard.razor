@@ -52,7 +52,7 @@
         <!-- Phase 3 & 4 Tables -->
         <div class="row g-4">
             <!-- Phase 3: Overdue Tasks Table -->
-            <div class="col-lg-7">
+            <div class="col-lg-12">
                 <div class="card shadow-sm h-100 border-0">
                     <div class="card-header bg-white border-bottom-0 pt-4 pb-2">
                         <h5 class="card-title fw-bold text-danger mb-0"><i class="bi bi-exclamation-triangle-fill me-2"></i> Overdue & SLA Breached Tasks</h5>
@@ -122,7 +122,7 @@
             </div>
 
             <!-- Phase 4: Resource Performance -->
-            <div class="col-lg-5">
+            <div class="col-lg-12">
                 <div class="card shadow-sm h-100 border-0">
                     <div class="card-header bg-white border-bottom-0 pt-4 pb-2">
                         <h5 class="card-title fw-bold text-dark mb-0"><i class="bi bi-people-fill text-primary me-2"></i> Resource Performance</h5>
@@ -132,17 +132,20 @@
                             <table class="table table-hover align-middle mb-0 enterprise-table">
                                 <thead class="table-light position-sticky top-0 shadow-sm" style="z-index: 1;">
                                     <tr>
-                                        <th class="ps-4">Resource</th>
-                                        <th class="text-center">Total</th>
-                                        <th class="text-center">Pending</th>
+                                        <th class="ps-4">Resource Name</th>
+                                        <th class="text-center">Total Tasks</th>
                                         <th class="text-center">Completed</th>
+                                        <th class="text-center">Pending</th>
+                                        <th class="text-center">Completion Rate (%)</th>
+                                        <th class="text-center">Avg Commpletion Time (hrs)</th>
+                                        <th class="text-center">SLA Breaches</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @if (!resourcePerformance.Any())
                                     {
                                         <tr>
-                                            <td colspan="4" class="text-center py-4 text-muted">No resource data available.</td>
+                                            <td colspan="7" class="text-center py-4 text-muted">No resource data available.</td>
                                         </tr>
                                     }
                                     else
@@ -159,8 +162,35 @@
                                                     </div>
                                                 </td>
                                                 <td class="text-center fw-bold">@resource.TotalTasks</td>
-                                                <td class="text-center text-warning fw-medium">@resource.PendingTasks</td>
                                                 <td class="text-center text-success fw-medium">@resource.CompletedTasks</td>
+                                                <td class="text-center text-warning fw-medium">@resource.PendingTasks</td>
+                                                <td class="text-center">
+                                                    @{
+                                                        var rate = resource.CompletionRate;
+                                                        string rateClass = rate > 80 ? "text-success fw-bold" : (rate >= 50 ? "text-warning fw-bold" : "text-danger fw-bold");
+                                                    }
+                                                    <span class="@rateClass">@rate.ToString("0.0")%</span>
+                                                </td>
+                                                <td class="text-center fw-medium">
+                                                    @(resource.AvgCompletionTimeHours.HasValue ? resource.AvgCompletionTimeHours.Value.ToString("0.1") : "N/A")
+                                                </td>
+                                                <td class="text-center">
+                                                    @{
+                                                        var breaches = resource.SlaBreaches;
+                                                        if (breaches > 3)
+                                                        {
+                                                            <span class="badge bg-danger text-white rounded-pill px-2">@breaches</span>
+                                                        }
+                                                        else if (breaches > 0)
+                                                        {
+                                                            <span class="text-danger fw-bold">@breaches</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">@breaches</span>
+                                                        }
+                                                    }
+                                                </td>
                                             </tr>
                                         }
                                     }
@@ -236,13 +266,16 @@
             // Phase 4: Resource Performance Query (Optimized grouping)
             resourcePerformance = await context.WorkOrders
                 .Where(w => w.AssignedUserId != null)
-                .GroupBy(w => new { w.AssignedUserId, w.AssignedUser.FullName })
+                .GroupBy(w => new { w.AssignedUserId, w.AssignedUser!.FullName })
                 .Select(g => new ResourcePerformanceDto
                 {
                     ResourceName = g.Key.FullName,
                     TotalTasks = g.Count(),
                     CompletedTasks = g.Count(w => w.Status == "Completed" || w.Status == "Finished"),
-                    PendingTasks = g.Count(w => w.Status != "Completed" && w.Status != "Finished")
+                    PendingTasks = g.Count(w => w.Status != "Completed" && w.Status != "Finished"),
+                    SlaBreaches = g.Count(w => w.IsResponseBreached || w.IsResolutionBreached),
+                    AvgCompletionTimeHours = g.Where(w => (w.Status == "Completed" || w.Status == "Finished") && w.FinishedDate != null)
+                                              .Average(w => (double?)EF.Functions.DateDiffHour(w.ReportedDate, w.FinishedDate))
                 })
                 .OrderByDescending(r => r.TotalTasks)
                 .ToListAsync();
@@ -277,6 +310,9 @@
         public int TotalTasks { get; set; }
         public int CompletedTasks { get; set; }
         public int PendingTasks { get; set; }
+        public int SlaBreaches { get; set; }
+        public double? AvgCompletionTimeHours { get; set; }
+        public double CompletionRate => TotalTasks == 0 ? 0 : Math.Round((double)CompletedTasks / TotalTasks * 100, 1);
     }
 }
 
