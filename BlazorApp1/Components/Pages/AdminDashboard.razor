@@ -161,7 +161,7 @@
                                             <th class="text-center">Completed</th>
                                             <th class="text-center">Pending</th>
                                             <th class="text-center">Completion Rate (%)</th>
-                                            <th class="text-center">Avg Commpletion Time (hrs)</th>
+                                            <th class="text-center">Avg Completion Time (hrs)</th>
                                             <th class="text-center">SLA Breaches</th>
                                         </tr>
                                     </thead>
@@ -280,6 +280,7 @@
 
             // Phase 6: Query Optimization (Calculate metrics in DB)
             var counts = await context.WorkOrders
+                .AsNoTracking()
                 .GroupBy(w => 1) // Group by constant to get all aggregates in one DB query
                 .Select(g => new DashboardMetrics
                 {
@@ -295,6 +296,7 @@
 
             // Phase 3: Overdue Tasks Query (Optimized projection)
             allOverdueTasks = await context.WorkOrders
+                .AsNoTracking()
                 .Where(w => w.IsResponseBreached || w.IsResolutionBreached || (w.DueDate.HasValue && w.DueDate < now && w.Status != "Completed" && w.Status != "Finished"))
                 .Select(w => new OverdueTaskDto
                 {
@@ -312,6 +314,7 @@
 
             // Phase 4: Resource Performance Query (Optimized grouping)
             resourcePerformance = await context.WorkOrders
+                .AsNoTracking()
                 .Where(w => w.AssignedUserId != null)
                 .GroupBy(w => new { w.AssignedUserId, w.AssignedUser!.FullName })
                 .Select(g => new ResourcePerformanceDto
@@ -321,10 +324,12 @@
                     CompletedTasks = g.Count(w => w.Status == "Completed" || w.Status == "Finished"),
                     PendingTasks = g.Count(w => w.Status != "Completed" && w.Status != "Finished"),
                     SlaBreaches = g.Count(w => w.IsResponseBreached || w.IsResolutionBreached),
+                    CompletionRate = g.Count(w => w.Status == "Completed" || w.Status == "Finished") * 100.0 / g.Count(),
                     AvgCompletionTimeHours = g.Where(w => (w.Status == "Completed" || w.Status == "Finished") && w.FinishedDate != null)
-                                              .Average(w => (double?)EF.Functions.DateDiffHour(w.ReportedDate, w.FinishedDate))
+                                              .Average(w => (double?)EF.Functions.DateDiffMinute(w.ReportedDate, w.FinishedDate)) / 60.0
                 })
-                .OrderByDescending(r => r.TotalTasks)
+                .OrderByDescending(r => r.CompletionRate)
+                .ThenByDescending(r => r.TotalTasks)
                 .ToListAsync();
         }
         finally
@@ -444,7 +449,7 @@
         public int PendingTasks { get; set; }
         public int SlaBreaches { get; set; }
         public double? AvgCompletionTimeHours { get; set; }
-        public double CompletionRate => TotalTasks == 0 ? 0 : Math.Round((double)CompletedTasks / TotalTasks * 100, 1);
+        public double CompletionRate { get; set; }
     }
 }
 
