@@ -3,6 +3,7 @@
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
 @inject IDbContextFactory<CafmDbContext> DbFactory
+@inject IJSRuntime JS
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrator")]
 
 <PageTitle>Admin Dashboard - Advanced CAFM</PageTitle>
@@ -57,65 +58,87 @@
                     <div class="card-header bg-white border-bottom-0 pt-4 pb-2">
                         <h5 class="card-title fw-bold text-danger mb-0"><i class="bi bi-exclamation-triangle-fill me-2"></i> Overdue & SLA Breached Tasks</h5>
                     </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
-                            <table class="table table-hover align-middle mb-0 enterprise-table">
-                                <thead class="table-light position-sticky top-0 shadow-sm" style="z-index: 1;">
-                                    <tr>
-                                        <th class="ps-4">Task Number</th>
-                                        <th>Building</th>
-                                        <th>Assigned To</th>
-                                        <th>Due Date</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if (!overdueTasks.Any())
-                                    {
-                                        <tr>
-                                            <td colspan="5" class="text-center py-4 text-muted">No overdue or breached tasks.</td>
+                    <div class="card-body p-3 pt-0">
+                        <div class="search-wrapper mb-3">
+                            <div class="input-group search-container">
+                                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                <input type="text" class="form-control border-start-0 shadow-none search-input"
+                                       placeholder="Global Search (Task #, Building, Assignee, Status...)"
+                                       @bind="taskSearchTerm" @bind:event="oninput" />
+                                @if (!string.IsNullOrWhiteSpace(taskSearchTerm))
+                                {
+                                    <span class="input-group-text bg-white text-muted small">@filteredOverdueTasks.Count matches</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="cafm-table-container shadow-sm border rounded bg-white overflow-hidden">
+                            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                                <table id="overdueGrid" class="table table-bordered enterprise-table mb-0">
+                                    <thead>
+                                        <tr class="header-row">
+                                            @RenderOverdueHeader("TaskNumber", "Task Number", "180px")
+                                            @RenderOverdueHeader("BuildingName", "Building", "220px")
+                                            @RenderOverdueHeader("AssignedTo", "Assigned To", "220px")
+                                            @RenderOverdueHeader("DueDate", "Due Date", "140px")
+                                            @RenderOverdueHeader("Status", "Status", "140px")
                                         </tr>
-                                    }
-                                    else
-                                    {
-                                        foreach (var task in overdueTasks)
+                                    </thead>
+                                    <tbody>
+                                        @if (filteredOverdueTasks == null || !filteredOverdueTasks.Any())
                                         {
                                             <tr>
-                                                <td class="ps-4 fw-bold text-primary">@task.TaskNumber</td>
-                                                <td>@(task.BuildingName ?? "N/A")</td>
-                                                <td>
-                                                    @if (string.IsNullOrEmpty(task.AssignedTo))
-                                                    {
-                                                        <span class="badge bg-light text-muted border border-secondary-subtle">Unassigned</span>
-                                                    }
-                                                    else
-                                                    {
-                                                        <div class="d-flex align-items-center gap-2">
-                                                            <div class="avatar-circle-sm bg-primary-subtle text-primary fw-bold">
-                                                                @task.AssignedTo.Substring(0, 1).ToUpper()
-                                                            </div>
-                                                            <span>@task.AssignedTo</span>
-                                                        </div>
-                                                    }
+                                                <td colspan="5" class="text-center py-5 bg-white text-muted">
+                                                    <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                                                    No overdue or breached tasks.
                                                 </td>
-                                                <td>
-                                                    @if (task.DueDate.HasValue)
-                                                    {
-                                                        <span class="@(task.DueDate < DateTime.Now ? "text-danger fw-medium" : "")">
-                                                            @task.DueDate.Value.ToShortDateString()
-                                                        </span>
-                                                    }
-                                                    else
-                                                    {
-                                                        <span class="text-muted">N/A</span>
-                                                    }
-                                                </td>
-                                                <td><span class="badge bg-danger-subtle text-danger border border-danger-subtle">@task.Status</span></td>
                                             </tr>
                                         }
-                                    }
-                                </tbody>
-                            </table>
+                                        else
+                                        {
+                                            foreach (var task in filteredOverdueTasks)
+                                            {
+                                                <tr>
+                                                    <td class="ps-4 fw-bold text-primary">@task.TaskNumber</td>
+                                                    <td>@(task.BuildingName ?? "N/A")</td>
+                                                    <td>
+                                                        @if (string.IsNullOrEmpty(task.AssignedTo))
+                                                        {
+                                                            <span class="badge bg-light text-muted border border-secondary-subtle">Unassigned</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <div class="d-flex align-items-center gap-2">
+                                                                <div class="avatar-circle-sm bg-primary-subtle text-primary fw-bold">
+                                                                    @task.AssignedTo.Substring(0, 1).ToUpper()
+                                                                </div>
+                                                                <span>@task.AssignedTo</span>
+                                                            </div>
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        @if (task.DueDate.HasValue)
+                                                        {
+                                                            <span class="@(task.DueDate < DateTime.Now ? "text-danger fw-medium" : "text-muted")">
+                                                                @task.DueDate.Value.ToString("dd/MM/yyyy")
+                                                            </span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">N/A</span>
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2">
+                                                            @task.Status
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -127,75 +150,77 @@
                     <div class="card-header bg-white border-bottom-0 pt-4 pb-2">
                         <h5 class="card-title fw-bold text-dark mb-0"><i class="bi bi-people-fill text-primary me-2"></i> Resource Performance</h5>
                     </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
-                            <table class="table table-hover align-middle mb-0 enterprise-table">
-                                <thead class="table-light position-sticky top-0 shadow-sm" style="z-index: 1;">
-                                    <tr>
-                                        <th class="ps-4">Resource Name</th>
-                                        <th class="text-center">Total Tasks</th>
-                                        <th class="text-center">Completed</th>
-                                        <th class="text-center">Pending</th>
-                                        <th class="text-center">Completion Rate (%)</th>
-                                        <th class="text-center">Avg Commpletion Time (hrs)</th>
-                                        <th class="text-center">SLA Breaches</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if (!resourcePerformance.Any())
-                                    {
-                                        <tr>
-                                            <td colspan="7" class="text-center py-4 text-muted">No resource data available.</td>
+                    <div class="card-body p-3 pt-0">
+                        <div class="cafm-table-container shadow-sm border rounded bg-white overflow-hidden">
+                            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                                <table class="table table-bordered align-middle mb-0 enterprise-table">
+                                    <thead>
+                                        <tr class="header-row">
+                                            <th class="ps-4">Resource Name</th>
+                                            <th class="text-center">Total Tasks</th>
+                                            <th class="text-center">Completed</th>
+                                            <th class="text-center">Pending</th>
+                                            <th class="text-center">Completion Rate (%)</th>
+                                            <th class="text-center">Avg Commpletion Time (hrs)</th>
+                                            <th class="text-center">SLA Breaches</th>
                                         </tr>
-                                    }
-                                    else
-                                    {
-                                        foreach (var resource in resourcePerformance)
+                                    </thead>
+                                    <tbody>
+                                        @if (!resourcePerformance.Any())
                                         {
                                             <tr>
-                                                <td class="ps-4">
-                                                    <div class="d-flex align-items-center gap-2">
-                                                        <div class="avatar-circle-sm bg-secondary-subtle text-secondary fw-bold">
-                                                            @(string.IsNullOrEmpty(resource.ResourceName) ? "?" : resource.ResourceName.Substring(0, 1).ToUpper())
-                                                        </div>
-                                                        <span class="fw-medium">@(string.IsNullOrEmpty(resource.ResourceName) ? "Unassigned" : resource.ResourceName)</span>
-                                                    </div>
-                                                </td>
-                                                <td class="text-center fw-bold">@resource.TotalTasks</td>
-                                                <td class="text-center text-success fw-medium">@resource.CompletedTasks</td>
-                                                <td class="text-center text-warning fw-medium">@resource.PendingTasks</td>
-                                                <td class="text-center">
-                                                    @{
-                                                        var rate = resource.CompletionRate;
-                                                        string rateClass = rate > 80 ? "text-success fw-bold" : (rate >= 50 ? "text-warning fw-bold" : "text-danger fw-bold");
-                                                    }
-                                                    <span class="@rateClass">@rate.ToString("0.0")%</span>
-                                                </td>
-                                                <td class="text-center fw-medium">
-                                                    @(resource.AvgCompletionTimeHours.HasValue ? resource.AvgCompletionTimeHours.Value.ToString("0.1") : "N/A")
-                                                </td>
-                                                <td class="text-center">
-                                                    @{
-                                                        var breaches = resource.SlaBreaches;
-                                                        if (breaches > 3)
-                                                        {
-                                                            <span class="badge bg-danger text-white rounded-pill px-2">@breaches</span>
-                                                        }
-                                                        else if (breaches > 0)
-                                                        {
-                                                            <span class="text-danger fw-bold">@breaches</span>
-                                                        }
-                                                        else
-                                                        {
-                                                            <span class="text-muted">@breaches</span>
-                                                        }
-                                                    }
-                                                </td>
+                                                <td colspan="7" class="text-center py-4 text-muted">No resource data available.</td>
                                             </tr>
                                         }
-                                    }
-                                </tbody>
-                            </table>
+                                        else
+                                        {
+                                            foreach (var resource in resourcePerformance)
+                                            {
+                                                <tr>
+                                                    <td class="ps-4">
+                                                        <div class="d-flex align-items-center gap-2">
+                                                            <div class="avatar-circle-sm bg-secondary-subtle text-secondary fw-bold">
+                                                                @(string.IsNullOrEmpty(resource.ResourceName) ? "?" : resource.ResourceName.Substring(0, 1).ToUpper())
+                                                            </div>
+                                                            <span class="fw-medium">@(string.IsNullOrEmpty(resource.ResourceName) ? "Unassigned" : resource.ResourceName)</span>
+                                                        </div>
+                                                    </td>
+                                                    <td class="text-center fw-bold">@resource.TotalTasks</td>
+                                                    <td class="text-center text-success fw-medium">@resource.CompletedTasks</td>
+                                                    <td class="text-center text-warning fw-medium">@resource.PendingTasks</td>
+                                                    <td class="text-center">
+                                                        @{
+                                                            var rate = resource.CompletionRate;
+                                                            string rateClass = rate > 80 ? "text-success fw-bold" : (rate >= 50 ? "text-warning fw-bold" : "text-danger fw-bold");
+                                                        }
+                                                        <span class="@rateClass">@rate.ToString("0.0")%</span>
+                                                    </td>
+                                                    <td class="text-center fw-medium">
+                                                        @(resource.AvgCompletionTimeHours.HasValue ? resource.AvgCompletionTimeHours.Value.ToString("0.1") : "N/A")
+                                                    </td>
+                                                    <td class="text-center">
+                                                        @{
+                                                            var breaches = resource.SlaBreaches;
+                                                            if (breaches > 3)
+                                                            {
+                                                                <span class="badge bg-danger text-white rounded-pill px-2">@breaches</span>
+                                                            }
+                                                            else if (breaches > 0)
+                                                            {
+                                                                <span class="text-danger fw-bold">@breaches</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="text-muted">@breaches</span>
+                                                            }
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -207,7 +232,27 @@
 @code {
     private bool isLoading = true;
     private DashboardMetrics metrics = new();
-    private List<OverdueTaskDto> overdueTasks = new();
+    private List<OverdueTaskDto> allOverdueTasks = new();
+    private List<OverdueTaskDto> filteredOverdueTasks = new();
+    private string _taskSearchTerm = "";
+    private string taskSortColumn = "DueDate";
+    private bool taskSortDescending = true;
+    private Dictionary<string, string> taskColumnFilters = new();
+    private bool overdueResizerInitialized = false;
+
+    private string taskSearchTerm
+    {
+        get => _taskSearchTerm;
+        set
+        {
+            if (_taskSearchTerm != value)
+            {
+                _taskSearchTerm = value;
+                FilterOverdueTasks();
+            }
+        }
+    }
+
     private List<ResourcePerformanceDto> resourcePerformance = new();
 
     protected override async Task OnInitializedAsync()
@@ -249,7 +294,7 @@
             metrics = counts;
 
             // Phase 3: Overdue Tasks Query (Optimized projection)
-            overdueTasks = await context.WorkOrders
+            allOverdueTasks = await context.WorkOrders
                 .Where(w => w.IsResponseBreached || w.IsResolutionBreached || (w.DueDate.HasValue && w.DueDate < now && w.Status != "Completed" && w.Status != "Finished"))
                 .Select(w => new OverdueTaskDto
                 {
@@ -262,6 +307,8 @@
                 .OrderBy(w => w.DueDate)
                 .Take(50) // Limit rows for UI performance
                 .ToListAsync();
+
+            FilterOverdueTasks();
 
             // Phase 4: Resource Performance Query (Optimized grouping)
             resourcePerformance = await context.WorkOrders
@@ -285,6 +332,91 @@
             isLoading = false;
         }
     }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!overdueResizerInitialized && !isLoading)
+        {
+            await JS.InvokeVoidAsync("smartGrid.setupResizers", "overdueGrid");
+            overdueResizerInitialized = true;
+        }
+    }
+
+    private void FilterOverdueTasks()
+    {
+        IEnumerable<OverdueTaskDto> query = allOverdueTasks;
+
+        if (!string.IsNullOrWhiteSpace(_taskSearchTerm))
+        {
+            var term = _taskSearchTerm.ToLower();
+            query = query.Where(t =>
+                (t.TaskNumber?.ToLower().Contains(term) ?? false) ||
+                (t.BuildingName?.ToLower().Contains(term) ?? false) ||
+                (t.AssignedTo?.ToLower().Contains(term) ?? false) ||
+                (t.Status?.ToLower().Contains(term) ?? false) ||
+                (t.DueDate.HasValue && t.DueDate.Value.ToString("dd/MM/yyyy").Contains(term))
+            );
+        }
+
+        foreach (var filter in taskColumnFilters)
+        {
+            if (!string.IsNullOrWhiteSpace(filter.Value))
+            {
+                var term = filter.Value.ToLower();
+                query = query.Where(t => GetTaskProperty(t, filter.Key)?.ToString()?.ToLower().Contains(term) ?? false);
+            }
+        }
+
+        query = taskSortDescending
+            ? query.OrderByDescending(t => GetTaskProperty(t, taskSortColumn))
+            : query.OrderBy(t => GetTaskProperty(t, taskSortColumn));
+
+        filteredOverdueTasks = query.ToList();
+        StateHasChanged();
+    }
+
+    private object? GetTaskProperty(OverdueTaskDto task, string column) => column switch
+    {
+        "TaskNumber" => task.TaskNumber ?? string.Empty,
+        "BuildingName" => task.BuildingName ?? string.Empty,
+        "AssignedTo" => task.AssignedTo ?? string.Empty,
+        "Status" => task.Status ?? string.Empty,
+        "DueDate" => task.DueDate ?? DateTime.MaxValue,
+        _ => null
+    };
+
+    private void ToggleTaskSort(string column)
+    {
+        if (taskSortColumn == column) taskSortDescending = !taskSortDescending;
+        else { taskSortColumn = column; taskSortDescending = false; }
+        FilterOverdueTasks();
+    }
+
+    private void UpdateTaskColumnFilter(string column, string value)
+    {
+        taskColumnFilters[column] = value;
+        FilterOverdueTasks();
+    }
+
+    private RenderFragment RenderOverdueHeader(string column, string label, string width) => __builder =>
+    {
+        <th style="min-width: @width; position: relative;">
+            <div class="header-cell-content">
+                <div class="d-flex justify-content-between align-items-center px-4 py-2 sortable-header" @onclick="@(() => ToggleTaskSort(column))" style="min-height: 40px;">
+                    <span>@label</span>
+                    @if (taskSortColumn == column)
+                    {
+                        <i class="bi bi-sort-@(taskSortDescending ? "down" : "up") text-primary"></i>
+                    }
+                </div>
+                <div class="px-2 pb-2">
+                    <input type="text" class="column-filter-input" placeholder="Filter..."
+                           @oninput="@(e => UpdateTaskColumnFilter(column, e.Value?.ToString() ?? ""))" />
+                </div>
+            </div>
+            <div class="column-resizer"></div>
+        </th>;
+    };
 
     private class DashboardMetrics
     {
@@ -358,24 +490,83 @@
     .stat-card.overdue {
         background: #fef2f2;
     }
-    
+
+    .search-wrapper { flex-shrink: 0; }
+    .search-container {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        background: white;
+    }
+    .search-container:focus-within {
+        border-color: #3b82f6;
+        box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.1);
+        transform: translateY(-1px);
+    }
+    .search-input {
+        border: none !important;
+        padding: 0.75rem 1rem;
+    }
+
+    .cafm-table-container {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .enterprise-table {
+        border-collapse: separate;
+        border-spacing: 0;
+    }
     .enterprise-table th {
+        background: #f8fafc;
         font-size: 0.75rem;
         text-transform: uppercase;
         color: #64748b;
         font-weight: 700;
         letter-spacing: 0.05em;
-        border-bottom: 1px solid #e2e8f0;
-        padding-top: 12px;
-        padding-bottom: 12px;
+        border-bottom: 1px solid #e2e8f0 !important;
+        border-top: none;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        padding: 0 !important;
+        transition: background 0.2s ease;
+        border-right: 1px solid #e2e8f0;
     }
+    .header-row { background: #f8fafc; }
+    .header-cell-content { display: flex; flex-direction: column; }
+    .sortable-header { cursor: pointer; transition: all 0.2s; }
+    .sortable-header:hover { background: #f1f5f9; color: #2563eb; }
+    .column-filter-input {
+        border: 1px solid #e2e8f0;
+        font-size: 0.75rem;
+        border-radius: 6px;
+        padding: 0.4rem 0.75rem;
+        width: 100%;
+        transition: all 0.2s;
+        background: #fff;
+    }
+    .column-filter-input:focus {
+        border-color: #3b82f6;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+    }
+    .column-resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 4px; cursor: col-resize; z-index: 20; opacity: 0; transition: opacity 0.2s; }
+    th:hover .column-resizer { opacity: 1; background: #cbd5e1; }
+    .column-resizer:hover { background: #3b82f6 !important; }
+    .enterprise-table tr { transition: background 0.15s ease; }
+    .enterprise-table tbody tr:hover { background-color: #f1f5f9 !important; }
     .enterprise-table td {
         font-size: 0.9rem;
         border-bottom: 1px solid #f1f5f9;
+        border-right: 1px solid #f1f5f9;
         vertical-align: middle;
         color: #334155;
-        padding-top: 12px;
-        padding-bottom: 12px;
+        padding: 12px 16px;
     }
     .avatar-circle-sm {
         width: 28px;
