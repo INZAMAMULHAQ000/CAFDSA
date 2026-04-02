@@ -83,6 +83,7 @@ public class CafmDbContext : DbContext
     public DbSet<WorkOrderResource> WorkOrderResources { get; set; }
     public DbSet<Notification> Notifications { get; set; }
     public DbSet<WorkOrderRequirement> WorkOrderRequirements { get; set; }
+    public DbSet<WorkOrderDocument> WorkOrderDocuments { get; set; }
 
 
 
@@ -225,6 +226,18 @@ public class CafmDbContext : DbContext
             .WithMany(w => w.Requirements)
             .HasForeignKey(r => r.WorkOrderId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<WorkOrderDocument>().ToTable("work_order_documents")
+            .HasOne(d => d.WorkOrder)
+            .WithMany(w => w.Documents)
+            .HasForeignKey(d => d.WorkOrderId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<WorkOrderDocument>()
+            .HasOne(d => d.UploadedByUser)
+            .WithMany(u => u.Documents)
+            .HasForeignKey(d => d.UploadedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Notification>()
             .HasOne(n => n.WorkOrder)

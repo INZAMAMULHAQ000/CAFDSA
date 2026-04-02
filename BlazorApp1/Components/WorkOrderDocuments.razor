@@ -1,0 +1,299 @@
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.Components.Forms
+@using System.IO
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject BlazorApp1.Services.AuthService AuthService
+@inject BlazorApp1.Services.NotificationService NotificationService
+@inject IWebHostEnvironment Environment
+@inject NavigationManager NavigationManager
+
+<div class="documents-module p-4 anim-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="m-0 text-dark fw-bold"><i class="bi bi-file-earmark-text me-2 text-primary"></i>Work Order Documents</h5>
+        <div class="badge bg-light text-dark border p-2 px-3 shadow-sm">
+            <span class="text-muted small text-uppercase fw-bold me-2">Total Documents:</span>
+            <span class="fs-5 font-monospace text-primary">@documents.Count</span>
+        </div>
+    </div>
+
+    <!-- Documents Table -->
+    <div class="card border-0 shadow-sm overflow-hidden rounded-3 mb-4">
+        <div class="table-responsive" style="max-height: 400px;">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="bg-light sticky-top">
+                    <tr class="small text-uppercase fw-bold text-muted border-bottom">
+                        <th class="px-4 py-3">File Name</th>
+                        <th class="px-4 py-3">Type</th>
+                        <th class="px-4 py-3">Uploaded By</th>
+                        <th class="px-4 py-3">Uploaded Date</th>
+                        <th class="px-4 py-3 text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (documents.Any())
+                    {
+                        @foreach (var doc in documents)
+                        {
+                            <tr class="record-row">
+                                <td class="px-4 py-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi @GetFileIcon(doc.FileType) fs-5 text-secondary"></i>
+                                        <span class="fw-bold">@doc.FileName</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 text-muted">@doc.FileType.ToUpper()</td>
+                                <td class="px-4 py-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar-circle-sm bg-light text-primary fw-bold">@doc.UploadedByUser?.FullName?.Substring(0, 1).ToUpper()</div>
+                                        <span>@doc.UploadedByUser?.FullName</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 font-monospace small">@doc.UploadedDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td class="px-4 py-3 text-end">
+                                    <div class="btn-group shadow-sm border rounded">
+                                        <a href="@doc.FilePath" target="_blank" class="btn btn-sm btn-white text-primary border-0" title="View">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="@doc.FilePath" download="@doc.FileName" class="btn btn-sm btn-white text-success border-0" title="Download">
+                                            <i class="bi bi-download"></i>
+                                        </a>
+                                        @if (isAdmin)
+                                        {
+                                            <button class="btn btn-sm btn-white text-danger border-0" @onclick="() => DeleteDocument(doc)" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <i class="bi bi-folder2-open fs-1 d-block mb-2 opacity-25"></i>
+                                <div class="small">No documents attached to this work order.</div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-header bg-white border-bottom py-3">
+            <h6 class="m-0 fw-bold text-dark small text-uppercase tracking-wider">
+                <i class="bi bi-cloud-arrow-up-fill me-2 text-primary"></i>Upload Document
+            </h6>
+        </div>
+        <div class="card-body p-4 bg-light-subtle">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-9">
+                    <label class="form-label small fw-bold text-muted mb-1">Select File (PDF, JPG, PNG, DOCX - Max 10MB)</label>
+                    <InputFile OnChange="OnInputFileChange" class="form-control form-control-sm" />
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-sm btn-primary w-100 py-2 shadow-sm fw-bold border-0" 
+                            @onclick="UploadFile" 
+                            disabled="@(selectedFile == null || isUploading)">
+                        @if (isUploading)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            <span>Uploading...</span>
+                        }
+                        else
+                        {
+                            <i class="bi bi-upload me-1"></i> <span>Upload</span>
+                        }
+                    </button>
+                </div>
+            </div>
+            @if (selectedFile != null)
+            {
+                <div class="mt-2 small text-muted">
+                    <i class="bi bi-info-circle me-1"></i> Selected: <strong>@selectedFile.Name</strong> (@(selectedFile.Size / 1024) KB)
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .anim-fade-in {
+        animation: fadeIn 0.4s ease-out;
+    }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .avatar-circle-sm {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .record-row {
+        transition: background-color 0.2s ease;
+    }
+    .record-row:hover {
+        background-color: rgba(13, 110, 253, 0.02) !important;
+    }
+    
+    .btn-white {
+        background: white;
+    }
+    .btn-white:hover {
+        background: #f8f9fa;
+    }
+    
+    .tracking-wider { letter-spacing: 0.05em; }
+    .font-monospace { font-family: 'Cascadia Code', 'Consolas', monospace; }
+</style>
+
+@code {
+    [Parameter] public int WorkOrderId { get; set; }
+    
+    private List<WorkOrderDocument> documents = new();
+    private IBrowserFile? selectedFile;
+    private bool isUploading = false;
+    private bool isAdmin => AuthService.IsAdmin;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        using var context = DbFactory.CreateDbContext();
+        documents = await context.WorkOrderDocuments
+            .Include(d => d.UploadedByUser)
+            .Where(d => d.WorkOrderId == WorkOrderId)
+            .OrderByDescending(d => d.UploadedDate)
+            .ToListAsync();
+    }
+
+    private void OnInputFileChange(InputFileChangeEventArgs e)
+    {
+        selectedFile = e.File;
+        // Basic validation on selection
+        var ext = Path.GetExtension(selectedFile.Name).ToLower();
+        var allowed = new[] { ".pdf", ".jpg", ".jpeg", ".png", ".docx" };
+        
+        if (!allowed.Contains(ext))
+        {
+            NotificationService.ShowWarning("Invalid file type. Allowed: PDF, JPG, PNG, DOCX.");
+            selectedFile = null;
+            return;
+        }
+
+        if (selectedFile.Size > 10 * 1024 * 1024)
+        {
+            NotificationService.ShowWarning("File size exceeds 10MB limit.");
+            selectedFile = null;
+            return;
+        }
+    }
+
+    private async Task UploadFile()
+    {
+        if (selectedFile == null) return;
+
+        try
+        {
+            isUploading = true;
+            
+            // Phase 3 Storage: /wwwroot/uploads/workorders/
+            var uploadsPath = Path.Combine(Environment.WebRootPath, "uploads", "workorders");
+            if (!Directory.Exists(uploadsPath))
+            {
+                Directory.CreateDirectory(uploadsPath);
+            }
+
+            // Create a unique filename to avoid collisions
+            var uniqueFileName = $"{Guid.NewGuid()}_{selectedFile.Name}";
+            var filePath = Path.Combine(uploadsPath, uniqueFileName);
+            
+            // Save file to server
+            using var fileStream = new FileStream(filePath, FileMode.Create);
+            await selectedFile.OpenReadStream(10 * 1024 * 1024).CopyToAsync(fileStream);
+
+            // Save record in DB
+            using var context = DbFactory.CreateDbContext();
+            var doc = new WorkOrderDocument
+            {
+                WorkOrderId = WorkOrderId,
+                FileName = selectedFile.Name,
+                FilePath = $"/uploads/workorders/{uniqueFileName}",
+                FileType = Path.GetExtension(selectedFile.Name).TrimStart('.').ToLower(),
+                UploadedByUserId = AuthService.CurrentUser?.UserID ?? 1,
+                UploadedDate = DateTime.Now
+            };
+
+            context.WorkOrderDocuments.Add(doc);
+            await context.SaveChangesAsync();
+
+            NotificationService.ShowSuccess("Document uploaded successfully.");
+            selectedFile = null;
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError($"Upload failed: {ex.Message}");
+        }
+        finally
+        {
+            isUploading = false;
+        }
+    }
+
+    private async Task DeleteDocument(WorkOrderDocument doc)
+    {
+        if (!isAdmin)
+        {
+            NotificationService.ShowError("Only administrators can delete documents.");
+            return;
+        }
+
+        try
+        {
+            // Delete file from disk
+            var fullPath = Path.Combine(Environment.WebRootPath, doc.FilePath.TrimStart('/'));
+            if (File.Exists(fullPath))
+            {
+                File.Delete(fullPath);
+            }
+
+            // Delete record from DB
+            using var context = DbFactory.CreateDbContext();
+            context.WorkOrderDocuments.Remove(doc);
+            await context.SaveChangesAsync();
+
+            NotificationService.ShowSuccess("Document deleted successfully.");
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError($"Delete failed: {ex.Message}");
+        }
+    }
+
+    private string GetFileIcon(string fileType)
+    {
+        return fileType.ToLower() switch
+        {
+            "pdf" => "bi-file-earmark-pdf text-danger",
+            "jpg" or "jpeg" or "png" => "bi-file-earmark-image text-success",
+            "docx" or "doc" => "bi-file-earmark-word text-primary",
+            _ => "bi-file-earmark text-muted"
+        };
+    }
+}

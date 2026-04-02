@@ -796,6 +796,10 @@
             {
                 <WorkOrderRequirements WorkOrderId="@task.Id" />
             }
+            else if (activeMainTab == "Documents" && task.Id != 0)
+            {
+                <WorkOrderDocuments WorkOrderId="@task.Id" />
+            }
             else if (activeMainTab == "Assignment History")
             {
                 <div class="p-3">
