@@ -4,7 +4,7 @@
 @using Microsoft.EntityFrameworkCore
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject IJSRuntime JS
-@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrator")]
+@inject NavigationManager NavigationManager
 
 <PageTitle>Admin Dashboard - Advanced CAFM</PageTitle>
 
@@ -259,10 +259,9 @@
     {
         await AuthService.EnsureInitializedAsync();
         
-        // Use custom role logic from our system if authorize attribute triggers but we want to double check
         if (!AuthService.IsAuthenticated || !AuthService.IsAdmin)
         {
-            // It might auto-redirect due to [Authorize] attribute, but just in case
+            NavigationManager.NavigateTo("/login", replace: true);
             return;
         }
 
