@@ -2,91 +2,71 @@
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
 @inject IDbContextFactory<CafmDbContext> DbFactory
+@inject BlazorApp1.Services.AuthService AuthService
+@inject BlazorApp1.Services.NotificationService NotificationService
 
-<div class="resources-module d-flex flex-column gap-4 p-3">
-    <!-- Top Table: Resources -->
-    <div class="card border shadow-sm">
-        <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
-            <h6 class="m-0 fw-bold text-primary"><i class="bi bi-people me-2"></i>Resources</h6>
-            <div class="text-muted small">Total Resources: @resources.Count</div>
+<div class="resources-module d-flex flex-column gap-4 p-3 anim-fade-in">
+    <!-- Resources Table -->
+    <div class="card border-0 shadow-sm overflow-hidden rounded-3">
+        <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3">
+            <h6 class="m-0 fw-bold text-dark"><i class="bi bi-people-fill me-2 text-primary"></i>Assigned Resources</h6>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+                Total: @assignedResources.Count
+            </span>
         </div>
-        <div class="table-responsive" style="max-height: 300px;">
-            <table class="table table-sm table-hover mb-0 align-middle">
+        <div class="table-responsive" style="max-height: 400px;">
+            <table class="table table-hover mb-0 align-middle">
                 <thead class="bg-light sticky-top">
                     <tr class="small text-uppercase fw-bold text-muted border-bottom">
-                        <th class="px-3">Weight</th>
-                        <th class="px-3">Name</th>
-                        <th class="px-3">Active</th>
-                        <th class="px-3">Breakdown</th>
-                        <th class="px-3">Available</th>
-                        <th class="px-3">Contact Order</th>
-                        <th class="px-3">Phone</th>
+                        <th class="px-4 py-3">Resource Name</th>
+                        <th class="px-4 py-3">Role</th>
+                        <th class="px-4 py-3">Assigned Date</th>
+                        @if (isAdmin)
+                        {
+                            <th class="px-4 py-3 text-end" style="width: 100px;">Action</th>
+                        }
                     </tr>
                 </thead>
                 <tbody>
-                    @if (resources.Any())
+                    @if (assignedResources.Any())
                     {
-                        @foreach (var r in resources)
+                        @foreach (var r in assignedResources)
                         {
-                            <tr>
-                                <td class="px-3">@(resources.IndexOf(r) + 1 * 10)</td>
-                                <td class="px-3 fw-bold">@r.FullName</td>
-                                <td class="px-3"><span class="badge bg-success">Yes</span></td>
-                                <td class="px-3 text-muted">No breakdown</td>
-                                <td class="px-3"><span class="badge bg-info">Yes</span></td>
-                                <td class="px-1 text-center">@((resources.IndexOf(r) + 1))</td>
-                                <td class="px-3 text-muted">@r.Mobile</td>
+                            <tr class="resource-row">
+                                <td class="px-4 py-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="avatar-circle bg-light text-primary fw-bold">@r.UserAccount?.FullName?.Substring(0, 1).ToUpper()</div>
+                                        <div class="fw-bold">@r.UserAccount?.FullName</div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    @if (r.Role == "Lead")
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1"><i class="bi bi-star-fill me-1"></i>Lead</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-1">Support</span>
+                                    }
+                                </td>
+                                <td class="px-4 py-3 text-muted small font-monospace">@r.AssignedDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                @if (isAdmin)
+                                {
+                                    <td class="px-4 py-3 text-end">
+                                        <button class="btn btn-sm btn-outline-danger border-0 rounded-circle p-1" @onclick="() => RemoveResource(r.Id)" title="Remove Resource">
+                                            <i class="bi bi-person-x fs-5"></i>
+                                        </button>
+                                    </td>
+                                }
                             </tr>
                         }
                     }
                     else
                     {
                         <tr>
-                            <td colspan="7" class="text-center py-4 text-muted small">No resources found in master record.</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- Bottom Table: Resource Time Entries -->
-    <div class="card border shadow-sm">
-        <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
-            <h6 class="m-0 fw-bold text-primary"><i class="bi bi-stopwatch me-2"></i>Resource Time Entries</h6>
-            <div class="text-muted small">Current Order Entries: @timeEntries.Count</div>
-        </div>
-        <div class="table-responsive" style="max-height: 350px;">
-            <table class="table table-sm table-hover mb-0 align-middle">
-                <thead class="bg-light sticky-top">
-                    <tr class="small text-uppercase fw-bold text-muted border-bottom">
-                        <th class="px-3">ID Number</th>
-                        <th class="px-3">Resource</th>
-                        <th class="px-3">Date Started</th>
-                        <th class="px-3">Date Finished</th>
-                        <th class="px-3 text-end">Total Hrs</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (timeEntries.Any())
-                    {
-                        @foreach (var te in timeEntries)
-                        {
-                            <tr>
-                                <td class="px-3 text-muted font-monospace">@te.Id.ToString("D4")</td>
-                                <td class="px-3 fw-bold">@te.ResourceName</td>
-                                <td class="px-3">@te.DateStarted.ToString("yyyy-MM-dd HH:mm")</td>
-                                <td class="px-3">@te.DateFinished.ToString("yyyy-MM-dd HH:mm")</td>
-                                <td class="px-3 text-end fw-bold text-primary">@te.TotalHours.ToString("F2")</td>
-                            </tr>
-                        }
-                    }
-                    else
-                    {
-                        <tr>
-                            <td colspan="5" class="text-center py-5 text-muted">
-                                <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>
-                                No time entries recorded for this Work Order.
+                            <td colspan="@(isAdmin ? 4 : 3)" class="text-center py-5 text-muted">
+                                <i class="bi bi-person-dash fs-1 d-block mb-2 opacity-25"></i>
+                                <div class="small">No resources assigned to this work order.</div>
                             </td>
                         </tr>
                     }
@@ -94,12 +74,86 @@
             </table>
         </div>
     </div>
+
+    <!-- Add Resource Form (Admin Only) -->
+    @if (isAdmin)
+    {
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="m-0 fw-bold text-dark small text-uppercase fw-900 tracking-wider">
+                    <i class="bi bi-person-plus-fill me-2 text-success"></i>Assign New Resource
+                </h6>
+            </div>
+            <div class="card-body p-4 bg-light-subtle">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-bold text-muted mb-1">Select Resource</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                            <select class="form-select border-start-0 ps-0" @bind="newResourceId">
+                                <option value="0">-- Search User Accounts --</option>
+                                @foreach (var user in availableUsers)
+                                {
+                                    <option value="@user.UserID">@user.FullName (@user.LoginName)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-muted mb-1">Role Assignment</label>
+                        <select class="form-select form-select-sm" @bind="newResourceRole">
+                            <option value="Support">Support Resource</option>
+                            <option value="Lead">Lead Resource</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-sm btn-primary w-100 py-2 shadow-sm fw-bold border-0" @onclick="AddResource" disabled="@(newResourceId == 0)">
+                            <i class="bi bi-plus-lg me-1"></i> Add to Work Order
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 </div>
+
+<style>
+    .anim-fade-in {
+        animation: fadeIn 0.4s ease-out;
+    }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .avatar-circle {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .resource-row {
+        transition: background-color 0.2s ease;
+    }
+    .resource-row:hover {
+        background-color: rgba(13, 110, 253, 0.02) !important;
+    }
+    
+    .tracking-wider { letter-spacing: 0.05em; }
+    .fw-900 { font-weight: 900; }
+    .font-monospace { font-family: 'Cascadia Code', monospace; }
+</style>
 
 @code {
     [Parameter] public int WorkOrderId { get; set; }
-    private List<ReporterProfile> resources = new();
-    private List<WorkOrderTimeEntry> timeEntries = new();
+    private List<WorkOrderResource> assignedResources = new();
+    private List<UserAccount> availableUsers = new();
+    
+    private int newResourceId;
+    private string newResourceRole = "Support";
+    private bool isAdmin => AuthService.IsAdmin;
 
     protected override async Task OnInitializedAsync()
     {
@@ -110,13 +164,65 @@
     {
         using var context = DbFactory.CreateDbContext();
         
-        // Load Resources from ReporterProfile (Master Resource Source)
-        resources = await context.ReporterProfiles.ToListAsync();
-
-        // Load Time Entries for THIS Work Order, Latest first
-        timeEntries = await context.WorkOrderTimeEntries
-            .Where(te => te.WorkOrderId == WorkOrderId)
-            .OrderByDescending(te => te.DateStarted)
+        // Load assigned resources
+        assignedResources = await context.WorkOrderResources
+            .Include(r => r.UserAccount)
+            .Where(r => r.WorkOrderId == WorkOrderId)
+            .OrderByDescending(r => r.AssignedDate)
             .ToListAsync();
+
+        // Load available users for assignment
+        // Filter: AccountDisabled = false AND (AccountProfile == "Resource" OR IntuitiveUserRole == "Resource")
+        availableUsers = await context.UserAccounts
+            .Where(u => !u.AccountDisabled && (u.AccountProfile == "Resource" || u.IntuitiveUserRole == "Resource"))
+            .OrderBy(u => u.FullName)
+            .ToListAsync();
+    }
+
+    private async Task AddResource()
+    {
+        if (newResourceId == 0) return;
+
+        using var context = DbFactory.CreateDbContext();
+
+        // Prevent duplicate assignment
+        var exists = await context.WorkOrderResources
+            .AnyAsync(r => r.WorkOrderId == WorkOrderId && r.UserId == newResourceId);
+
+        if (exists)
+        {
+            NotificationService.ShowWarning("This resource is already assigned to this work order.", "Duplicate Assignment");
+            return;
+        }
+
+        var newRes = new WorkOrderResource
+        {
+            WorkOrderId = WorkOrderId,
+            UserId = newResourceId,
+            Role = newResourceRole,
+            AssignedDate = DateTime.Now
+        };
+
+        context.WorkOrderResources.Add(newRes);
+        await context.SaveChangesAsync();
+
+        NotificationService.ShowSuccess("Successfully assigned resource to work order.", "Resource Added");
+        
+        newResourceId = 0;
+        newResourceRole = "Support";
+        await LoadData();
+    }
+
+    private async Task RemoveResource(int resourceId)
+    {
+        using var context = DbFactory.CreateDbContext();
+        var res = await context.WorkOrderResources.FindAsync(resourceId);
+        if (res != null)
+        {
+            context.WorkOrderResources.Remove(res);
+            await context.SaveChangesAsync();
+            NotificationService.ShowSuccess("Successfully removed resource assignment.", "Resource Removed");
+            await LoadData();
+        }
     }
 }

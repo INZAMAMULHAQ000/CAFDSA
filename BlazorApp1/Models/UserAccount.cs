@@ -61,4 +61,5 @@ public class UserAccount
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;
     public DateTime ModifiedDate { get; set; } = DateTime.Now;
+    public virtual ICollection<WorkOrderResource> WorkOrderResources { get; set; } = new List<WorkOrderResource>();
 }

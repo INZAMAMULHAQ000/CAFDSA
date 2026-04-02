@@ -80,6 +80,7 @@ public class CafmDbContext : DbContext
     public DbSet<WorkOrderAction> WorkOrderActions { get; set; }
     public DbSet<WorkOrderTimeEntry> WorkOrderTimeEntries { get; set; }
     public DbSet<WorkOrderAssignmentHistory> WorkOrderAssignmentHistories { get; set; }
+    public DbSet<WorkOrderResource> WorkOrderResources { get; set; }
     public DbSet<Notification> Notifications { get; set; }
 
 
@@ -163,6 +164,20 @@ public class CafmDbContext : DbContext
             .HasOne(w => w.AssignedUser)
             .WithMany()
             .HasForeignKey(w => w.AssignedUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<WorkOrderResource>().ToTable("work_order_resources")
+            .HasOne(r => r.WorkOrder)
+            .WithMany(w => w.WorkOrderResources)
+            .HasForeignKey(r => r.WorkOrderId)
+            .IsRequired()
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<WorkOrderResource>()
+            .HasOne(r => r.UserAccount)
+            .WithMany(u => u.WorkOrderResources)
+            .HasForeignKey(r => r.UserId)
+            .IsRequired()
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<WorkOrderAssignmentHistory>().ToTable("work_order_assignment_history")

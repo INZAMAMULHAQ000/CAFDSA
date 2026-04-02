@@ -1021,6 +1021,8 @@
             using var context = DbFactory.CreateDbContext();
             task = await context.WorkOrders
                 .Include(w => w.AssignedUser)
+                .Include(w => w.WorkOrderResources)
+                    .ThenInclude(r => r.UserAccount)
                 .FirstOrDefaultAsync(w => w.Id == Id) ?? new WorkOrder();
 
             if (task.Id == 0)
