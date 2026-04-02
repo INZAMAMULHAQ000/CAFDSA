@@ -19,11 +19,53 @@
         <button class="btn btn-sm btn-outline-secondary" @onclick="HandleSave"><i class="bi bi-save"></i> Save Task</button>
         <button class="btn btn-sm btn-outline-secondary" @onclick="AddNew"><i class="bi bi-plus-lg"></i></button>
         <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-printer"></i> Print</button>
-        <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-person-plus"></i> Assign</button>
-        <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-check-circle"></i> Mark Task as Complete</button>
-        <div class="dropdown">
-            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">Actions</button>
-        </div>
+        @if (isAdmin)
+        {
+            <div class="dropdown position-relative">
+                <button class="btn btn-sm btn-outline-secondary dropdown-toggle text-truncate" type="button" @onclick="() => showAssignDropdown = !showAssignDropdown" style="max-width: 250px;">
+                    <i class="bi bi-person-plus"></i> @(task.AssignedUser != null ? $"Assigned to: {task.AssignedUser.FullName}" : "Assign")
+                </button>
+                @if (showAssignDropdown)
+                {
+                    <ul class="dropdown-menu show shadow-sm" style="position: absolute; inset: 100% auto auto 0px; margin: 0px; display: block; z-index: 1050;">
+                        <li><button type="button" class="dropdown-item @(task.AssignedUserId == null ? "active" : "")" @onclick="() => SelectAssignee(null)">Unassigned</button></li>
+                        <li><hr class="dropdown-divider"></li>
+                        @if (resourceUsers != null)
+                        {
+                            @foreach (var u in resourceUsers)
+                            {
+                                <li><button type="button" class="dropdown-item @(task.AssignedUserId == u.UserID ? "active" : "")" @onclick="() => SelectAssignee(u.UserID)">@u.FullName</button></li>
+                            }
+                        }
+                    </ul>
+                    <div class="dropdown-backdrop" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1040;" @onclick="() => showAssignDropdown = false"></div>
+                }
+            </div>
+        }
+        else
+        {
+            <button class="btn btn-sm btn-outline-secondary disabled"><i class="bi bi-person-plus"></i> Assign</button>
+        }
+        <button class="btn btn-sm btn-outline-secondary" @onclick="HandleSave"><i class="bi bi-check-circle"></i> Mark Task as Complete</button>
+        @if (isAdmin)
+        {
+            <div class="dropdown position-relative">
+                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" @onclick="() => showActionsDropdown = !showActionsDropdown">Actions</button>
+                @if (showActionsDropdown)
+                {
+                    <ul class="dropdown-menu show shadow-sm" style="position: absolute; inset: 100% auto auto 0px; margin: 0px; display: block; z-index: 1050;">
+                        <li><button type="button" class="dropdown-item" @onclick="() => { showActionsDropdown = false; }">No actions available</button></li>
+                    </ul>
+                    <div class="dropdown-backdrop" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1040;" @onclick="() => showActionsDropdown = false"></div>
+                }
+            </div>
+        }
+        else
+        {
+             <div class="dropdown">
+                <button class="btn btn-sm btn-outline-secondary dropdown-toggle disabled" type="button">Actions</button>
+            </div>
+        }
         <div class="ms-auto d-flex align-items-center gap-3">
              <div class="text-end">
                 <div class="fw-bold text-primary">Status: @task.Status</div>
@@ -133,15 +175,6 @@
                                             <label class="col-4 small">Email</label>
                                             <div class="col-8"><InputText @bind-Value="task.Email" class="form-control form-control-sm" readonly="@IsReadOnly" /></div>
                                          </div>
-                                         <div class="row g-2 align-items-center mb-2">
-                                            <label class="col-4 small">Assigned To</label>
-                                            <div class="col-8">
-                                                <InputSelect TValue="int?" @bind-Value="task.AssignedUserId" class="form-select form-select-sm" disabled="@(!AuthService.IsAdmin)">
-                                                    <option value="">Unassigned</option>
-                                                    @foreach(var u in resourceUsers) { <option value="@u.UserID">@u.FullName</option> }
-                                                </InputSelect>
-                                            </div>
-                                        </div>
                                         <div class="row g-2 align-items-center mb-2">
                                             <label class="col-4 small">From Building</label>
                                             <div class="col-8">
@@ -964,6 +997,8 @@
     private List<UserDefinedItem> allUserDefinedItems = new();
     private List<UserDefinedItem> userDefinedSuggestions = new();
     private bool showUserDefinedSuggestions = false;
+    private bool showAssignDropdown = false;
+    private bool showActionsDropdown = false;
 
 
 
@@ -1047,6 +1082,23 @@
         resourceUsers = await context.UserAccounts
             .Where(u => !u.AccountDisabled && (u.AccountProfile == "Resource" || u.IntuitiveUserRole == "Resource"))
             .ToListAsync();
+    }
+
+    private void SelectAssignee(int? userId)
+    {
+        task.AssignedUserId = userId;
+        // Optionally update the navigation object if needed for UI labels
+        if (userId.HasValue)
+        {
+            var user = resourceUsers.FirstOrDefault(u => u.UserID == userId);
+            if (user != null) task.AssignedUser = user;
+        }
+        else
+        {
+            task.AssignedUser = null;
+        }
+        showAssignDropdown = false; // Close dropdown after selection
+        StateHasChanged();
     }
 
 
