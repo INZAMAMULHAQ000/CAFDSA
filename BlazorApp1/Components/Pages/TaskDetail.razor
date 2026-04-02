@@ -23,7 +23,7 @@
         {
             <div class="dropdown position-relative">
                 <button class="btn btn-sm btn-outline-secondary dropdown-toggle text-truncate" type="button" @onclick="() => showAssignDropdown = !showAssignDropdown" style="max-width: 250px;">
-                    <i class="bi bi-person-plus"></i> @(task.AssignedUser != null ? $"Assigned to: {task.AssignedUser.FullName}" : "Assign")
+                    <i class="bi bi-person-plus"></i> @(task.AssignedUser != null ? $"Leader: {task.AssignedUser.FullName}" : "Assign Leader")
                 </button>
                 @if (showAssignDropdown)
                 {
@@ -98,18 +98,13 @@
                 <!-- RELATIONSHIPS -->
                 <div class="sidebar-group-label">RELATIONSHIPS</div>
                 <ul class="nav flex-column p-0 mb-3">
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Multiple Locations" ? "active" : "")" @onclick='() => activeMainTab = "Multiple Locations"' href="javascript:void(0)"><i class="bi bi-geo-alt"></i> Multiple Locations</a></li>
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Multiple Reporters" ? "active" : "")" @onclick='() => activeMainTab = "Multiple Reporters"' href="javascript:void(0)"><i class="bi bi-person-lines-fill"></i> Multiple Reporters</a></li>
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Associate Tasks" ? "active" : "")" @onclick='() => activeMainTab = "Associate Tasks"' href="javascript:void(0)"><i class="bi bi-link-45deg"></i> Associate Tasks</a></li>
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Tasks List" ? "active" : "")" @onclick='() => activeMainTab = "Tasks List"' href="javascript:void(0)"><i class="bi bi-list-task"></i> Tasks List</a></li>
+                    <li class="nav-item small text-muted px-4 py-1">No relationships defined</li>
                 </ul>
 
                 <!-- PLANNING & CONTROL -->
                 <div class="sidebar-group-label">PLANNING & CONTROL</div>
                 <ul class="nav flex-column p-0 mb-3">
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Requirements" ? "active" : "")" @onclick='() => activeMainTab = "Requirements"' href="javascript:void(0)"><i class="bi bi-shield-check"></i> Requirements</a></li>
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "SLA Times" ? "active" : "")" @onclick='() => activeMainTab = "SLA Times"' href="javascript:void(0)"><i class="bi bi-alarm"></i> SLA Times</a></li>
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Calendar" ? "active" : "")" @onclick='() => activeMainTab = "Calendar"' href="javascript:void(0)"><i class="bi bi-calendar3"></i> Calendar</a></li>
                 </ul>
 
                 <!-- SUPPORT -->
@@ -117,23 +112,6 @@
                 <ul class="nav flex-column p-0 mb-3">
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Notes" ? "active" : "")" @onclick='() => activeMainTab = "Notes"' href="javascript:void(0)"><i class="bi bi-sticky"></i> Notes</a></li>
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Documents" ? "active" : "")" @onclick='() => activeMainTab = "Documents"' href="javascript:void(0)"><i class="bi bi-file-earmark-text"></i> Documents</a></li>
-                </ul>
-
-                <!-- INVENTORY & COMPLIANCE -->
-                <div class="sidebar-group-label">INVENTORY & COMPLIANCE</div>
-                <ul class="nav flex-column p-0 mb-3">
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Stock" ? "active" : "")" @onclick='() => activeMainTab = "Stock"' href="javascript:void(0)"><i class="bi bi-box-seam"></i> Stock</a></li>
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Work Permits" ? "active" : "")" @onclick='() => activeMainTab = "Work Permits"' href="javascript:void(0)"><i class="bi bi-file-lock2"></i> Work Permits</a></li>
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Regulations" ? "active" : "")" @onclick='() => activeMainTab = "Regulations"' href="javascript:void(0)"><i class="bi bi-journal-check"></i> Regulations</a></li>
-                </ul>
-
-                <!-- FINANCIAL -->
-                <div class="sidebar-group-label">FINANCIAL</div>
-                <ul class="nav flex-column p-0 mb-3">
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Financials" ? "active" : "")" @onclick='() => activeMainTab = "Financials"' href="javascript:void(0)"><i class="bi bi-cash-stack"></i> Financials</a></li>
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Expenses" ? "active" : "")" @onclick='() => activeMainTab = "Expenses"' href="javascript:void(0)"><i class="bi bi-receipt"></i> Expenses</a></li>
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Purchase Orders" ? "active" : "")" @onclick='() => activeMainTab = "Purchase Orders"' href="javascript:void(0)"><i class="bi bi-cart"></i> Purchase Orders</a></li>
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Sales Invoice" ? "active" : "")" @onclick='() => activeMainTab = "Sales Invoice"' href="javascript:void(0)"><i class="bi bi-file-earmark-spreadsheet"></i> Sales Invoice</a></li>
                 </ul>
             </div>
         </div>
@@ -1700,16 +1678,42 @@
 
     private async Task HandleSave()
     {
+        // --- PHASE 3: VALIDATION ---
+        if (string.IsNullOrWhiteSpace(task.TaskNumber))
+        {
+            NotificationService.ShowWarning("Task Number is required.");
+            return;
+        }
+
+        if (task.FromBuildingId == null)
+        {
+            NotificationService.ShowWarning("Building selection is required.");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(task.Description))
+        {
+            NotificationService.ShowWarning("Problem description is required.");
+            return;
+        }
+
+        if (task.DueDate.HasValue && task.DueDate.Value < task.ReportedDate.Date)
+        {
+            NotificationService.ShowWarning("Due Date cannot be earlier than the reported date.");
+            return;
+        }
+
         using var context = DbFactory.CreateDbContext();
         
+        // --- PHASE 2: STANDARDIZE STATUS + LOC ---
+        int currentLocVal = GetLocValue(task.LevelOfCompletion);
+        if (currentLocVal == 0) task.Status = "New";
+        else if (currentLocVal == 100) task.Status = "Completed";
+        else task.Status = "In Progress";
+
         // --- NEW RECORD FLOW ---
         if (task.Id == 0)
         {
-            // Initial Status Mapping
-            int locVal = GetLocValue(task.LevelOfCompletion);
-            if (locVal == 0) task.Status = "New";
-            else if (locVal == 100) task.Status = "Completed";
-            else task.Status = "In Progress";
 
             // Initialize SLA dates for new records if not already set
             if (task.ResponseDueDate == null) SlaService.InitializeSla(task);
@@ -1753,13 +1757,8 @@
         int newLocVal = GetLocValue(newLOC);
         string oldStatus = existing.Status;
 
-        // 2. Apply LOC → Status Mapping (If LOC changed)
-        if (oldLOC != newLOC)
-        {
-            if (newLocVal == 0) task.Status = "New";
-            else if (newLocVal == 100) task.Status = "Completed";
-            else task.Status = "In Progress";
-        }
+        // 2. STATUS IS CONTROLLED BY LOC (Calculated above)
+        // Values were already mapped at start of method.
 
         // 3. Auto Date Management
         // Respond & Attend: 0 -> >0

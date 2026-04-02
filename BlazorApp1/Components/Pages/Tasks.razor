@@ -174,6 +174,24 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- Pagination Controls -->
+        <div class="pagination-footer d-flex justify-content-between align-items-center mt-3 bg-white p-2 border rounded shadow-sm">
+            <div class="small text-muted">
+                Showing @((currentPage - 1) * pageSize + 1) to @(Math.Min(currentPage * pageSize, totalCount)) of @totalCount tasks
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" @onclick="PrevPage" disabled="@(currentPage == 1)">
+                    <i class="bi bi-chevron-left"></i> Previous
+                </button>
+                <div class="d-flex align-items-center px-3 small fw-bold">
+                    Page @currentPage of @(Math.Max(1, (int)Math.Ceiling((double)totalCount / pageSize)))
+                </div>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="NextPage" disabled="@(currentPage >= Math.Ceiling((double)totalCount / pageSize))">
+                    Next <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+        </div>
     }
     else
     {
@@ -189,6 +207,11 @@
     private List<WorkOrder> filteredWorkOrders = new();
     private string _searchTerm = "";
     private Timer? _debounceTimer;
+
+    // Pagination State
+    private int pageSize = 25;
+    private int currentPage = 1;
+    private int totalCount = 0;
 
     // Tabbing State
     private int activeTabId = 0; // 0 = Work Order List
@@ -299,42 +322,59 @@
     private async Task LoadData()
     {
         using var context = DbFactory.CreateDbContext();
-        allWorkOrders = await context.WorkOrders
+        
+        var query = context.WorkOrders
             .Include(w => w.FromBuilding)
             .Include(w => w.FromLocation)
             .Include(w => w.ToBuilding)
             .Include(w => w.ToLocation)
             .Include(w => w.Contract)
-            .ToListAsync();
-        
-        FilterAndSortTasks();
-    }
+            .AsQueryable();
 
-    private void FilterAndSortTasks()
-    {
-        var query = allWorkOrders.AsQueryable();
-
-        // 1. Global Search
+        // Apply Global Search (Server-side for performance)
         if (!string.IsNullOrWhiteSpace(_searchTerm))
         {
             var term = _searchTerm.ToLower();
-            query = query.Where(t => IsGlobalMatch(t, term));
+            query = query.Where(t => 
+                t.TaskNumber.Contains(term) || 
+                t.TaskId.Contains(term) || 
+                t.Reporter.Contains(term) || 
+                t.Description.Contains(term));
         }
 
-        // 2. Column Filtering
-        foreach (var filter in columnFilters)
-        {
-            if (!string.IsNullOrWhiteSpace(filter.Value))
-            {
-                var term = filter.Value.ToLower();
-                query = query.Where(t => IsColumnMatch(t, filter.Key, term));
-            }
-        }
-
-        // 3. Sorting
+        totalCount = await query.CountAsync();
+        
+        // Sorting and Paging
         query = SortQuery(query);
+        
+        filteredWorkOrders = await query
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+    }
 
-        filteredWorkOrders = query.ToList();
+    private async Task NextPage()
+    {
+        if (currentPage < Math.Ceiling((double)totalCount / pageSize))
+        {
+            currentPage++;
+            await LoadData();
+        }
+    }
+
+    private async Task PrevPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+            await LoadData();
+        }
+    }
+
+    private async Task FilterAndSortTasks()
+    {
+        currentPage = 1; // Reset to page 1 on filter
+        await LoadData();
     }
 
     private bool IsGlobalMatch(WorkOrder t, string term)
@@ -358,9 +398,23 @@
 
     private IQueryable<WorkOrder> SortQuery(IQueryable<WorkOrder> query)
     {
-        return isSortDescending 
-            ? query.OrderByDescending(t => GetPropertyValue(t, currentSortColumn))
-            : query.OrderBy(t => GetPropertyValue(t, currentSortColumn));
+        switch (currentSortColumn)
+        {
+            case "TaskNumber":
+                return isSortDescending ? query.OrderByDescending(t => t.TaskNumber) : query.OrderBy(t => t.TaskNumber);
+            case "TaskId":
+                return isSortDescending ? query.OrderByDescending(t => t.TaskId) : query.OrderBy(t => t.TaskId);
+            case "ReportedDate":
+                return isSortDescending ? query.OrderByDescending(t => t.ReportedDate) : query.OrderBy(t => t.ReportedDate);
+            case "Status":
+                return isSortDescending ? query.OrderByDescending(t => t.Status) : query.OrderBy(t => t.Status);
+            case "Priority":
+                return isSortDescending ? query.OrderByDescending(t => t.Priority) : query.OrderBy(t => t.Priority);
+            case "DueDate":
+                return isSortDescending ? query.OrderByDescending(t => t.DueDate) : query.OrderBy(t => t.DueDate);
+            default:
+                return isSortDescending ? query.OrderByDescending(t => t.ReportedDate) : query.OrderBy(t => t.ReportedDate);
+        }
     }
 
     private object? GetPropertyValue(WorkOrder t, string path)
@@ -380,7 +434,7 @@
         return obj;
     }
 
-    private void ToggleSort(string column)
+    private async Task ToggleSort(string column)
     {
         if (currentSortColumn == column)
         {
@@ -391,7 +445,7 @@
             currentSortColumn = column;
             isSortDescending = false;
         }
-        FilterAndSortTasks();
+        await LoadData();
     }
 
     private void UpdateColumnFilter(string column, string value)
