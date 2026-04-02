@@ -78,7 +78,7 @@ public class CafmDbContext : DbContext
     public DbSet<UniversalLookup> UniversalLookups { get; set; }
     public DbSet<WorkOrderEvent> WorkOrderEvents { get; set; }
     public DbSet<WorkOrderAction> WorkOrderActions { get; set; }
-    public DbSet<WorkOrderTimeEntry> WorkOrderTimeEntries { get; set; }
+    public DbSet<WorkOrderTimeRecord> TimeRecords { get; set; }
     public DbSet<WorkOrderAssignmentHistory> WorkOrderAssignmentHistories { get; set; }
     public DbSet<WorkOrderResource> WorkOrderResources { get; set; }
     public DbSet<Notification> Notifications { get; set; }
@@ -157,8 +157,17 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<WorkOrderAction>().ToTable("work_order_actions")
             .HasIndex(a => a.WorkOrderId);
 
-        modelBuilder.Entity<WorkOrderTimeEntry>().ToTable("work_order_time_entries")
-            .HasIndex(e => e.WorkOrderId);
+        modelBuilder.Entity<WorkOrderTimeRecord>().ToTable("work_order_time_records")
+            .HasOne(e => e.WorkOrder)
+            .WithMany(w => w.TimeRecords)
+            .HasForeignKey(e => e.WorkOrderId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<WorkOrderTimeRecord>()
+            .HasOne(e => e.User)
+            .WithMany(u => u.TimeRecords)
+            .HasForeignKey(e => e.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<WorkOrder>()
             .HasOne(w => w.AssignedUser)

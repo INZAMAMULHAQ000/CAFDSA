@@ -99,4 +99,5 @@ public class WorkOrder
     public virtual ICollection<WorkOrderAction> Actions { get; set; } = new List<WorkOrderAction>();
     public virtual ICollection<WorkOrderAssignmentHistory> AssignmentHistories { get; set; } = new List<WorkOrderAssignmentHistory>();
     public virtual ICollection<WorkOrderResource> WorkOrderResources { get; set; } = new List<WorkOrderResource>();
+    public virtual ICollection<WorkOrderTimeRecord> TimeRecords { get; set; } = new List<WorkOrderTimeRecord>();
 }
