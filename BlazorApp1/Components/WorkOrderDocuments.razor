@@ -241,6 +241,18 @@
             context.WorkOrderDocuments.Add(doc);
             await context.SaveChangesAsync();
 
+            // Notify Assigned User
+            var wo = await context.WorkOrders.FindAsync(WorkOrderId);
+            if (wo != null && wo.AssignedUserId.HasValue && wo.AssignedUserId != AuthService.CurrentUser?.UserID)
+            {
+                await NotificationService.CreateNotification(
+                    wo.AssignedUserId.Value,
+                    "New Document Added",
+                    $"A new document '{doc.FileName}' has been added to WorkOrder {wo.TaskNumber}.",
+                    "Document",
+                    WorkOrderId);
+            }
+
             NotificationService.ShowSuccess("Document uploaded successfully.");
             selectedFile = null;
             await LoadData();

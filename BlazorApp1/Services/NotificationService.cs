@@ -1,9 +1,13 @@
 using System;
 using Microsoft.JSInterop;
 using System.Threading.Tasks;
+using System.Collections.Generic;
+using System.Linq;
 using BlazorApp1.Data;
 using BlazorApp1.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.SignalR;
+using BlazorApp1.Hubs;
 
 namespace BlazorApp1.Services
 {
@@ -13,11 +17,16 @@ namespace BlazorApp1.Services
     {
         private readonly IJSRuntime _js;
         private readonly IDbContextFactory<CafmDbContext> _contextFactory;
+        private readonly IHubContext<NotificationHub> _hubContext;
 
-        public NotificationService(IJSRuntime js, IDbContextFactory<CafmDbContext> contextFactory)
+        public NotificationService(
+            IJSRuntime js, 
+            IDbContextFactory<CafmDbContext> contextFactory,
+            IHubContext<NotificationHub> hubContext)
         {
             _js = js;
             _contextFactory = contextFactory;
+            _hubContext = hubContext;
         }
 
         public event Action<string, string, NotificationType>? OnShow;
@@ -31,24 +40,13 @@ namespace BlazorApp1.Services
             _ = _js.InvokeVoidAsync("showAppNotification", title, message, type.ToString().ToLower());
         }
 
-        public void ShowSuccess(string message, string title = "Success")
-        {
-            ShowNotification(title, message, NotificationType.Success);
-        }
-
-        public void ShowError(string message, string title = "Error")
-        {
-            ShowNotification(title, message, NotificationType.Danger);
-        }
-
-        public void ShowWarning(string message, string title = "Warning")
-        {
-            ShowNotification(title, message, NotificationType.Warning);
-        }
+        public void ShowSuccess(string message, string title = "Success") => ShowNotification(title, message, NotificationType.Success);
+        public void ShowError(string message, string title = "Error") => ShowNotification(title, message, NotificationType.Danger);
+        public void ShowWarning(string message, string title = "Warning") => ShowNotification(title, message, NotificationType.Warning);
 
         // --- NEW DB-BACKED NOTIFICATIONS ---
 
-        public async Task CreateNotification(int userId, string title, string message, int? workOrderId = null)
+        public async Task CreateNotification(int userId, string title, string message, string type = "General", int? workOrderId = null)
         {
             using var context = await _contextFactory.CreateDbContextAsync();
             
@@ -57,7 +55,8 @@ namespace BlazorApp1.Services
                 UserId = userId,
                 Title = title,
                 Message = message,
-                WorkOrderId = workOrderId,
+                Type = type,
+                RelatedWorkOrderId = workOrderId,
                 CreatedDate = DateTime.Now,
                 IsRead = false
             };
@@ -65,16 +64,25 @@ namespace BlazorApp1.Services
             context.Notifications.Add(notification);
             await context.SaveChangesAsync();
 
-            // Optionally show toast for the currently logged in user if they are the target
-            // But usually this service is called by background logic
+            // Push via SignalR (we send a DTO or the object itself if lightweight)
+            await _hubContext.Clients.Group($"user-{userId}").SendAsync("ReceiveNotification", new {
+                Id = notification.Id,
+                Title = notification.Title,
+                Message = notification.Message,
+                Type = notification.Type,
+                RelatedWorkOrderId = notification.RelatedWorkOrderId,
+                CreatedDate = notification.CreatedDate,
+                IsRead = notification.IsRead
+            });
         }
 
-        public async Task<List<Notification>> GetUnreadNotifications(int userId)
+        public async Task<List<Notification>> GetLatestNotifications(int userId, int limit = 10)
         {
             using var context = await _contextFactory.CreateDbContextAsync();
             return await context.Notifications
-                .Where(n => n.UserId == userId && !n.IsRead)
+                .Where(n => n.UserId == userId)
                 .OrderByDescending(n => n.CreatedDate)
+                .Take(limit)
                 .ToListAsync();
         }
 
@@ -112,3 +120,4 @@ namespace BlazorApp1.Services
         }
     }
 }
+

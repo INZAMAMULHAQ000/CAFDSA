@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@using Microsoft.AspNetCore.SignalR.Client
 @inject IJSRuntime JS
 @inject BlazorApp1.Services.AuthService AuthService
 @inject BlazorApp1.Services.NotificationService PersistentNotificationService
@@ -49,11 +50,13 @@ else if (AuthService.IsAuthenticated)
                 <h2 class="page-title">Helpdesk Management</h2>
             </div>
             <div class="header-right">
-                <div class="header-action" onclick="toggleRightSidebar()" title="Toggle Notifications">
+                <div class="header-action position-relative" onclick="toggleRightSidebar()" title="Toggle Notifications">
                     <i class="bi bi-bell"></i>
                     @if (unreadCount > 0)
                     {
-                        <span class="badge">@unreadCount</span>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem; padding: 0.35em 0.65em;">
+                            @(unreadCount > 99 ? "99+" : unreadCount)
+                        </span>
                     }
                 </div>
                 <div class="header-action" @onclick="ToggleTheme" title="Toggle Theme" style="margin-right: 15px;">
@@ -107,26 +110,41 @@ else if (AuthService.IsAuthenticated)
                 <i class="bi bi-chevron-double-right"></i>
             </button>
         </div>
-        <div class="notification-list">
+        <div class="notification-list p-0">
             @if (notifications.Any())
             {
-                <div class="text-end mb-2 px-3 pt-2">
-                    <button class="btn btn-sm btn-link text-decoration-none p-0" @onclick="MarkAllAsRead">Mark All as Read</button>
+                <div class="d-flex justify-content-between align-items-center mb-2 px-3 pt-2">
+                    <span class="small text-muted fw-bold">Recent</span>
+                    <button class="btn btn-sm btn-link text-decoration-none p-0 small" @onclick="MarkAllAsRead">Mark All as Read</button>
                 </div>
                 @foreach (var n in notifications)
                 {
-                    <div class="notification-item border-bottom mb-2 pb-2" style="cursor:pointer;" @onclick="() => MarkAsRead(n.Id)">
-                        <p class="mb-1 fw-bold text-primary" style="font-size: 0.85rem;">@n.Title</p>
-                        <p class="mb-1 text-muted" style="font-size: 0.8rem; line-height: 1.2;">@n.Message</p>
-                        <small class="text-secondary" style="font-size: 0.7rem;">@n.CreatedDate.ToString("g")</small>
+                    <div class="notification-item border-bottom mb-0 p-3 @(n.IsRead ? "bg-white" : "bg-primary-subtle fw-bold")" 
+                         style="cursor:pointer; border-left: 2px solid @(n.IsRead ? "transparent" : "#0d6efd"); transition: all 0.2s;" 
+                         @onclick="() => OnNotificationClick(n)">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <span class="text-primary" style="font-size: 0.85rem;">@n.Title</span>
+                            <span class="badge @(GetBadgeClass(n.Type))" style="font-size: 0.6rem;">@n.Type</span>
+                        </div>
+                        <p class="mb-1 text-muted" style="font-size: 0.8rem; line-height: 1.3; margin-bottom: 4px;">@n.Message</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-secondary" style="font-size: 0.7rem;"><i class="bi bi-clock me-1"></i>@GetTimeAgo(n.CreatedDate)</small>
+                            @if (!n.IsRead)
+                            {
+                                <span class="badge rounded-pill bg-primary p-1" style="height: 6px; width: 6px;"><span class="visually-hidden">New</span></span>
+                            }
+                        </div>
                     </div>
                 }
             }
             else
             {
-                <div class="p-4 text-center text-muted">
-                    <i class="bi bi-bell-slash fs-2 d-block mb-2 text-secondary"></i>
-                    <small>No new notifications</small>
+                <div class="p-5 text-center text-muted">
+                    <div class="mb-3">
+                        <i class="bi bi-bell-slash fs-1 opacity-25"></i>
+                    </div>
+                    <p class="mb-0">You're all caught up!</p>
+                    <small class="text-muted">No new notifications at this time.</small>
                 </div>
             }
         </div>
@@ -155,6 +173,7 @@ else if (AuthService.IsAuthenticated)
 
 @code {
     private IJSObjectReference? module;
+    private HubConnection? hubConnection;
     private bool isDarkMode;
     private bool isInitializing = true;
     private int unreadCount = 0;
@@ -162,7 +181,6 @@ else if (AuthService.IsAuthenticated)
 
     protected override async Task OnInitializedAsync()
     {
-        // Now EnsureInitializedAsync can discover session even during pre-render pass via Cookies.
         await AuthService.EnsureInitializedAsync();
         isInitializing = false;
         
@@ -180,7 +198,6 @@ else if (AuthService.IsAuthenticated)
     {
         if (firstRender)
         {
-            // Interactive fallback if cookie was missing but localStorage exists
             await AuthService.EnsureInitializedAsync();
             isInitializing = false;
             
@@ -197,6 +214,36 @@ else if (AuthService.IsAuthenticated)
             await module.InvokeVoidAsync("initResizer", ".cafm-sidebar", "#left-resizer", true);
             await module.InvokeVoidAsync("initResizer", ".cafm-right-panel", "#right-resizer", false);
             
+            // Connect to SignalR Notification Hub
+            if (AuthService.CurrentUser != null)
+            {
+                hubConnection = new HubConnectionBuilder()
+                    .WithUrl(NavigationManager.ToAbsoluteUri($"/notificationHub?userId={AuthService.CurrentUser.UserID}"))
+                    .WithAutomaticReconnect()
+                    .Build();
+
+                hubConnection.On<BlazorApp1.Models.Notification>("ReceiveNotification", (notification) =>
+                {
+                    // Since SignalR might receive a slightly different object shape if anonymous, 
+                    // we handle it here or ensure the Model matches perfectly.
+                    notifications.Insert(0, notification);
+                    if (notifications.Count > 15) notifications.RemoveAt(notifications.Count - 1);
+                    
+                    if (!notification.IsRead) unreadCount++;
+                    
+                    InvokeAsync(StateHasChanged);
+                });
+
+                try
+                {
+                    await hubConnection.StartAsync();
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Hub connection failed: {ex.Message}");
+                }
+            }
+
             StateHasChanged();
         }
     }
@@ -211,9 +258,27 @@ else if (AuthService.IsAuthenticated)
     {
         if (AuthService.CurrentUser != null)
         {
-            notifications = await PersistentNotificationService.GetUnreadNotifications(AuthService.CurrentUser.UserID);
-            unreadCount = notifications.Count;
+            notifications = await PersistentNotificationService.GetLatestNotifications(AuthService.CurrentUser.UserID, 15);
+            unreadCount = await PersistentNotificationService.GetUnreadCount(AuthService.CurrentUser.UserID);
         }
+    }
+
+    private async Task OnNotificationClick(BlazorApp1.Models.Notification n)
+    {
+        if (!n.IsRead)
+        {
+            await PersistentNotificationService.MarkAsRead(n.Id);
+            n.IsRead = true;
+            unreadCount = Math.Max(0, unreadCount - 1);
+        }
+
+        if (n.RelatedWorkOrderId.HasValue)
+        {
+            // Navigation with a JS call to refresh or just direct nav
+            NavigationManager.NavigateTo($"/task/edit/{n.RelatedWorkOrderId}");
+        }
+        
+        StateHasChanged();
     }
 
     private async Task MarkAsRead(int notificationId)
@@ -240,11 +305,36 @@ else if (AuthService.IsAuthenticated)
         }
     }
 
+    private string GetTimeAgo(DateTime dt)
+    {
+        var span = DateTime.Now - dt;
+        if (span.TotalMinutes < 1) return "Just now";
+        if (span.TotalHours < 1) return $"{(int)span.TotalMinutes}m ago";
+        if (span.TotalDays < 1) return $"{(int)span.TotalHours}h ago";
+        if (span.TotalDays < 7) return $"{(int)span.TotalDays}d ago";
+        return dt.ToShortDateString();
+    }
+
+    private string GetBadgeClass(string type) => type switch
+    {
+        "Assignment" => "bg-primary-subtle text-primary border border-primary-subtle",
+        "SLA" => "bg-danger-subtle text-danger border border-danger-subtle",
+        "Document" => "bg-info-subtle text-info border border-info-subtle",
+        "Requirement" => "bg-warning-subtle text-warning border border-warning-subtle",
+        "Status" => "bg-success-subtle text-success border border-success-subtle",
+        _ => "bg-light text-muted border"
+    };
+
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
+        if (hubConnection is not null)
+        {
+            await hubConnection.DisposeAsync();
+        }
         if (module is not null)
         {
             try { await module.DisposeAsync(); } catch (JSDisconnectedException) { }
         }
     }
 }
+

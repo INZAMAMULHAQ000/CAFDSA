@@ -45,7 +45,7 @@ public class SlaService
             await LogSlaBreach(task.Id, "Response SLA breached");
             if (task.AssignedUserId.HasValue)
             {
-                await _notificationService.CreateNotification(task.AssignedUserId.Value, "Response SLA Breach", $"WorkOrder {task.TaskNumber} has breached its response SLA.", task.Id);
+                await _notificationService.CreateNotification(task.AssignedUserId.Value, "Response SLA Breach", $"WorkOrder {task.TaskNumber} has breached its response SLA.", "SLA", task.Id);
             }
             changed = true;
         }
@@ -57,7 +57,7 @@ public class SlaService
             await LogSlaBreach(task.Id, "Resolution SLA breached");
             if (task.AssignedUserId.HasValue)
             {
-                await _notificationService.CreateNotification(task.AssignedUserId.Value, "Resolution SLA Breach", $"WorkOrder {task.TaskNumber} has breached its resolution SLA.", task.Id);
+                await _notificationService.CreateNotification(task.AssignedUserId.Value, "Resolution SLA Breach", $"WorkOrder {task.TaskNumber} has breached its resolution SLA.", "SLA", task.Id);
             }
             changed = true;
         }

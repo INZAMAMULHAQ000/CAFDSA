@@ -220,6 +220,14 @@ public class CafmDbContext : DbContext
             .WithMany()
             .HasForeignKey(n => n.UserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Notification>()
+            .HasIndex(n => n.UserId)
+            .HasDatabaseName("IX_notifications_UserId");
+
+        modelBuilder.Entity<Notification>()
+            .HasIndex(n => n.IsRead)
+            .HasDatabaseName("IX_notifications_IsRead");
         
         modelBuilder.Entity<WorkOrderRequirement>().ToTable("work_order_requirements")
             .HasOne(r => r.WorkOrder)
@@ -240,9 +248,9 @@ public class CafmDbContext : DbContext
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Notification>()
-            .HasOne(n => n.WorkOrder)
+            .HasOne(n => n.RelatedWorkOrder)
             .WithMany()
-            .HasForeignKey(n => n.WorkOrderId)
+            .HasForeignKey(n => n.RelatedWorkOrderId)
             .OnDelete(DeleteBehavior.SetNull);
 
 

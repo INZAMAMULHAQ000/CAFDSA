@@ -19,13 +19,19 @@ public class Notification
     public string Title { get; set; } = string.Empty;
 
     [Required]
+    [MaxLength(500)]
     public string Message { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(50)]
+    public string Type { get; set; } = "General"; // e.g., "Assignment", "SLA", "Document", "General"
+
+    public int? RelatedWorkOrderId { get; set; }
+    [ForeignKey("RelatedWorkOrderId")]
+    public WorkOrder? RelatedWorkOrder { get; set; }
 
     public bool IsRead { get; set; } = false;
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;
-
-    public int? WorkOrderId { get; set; }
-    [ForeignKey("WorkOrderId")]
-    public WorkOrder? WorkOrder { get; set; }
 }
+

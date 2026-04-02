@@ -206,6 +206,18 @@
         context.WorkOrderRequirements.Add(req);
         await context.SaveChangesAsync();
 
+        // Notify Assigned User
+        var wo = await context.WorkOrders.FindAsync(WorkOrderId);
+        if (wo != null && wo.AssignedUserId.HasValue && wo.AssignedUserId != AuthService.CurrentUser?.UserID)
+        {
+            await NotificationService.CreateNotification(
+                wo.AssignedUserId.Value,
+                "New Requirement Added",
+                $"A new requirement '{req.Description}' has been added to WorkOrder {wo.TaskNumber}.",
+                "Requirement",
+                WorkOrderId);
+        }
+
         NotificationService.ShowSuccess("Successfully added requirement.", "Requirement Added");
         
         newDescription = string.Empty;

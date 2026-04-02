@@ -1001,10 +1001,13 @@
         }
 
         await LoadRefs();
+    }
 
+    protected override async Task OnParametersSetAsync()
+    {
         if (Id.HasValue)
         {
-            using var context = DbFactory.CreateDbContext();
+            using var context = await DbFactory.CreateDbContextAsync();
             task = await context.WorkOrders
                 .Include(w => w.AssignedUser)
                 .Include(w => w.WorkOrderResources)
@@ -1664,14 +1667,14 @@
         if (isResource)
         {
             // Notify Admin (Assumption: UserID 1 is the primary tracking Admin)
-            await NotificationService.CreateNotification(1, title, message, task.Id);
+            await NotificationService.CreateNotification(1, title, message, "General", task.Id);
         }
         else if (AuthService.IsAdmin && task.AssignedUserId.HasValue)
         {
             // Notify Assigned User (Skip if Admin assigned it to themselves)
             if (task.AssignedUserId.Value != AuthService.CurrentUser?.UserID)
             {
-                await NotificationService.CreateNotification(task.AssignedUserId.Value, title, message, task.Id);
+                await NotificationService.CreateNotification(task.AssignedUserId.Value, title, message, "General", task.Id);
             }
         }
     }
@@ -1734,6 +1737,7 @@
                     task.AssignedUserId.Value, 
                     "Assigned New Task", 
                     $"You have been assigned to newly created WorkOrder {task.TaskNumber}.", 
+                    "Assignment",
                     task.Id);
             }
 
@@ -1811,6 +1815,7 @@
                         task.AssignedUserId.Value, 
                         "Task Completed", 
                         $"WorkOrder {task.TaskNumber} has been marked as Completed.", 
+                        "Status",
                         task.Id);
                 }
                 
@@ -1822,6 +1827,7 @@
                         1, 
                         "Task Completed", 
                         $"WorkOrder {task.TaskNumber} has been marked as Completed.", 
+                        "Status",
                         task.Id);
                 }
             }
@@ -1865,6 +1871,18 @@
                     task.AssignedUserId.Value, 
                     "Assigned New Task", 
                     $"You have been assigned to WorkOrder {task.TaskNumber}.", 
+                    "Assignment",
+                    task.Id);
+            }
+
+            // REASSIGNMENT: Notify OLD user
+            if (existing.AssignedUserId.HasValue && existing.AssignedUserId != task.AssignedUserId)
+            {
+                await NotificationService.CreateNotification(
+                    existing.AssignedUserId.Value,
+                    "Unassigned from Task",
+                    $"You have been unassigned from WorkOrder {task.TaskNumber}.",
+                    "Assignment",
                     task.Id);
             }
         }
