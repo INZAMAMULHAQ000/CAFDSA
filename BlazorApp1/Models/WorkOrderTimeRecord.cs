@@ -29,4 +29,7 @@ public class WorkOrderTimeRecord
 
     [Column(TypeName = "decimal(18,2)")]
     public decimal TotalHours { get; set; }
+
+    [Required]
+    public bool IsActive { get; set; } = false;
 }

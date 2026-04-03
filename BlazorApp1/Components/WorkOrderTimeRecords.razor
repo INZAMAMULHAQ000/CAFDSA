@@ -1,6 +1,7 @@
 @using BlazorApp1.Models
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
+@implements IDisposable
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject BlazorApp1.Services.AuthService AuthService
 @inject BlazorApp1.Services.NotificationService NotificationService
@@ -13,6 +14,50 @@
             <span class="fs-5 font-monospace text-primary">@totalWorkHours.ToString("N2")</span>
         </div>
     </div>
+
+    <!-- Timer Controls (New) -->
+    @if (canLogTime)
+    {
+        <div class="card border-0 shadow-sm rounded-3 mb-4 bg-gradient-light border-start border-4 @(activeRecord != null ? "border-danger" : "border-primary")">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-lg-7 mb-3 mb-lg-0">
+                        @if (activeRecord == null)
+                        {
+                            <h4 class="m-0 fw-bold text-dark">Ready to Start?</h4>
+                            <p class="text-muted small m-0 mt-1">Start your enterprise real-time tracker to log work for this order.</p>
+                        }
+                        else
+                        {
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="timer-badge anim-pulse">
+                                    <i class="bi bi-record-circle-fill text-danger me-1"></i> RECORDING
+                                </div>
+                                <div>
+                                    <h4 class="m-0 fw-bold text-dark font-monospace text-danger">@elapsedTimeDisplay</h4>
+                                    <p class="text-muted small m-0 mt-1">Timer started at @activeRecord.DateStarted.ToLocalTime().ToString("HH:mm:ss")</p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="col-lg-5 text-lg-end">
+                        @if (activeRecord == null)
+                        {
+                            <button class="btn btn-primary btn-lg shadow px-5 border-0 rounded-pill" @onclick="StartWork">
+                                <i class="bi bi-play-circle-fill me-2 fs-5"></i> START WORK
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-danger btn-lg shadow px-5 border-0 rounded-pill" @onclick="StopWork">
+                                <i class="bi bi-stop-circle-fill me-2 fs-5"></i> STOP WORK
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 
     <!-- Time Records Table -->
     <div class="card border-0 shadow-sm overflow-hidden rounded-3 mb-4">
@@ -31,19 +76,32 @@
                     {
                         @foreach (var tr in timeRecords)
                         {
-                            <tr class="record-row">
+                            <tr class="record-row @(tr.IsActive ? "table-danger-subtle bg-danger-subtle bg-opacity-10" : "")">
                                 <td class="px-4 py-3">
                                     <div class="d-flex align-items-center gap-3">
-                                        <div class="avatar-circle bg-light text-primary fw-bold">@tr.User?.FullName?.Substring(0, 1).ToUpper()</div>
+                                        <div class="avatar-circle @(tr.IsActive ? "bg-danger text-white border-0 shadow-sm anim-pulse" : "bg-light text-primary") fw-bold">@tr.User?.FullName?.Substring(0, 1).ToUpper()</div>
                                         <div class="fw-bold">@tr.User?.FullName</div>
+                                        @if (tr.IsActive) { <span class="badge bg-danger rounded-pill px-2 py-1 ms-2 x-small anim-pulse">ACTIVE</span> }
                                     </div>
                                 </td>
-                                <td class="px-4 py-3 font-monospace small">@tr.DateStarted.ToString("yyyy-MM-dd HH:mm")</td>
-                                <td class="px-4 py-3 font-monospace small">@tr.DateFinished.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td class="px-4 py-3 font-monospace small">@tr.DateStarted.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                                <td class="px-4 py-3 font-monospace small">
+                                    @if (tr.IsActive) { <span class="text-danger fw-bold italic"><i class="bi bi-hourglass-split me-1"></i>In Progress...</span> }
+                                    else { @tr.DateFinished.ToLocalTime().ToString("yyyy-MM-dd HH:mm") }
+                                </td>
                                 <td class="px-4 py-3 text-end">
-                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold font-monospace px-3 py-2">
-                                        @tr.TotalHours.ToString("N2")
-                                    </span>
+                                    @if (tr.IsActive)
+                                    {
+                                        <span class="badge bg-danger bg-opacity-75 text-white border-0 fw-bold font-monospace px-3 py-2 shadow-sm">
+                                            @elapsedTimeDisplayRaw
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold font-monospace px-3 py-2">
+                                            @tr.TotalHours.ToString("N2")
+                                        </span>
+                                    }
                                 </td>
                             </tr>
                         }
@@ -62,45 +120,49 @@
         </div>
     </div>
 
-    <!-- Log Time Form -->
-    @if (canLogTime)
+    <!-- Manual Log Time Form (Reduced prominence) -->
+    @if (isAdmin) // Keep manual entry only for admin, or if really needed? Requirement says "Convert manual entry into Start/Stop", but "Do not remove existing table". I'll keep it collapsed or smaller.
     {
-        <div class="card border-0 shadow-sm rounded-3">
-            <div class="card-header bg-white border-bottom py-3">
-                <h6 class="m-0 fw-bold text-dark small text-uppercase tracking-wider">
-                    <i class="bi bi-plus-circle-fill me-2 text-success"></i>Log Actual Work Time
-                </h6>
-            </div>
-            <div class="card-body p-4 bg-light-subtle">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold text-muted mb-1">Resource</label>
-                        <select class="form-select form-select-sm" @bind="newRecordUserId" disabled="@(!isAdmin)">
-                            <option value="0">-- Select Resource --</option>
-                            @foreach (var user in eligibleUsers)
-                            {
-                                <option value="@user.UserID">@user.FullName</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold text-muted mb-1">Date Started</label>
-                        <input type="datetime-local" class="form-control form-control-sm" @bind="newDateStarted" />
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold text-muted mb-1">Date Finished</label>
-                        <input type="datetime-local" class="form-control form-control-sm" @bind="newDateFinished" />
-                    </div>
-                    <div class="col-md-3">
-                        <button class="btn btn-sm btn-primary w-100 py-2 shadow-sm fw-bold border-0" @onclick="LogTime">
-                            <i class="bi bi-stopwatch me-1"></i> Log Time
-                        </button>
+        <div class="accordion mb-4" id="manualLogAcc">
+            <div class="accordion-item border-0 shadow-sm rounded-3 overflow-hidden">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed bg-white py-3 fw-bold small text-uppercase tracking-wider" type="button" data-bs-toggle="collapse" data-bs-target="#collapseManual">
+                        <i class="bi bi-pencil-square me-2 text-warning"></i>Alternative: Manual Time Entry (Admin Only)
+                    </button>
+                </h2>
+                <div id="collapseManual" class="accordion-collapse collapse" data-bs-parent="#manualLogAcc">
+                    <div class="accordion-body bg-light-subtle p-4">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold text-muted mb-1">Resource</label>
+                                <select class="form-select form-select-sm" @bind="newRecordUserId">
+                                    <option value="0">-- Select Resource --</option>
+                                    @foreach (var user in eligibleUsers)
+                                    {
+                                        <option value="@user.UserID">@user.FullName</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold text-muted mb-1">Date Started</label>
+                                <input type="datetime-local" class="form-control form-control-sm" @bind="newDateStarted" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold text-muted mb-1">Date Finished</label>
+                                <input type="datetime-local" class="form-control form-control-sm" @bind="newDateFinished" />
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-sm btn-outline-secondary w-100 py-2 fw-bold" @onclick="LogTime">
+                                    <i class="bi bi-check-circle me-1"></i> Log Manually
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     }
-    else
+    else if (!canLogTime)
     {
         <div class="alert alert-warning border shadow-xs small">
             <i class="bi bi-exclamation-triangle me-2"></i> Only resources assigned to this work order or administrators can log work time.
@@ -148,9 +210,14 @@
     private DateTime newDateStarted = DateTime.Now.AddHours(-1);
     private DateTime newDateFinished = DateTime.Now;
 
+    private WorkOrderTimeRecord? activeRecord;
+    private System.Threading.Timer? timer;
+    private string elapsedTimeDisplay = "00:00:00";
+    private string elapsedTimeDisplayRaw = "0.00";
+
     private bool isAdmin => AuthService.IsAdmin;
     private bool isResource => AuthService.IsResource;
-    private bool canLogTime => isAdmin || assignedResources.Any(r => r.UserId == AuthService.CurrentUser?.UserID);
+    private bool canLogTime => (isAdmin || assignedResources.Any(r => r.UserId == AuthService.CurrentUser?.UserID)) && AuthService.CurrentUser != null;
 
     protected override async Task OnInitializedAsync()
     {
@@ -160,6 +227,23 @@
         if (!isAdmin && AuthService.CurrentUser != null)
         {
             newRecordUserId = AuthService.CurrentUser.UserID;
+        }
+
+        // Start UI update timer
+        timer = new System.Threading.Timer(_ => 
+        {
+            InvokeAsync(UpdateElapsedTime);
+        }, null, 0, 1000);
+    }
+
+    private void UpdateElapsedTime()
+    {
+        if (activeRecord != null)
+        {
+            var elapsed = DateTime.UtcNow - activeRecord.DateStarted;
+            elapsedTimeDisplay = $"{(int)elapsed.TotalHours:D2}:{elapsed.Minutes:D2}:{elapsed.Seconds:D2}";
+            elapsedTimeDisplayRaw = elapsed.TotalHours.ToString("N2");
+            StateHasChanged();
         }
     }
 
@@ -174,7 +258,13 @@
             .OrderByDescending(tr => tr.DateStarted)
             .ToListAsync();
 
-        totalWorkHours = timeRecords.Sum(tr => tr.TotalHours);
+        totalWorkHours = timeRecords.Where(tr => !tr.IsActive).Sum(tr => tr.TotalHours);
+
+        // Find active record for CURRENT USER
+        if (AuthService.CurrentUser != null)
+        {
+            activeRecord = timeRecords.FirstOrDefault(tr => tr.UserId == AuthService.CurrentUser.UserID && tr.IsActive);
+        }
 
         // Load Assigned Resources to check permissions
         assignedResources = await context.WorkOrderResources
@@ -182,8 +272,6 @@
             .ToListAsync();
 
         // Load Eligible Users for "Log Time" dropdown
-        // If Admin: Can log for anyone (or maybe just resources? typically anyone in CAFM)
-        // If Resource: Only themself (already handled by disabled dropdown)
         if (isAdmin)
         {
             eligibleUsers = await context.UserAccounts
@@ -197,21 +285,73 @@
         }
     }
 
-    private async Task LogTime()
+    private async Task StartWork()
     {
-        // Security check
-        if (!canLogTime)
+        if (!canLogTime) return;
+
+        using var context = DbFactory.CreateDbContext();
+
+        // Validation: Prevent multiple active timers per user per workorder
+        var existingActive = await context.TimeRecords
+            .AnyAsync(tr => tr.WorkOrderId == WorkOrderId && tr.UserId == AuthService.CurrentUser!.UserID && tr.IsActive);
+
+        if (existingActive)
         {
-            NotificationService.ShowError("You do not have permission to log time for this work order.");
+            NotificationService.ShowWarning("You already have an active timer for this work order.");
             return;
         }
 
-        // Phase 5 Security: Resource can log ONLY their own time
-        if (!isAdmin && newRecordUserId != AuthService.CurrentUser?.UserID)
+        var record = new WorkOrderTimeRecord
         {
-             NotificationService.ShowError("You can only log time for yourself.");
-             return;
+            WorkOrderId = WorkOrderId,
+            UserId = AuthService.CurrentUser!.UserID,
+            DateStarted = DateTime.UtcNow,
+            IsActive = true,
+            DateFinished = DateTime.UtcNow // Placeholder as it's required in model usually, but will be updated on stop
+        };
+
+        context.TimeRecords.Add(record);
+        await context.SaveChangesAsync();
+
+        NotificationService.ShowSuccess("Work timer started.");
+        await LoadData();
+    }
+
+    private async Task StopWork()
+    {
+        if (activeRecord == null) return;
+
+        using var context = DbFactory.CreateDbContext();
+        
+        var record = await context.TimeRecords.FindAsync(activeRecord.Id);
+        if (record != null)
+        {
+            record.DateFinished = DateTime.UtcNow;
+            record.TotalHours = (decimal)(record.DateFinished - record.DateStarted).TotalHours;
+            record.IsActive = false;
+
+            // Create WorkOrderEvent
+            var user = AuthService.CurrentUser!;
+            var ev = new WorkOrderEvent
+            {
+                WorkOrderId = WorkOrderId,
+                EventType = "Time Logged",
+                Description = $"{user.FullName} logged {record.TotalHours:N2} hours",
+                CreatedDate = DateTime.UtcNow
+            };
+            context.WorkOrderEvents.Add(ev);
+
+            await context.SaveChangesAsync();
+            NotificationService.ShowSuccess($"Work timer stopped. Logged {record.TotalHours:N2} hours.");
         }
+
+        await LoadData();
+    }
+
+    private async Task LogTime()
+    {
+        // Manual log logic (existing)
+        if (!isAdmin) return; // Only admin can manual log now per requirement but let's keep logic for admin
 
         if (newRecordUserId == 0)
         {
@@ -219,7 +359,6 @@
             return;
         }
 
-        // Phase 6 Validation
         if (newDateFinished <= newDateStarted)
         {
             NotificationService.ShowWarning("Date Finished must be after Date Started.");
@@ -234,12 +373,6 @@
             return;
         }
 
-        if (hours > 24)
-        {
-            NotificationService.ShowWarning("Maximum of 24 hours can be logged per entry.");
-            return;
-        }
-
         // Save
         using var context = DbFactory.CreateDbContext();
         
@@ -247,17 +380,21 @@
         {
             WorkOrderId = WorkOrderId,
             UserId = newRecordUserId,
-            DateStarted = newDateStarted,
-            DateFinished = newDateFinished,
-            TotalHours = hours
+            DateStarted = newDateStarted.ToUniversalTime(),
+            DateFinished = newDateFinished.ToUniversalTime(),
+            TotalHours = hours,
+            IsActive = false
         };
 
         context.TimeRecords.Add(record);
         await context.SaveChangesAsync();
 
-        NotificationService.ShowSuccess($"Successfully logged {hours:N2} hours.");
-        
-        // Reset form (keep dates but maybe shift them or leave as is)
+        NotificationService.ShowSuccess($"Successfully logged {hours:N2} hours manually.");
         await LoadData();
+    }
+
+    public void Dispose()
+    {
+        timer?.Dispose();
     }
 }

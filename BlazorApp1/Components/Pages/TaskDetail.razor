@@ -17,12 +17,10 @@
 <div class="task-form-window">
     <!-- Top Toolbar -->
     <div class="toolbar d-flex align-items-center gap-2 p-2 bg-light border-bottom">
-        <button class="btn btn-sm btn-outline-secondary" @onclick="AddNew"><i class="bi bi-plus-lg"></i></button>
-        <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-printer"></i> Print</button>
         @if (isAdmin)
         {
             <div class="dropdown position-relative">
-                <button class="btn btn-sm btn-outline-secondary dropdown-toggle text-truncate" type="button" @onclick="() => showAssignDropdown = !showAssignDropdown" style="max-width: 250px;">
+                <button class="btn btn-sm dropdown-toggle text-truncate fw-bold" type="button" @onclick="() => showAssignDropdown = !showAssignDropdown" style="max-width: 250px; background-color: #2563eb; color: #fff; border-color: #2563eb;">
                     @if (task.AssignedUser != null)
                     {
                         <span><i class="bi bi-person-check me-1"></i>Assigned to: @task.AssignedUser.FullName</span>
@@ -49,36 +47,10 @@
         }
         else
         {
-            @if (task.AssignedUser != null)
-            {
-                <span class="text-muted small"><i class="bi bi-person-check me-1"></i>Assigned to: @task.AssignedUser.FullName</span>
-            }
-            else
-            {
-                <span class="text-muted small"><i class="bi bi-person-x me-1"></i>Unassigned</span>
-            }
+            <span class="fw-semibold px-2 py-1 rounded" style="background-color: #e0e7ff; color: #3730a3;"><i class="bi bi-person-check me-1"></i>@(task.AssignedUser != null ? $"Assigned to: {task.AssignedUser.FullName}" : "Unassigned")</span>
         }
-        <button class="btn btn-sm btn-outline-secondary" @onclick="() => HandleSave(true)"><i class="bi bi-check-circle"></i> Mark Task as Complete</button>
-        @if (isAdmin)
-        {
-            <div class="dropdown position-relative">
-                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" @onclick="() => showActionsDropdown = !showActionsDropdown">Actions</button>
-                @if (showActionsDropdown)
-                {
-                    <ul class="dropdown-menu show shadow-sm" style="position: absolute; inset: 100% auto auto 0px; margin: 0px; display: block; z-index: 1050;">
-                        <li><button type="button" class="dropdown-item" @onclick="() => { showActionsDropdown = false; }">No actions available</button></li>
-                    </ul>
-                    <div class="dropdown-backdrop" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1040;" @onclick="() => showActionsDropdown = false"></div>
-                }
-            </div>
-        }
-        else
-        {
-             <div class="dropdown">
-                <button class="btn btn-sm btn-outline-secondary dropdown-toggle disabled" type="button">Actions</button>
-            </div>
-        }
-        <div class="ms-auto d-flex align-items-center gap-3">
+        <button class="btn btn-sm ms-auto fw-bold" style="background-color: #16a34a; color: #fff; border-color: #16a34a;" @onclick="() => HandleSave(true)"><i class="bi bi-check-circle me-1"></i> Mark Task as Complete</button>
+        <div class="ms-3 d-flex align-items-center gap-3">
              <div class="text-end">
                 <div class="fw-bold text-primary">Status: @task.Status</div>
                 <div class="small text-muted">Lock Status: @task.LockStatus</div>
@@ -100,7 +72,6 @@
                 <div class="sidebar-group-label">CORE</div>
                 <ul class="nav flex-column p-0 mb-3">
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "General" ? "active" : "")" @onclick='() => activeMainTab = "General"' href="javascript:void(0)"><i class="bi bi-info-circle"></i> General</a></li>
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Actions" ? "active" : "")" @onclick='() => activeMainTab = "Actions"' href="javascript:void(0)"><i class="bi bi-lightning"></i> Actions</a></li>
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Task Events" ? "active" : "")" @onclick='() => SelectMainTab("Task Events")' href="javascript:void(0)"><i class="bi bi-clock-history"></i> Task Events</a></li>
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Resources" ? "active" : "")" @onclick='() => activeMainTab = "Resources"' href="javascript:void(0)"><i class="bi bi-people"></i> Resources</a></li>
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Time Records" ? "active" : "")" @onclick='() => activeMainTab = "Time Records"' href="javascript:void(0)"><i class="bi bi-stopwatch"></i> Time Records</a></li>
@@ -778,10 +749,6 @@
             else if (activeMainTab == "Resources" && task.Id != 0)
             {
                 <WorkOrderResources WorkOrderId="@task.Id" />
-            }
-            else if (activeMainTab == "Actions")
-            {
-                <WorkOrderActions WorkOrderId="@task.Id" />
             }
             else if (activeMainTab == "Time Records" && task.Id != 0)
             {
