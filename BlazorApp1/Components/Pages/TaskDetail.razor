@@ -154,10 +154,10 @@
                                             <div class="col-8"><InputText @bind-Value="task.Email" class="form-control form-control-sm" readonly="@IsReadOnly" /></div>
                                          </div>
                                         <div class="row g-2 align-items-center mb-2">
-                                            <label class="col-4 small">From Building</label>
+                                            <label class="col-4 small">Building</label>
                                             <div class="col-8">
                                                 <div class="input-group input-group-sm">
-                                                    <InputSelect @bind-Value="task.FromBuildingId" class="form-select">
+                                                    <InputSelect @bind-Value="task.BuildingId" class="form-select">
                                                         <option value="">No selection</option>
                                                         @foreach(var b in buildings) { <option value="@b.Id">@b.Name</option> }
                                                     </InputSelect>
@@ -166,36 +166,14 @@
                                             </div>
                                         </div>
                                          <div class="row g-2 align-items-center mb-2">
-                                            <label class="col-4 small">From Location</label>
+                                            <label class="col-4 small">Location</label>
                                             <div class="col-8">
                                                 <div class="input-group input-group-sm">
-                                                    <InputSelect @bind-Value="task.FromLocationId" class="form-select">
+                                                    <InputSelect @bind-Value="task.LocationId" class="form-select">
                                                         <option value="">No selection</option>
                                                         @foreach(var l in locations) { <option value="@l.Id">@l.Name</option> }
                                                     </InputSelect>
                                                     <button type="button" class="btn btn-outline-secondary" @onclick="() => showLocationModal = true">+</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row g-2 align-items-center mb-2">
-                                            <label class="col-4 small">To Building</label>
-                                            <div class="col-8">
-                                                <div class="input-group input-group-sm">
-                                                    <InputSelect @bind-Value="task.ToBuildingId" class="form-select">
-                                                        <option value="">No selection</option>
-                                                        @foreach(var b in buildings) { <option value="@b.Id">@b.Name</option> }
-                                                    </InputSelect>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row g-2 align-items-center mb-2">
-                                            <label class="col-4 small">To Location</label>
-                                            <div class="col-8">
-                                                <div class="input-group input-group-sm">
-                                                    <InputSelect @bind-Value="task.ToLocationId" class="form-select">
-                                                        <option value="">No selection</option>
-                                                        @foreach(var l in locations) { <option value="@l.Id">@l.Name</option> }
-                                                    </InputSelect>
                                                 </div>
                                             </div>
                                         </div>
@@ -264,8 +242,8 @@
                                             <div class="col-8"><InputText @bind-Value="task.ReqId" class="form-control form-control-sm" readonly /></div>
                                         </div>
                                         <div class="row g-2 align-items-center mb-2">
-                                            <label class="col-4 small">From Dept</label>
-                                            <div class="col-8"><InputText @bind-Value="task.FromDepartment" class="form-control form-control-sm" /></div>
+                                            <label class="col-4 small">Dept</label>
+                                            <div class="col-8"><InputText @bind-Value="task.Department" class="form-control form-control-sm" /></div>
                                         </div>
                                         <div class="row g-2 align-items-center mb-2">
                                             <label class="col-4 small">Category</label>
@@ -293,10 +271,6 @@
                                                     }
                                                 </div>
                                             </div>
-                                        </div>
-                                        <div class="row g-2 align-items-center mb-2">
-                                            <label class="col-4 small">To Dept</label>
-                                            <div class="col-8"><InputText @bind-Value="task.ToDepartment" class="form-control form-control-sm" /></div>
                                         </div>
                                         <div class="row g-2 align-items-center mb-2">
                                             <label class="col-4 small">Item</label>
@@ -620,14 +594,14 @@
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Reporter</label><div class="col-8 small fw-bold">@task.Reporter</div></div>
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Email</label><div class="col-8 small">@task.Email</div></div>
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Assigned To</label><div class="col-8 small fw-bold text-success">@(task.AssignedUser?.FullName ?? "Unassigned")</div></div>
-                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Building</label><div class="col-8 small">@buildings.FirstOrDefault(b => b.Id == task.FromBuildingId)?.Name</div></div>
-                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Location</label><div class="col-8 small">@locations.FirstOrDefault(l => l.Id == task.FromLocationId)?.Name</div></div>
+                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Building</label><div class="col-8 small">@buildings.FirstOrDefault(b => b.Id == task.BuildingId)?.Name</div></div>
+                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Location</label><div class="col-8 small">@locations.FirstOrDefault(l => l.Id == task.LocationId)?.Name</div></div>
                                             <div class="row mb-2 align-items-center border-top pt-2"><label class="col-4 small text-muted">Priority</label><div class="col-8 small fw-bold">@task.Priority</div></div>
                                         </div>
                                         <div class="col-md-6 ps-3">
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Phone</label><div class="col-8 small">@task.PhoneNo</div></div>
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Req. ID</label><div class="col-8 small">@task.ReqId</div></div>
-                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Dept</label><div class="col-8 small">@task.FromDepartment</div></div>
+                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Dept</label><div class="col-8 small">@task.Department</div></div>
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Category</label><div class="col-8 small">@task.Category</div></div>
                                             <div class="row mb-2 align-items-center border-top pt-2">
                                                 <label class="col-4 small text-primary fw-bold">Update LoC</label>
@@ -1569,7 +1543,7 @@
     private async Task HandleBuildingAdded(Building b)
     {
         await LoadRefs();
-        task.FromBuildingId = b.Id;
+        task.BuildingId = b.Id;
         StateHasChanged();
     }
 
@@ -1583,7 +1557,7 @@
     private async Task HandleLocationAdded(Location l)
     {
         await LoadRefs();
-        task.FromLocationId = l.Id;
+        task.LocationId = l.Id;
         StateHasChanged();
     }
 
@@ -1688,7 +1662,7 @@
             return;
         }
 
-        if (task.FromBuildingId == null)
+        if (task.BuildingId == null)
         {
             NotificationService.ShowWarning("Building selection is required.");
             return;
@@ -1887,14 +1861,14 @@
             }
         }
 
-        if (existing.FromLocationId != task.FromLocationId)
+        if (existing.LocationId != task.LocationId)
         {
-            var oldL = locations.FirstOrDefault(x => x.Id == existing.FromLocationId)?.Name ?? "None";
-            var newL = locations.FirstOrDefault(x => x.Id == task.FromLocationId)?.Name ?? "None";
+            var oldL = locations.FirstOrDefault(x => x.Id == existing.LocationId)?.Name ?? "None";
+            var newL = locations.FirstOrDefault(x => x.Id == task.LocationId)?.Name ?? "None";
             context.WorkOrderEvents.Add(new WorkOrderEvent {
                 WorkOrderId = task.Id,
                 EventType = "System",
-                Description = $"From Location changed from '{oldL}' to '{newL}'",
+                Description = $"Location changed from '{oldL}' to '{newL}'",
                 CreatedDate = DateTime.UtcNow
             });
         }

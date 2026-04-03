@@ -85,13 +85,10 @@
                         @renderHeader("IsResponseBreached", "SLA Respond", "140px")
                         @renderHeader("IsResolutionBreached", "SLA Resolution", "140px")
                         @renderHeader("LevelOfCompletion", "LoC", "180px")
-                        @renderHeader("FromBuilding.Name", "From Building", "180px")
-                        @renderHeader("FromLocation.Name", "From Location", "180px")
-                        @renderHeader("ToBuilding.Name", "To Building", "180px")
-                        @renderHeader("ToLocation.Name", "To Location", "180px")
+                        @renderHeader("Building.Name", "Building", "180px")
+                        @renderHeader("Location.Name", "Location", "180px")
                         @renderHeader("Contract.Title", "Contract", "180px")
-                        @renderHeader("FromDepartment", "From Dept", "160px")
-                        @renderHeader("ToDepartment", "To Dept", "160px")
+                        @renderHeader("Department", "Dept", "160px")
                         @renderHeader("Category", "Category", "180px")
                         @renderHeader("Discipline", "Discipline", "180px")
                         @renderHeader("Item", "Item", "160px")
@@ -111,7 +108,7 @@
                     @if (filteredWorkOrders == null || !filteredWorkOrders.Any())
                     {
                         <tr>
-                            <td colspan="32" class="text-center py-5 bg-white">
+                            <td colspan="31" class="text-center py-5 bg-white">
                                 <div class="text-muted">
                                     <i class="bi bi-inbox fs-1 d-block mb-3"></i>
                                     @(string.IsNullOrWhiteSpace(searchTerm) && !columnFilters.Any(f => !string.IsNullOrEmpty(f.Value)) 
@@ -148,13 +145,10 @@
                                     else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75">Pending</span> }
                                 </td>
                                 <td>@task.LevelOfCompletion</td>
-                                <td>@(task.FromBuilding?.Name ?? "N/A")</td>
-                                <td>@(task.FromLocation?.Name ?? "N/A")</td>
-                                <td>@(task.ToBuilding?.Name ?? "N/A")</td>
-                                <td>@(task.ToLocation?.Name ?? "N/A")</td>
+                                <td>@(task.Building?.Name ?? "N/A")</td>
+                                <td>@(task.Location?.Name ?? "N/A")</td>
                                 <td>@(task.Contract?.Title ?? "N/A")</td>
-                                <td>@task.FromDepartment</td>
-                                <td>@task.ToDepartment</td>
+                                <td>@task.Department</td>
                                 <td>@task.Category</td>
                                 <td>@task.Discipline</td>
                                 <td>@task.Item</td>
@@ -324,10 +318,8 @@
         using var context = DbFactory.CreateDbContext();
         
         var query = context.WorkOrders
-            .Include(w => w.FromBuilding)
-            .Include(w => w.FromLocation)
-            .Include(w => w.ToBuilding)
-            .Include(w => w.ToLocation)
+            .Include(w => w.Building)
+            .Include(w => w.Location)
             .Include(w => w.Contract)
             .AsQueryable();
 
@@ -384,8 +376,8 @@
                (t.TaskId?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
                (t.Reporter?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
                (t.Description?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
-               (t.FromBuilding?.Name?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
-               (t.FromLocation?.Name?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+               (t.Building?.Name?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
+               (t.Location?.Name?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
                (t.Status?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false) ||
                (t.Priority?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false);
     }
@@ -531,8 +523,8 @@
         // Headers - Map labels to columns
         var headers = new[] { 
             "WO Number", "Task ID", "Req. ID", "Logged By", "Reported Date", "Reporter", "Email", "Phone", 
-            "Type", "Status", "Priority", "LoC", "From Building", "From Location", "To Building", 
-            "To Location", "Contract", "From Dept", "To Dept", "Category", "Discipline", "Item", 
+            "Type", "Status", "Priority", "LoC", "Building", 
+            "Location", "Contract", "Dept", "Category", "Discipline", "Item", 
             "User Defined", "Cost Centre", "Cost Code", "Fault Code", "Asset Code", "Asset Name", 
             "Due Date", "Time Left", "Problem", "Description" 
         };
@@ -554,13 +546,10 @@
                 task.Status ?? "",
                 task.Priority ?? "",
                 task.LevelOfCompletion ?? "",
-                task.FromBuilding?.Name ?? "",
-                task.FromLocation?.Name ?? "",
-                task.ToBuilding?.Name ?? "",
-                task.ToLocation?.Name ?? "",
+                task.Building?.Name ?? "",
+                task.Location?.Name ?? "",
                 task.Contract?.Title ?? "",
-                task.FromDepartment ?? "",
-                task.ToDepartment ?? "",
+                task.Department ?? "",
                 task.Category ?? "",
                 task.Discipline ?? "",
                 task.Item ?? "",

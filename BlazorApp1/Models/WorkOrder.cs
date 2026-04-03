@@ -32,21 +32,16 @@ public class WorkOrder
     public string Priority { get; set; } = "Medium";
     public string LevelOfCompletion { get; set; } = "New Work Order";
 
-    // Buildings & Locations (From/To)
-    public int? FromBuildingId { get; set; }
-    public Building? FromBuilding { get; set; }
-    public int? ToBuildingId { get; set; }
-    public Building? ToBuilding { get; set; }
-    public int? FromLocationId { get; set; }
-    public Location? FromLocation { get; set; }
-    public int? ToLocationId { get; set; }
-    public Location? ToLocation { get; set; }
+    // Building, Location & Department
+    public int? BuildingId { get; set; }
+    public Building? Building { get; set; }
+    public int? LocationId { get; set; }
+    public Location? Location { get; set; }
 
     // Contract & Departments
     public int? ContractId { get; set; }
     public Contract? Contract { get; set; }
-    public string FromDepartment { get; set; } = string.Empty;
-    public string ToDepartment { get; set; } = string.Empty;
+    public string Department { get; set; } = string.Empty;
     public string Discipline { get; set; } = string.Empty;
     public string Item { get; set; } = string.Empty;
 

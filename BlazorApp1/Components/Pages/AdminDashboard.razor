@@ -300,7 +300,7 @@
                 .Select(w => new OverdueTaskDto
                 {
                     TaskNumber = w.TaskNumber,
-                    BuildingName = w.FromBuilding != null ? w.FromBuilding.Name : null,
+                    BuildingName = w.Building != null ? w.Building.Name : null,
                     AssignedTo = w.AssignedUser != null ? w.AssignedUser.FullName : null,
                     DueDate = w.DueDate,
                     Status = w.Status
