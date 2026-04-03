@@ -32,25 +32,21 @@
     <!-- Main Content -->
     <div class="main-workspace flex-grow-1 d-flex flex-column bg-white overflow-hidden">
         <!-- Tool Bar -->
-        <div class="profile-header d-flex align-items-center justify-content-between p-2 border-bottom shadow-sm">
+        <div class="profile-header d-flex align-items-center justify-content-between p-2 border-bottom shadow-sm bg-light">
             <div class="d-flex align-items-center gap-2">
-                <div class="btn-group">
-                    <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" @onclick="HandleSave">
-                        <i class="bi bi-save"></i> Save
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown">
-                    </button>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="#" @onclick:preventDefault @onclick="HandleSave">Save and Close</a></li>
-                    </ul>
-                </div>
-                <button class="btn btn-sm btn-outline-secondary" @onclick="CloseWindow">
-                    <i class="bi bi-x-circle text-danger"></i>
+                <button class="btn btn-sm btn-primary px-3 shadow-sm" @onclick="HandleSave">
+                    <i class="bi bi-save me-1"></i> Save
+                </button>
+                <button class="btn btn-sm btn-outline-secondary px-3 shadow-sm" @onclick="CloseWindow">
+                    <i class="bi bi-x-lg me-1"></i> Close
                 </button>
             </div>
-            <div class="text-muted small fw-medium">Location Module</div>
-            <div class="search-box me-2">
-                <i class="bi bi-search text-muted small"></i>
+            <div class="d-flex align-items-center gap-3 pe-3">
+                <span class="text-secondary small fw-bold">Location Module</span>
+                @if (isSaving)
+                {
+                    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                }
             </div>
         </div>
 
@@ -565,6 +561,7 @@
     private string activeTab = "Details";
     private string activeSidebarItem = "General";
     private bool sidebarCollapsed = false;
+    private bool isSaving = false;
     private DotNetObjectReference<LocationDetail>? dotNetObjRef;
 
     // Display names for IDs
@@ -707,96 +704,107 @@
 
     private async Task HandleSave()
     {
-        if (string.IsNullOrWhiteSpace(location.Name))
-        {
-            NotificationService.ShowNotification("Location Name is required.", "Error");
-            return;
-        }
+        if (isSaving) return;
+        isSaving = true;
 
-        using var context = DbFactory.CreateDbContext();
-        
-        if (location.Id == 0)
+        try
         {
-            // Insert Master
-            context.Locations.Add(location);
-            await context.SaveChangesAsync();
-            
-            // Initialize Child
-            location.General = new LocationGeneral { LocationId = location.Id };
-            context.LocationsGeneral.Add(location.General);
-            
-            location.Other = new LocationOther { LocationId = location.Id };
-            context.LocationsOther.Add(location.Other);
-
-            location.Notes = new LocationNote { LocationId = location.Id };
-            context.LocationsNotes.Add(location.Notes);
-
-            await context.SaveChangesAsync();
-            
-            NotificationService.ShowNotification("Location created successfully.", "Success");
-            activeTab = "General";
-        }
-        else
-        {
-            // Update Master
-            context.Locations.Update(location);
-            
-            // Update Child
-            if (location.General != null)
+            if (string.IsNullOrWhiteSpace(location.Name))
             {
-                // Validation for Time Fields
-                if (location.General.StartTime.HasValue && location.General.FinishTime.HasValue)
+                NotificationService.ShowNotification("Location Name is required.", "Error");
+                return;
+            }
+
+            using var context = DbFactory.CreateDbContext();
+            
+            if (location.Id == 0)
+            {
+                // Insert Master
+                context.Locations.Add(location);
+                await context.SaveChangesAsync();
+                
+                // Initialize Child
+                location.General = new LocationGeneral { LocationId = location.Id };
+                context.LocationsGeneral.Add(location.General);
+                
+                location.Other = new LocationOther { LocationId = location.Id };
+                context.LocationsOther.Add(location.Other);
+
+                location.Notes = new LocationNote { LocationId = location.Id };
+                context.LocationsNotes.Add(location.Notes);
+
+                await context.SaveChangesAsync();
+                
+                NotificationService.ShowNotification("Location created successfully.", "Success");
+                activeTab = "General";
+            }
+            else
+            {
+                // Update Master
+                context.Locations.Update(location);
+                
+                // Update Child
+                if (location.General != null)
                 {
-                    if (location.General.StartTime >= location.General.FinishTime)
+                    // Validation for Time Fields
+                    if (location.General.StartTime.HasValue && location.General.FinishTime.HasValue)
                     {
-                        NotificationService.ShowNotification("Start Time must be earlier than Finish Time.", "Error");
+                        if (location.General.StartTime >= location.General.FinishTime)
+                        {
+                            NotificationService.ShowNotification("Start Time must be earlier than Finish Time.", "Error");
+                            return;
+                        }
+                    }
+                    else if (location.General.StartTime.HasValue != location.General.FinishTime.HasValue)
+                    {
+
+                        NotificationService.ShowNotification("Both Start and Finish times must be filled or both empty.", "Error");
                         return;
                     }
-                }
-                else if (location.General.StartTime.HasValue != location.General.FinishTime.HasValue)
-                {
-                    NotificationService.ShowNotification("Both Start and Finish times must be filled or both empty.", "Error");
-                    return;
+
+                    location.General.ModifiedDate = DateTime.UtcNow;
+                    if (location.General.Id == 0) context.LocationsGeneral.Add(location.General);
+                    else context.LocationsGeneral.Update(location.General);
                 }
 
-                location.General.ModifiedDate = DateTime.UtcNow;
-                if (location.General.Id == 0) context.LocationsGeneral.Add(location.General);
-                else context.LocationsGeneral.Update(location.General);
-            }
-
-            // Update Other
-            if (location.Other != null)
-            {
-                // Validation for numeric fields (must be >= 0)
-                if (location.Other.NetUsableSpace < 0 || location.Other.ServiceCharge < 0 || location.Other.Rate < 0 || 
-                    location.Other.Elevation < 0 || location.Other.CeilingHeight < 0)
+                // Update Other
+                if (location.Other != null)
                 {
-                    NotificationService.ShowNotification("Numeric fields (Charges, Elevation, Ceiling Height) must be greater than or equal to 0.", "Error");
-                    return;
-                }
+                    // Validation for numeric fields (must be >= 0)
+                    if (location.Other.NetUsableSpace < 0 || location.Other.ServiceCharge < 0 || location.Other.Rate < 0 || 
+                        location.Other.Elevation < 0 || location.Other.CeilingHeight < 0)
+                    {
+                        NotificationService.ShowNotification("Numeric fields (Charges, Elevation, Ceiling Height) must be greater than or equal to 0.", "Error");
+                        return;
+                    }
 
-                // Lat/Long validation
-                if (location.Other.Latitude < -90 || location.Other.Latitude > 90)
-                {
-                    NotificationService.ShowNotification("Latitude must be between -90 and 90.", "Error");
-                    return;
-                }
-                if (location.Other.Longitude < -180 || location.Other.Longitude > 180)
-                {
-                    NotificationService.ShowNotification("Longitude must be between -180 and 180.", "Error");
-                    return;
-                }
+                    // Lat/Long validation
+                    if (location.Other.Latitude < -90 || location.Other.Latitude > 90)
+                    {
+                        NotificationService.ShowNotification("Latitude must be between -90 and 90.", "Error");
+                        return;
+                    }
+                    if (location.Other.Longitude < -180 || location.Other.Longitude > 180)
+                    {
+                        NotificationService.ShowNotification("Longitude must be between -180 and 180.", "Error");
+                        return;
+                    }
 
-                location.Other.ModifiedDate = DateTime.UtcNow;
-                if (location.Other.Id == 0) context.LocationsOther.Add(location.Other);
-                else context.LocationsOther.Update(location.Other);
+                    location.Other.ModifiedDate = DateTime.UtcNow;
+                    if (location.Other.Id == 0) context.LocationsOther.Add(location.Other);
+                    else context.LocationsOther.Update(location.Other);
+                }
+                
+                await context.SaveChangesAsync();
+                NotificationService.ShowNotification("Location updated successfully.", "Success");
             }
             
-            await context.SaveChangesAsync();
-            NotificationService.ShowNotification("Location updated successfully.", "Success");
+            StateHasChanged();
         }
-        
-        StateHasChanged();
+        finally
+        {
+            isSaving = false;
+        }
     }
 
     private async Task HandleSaveNotes()

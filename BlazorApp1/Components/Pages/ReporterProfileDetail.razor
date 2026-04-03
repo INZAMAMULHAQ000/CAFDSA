@@ -48,25 +48,21 @@
     <!-- Main Content Area -->
     <div class="main-workspace flex-grow-1 d-flex flex-column bg-white overflow-hidden">
         <!-- Tool Bar -->
-        <div class="profile-header d-flex align-items-center justify-content-between p-2 border-bottom shadow-sm">
+        <div class="profile-header d-flex align-items-center justify-content-between p-2 border-bottom shadow-sm bg-light">
             <div class="d-flex align-items-center gap-2">
-                <div class="btn-group">
-                    <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" @onclick="HandleSave">
-                        <i class="bi bi-save"></i> Save
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown">
-                    </button>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="#" @onclick:preventDefault @onclick="HandleSave">Save and Close</a></li>
-                    </ul>
-                </div>
-                <button class="btn btn-sm btn-outline-secondary" @onclick="CloseWindow">
-                    <i class="bi bi-x-circle text-danger"></i>
+                <button class="btn btn-sm btn-primary px-3 shadow-sm" @onclick="HandleSave">
+                    <i class="bi bi-save me-1"></i> Save
+                </button>
+                <button class="btn btn-sm btn-outline-secondary px-3 shadow-sm" @onclick="CloseWindow">
+                    <i class="bi bi-x-lg me-1"></i> Close
                 </button>
             </div>
-            <div class="text-muted small fw-medium">Reporter Profile Detail</div>
-            <div class="search-box me-2">
-                <i class="bi bi-search text-muted small"></i>
+            <div class="d-flex align-items-center gap-3 pe-3">
+                <span class="text-secondary small fw-bold">Reporter Profile Module</span>
+                @if (isSaving)
+                {
+                    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                }
             </div>
         </div>
 
@@ -734,6 +730,7 @@
     }
 
     private bool sidebarCollapsed = false;
+    private bool isSaving = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -830,7 +827,12 @@
 
     private async Task HandleSave()
     {
-        using var context = DbFactory.CreateDbContext();
+        if (isSaving) return;
+        isSaving = true;
+
+        try
+        {
+            using var context = DbFactory.CreateDbContext();
         
         if (profile.Id == 0)
         {
@@ -1016,6 +1018,11 @@
         await JS.InvokeVoidAsync("refreshReporters");
         
         StateHasChanged();
+        }
+        finally
+        {
+            isSaving = false;
+        }
     }
 
     private async Task CloseWindow()

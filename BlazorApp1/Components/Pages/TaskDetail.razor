@@ -3,6 +3,7 @@
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
 @using BlazorApp1.Components.Modals
+@using Microsoft.AspNetCore.Components.Forms
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject NavigationManager NavManager
 @inject IJSRuntime JS
@@ -16,20 +17,24 @@
 <div class="task-form-window">
     <!-- Top Toolbar -->
     <div class="toolbar d-flex align-items-center gap-2 p-2 bg-light border-bottom">
-        <button class="btn btn-sm btn-outline-secondary" @onclick="HandleSave"><i class="bi bi-save"></i> Save Task</button>
         <button class="btn btn-sm btn-outline-secondary" @onclick="AddNew"><i class="bi bi-plus-lg"></i></button>
         <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-printer"></i> Print</button>
         @if (isAdmin)
         {
             <div class="dropdown position-relative">
                 <button class="btn btn-sm btn-outline-secondary dropdown-toggle text-truncate" type="button" @onclick="() => showAssignDropdown = !showAssignDropdown" style="max-width: 250px;">
-                    <i class="bi bi-person-plus"></i> @(task.AssignedUser != null ? $"Leader: {task.AssignedUser.FullName}" : "Assign Leader")
+                    @if (task.AssignedUser != null)
+                    {
+                        <span><i class="bi bi-person-check me-1"></i>Assigned to: @task.AssignedUser.FullName</span>
+                    }
+                    else
+                    {
+                        <span><i class="bi bi-person-plus me-1"></i>Assign to:</span>
+                    }
                 </button>
                 @if (showAssignDropdown)
                 {
                     <ul class="dropdown-menu show shadow-sm" style="position: absolute; inset: 100% auto auto 0px; margin: 0px; display: block; z-index: 1050;">
-                        <li><button type="button" class="dropdown-item @(task.AssignedUserId == null ? "active" : "")" @onclick="() => SelectAssignee(null)">Unassigned</button></li>
-                        <li><hr class="dropdown-divider"></li>
                         @if (resourceUsers != null)
                         {
                             @foreach (var u in resourceUsers)
@@ -44,9 +49,16 @@
         }
         else
         {
-            <button class="btn btn-sm btn-outline-secondary disabled"><i class="bi bi-person-plus"></i> Assign</button>
+            @if (task.AssignedUser != null)
+            {
+                <span class="text-muted small"><i class="bi bi-person-check me-1"></i>Assigned to: @task.AssignedUser.FullName</span>
+            }
+            else
+            {
+                <span class="text-muted small"><i class="bi bi-person-x me-1"></i>Unassigned</span>
+            }
         }
-        <button class="btn btn-sm btn-outline-secondary" @onclick="HandleSave"><i class="bi bi-check-circle"></i> Mark Task as Complete</button>
+        <button class="btn btn-sm btn-outline-secondary" @onclick="() => HandleSave(true)"><i class="bi bi-check-circle"></i> Mark Task as Complete</button>
         @if (isAdmin)
         {
             <div class="dropdown position-relative">
@@ -124,7 +136,7 @@
             {
                 if (isAdmin)
                 {
-                    <EditForm Model="task" OnValidSubmit="HandleSave">
+                    <EditForm EditContext="editContext" OnValidSubmit="(() => HandleSave())">
                     <div class="row g-0">
                         <!-- Left Section: Details & Notes -->
                         <div class="col-8 border-end d-flex flex-column">
@@ -617,7 +629,7 @@
                                         <label class="small text-muted mb-1 d-block">Problem</label><div class="p-2 bg-light rounded small mb-2">@task.Problem</div>
                                         <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small">@task.Description</div>
                                     </div>
-                                    <div class="mt-4 text-end"><button class="btn btn-primary shadow-sm" @onclick="HandleSave"><i class="bi bi-check-circle me-1"></i> Update Level of Completion</button></div>
+                                    <div class="mt-4 text-end"><button class="btn btn-primary shadow-sm" @onclick="() => HandleSave()"><i class="bi bi-check-circle me-1"></i> Update Level of Completion</button></div>
                                 }
                                 else if (activeSubTab == "Notes")
                                 {
@@ -809,6 +821,40 @@
             }
         </div>
     </div>
+
+    <!-- Sticky Bottom Action Bar -->
+    <div class="bottom-action-bar" id="bottom-action-bar">
+        <div class="bottom-action-bar-content d-flex align-items-center justify-content-between px-3 py-2">
+            <div class="d-flex align-items-center gap-2">
+                @if (hasUnsavedChanges)
+                {
+                    <span class="unsaved-indicator"><i class="bi bi-pencil-square me-1"></i>Unsaved changes</span>
+                }
+                else
+                {
+                    <span class="saved-status"><i class="bi bi-check-circle me-1"></i>All changes saved</span>
+                }
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-secondary" @onclick="CloseWindow"><i class="bi bi-x-lg me-1"></i>Close</button>
+                @if (isAdmin)
+                {
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => HandleSave(true)"><i class="bi bi-check-circle me-1"></i>Mark Complete</button>
+                }
+                <button class="btn btn-save-primary px-4 py-2 shadow-sm" @onclick="(() => HandleSave())" disabled="@isSaving">
+                    @if (isSaving)
+                    {
+                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                    }
+                    else
+                    {
+                        <i class="bi bi-save me-1"></i>
+                    }
+                    Save Task
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <BuildingModal @bind-IsVisible="showBuildingModal" OnBuildingAdded="HandleBuildingAdded" />
@@ -901,11 +947,77 @@
     .suggestion-item:hover {
         background-color: #f8f9fa;
     }
+    .bottom-action-bar {
+        position: sticky;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--card-bg, #ffffff);
+        border-top: 2px solid var(--primary, #2f5d8a);
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+        z-index: 100;
+        flex-shrink: 0;
+    }
+    .bottom-action-bar-content {
+        min-height: 52px;
+    }
+    .btn-save-primary {
+        background: var(--primary, #2f5d8a);
+        color: #ffffff;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        min-width: 140px;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .btn-save-primary:hover:not(:disabled) {
+        background: var(--primary-dark, #24496d);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(47, 93, 138, 0.3);
+        color: #ffffff;
+    }
+    .btn-save-primary:active:not(:disabled) {
+        transform: translateY(0);
+    }
+    .btn-save-primary:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+    .unsaved-indicator {
+        color: var(--warning, #c48a2c);
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+    }
+    .saved-status {
+        color: var(--success, #2e8b57);
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+    }
+    [data-theme="dark"] .bottom-action-bar {
+        background: var(--card-bg, #17222d);
+        border-top-color: var(--primary, #7ba3c8);
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.3);
+    }
+    [data-theme="dark"] .btn-save-primary {
+        background: var(--primary, #7ba3c8);
+    }
+    [data-theme="dark"] .btn-save-primary:hover:not(:disabled) {
+        background: var(--primary-dark, #5f89b0);
+    }
 </style>
 
 @code {
     [Parameter] public int? Id { get; set; }
     private WorkOrder task = new();
+    private EditContext? editContext;
     private string activeMainTab = "General";
     private string activeSubTab = "Details";
     private List<WorkOrderEvent> taskEvents = new();
@@ -959,6 +1071,8 @@
     private bool showUserDefinedSuggestions = false;
     private bool showAssignDropdown = false;
     private bool showActionsDropdown = false;
+    private bool hasUnsavedChanges = false;
+    private bool isSaving = false;
 
 
 
@@ -973,6 +1087,9 @@
             NavManager.NavigateTo("/login");
             return;
         }
+
+        editContext = new EditContext(task);
+        editContext.OnFieldChanged += OnFieldChanged;
 
         await LoadRefs();
     }
@@ -1653,32 +1770,43 @@
         }
     }
 
-    private async Task HandleSave()
+    private async Task HandleSave(bool markComplete = false)
     {
-        // --- PHASE 3: VALIDATION ---
-        if (string.IsNullOrWhiteSpace(task.TaskNumber))
-        {
-            NotificationService.ShowWarning("Task Number is required.");
-            return;
-        }
+        if (isSaving) return;
+        isSaving = true;
+        StateHasChanged();
 
-        if (task.BuildingId == null)
+        try
         {
-            NotificationService.ShowWarning("Building selection is required.");
-            return;
-        }
+            if (markComplete)
+            {
+                task.LevelOfCompletion = "100%";
+            }
 
-        if (string.IsNullOrWhiteSpace(task.Description))
-        {
-            NotificationService.ShowWarning("Problem description is required.");
-            return;
-        }
+            // --- PHASE 3: VALIDATION ---
+            if (string.IsNullOrWhiteSpace(task.TaskNumber))
+            {
+                NotificationService.ShowWarning("Task Number is required.");
+                return;
+            }
 
-        if (task.DueDate.HasValue && task.DueDate.Value < task.ReportedDate.Date)
-        {
-            NotificationService.ShowWarning("Due Date cannot be earlier than the reported date.");
-            return;
-        }
+            if (task.BuildingId == null)
+            {
+                NotificationService.ShowWarning("Building selection is required.");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(task.Description))
+            {
+                NotificationService.ShowWarning("Problem description is required.");
+                return;
+            }
+
+            if (task.DueDate.HasValue && task.DueDate.Value < task.ReportedDate.Date)
+            {
+                NotificationService.ShowWarning("Due Date cannot be earlier than the reported date.");
+                return;
+            }
 
         using var context = DbFactory.CreateDbContext();
         
@@ -1890,9 +2018,16 @@
         }
 
         await context.SaveChangesAsync();
+        hasUnsavedChanges = false;
         NotificationService.ShowSuccess("Task saved successfully");
         
         if (activeMainTab == "Task Events") await LoadTaskEvents();
+        }
+        finally
+        {
+            isSaving = false;
+            StateHasChanged();
+        }
     }
 
     private async Task SelectMainTab(string tabName)
@@ -1980,6 +2115,10 @@
 
     public async ValueTask DisposeAsync()
     {
+        if (editContext != null)
+        {
+            editContext.OnFieldChanged -= OnFieldChanged;
+        }
         if (resizerModule != null)
         {
             try
@@ -1992,5 +2131,11 @@
             }
         }
         objRef?.Dispose();
+    }
+
+    private void OnFieldChanged(object? sender, FieldChangedEventArgs e)
+    {
+        hasUnsavedChanges = true;
+        StateHasChanged();
     }
 }

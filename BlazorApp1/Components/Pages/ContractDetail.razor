@@ -32,28 +32,21 @@
     <!-- Main Content Area -->
     <div class="main-workspace flex-grow-1 d-flex flex-column bg-white overflow-hidden">
         <!-- Tool Bar -->
-        <div class="contract-header d-flex align-items-center justify-content-between p-2 border-bottom shadow-sm">
+        <div class="contract-header d-flex align-items-center justify-content-between p-2 border-bottom shadow-sm bg-light">
             <div class="d-flex align-items-center gap-2">
-                <div class="btn-group">
-                    <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" @onclick="GoBack">
-                        <i class="bi bi-arrow-left"></i> Back
-                    </button>
-                    <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1" @onclick="HandleSave">
-                        <i class="bi bi-save"></i> Save
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
-                    </button>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="#" @onclick:preventDefault @onclick="HandleSave">Save and Close</a></li>
-                    </ul>
-                </div>
-                <button class="btn btn-sm btn-outline-secondary" @onclick="CloseWindow">
-                    <i class="bi bi-x-circle text-danger"></i>
+                <button class="btn btn-sm btn-primary px-3 shadow-sm" @onclick="HandleSave">
+                    <i class="bi bi-save me-1"></i> Save
+                </button>
+                <button class="btn btn-sm btn-outline-secondary px-3 shadow-sm" @onclick="CloseWindow">
+                    <i class="bi bi-x-lg me-1"></i> Close
                 </button>
             </div>
-            <div class="text-muted small fw-medium">Contract Module</div>
-            <div class="search-box me-2">
-                <i class="bi bi-search text-muted small"></i>
+            <div class="d-flex align-items-center gap-3 pe-3">
+                <span class="text-secondary small fw-bold">Contract Module</span>
+                @if (isSaving)
+                {
+                    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                }
             </div>
         </div>
 
@@ -750,6 +743,7 @@
     private Contract contract = new();
     private string activeTab = "Details";
     private bool sidebarCollapsed = false;
+    private bool isSaving = false;
 
     private List<Skill> skills = new();
     private List<Company> suppliers = new();
@@ -922,80 +916,90 @@
 
     private async Task HandleSave()
     {
-        using var context = DbFactory.CreateDbContext();
-        
-        UpdateContractStatus();
+        if (isSaving) return;
+        isSaving = true;
 
-        UpdateContractStatus();
-        
-        // Validation for Contract Hours
-        if (contract.ContractHours != null && contract.ContractHours.UseAvailabilityTimes)
+        try
         {
-            var ch = contract.ContractHours;
-            // Helper to check pairs
-            bool ValidatePair(TimeSpan? from, TimeSpan? to, string day)
+            using var context = DbFactory.CreateDbContext();
+            
+            UpdateContractStatus();
+
+            UpdateContractStatus();
+            
+            // Validation for Contract Hours
+            if (contract.ContractHours != null && contract.ContractHours.UseAvailabilityTimes)
             {
-                if ((from.HasValue && !to.HasValue) || (!from.HasValue && to.HasValue))
+                var ch = contract.ContractHours;
+                // Helper to check pairs
+                bool ValidatePair(TimeSpan? from, TimeSpan? to, string day)
                 {
-                    NotificationService.ShowError($"{day}: Both 'From' and 'To' times must be filled if one is set.");
-                    return false;
+                    if ((from.HasValue && !to.HasValue) || (!from.HasValue && to.HasValue))
+                    {
+                        NotificationService.ShowError($"{day}: Both 'From' and 'To' times must be filled if one is set.");
+                        return false;
+                    }
+                    if (from.HasValue && to.HasValue && from.Value >= to.Value)
+                    {
+                        NotificationService.ShowError($"{day}: 'From' time must be earlier than 'To' time.");
+                        return false;
+                    }
+                    return true;
                 }
-                if (from.HasValue && to.HasValue && from.Value >= to.Value)
-                {
-                    NotificationService.ShowError($"{day}: 'From' time must be earlier than 'To' time.");
-                    return false;
-                }
-                return true;
+
+                if (!ValidatePair(ch.MondayFrom, ch.MondayTo, "Monday")) return;
+                if (!ValidatePair(ch.TuesdayFrom, ch.TuesdayTo, "Tuesday")) return;
+                if (!ValidatePair(ch.WednesdayFrom, ch.WednesdayTo, "Wednesday")) return;
+                if (!ValidatePair(ch.ThursdayFrom, ch.ThursdayTo, "Thursday")) return;
+                if (!ValidatePair(ch.FridayFrom, ch.FridayTo, "Friday")) return;
+                if (!ValidatePair(ch.SaturdayFrom, ch.SaturdayTo, "Saturday")) return;
+                if (!ValidatePair(ch.SundayFrom, ch.SundayTo, "Sunday")) return;
             }
 
-            if (!ValidatePair(ch.MondayFrom, ch.MondayTo, "Monday")) return;
-            if (!ValidatePair(ch.TuesdayFrom, ch.TuesdayTo, "Tuesday")) return;
-            if (!ValidatePair(ch.WednesdayFrom, ch.WednesdayTo, "Wednesday")) return;
-            if (!ValidatePair(ch.ThursdayFrom, ch.ThursdayTo, "Thursday")) return;
-            if (!ValidatePair(ch.FridayFrom, ch.FridayTo, "Friday")) return;
-            if (!ValidatePair(ch.SaturdayFrom, ch.SaturdayTo, "Saturday")) return;
-            if (!ValidatePair(ch.SundayFrom, ch.SundayTo, "Sunday")) return;
-        }
+            // Duplicate Check
 
-        // Duplicate Check
+            var isDuplicate = await context.Contracts.AnyAsync(c => 
+                c.ContractId != contract.ContractId && 
+                (c.Reference == contract.Reference || c.Title == contract.Title));
 
-        var isDuplicate = await context.Contracts.AnyAsync(c => 
-            c.ContractId != contract.ContractId && 
-            (c.Reference == contract.Reference || c.Title == contract.Title));
-
-        if (isDuplicate)
-        {
-            NotificationService.ShowError("A contract with the same Reference or Title already exists.");
-            return;
-        }
-
-        if (contract.ContractId == 0)
-        {
-            contract.CreatedDate = DateTime.Now;
-            contract.CreatedBy = "System User";
-            context.Contracts.Add(contract);
-            await context.SaveChangesAsync();
-            
-            NotificationService.ShowSuccess($"Contract created successfully with ID: {contract.ContractId}");
-            
-            // Navigate to same page with ID
-            NavManager.NavigateTo($"/contract-detail/{contract.ContractId}", false);
-        }
-        else
-        {
-            contract.ModifiedDate = DateTime.Now;
-            contract.ModifiedBy = "System User";
-            
-            var dbContract = await context.Contracts.AsNoTracking().FirstOrDefaultAsync(x => x.ContractId == contract.ContractId);
-            if (dbContract != null)
+            if (isDuplicate)
             {
-                context.Contracts.Update(contract);
+                NotificationService.ShowError("A contract with the same Reference or Title already exists.");
+                return;
+            }
+
+            if (contract.ContractId == 0)
+            {
+                contract.CreatedDate = DateTime.Now;
+                contract.CreatedBy = "System User";
+                context.Contracts.Add(contract);
                 await context.SaveChangesAsync();
-                NotificationService.ShowSuccess("Contract updated successfully.");
+                
+                NotificationService.ShowSuccess($"Contract created successfully with ID: {contract.ContractId}");
+                
+                // Navigate to same page with ID
+                NavManager.NavigateTo($"/contract-detail/{contract.ContractId}", false);
             }
+            else
+            {
+                contract.ModifiedDate = DateTime.Now;
+                contract.ModifiedBy = "System User";
+                
+                var dbContract = await context.Contracts.AsNoTracking().FirstOrDefaultAsync(x => x.ContractId == contract.ContractId);
+                if (dbContract != null)
+                {
+                    context.Contracts.Update(contract);
+                    await context.SaveChangesAsync();
+                    NotificationService.ShowSuccess("Contract updated successfully.");
+                }
+            }
+            
+            StateHasChanged();
         }
-        
-        StateHasChanged();
+        finally
+        {
+            isSaving = false;
+        }
     }
 
     private void GoBack()
