@@ -130,6 +130,16 @@
             }
         };
 
+        let departmentDotNetRef = null;
+        window.registerDepartmentCallback = (dotNetRef) => {
+            departmentDotNetRef = dotNetRef;
+        };
+        window.selectDepartmentForTask = (name) => {
+            if (departmentDotNetRef) {
+                departmentDotNetRef.invokeMethodAsync('SetDepartmentFromLookup', name);
+            }
+        };
+
         let reporterProfileDetailDotNetRef = null;
         window.registerReporterProfileCallbacks = (dotNetRef) => {
             reporterProfileDetailDotNetRef = dotNetRef;

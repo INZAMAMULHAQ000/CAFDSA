@@ -266,32 +266,11 @@ public class CafmDbContext : DbContext
             .HasForeignKey(e => e.ManagerId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Seed data for initial priorities
         modelBuilder.Entity<Priority>().HasData(
-            new Priority { Id = 1, Code = "P2", Name = "Critical", SchedulingWeight = 100 },
-            new Priority { Id = 2, Code = "P3", Name = "High", SchedulingWeight = 80 },
-            new Priority { Id = 3, Code = "P4", Name = "Medium", SchedulingWeight = 50 },
-            new Priority { Id = 4, Code = "P5", Name = "Low", SchedulingWeight = 20 },
-            new Priority { Id = 5, Code = "P6", Name = "Quoted", SchedulingWeight = 10 },
-            new Priority { Id = 6, Code = "P7", Name = "On Hold", SchedulingWeight = 0 },
-            new Priority { Id = 7, Code = "P8", Name = "Project Works", SchedulingWeight = 0 },
-            new Priority { Id = 8, Code = "PPM", Name = "PPM", SchedulingWeight = 0 },
-            new Priority { Id = 9, Code = "PPM", Name = "Weekly", SchedulingWeight = 0 },
-            new Priority { Id = 10, Code = "PPM", Name = "Monthly", SchedulingWeight = 0 },
-            new Priority { Id = 11, Code = "PPM", Name = "Quarterly", SchedulingWeight = 0 },
-            new Priority { Id = 12, Code = "PPM", Name = "Biannual", SchedulingWeight = 0 },
-            new Priority { Id = 13, Code = "PPM", Name = "Yearly", SchedulingWeight = 0 },
-            new Priority { Id = 14, Code = "PPM", Name = "Biennial", SchedulingWeight = 0 },
-            new Priority { Id = 15, Code = "PPM", Name = "Quinquennial", SchedulingWeight = 0 },
-            new Priority { Id = 16, Code = "SCHED", Name = "Scheduled Task", SchedulingWeight = 0 },
-            new Priority { Id = 17, Code = "SCHED", Name = "Hourly (ST)", SchedulingWeight = 0 },
-            new Priority { Id = 18, Code = "SCHED", Name = "Daily (ST)", SchedulingWeight = 0 },
-            new Priority { Id = 19, Code = "SCHED", Name = "Weekly (ST)", SchedulingWeight = 0 },
-            new Priority { Id = 20, Code = "SCHED", Name = "Monthly (ST)", SchedulingWeight = 0 },
-            new Priority { Id = 21, Code = "SCHED", Name = "Quarterly (ST)", SchedulingWeight = 0 },
-            new Priority { Id = 22, Code = "SFG20", Name = "Red", SchedulingWeight = 0 },
-            new Priority { Id = 23, Code = "SFG20", Name = "Pink", SchedulingWeight = 0 },
-            new Priority { Id = 24, Code = "SFG20", Name = "Amber", SchedulingWeight = 0 }
+            new Priority { Id = 1, Code = "P1", Name = "Critical", SchedulingWeight = 100 },
+            new Priority { Id = 2, Code = "P2", Name = "High", SchedulingWeight = 80 },
+            new Priority { Id = 3, Code = "P3", Name = "Medium", SchedulingWeight = 50 },
+            new Priority { Id = 4, Code = "P4", Name = "Low", SchedulingWeight = 20 }
         );
 
         modelBuilder.Entity<SlaType>().ToTable("sla_types");
@@ -677,10 +656,9 @@ public class CafmDbContext : DbContext
         );
 
         modelBuilder.Entity<Department>().HasData(
-            new Department { Id = 1, Code = "IT", Name = "Information Technology" },
-            new Department { Id = 2, Code = "HR", Name = "Human Resources" },
-            new Department { Id = 3, Code = "FIN", Name = "Finance" },
-            new Department { Id = 4, Code = "OPS", Name = "Operations" }
+            new Department { Id = 1, Code = "HFM", Name = "Hard FM" },
+            new Department { Id = 2, Code = "SFM", Name = "Soft FM" },
+            new Department { Id = 3, Code = "SEC", Name = "Security" }
         );
 
         modelBuilder.Entity<Element>().HasData(

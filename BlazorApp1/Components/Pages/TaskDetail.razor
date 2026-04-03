@@ -226,7 +226,30 @@
                                         </div>
                                         <div class="row g-2 align-items-center mb-2">
                                             <label class="col-4 small">Dept</label>
-                                            <div class="col-8"><InputText @bind-Value="task.Department" class="form-control form-control-sm" /></div>
+                                            <div class="col-8">
+                                                <div class="input-group input-group-sm position-relative">
+                                                    <input type="text" class="form-control form-control-sm" 
+                                                           @bind="task.Department" 
+                                                           @oninput="OnDepartmentInput" 
+                                                           @onfocusout="HideDepartmentSuggestionsDelayed"
+                                                           placeholder="Type or search..." />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick="OpenDepartmentLookup">
+                                                        <i class="bi bi-search"></i>
+                                                    </button>
+                                                    
+                                                    @if (showDepartmentSuggestions && departmentSuggestions.Any())
+                                                    {
+                                                        <div class="autocomplete-suggestions shadow-sm border">
+                                                            @foreach (var d in departmentSuggestions)
+                                                            {
+                                                                <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectDepartment(d)">
+                                                                    <strong>@d.Code</strong> - @d.Name
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
                                         </div>
                                         <div class="row g-2 align-items-center mb-2">
                                             <label class="col-4 small">Category</label>
@@ -1046,6 +1069,10 @@
     private List<Discipline> disciplineSuggestions = new();
     private bool showDisciplineSuggestions = false;
 
+    private List<Department> allDepartments = new();
+    private List<Department> departmentSuggestions = new();
+    private bool showDepartmentSuggestions = false;
+
     private List<LevelOfCompletion> allLevelOfCompletions = new();
     private List<LevelOfCompletion> locSuggestions = new();
     private bool showLocSuggestions = false;
@@ -1154,6 +1181,7 @@
         allPriorities = await context.Priorities.ToListAsync();
         allCategories = await context.Categories.ToListAsync();
         allDisciplines = await context.Disciplines.ToListAsync();
+        allDepartments = await context.Departments.ToListAsync();
         allLevelOfCompletions = await context.LevelOfCompletions.ToListAsync();
         allFaultCodes = await context.FaultCodes.ToListAsync();
         allCostCentres = await context.CostCentres.ToListAsync();
@@ -1191,6 +1219,7 @@
             await JS.InvokeVoidAsync("registerContractCallback", objRef);
             await JS.InvokeVoidAsync("registerCategoryCallback", objRef);
             await JS.InvokeVoidAsync("registerDisciplineCallback", objRef);
+            await JS.InvokeVoidAsync("registerDepartmentCallback", objRef);
             await JS.InvokeVoidAsync("registerLocCallback", objRef);
             await JS.InvokeVoidAsync("registerFaultCodeCallback", objRef);
             await JS.InvokeVoidAsync("registerCostCentreCallback", objRef);
@@ -1355,6 +1384,53 @@
     private async Task OpenDisciplineLookup()
     {
         await JS.InvokeVoidAsync("window.open", "/discipline-lookup", "DisciplineLookup", "width=800,height=600");
+    }
+
+    // Department methods
+    private void OnDepartmentInput(ChangeEventArgs e)
+    {
+        var val = e.Value?.ToString() ?? "";
+        task.Department = val;
+        if (string.IsNullOrWhiteSpace(val))
+        {
+            departmentSuggestions.Clear();
+            showDepartmentSuggestions = false;
+        }
+        else
+        {
+            departmentSuggestions = allDepartments
+                .Where(d => d.Code.Contains(val, StringComparison.OrdinalIgnoreCase) || 
+                            d.Name.Contains(val, StringComparison.OrdinalIgnoreCase))
+                .Take(10)
+                .ToList();
+            showDepartmentSuggestions = departmentSuggestions.Any();
+        }
+    }
+
+    private void SelectDepartment(Department d)
+    {
+        task.Department = d.Name;
+        showDepartmentSuggestions = false;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void SetDepartmentFromLookup(string name)
+    {
+        task.Department = name;
+        StateHasChanged();
+    }
+
+    private async Task HideDepartmentSuggestionsDelayed()
+    {
+        await Task.Delay(200);
+        showDepartmentSuggestions = false;
+        StateHasChanged();
+    }
+
+    private async Task OpenDepartmentLookup()
+    {
+        await JS.InvokeVoidAsync("window.open", "/department-lookup", "DepartmentLookup", "width=800,height=600");
     }
 
     // LoC methods
