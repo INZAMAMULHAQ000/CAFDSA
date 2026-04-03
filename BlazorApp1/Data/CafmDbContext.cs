@@ -185,6 +185,11 @@ public class CafmDbContext : DbContext
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<WorkOrderResource>()
+            .HasIndex(r => new { r.WorkOrderId, r.UserId })
+            .IsUnique()
+            .HasDatabaseName("UX_work_order_resources_WorkOrderId_UserId");
+
+        modelBuilder.Entity<WorkOrderResource>()
             .HasOne(r => r.UserAccount)
             .WithMany(u => u.WorkOrderResources)
             .HasForeignKey(r => r.UserId)

@@ -1844,6 +1844,11 @@
             }
 
             NotificationService.ShowSuccess($"Task Created: {task.TaskNumber}");
+            
+            // Sync leader with resources after ID is generated
+            await SyncLeaderWithResources(context, task);
+            await context.SaveChangesAsync();
+
             if (!isResource) Id = task.Id; // Redirect only for admins
             return;
         }
@@ -2017,6 +2022,8 @@
             context.Entry(existing).CurrentValues.SetValues(task);
         }
 
+        // Sync leader with resources before saving changes
+        await SyncLeaderWithResources(context, task);
         await context.SaveChangesAsync();
         hasUnsavedChanges = false;
         NotificationService.ShowSuccess("Task saved successfully");
@@ -2027,6 +2034,57 @@
         {
             isSaving = false;
             StateHasChanged();
+        }
+    }
+
+    private async Task SyncLeaderWithResources(CafmDbContext context, WorkOrder task)
+    {
+        // 1. Find all Lead entries for this WorkOrder in the resources table
+        var leadResources = await context.WorkOrderResources
+            .Where(r => r.WorkOrderId == task.Id && r.Role == "Lead")
+            .ToListAsync();
+
+        if (task.AssignedUserId == null)
+        {
+            // Requirement 6: Cleanup - If AssignedUserId becomes NULL, remove any "Lead" role entries
+            if (leadResources.Any())
+            {
+                context.WorkOrderResources.RemoveRange(leadResources);
+            }
+        }
+        else
+        {
+            // Requirement 2: Handle Leader Change
+            // If the current leader in Resources is NOT the AssignedUserId, demote them to Support
+            foreach (var lr in leadResources)
+            {
+                if (lr.UserId != task.AssignedUserId)
+                {
+                    lr.Role = "Support";
+                }
+            }
+
+            // Requirement 1 & 3: Auto-Sync Leader and Prevent Duplicates
+            // Ensure the new AssignedUserId exists as "Lead" in Resources
+            var existingResource = await context.WorkOrderResources
+                .FirstOrDefaultAsync(r => r.WorkOrderId == task.Id && r.UserId == task.AssignedUserId);
+
+            if (existingResource == null)
+            {
+                // IF NOT EXISTS: Insert new WorkOrderResource as Lead
+                context.WorkOrderResources.Add(new WorkOrderResource
+                {
+                    WorkOrderId = task.Id,
+                    UserId = task.AssignedUserId.Value,
+                    Role = "Lead",
+                    AssignedDate = DateTime.Now
+                });
+            }
+            else
+            {
+                // If the user already exists in resources, ensure their role is updated to "Lead"
+                existingResource.Role = "Lead";
+            }
         }
     }
 
