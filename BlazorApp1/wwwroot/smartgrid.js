@@ -3,7 +3,6 @@ window.smartGrid = {
         const table = document.getElementById(tableId);
         if (!table) return;
 
-        // Load saved widths
         const savedWidths = localStorage.getItem('grid_widths_' + tableId);
         if (savedWidths) {
             const widths = JSON.parse(savedWidths);
@@ -22,7 +21,6 @@ window.smartGrid = {
             let w = 0;
 
             const mouseDownHandler = function (e) {
-                // Prevent text selection during resize
                 document.body.style.userSelect = 'none';
                 x = e.clientX;
                 const styles = window.getComputedStyle(col);
@@ -45,7 +43,6 @@ window.smartGrid = {
                 document.removeEventListener('mouseup', mouseUpHandler);
                 resizer.classList.remove('resizing');
 
-                // Save width to local storage
                 const widths = {};
                 table.querySelectorAll('th').forEach((th, index) => {
                     widths[index] = th.style.width;
@@ -54,6 +51,50 @@ window.smartGrid = {
             };
 
             resizer.addEventListener('mousedown', mouseDownHandler);
+        });
+    },
+
+    setupColumnDrag: function (tableId, dotNetRef) {
+        // No longer needed - drag handled via Blazor native events
+    },
+
+    fixDragCursor: function (tableId) {
+        const table = document.getElementById(tableId);
+        if (!table) return;
+
+        table.querySelectorAll('.drag-handle').forEach(handle => {
+            handle.setAttribute('draggable', 'true');
+            handle.style.cursor = 'grab';
+            handle.style.pointerEvents = 'auto';
+
+            if (!handle._dragFixed) {
+                handle._dragFixed = true;
+
+                handle.addEventListener('dragstart', function(e) {
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', '');
+                    this.style.opacity = '0.4';
+                }, true);
+
+                handle.addEventListener('dragend', function(e) {
+                    this.style.opacity = '';
+                }, true);
+            }
+        });
+
+        table.querySelectorAll('thead th').forEach(th => {
+            if (!th._dropFixed) {
+                th._dropFixed = true;
+
+                th.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                }, true);
+
+                th.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                }, true);
+            }
         });
     }
 };

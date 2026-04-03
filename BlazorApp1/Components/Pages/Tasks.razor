@@ -16,6 +16,35 @@
     <div class="d-flex justify-content-between align-items-center mb-2 flex-shrink-0">
         <h2 style="font-weight: 700; color: var(--text-main); margin: 0; font-size: 1.5rem;">Work Orders</h2>
         <div class="d-flex gap-2">
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" type="button" @onclick="ToggleColumnPicker">
+                    <i class="bi bi-funnel"></i> Columns
+                </button>
+                @if (showColumnPicker)
+                {
+                    <div class="dropdown-menu show column-picker-dropdown p-3" style="width: 320px; max-height: 500px; overflow-y: auto;">
+                        <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                            <strong class="small">Show/Hide Columns</strong>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-xs btn-outline-primary" @onclick="ShowAllColumns">Show All</button>
+                                <button class="btn btn-xs btn-outline-secondary" @onclick="HideAllColumns">Hide All</button>
+                            </div>
+                        </div>
+                        <div class="column-picker-list">
+                            @foreach (var col in orderedColumns)
+                            {
+                                <div class="form-check column-picker-item mb-1">
+                                    <input class="form-check-input" type="checkbox" 
+                                           id="col_@col.Key" 
+                                           checked="@col.Visible"
+                                           @onchange="@(e => ToggleColumn(col.Key, e.Value is bool b && b))" />
+                                    <label class="form-check-label small" for="col_@col.Key">@col.Label</label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
             <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1" @onclick="ExportToCsv">
                 <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
             </button>
@@ -71,44 +100,17 @@
             <table id="tasksGrid" class="table table-bordered enterprise-table mb-0">
                 <thead>
                     <tr class="header-row">
-                        @renderHeader("TaskNumber", "WO Number", "150px")
-                        @renderHeader("TaskId", "Task ID", "130px")
-                        @renderHeader("ReqId", "Req. ID", "130px")
-                        @renderHeader("LoggedBy", "Logged By", "160px")
-                        @renderHeader("ReportedDate", "Reported Date", "180px")
-                        @renderHeader("Reporter", "Reporter", "160px")
-                        @renderHeader("Email", "Email", "200px")
-                        @renderHeader("PhoneNo", "Phone", "140px")
-                        @renderHeader("TaskType", "Type", "140px")
-                        @renderHeader("Status", "Status", "130px")
-                        @renderHeader("Priority", "Priority", "130px")
-                        @renderHeader("IsResponseBreached", "SLA Respond", "140px")
-                        @renderHeader("IsResolutionBreached", "SLA Resolution", "140px")
-                        @renderHeader("LevelOfCompletion", "LoC", "180px")
-                        @renderHeader("Building.Name", "Building", "180px")
-                        @renderHeader("Location.Name", "Location", "180px")
-                        @renderHeader("Contract.Title", "Contract", "180px")
-                        @renderHeader("Department", "Dept", "160px")
-                        @renderHeader("Category", "Category", "180px")
-                        @renderHeader("Discipline", "Discipline", "180px")
-                        @renderHeader("Item", "Item", "160px")
-                        @renderHeader("UserDefined", "User Defined", "160px")
-                        @renderHeader("CostCentre", "Cost Centre", "160px")
-                        @renderHeader("CostCode", "Cost Code", "160px")
-                        @renderHeader("FaultCode", "Fault Code", "160px")
-                        @renderHeader("AssetCode", "Asset Code", "160px")
-                        @renderHeader("AssetName", "Asset Name", "160px")
-                        @renderHeader("DueDate", "Due Date", "160px")
-                        @renderHeader("TimeLeft", "Time Left", "140px")
-                        @renderHeader("Problem", "Problem", "250px")
-                        @renderHeader("Description", "Description", "350px")
+                        @foreach (var col in visibleColumns)
+                        {
+                            @renderHeader(col.Key, col.Label, col.Width)
+                        }
                     </tr>
                 </thead>
                 <tbody>
                     @if (filteredWorkOrders == null || !filteredWorkOrders.Any())
                     {
                         <tr>
-                            <td colspan="31" class="text-center py-5 bg-white">
+                            <td colspan="@visibleColumns.Count" class="text-center py-5 bg-white">
                                 <div class="text-muted">
                                     <i class="bi bi-inbox fs-1 d-block mb-3"></i>
                                     @(string.IsNullOrWhiteSpace(searchTerm) && !columnFilters.Any(f => !string.IsNullOrEmpty(f.Value)) 
@@ -123,45 +125,10 @@
                         @foreach (var task in filteredWorkOrders)
                         {
                             <tr @onclick="() => HandleRowClick(task)" @ondblclick="() => HandleRowDblClick(task)" style="cursor: pointer;" class="@(activeTabId == task.Id ? "table-active" : "")">
-                                <td class="fw-bold text-primary">@task.TaskNumber</td>
-                                <td>@task.TaskId</td>
-                                <td>@task.ReqId</td>
-                                <td>@task.LoggedBy</td>
-                                <td>@task.ReportedDate.ToString("g")</td>
-                                <td class="fw-medium">@task.Reporter</td>
-                                <td>@task.Email</td>
-                                <td>@task.PhoneNo</td>
-                                <td>@task.TaskType</td>
-                                <td><span class="badge bg-secondary">@task.Status</span></td>
-                                <td><span class="badge @(GetPriorityClass(task.Priority))">@task.Priority</span></td>
-                                <td>
-                                    @if (task.IsResponseBreached) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
-                                    else if (task.RespondDate != null && !task.IsResponseBreached) { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
-                                    else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75">Pending</span> }
-                                </td>
-                                <td>
-                                    @if (task.IsResolutionBreached) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
-                                    else if (task.FinishedDate != null && !task.IsResolutionBreached) { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
-                                    else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75">Pending</span> }
-                                </td>
-                                <td>@task.LevelOfCompletion</td>
-                                <td>@(task.Building?.Name ?? "N/A")</td>
-                                <td>@(task.Location?.Name ?? "N/A")</td>
-                                <td>@(task.Contract?.Title ?? "N/A")</td>
-                                <td>@task.Department</td>
-                                <td>@task.Category</td>
-                                <td>@task.Discipline</td>
-                                <td>@task.Item</td>
-                                <td>@task.UserDefined</td>
-                                <td>@task.CostCentre</td>
-                                <td>@task.CostCode</td>
-                                <td>@task.FaultCode</td>
-                                <td>@task.AssetCode</td>
-                                <td>@task.AssetName</td>
-                                <td>@(task.DueDate?.ToShortDateString() ?? "N/A")</td>
-                                <td class="fw-bold @(task.TimeLeft == "Overdue" ? "text-danger" : "text-success")">@task.TimeLeft</td>
-                                <td class="text-truncate-cell" title="@task.Problem">@task.Problem</td>
-                                <td class="text-truncate-cell" title="@task.Description">@task.Description</td>
+                                @foreach (var col in visibleColumns)
+                                {
+                                    @RenderCell(task, col.Key)
+                                }
                             </tr>
                         }
                     }
@@ -202,6 +169,32 @@
     private string _searchTerm = "";
     private Timer? _debounceTimer;
 
+    private Dictionary<string, ColumnDef> allColumns = new();
+    private List<string> columnOrder = new();
+    private bool showColumnPicker = false;
+
+    private class ColumnDef
+    {
+        public string Key { get; set; } = "";
+        public string Label { get; set; } = "";
+        public string Width { get; set; } = "150px";
+        public bool Visible { get; set; } = true;
+        public Func<WorkOrder, RenderFragment>? CellRenderer { get; set; }
+    }
+
+    private List<ColumnDef> orderedColumns
+    {
+        get
+        {
+            return columnOrder
+                .Where(k => allColumns.ContainsKey(k))
+                .Select(k => { var c = allColumns[k]; c.Key = k; return c; })
+                .ToList();
+        }
+    }
+
+    private List<ColumnDef> visibleColumns => orderedColumns.Where(c => c.Visible).ToList();
+
     // Pagination State
     private int pageSize = 25;
     private int currentPage = 1;
@@ -215,6 +208,161 @@
     {
         public int TaskId { get; set; }
         public string Title { get; set; } = string.Empty;
+    }
+
+    private async Task InitializeColumns()
+    {
+        allColumns = new Dictionary<string, ColumnDef>
+        {
+            { "TaskNumber", new ColumnDef { Key = "TaskNumber", Label = "WO Number", Width = "150px", CellRenderer = t => __builder => { <td class="fw-bold text-primary">@t.TaskNumber</td>; } } },
+            { "TaskId", new ColumnDef { Key = "TaskId", Label = "Task ID", Width = "130px", CellRenderer = t => __builder => { <td>@t.TaskId</td>; } } },
+            { "ReqId", new ColumnDef { Key = "ReqId", Label = "Req. ID", Width = "130px", CellRenderer = t => __builder => { <td>@t.ReqId</td>; } } },
+            { "LoggedBy", new ColumnDef { Key = "LoggedBy", Label = "Logged By", Width = "160px", CellRenderer = t => __builder => { <td>@t.LoggedBy</td>; } } },
+            { "ReportedDate", new ColumnDef { Key = "ReportedDate", Label = "Reported Date", Width = "180px", CellRenderer = t => __builder => { <td>@t.ReportedDate.ToString("g")</td>; } } },
+            { "Reporter", new ColumnDef { Key = "Reporter", Label = "Reporter", Width = "160px", CellRenderer = t => __builder => { <td class="fw-medium">@t.Reporter</td>; } } },
+            { "Email", new ColumnDef { Key = "Email", Label = "Email", Width = "200px", CellRenderer = t => __builder => { <td>@t.Email</td>; } } },
+            { "PhoneNo", new ColumnDef { Key = "PhoneNo", Label = "Phone", Width = "140px", CellRenderer = t => __builder => { <td>@t.PhoneNo</td>; } } },
+            { "TaskType", new ColumnDef { Key = "TaskType", Label = "Type", Width = "140px", CellRenderer = t => __builder => { <td>@t.TaskType</td>; } } },
+            { "Status", new ColumnDef { Key = "Status", Label = "Status", Width = "130px", CellRenderer = t => __builder => { <td><span class="badge bg-secondary">@t.Status</span></td>; } } },
+            { "Priority", new ColumnDef { Key = "Priority", Label = "Priority", Width = "130px", CellRenderer = t => __builder => { <td><span class="badge @(GetPriorityClass(t.Priority))">@t.Priority</span></td>; } } },
+            { "IsResponseBreached", new ColumnDef { Key = "IsResponseBreached", Label = "SLA Respond", Width = "140px", CellRenderer = t => __builder => {
+                <td>
+                    @if (t.IsResponseBreached) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
+                    else if (t.RespondDate != null && !t.IsResponseBreached) { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
+                    else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75">Pending</span> }
+                </td>;
+            } } },
+            { "IsResolutionBreached", new ColumnDef { Key = "IsResolutionBreached", Label = "SLA Resolution", Width = "140px", CellRenderer = t => __builder => {
+                <td>
+                    @if (t.IsResolutionBreached) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
+                    else if (t.FinishedDate != null && !t.IsResolutionBreached) { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
+                    else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75">Pending</span> }
+                </td>;
+            } } },
+            { "LevelOfCompletion", new ColumnDef { Key = "LevelOfCompletion", Label = "LoC", Width = "180px", CellRenderer = t => __builder => { <td>@t.LevelOfCompletion</td>; } } },
+            { "Building.Name", new ColumnDef { Key = "Building.Name", Label = "Building", Width = "180px", CellRenderer = t => __builder => { <td>@(t.Building?.Name ?? "N/A")</td>; } } },
+            { "Location.Name", new ColumnDef { Key = "Location.Name", Label = "Location", Width = "180px", CellRenderer = t => __builder => { <td>@(t.Location?.Name ?? "N/A")</td>; } } },
+            { "Contract.Title", new ColumnDef { Key = "Contract.Title", Label = "Contract", Width = "180px", CellRenderer = t => __builder => { <td>@(t.Contract?.Title ?? "N/A")</td>; } } },
+            { "Department", new ColumnDef { Key = "Department", Label = "Dept", Width = "160px", CellRenderer = t => __builder => { <td>@t.Department</td>; } } },
+            { "Category", new ColumnDef { Key = "Category", Label = "Category", Width = "180px", CellRenderer = t => __builder => { <td>@t.Category</td>; } } },
+            { "Discipline", new ColumnDef { Key = "Discipline", Label = "Discipline", Width = "180px", CellRenderer = t => __builder => { <td>@t.Discipline</td>; } } },
+            { "Item", new ColumnDef { Key = "Item", Label = "Item", Width = "160px", CellRenderer = t => __builder => { <td>@t.Item</td>; } } },
+            { "UserDefined", new ColumnDef { Key = "UserDefined", Label = "User Defined", Width = "160px", CellRenderer = t => __builder => { <td>@t.UserDefined</td>; } } },
+            { "CostCentre", new ColumnDef { Key = "CostCentre", Label = "Cost Centre", Width = "160px", CellRenderer = t => __builder => { <td>@t.CostCentre</td>; } } },
+            { "CostCode", new ColumnDef { Key = "CostCode", Label = "Cost Code", Width = "160px", CellRenderer = t => __builder => { <td>@t.CostCode</td>; } } },
+            { "FaultCode", new ColumnDef { Key = "FaultCode", Label = "Fault Code", Width = "160px", CellRenderer = t => __builder => { <td>@t.FaultCode</td>; } } },
+            { "AssetCode", new ColumnDef { Key = "AssetCode", Label = "Asset Code", Width = "160px", CellRenderer = t => __builder => { <td>@t.AssetCode</td>; } } },
+            { "AssetName", new ColumnDef { Key = "AssetName", Label = "Asset Name", Width = "160px", CellRenderer = t => __builder => { <td>@t.AssetName</td>; } } },
+            { "DueDate", new ColumnDef { Key = "DueDate", Label = "Due Date", Width = "160px", CellRenderer = t => __builder => { <td>@(t.DueDate?.ToShortDateString() ?? "N/A")</td>; } } },
+            { "TimeLeft", new ColumnDef { Key = "TimeLeft", Label = "Time Left", Width = "140px", CellRenderer = t => __builder => { <td class="fw-bold @(t.TimeLeft == "Overdue" ? "text-danger" : "text-success")">@t.TimeLeft</td>; } } },
+            { "Problem", new ColumnDef { Key = "Problem", Label = "Problem", Width = "250px", CellRenderer = t => __builder => { <td class="text-truncate-cell" title="@t.Problem">@t.Problem</td>; } } },
+            { "Description", new ColumnDef { Key = "Description", Label = "Description", Width = "350px", CellRenderer = t => __builder => { <td class="text-truncate-cell" title="@t.Description">@t.Description</td>; } } },
+        };
+
+        var savedOrder = await JS.InvokeAsync<string?>("localStorage.getItem", "tasks_column_order");
+        var savedVisibility = await JS.InvokeAsync<string?>("localStorage.getItem", "tasks_column_visibility");
+
+        if (!string.IsNullOrEmpty(savedOrder))
+        {
+            try
+            {
+                columnOrder = System.Text.Json.JsonSerializer.Deserialize<List<string>>(savedOrder) ?? new();
+                foreach (var key in allColumns.Keys)
+                {
+                    if (!columnOrder.Contains(key)) columnOrder.Add(key);
+                }
+            }
+            catch { columnOrder = allColumns.Keys.ToList(); }
+        }
+        else
+        {
+            columnOrder = allColumns.Keys.ToList();
+        }
+
+        if (!string.IsNullOrEmpty(savedVisibility))
+        {
+            try
+            {
+                var hiddenCols = System.Text.Json.JsonSerializer.Deserialize<List<string>>(savedVisibility) ?? new();
+                foreach (var key in hiddenCols)
+                {
+                    if (allColumns.ContainsKey(key)) allColumns[key].Visible = false;
+                }
+            }
+            catch { }
+        }
+    }
+
+    private RenderFragment RenderCell(WorkOrder task, string columnKey)
+    {
+        if (allColumns.TryGetValue(columnKey, out var col) && col.CellRenderer != null)
+        {
+            return col.CellRenderer(task);
+        }
+        return __builder => { <td>N/A</td>; };
+    }
+
+    private async Task ToggleColumnPicker()
+    {
+        showColumnPicker = !showColumnPicker;
+        StateHasChanged();
+    }
+
+    private async Task ToggleColumn(string key, bool visible)
+    {
+        if (allColumns.ContainsKey(key))
+        {
+            allColumns[key].Visible = visible;
+            await SaveColumnVisibility();
+            StateHasChanged();
+        }
+    }
+
+    private async Task ShowAllColumns()
+    {
+        foreach (var col in allColumns.Values) col.Visible = true;
+        await SaveColumnVisibility();
+        StateHasChanged();
+    }
+
+    private async Task HideAllColumns()
+    {
+        var mustKeep = new[] { "TaskNumber", "Status", "Priority" };
+        foreach (var col in allColumns.Values)
+        {
+            col.Visible = mustKeep.Contains(col.Key);
+        }
+        await SaveColumnVisibility();
+        StateHasChanged();
+    }
+
+    private async Task SaveColumnVisibility()
+    {
+        var hidden = allColumns.Where(c => !c.Value.Visible).Select(c => c.Key).ToList();
+        var json = System.Text.Json.JsonSerializer.Serialize(hidden);
+        await JS.InvokeVoidAsync("localStorage.setItem", "tasks_column_visibility", json);
+    }
+
+    private async Task SaveColumnOrder()
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(columnOrder);
+        await JS.InvokeVoidAsync("localStorage.setItem", "tasks_column_order", json);
+    }
+
+    [JSInvokable]
+    public async Task OnColumnsReordered(string newOrderJson)
+    {
+        try
+        {
+            var newOrder = System.Text.Json.JsonSerializer.Deserialize<List<string>>(newOrderJson);
+            if (newOrder != null && newOrder.Count == columnOrder.Count)
+            {
+                columnOrder = newOrder;
+                await SaveColumnOrder();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch { }
     }
 
     private void OpenInTab(WorkOrder task)
@@ -294,6 +442,8 @@
         _debounceTimer = new Timer(300);
         _debounceTimer.Elapsed += OnDebounceElapsed;
         _debounceTimer.AutoReset = false;
+
+        await InitializeColumns();
 
         await LoadData();
     }
@@ -455,11 +605,74 @@
         }
     }
 
+    private string? _dragColumnKey;
+    private string? _dragOverColumnKey;
+
+    private void OnDragStart(string columnKey)
+    {
+        _dragColumnKey = columnKey;
+    }
+
+    private void OnDragOver(string columnKey)
+    {
+        if (_dragColumnKey != null && _dragColumnKey != columnKey)
+        {
+            _dragOverColumnKey = columnKey;
+        }
+    }
+
+    private void OnDragLeave()
+    {
+        _dragOverColumnKey = null;
+    }
+
+    private async Task OnDrop(string targetColumnKey)
+    {
+        if (_dragColumnKey == null || _dragColumnKey == targetColumnKey)
+        {
+            _dragColumnKey = null;
+            _dragOverColumnKey = null;
+            StateHasChanged();
+            return;
+        }
+
+        var fromIndex = columnOrder.IndexOf(_dragColumnKey);
+        var toIndex = columnOrder.IndexOf(targetColumnKey);
+
+        if (fromIndex >= 0 && toIndex >= 0 && fromIndex != toIndex)
+        {
+            columnOrder.RemoveAt(fromIndex);
+            columnOrder.Insert(toIndex, _dragColumnKey);
+            await SaveColumnOrder();
+        }
+
+        _dragColumnKey = null;
+        _dragOverColumnKey = null;
+        StateHasChanged();
+    }
+
+    private void OnDragEnd()
+    {
+        _dragColumnKey = null;
+        _dragOverColumnKey = null;
+        StateHasChanged();
+    }
+
     private RenderFragment renderHeader(string column, string label, string width) => __builder => {
-        <th style="min-width: @width; padding: 0 !important; vertical-align: top; position: relative;">
+        var isDragOver = _dragOverColumnKey == column;
+        <th style="min-width: @width; padding: 0 !important; vertical-align: top; position: relative; @(isDragOver ? "border-left: 3px solid #3b82f6 !important;" : "")" data-column="@column"
+            @ondragover:preventDefault @ondragover="@(() => OnDragOver(column))"
+            @ondragenter:preventDefault @ondragenter="@(() => OnDragOver(column))"
+            @ondragleave="@OnDragLeave"
+            @ondrop:preventDefault @ondrop="@(() => OnDrop(column))">
             <div class="header-cell-content">
                 <div class="d-flex justify-content-between align-items-center px-3 py-2 sortable-header" @onclick="@(() => ToggleSort(column))">
-                    <span class="header-label">@label</span>
+                    <span class="d-flex align-items-center gap-1">
+                        <span class="drag-handle" draggable="true" title="Drag to reorder"
+                              @ondragstart="@(() => OnDragStart(column))"
+                              @ondragend="@OnDragEnd">&#x2630;</span>
+                        <span class="header-label">@label</span>
+                    </span>
                     <span class="sort-icon">
                         @if (currentSortColumn == column)
                         {
@@ -514,57 +727,36 @@
         if (firstRender)
         {
             await JS.InvokeVoidAsync("smartGrid.setupResizers", "tasksGrid");
+            await JS.InvokeVoidAsync("smartGrid.fixDragCursor", "tasksGrid");
         }
     }
 
     private async Task ExportToCsv()
     {
         var sb = new StringBuilder();
-        // Headers - Map labels to columns
-        var headers = new[] { 
-            "WO Number", "Task ID", "Req. ID", "Logged By", "Reported Date", "Reporter", "Email", "Phone", 
-            "Type", "Status", "Priority", "LoC", "Building", 
-            "Location", "Contract", "Dept", "Category", "Discipline", "Item", 
-            "User Defined", "Cost Centre", "Cost Code", "Fault Code", "Asset Code", "Asset Name", 
-            "Due Date", "Time Left", "Problem", "Description" 
-        };
-        sb.AppendLine(string.Join(",", headers.Select(h => $"\"{h.Replace("\"", "\"\"")}\"")));
+        var cols = visibleColumns;
+        sb.AppendLine(string.Join(",", cols.Select(c => $"\"{c.Label.Replace("\"", "\"\"")}\"")));
 
-        // Rows
         foreach (var task in filteredWorkOrders)
         {
-            var row = new List<string> {
-                task.TaskNumber ?? "",
-                task.TaskId ?? "",
-                task.ReqId ?? "",
-                task.LoggedBy ?? "",
-                task.ReportedDate.ToString("g"),
-                task.Reporter ?? "",
-                task.Email ?? "",
-                task.PhoneNo ?? "",
-                task.TaskType ?? "",
-                task.Status ?? "",
-                task.Priority ?? "",
-                task.LevelOfCompletion ?? "",
-                task.Building?.Name ?? "",
-                task.Location?.Name ?? "",
-                task.Contract?.Title ?? "",
-                task.Department ?? "",
-                task.Category ?? "",
-                task.Discipline ?? "",
-                task.Item ?? "",
-                task.UserDefined ?? "",
-                task.CostCentre ?? "",
-                task.CostCode ?? "",
-                task.FaultCode ?? "",
-                task.AssetCode ?? "",
-                task.AssetName ?? "",
-                task.DueDate?.ToShortDateString() ?? "",
-                task.TimeLeft ?? "",
-                task.Problem ?? "",
-                task.Description ?? ""
-            };
-            sb.AppendLine(string.Join(",", row.Select(v => $"\"{v.Replace("\"", "\"\"")}\"")));
+            var row = cols.Select(col => {
+                var val = GetPropertyValue(task, col.Key)?.ToString() ?? "";
+                if (col.Key == "Building.Name") val = task.Building?.Name ?? "";
+                else if (col.Key == "Location.Name") val = task.Location?.Name ?? "";
+                else if (col.Key == "Contract.Title") val = task.Contract?.Title ?? "";
+                else if (col.Key == "DueDate") val = task.DueDate?.ToShortDateString() ?? "";
+                else if (col.Key == "ReportedDate") val = task.ReportedDate.ToString("g");
+                else if (col.Key == "IsResponseBreached")
+                {
+                    val = task.IsResponseBreached ? "Breached" : (task.RespondDate != null ? "On Time" : "Pending");
+                }
+                else if (col.Key == "IsResolutionBreached")
+                {
+                    val = task.IsResolutionBreached ? "Breached" : (task.FinishedDate != null ? "On Time" : "Pending");
+                }
+                return $"\"{val.Replace("\"", "\"\"")}\"";
+            }).ToList();
+            sb.AppendLine(string.Join(",", row));
         }
 
         var bytes = System.Text.Encoding.UTF8.GetBytes(sb.ToString());
@@ -764,5 +956,69 @@
     }
     .cafm-table-container::-webkit-scrollbar-thumb:hover {
         background: #94a3b8;
+    }
+    .column-picker-dropdown {
+        position: absolute;
+        z-index: 1050;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    .column-picker-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 0;
+        cursor: pointer;
+    }
+    .column-picker-item:hover {
+        background: #f1f5f9;
+        border-radius: 4px;
+    }
+    .column-picker-item .form-check-input {
+        margin: 0;
+        cursor: pointer;
+    }
+    .column-picker-item label {
+        cursor: pointer;
+        user-select: none;
+        flex: 1;
+    }
+    .btn-xs {
+        padding: 2px 8px;
+        font-size: 0.7rem;
+        border-radius: 4px;
+    }
+    .header-cell-content.dragging {
+        opacity: 0.5;
+        background: #e2e8f0;
+    }
+    th.column-drag-over {
+        border-left: 3px solid #3b82f6 !important;
+    }
+    th.column-drag-over .header-cell-content {
+        background: #eff6ff;
+    }
+    .drag-handle {
+        cursor: grab !important;
+        padding: 2px 6px;
+        color: #94a3b8;
+        font-size: 0.7rem;
+        user-select: none;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        transition: color 0.2s;
+        touch-action: none;
+    }
+    .drag-handle:hover {
+        color: #3b82f6;
+    }
+    .drag-handle:active {
+        cursor: grabbing !important;
+    }
+    .header-cell-content.dragging-source {
+        opacity: 0.4;
     }
 </style>
