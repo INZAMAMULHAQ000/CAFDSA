@@ -690,8 +690,31 @@
                                         {
                                             <tr>
                                                 <td class="px-3">
-                                                    <span class="badge @(ev.EventType == "System" ? "bg-light text-secondary border" : "bg-primary") px-2 pb-1 rounded-pill shadow-xs">
-                                                        @ev.EventType
+                                                    @{
+                                                        var displayType = ev.EventType;
+                                                        if (displayType == "System")
+                                                        {
+                                                            if (ev.Description.Contains("Status")) displayType = "Status";
+                                                            else if (ev.Description.Contains("LOC") || ev.Description.Contains("Progress")) displayType = "Progress";
+                                                            else if (ev.Description.Contains("Assignment")) displayType = "Assignment";
+                                                            else if (ev.Description.Contains("Priority")) displayType = "Priority";
+                                                            else if (ev.Description.Contains("Location")) displayType = "Location";
+                                                        }
+
+                                                        var badgeClass = displayType switch
+                                                        {
+                                                            "Creation" => "bg-info-subtle text-info border-info-subtle",
+                                                            "Status" => "bg-primary-subtle text-primary border-primary-subtle",
+                                                            "Progress" => "bg-success-subtle text-success border-success-subtle",
+                                                            "Assignment" => "bg-warning-subtle text-warning border-warning-subtle",
+                                                            "Priority" => "bg-danger-subtle text-danger border-danger-subtle",
+                                                            "Location" => "bg-secondary-subtle text-secondary border-secondary-subtle",
+                                                            "SLA Breach" => "bg-danger text-white",
+                                                            _ => "bg-light text-secondary border"
+                                                        };
+                                                    }
+                                                    <span class="badge @badgeClass px-2 pb-1 rounded-pill shadow-xs border">
+                                                        @displayType
                                                     </span>
                                                 </td>
                                                 <td class="px-3 text-wrap">@ev.Description</td>
@@ -724,7 +747,15 @@
                                     <label class="form-label small fw-bold text-muted mb-1">Event Type</label>
                                     <div class="input-group input-group-sm">
                                         <span class="input-group-text bg-light"><i class="bi bi-tag"></i></span>
-                                        <input type="text" class="form-control" @bind="newEv.EventType" placeholder="e.g. Status Update, Note" @onkeydown="@(async e => { if(e.Key == "Enter") await SaveEvent(); })" />
+                                        <select class="form-select" @bind="newEv.EventType">
+                                            <option value="">-- Select Type --</option>
+                                            <option value="Status Update">Status Update</option>
+                                            <option value="Site Note">Site Note</option>
+                                            <option value="Instruction">Instruction</option>
+                                            <option value="Communication">Communication</option>
+                                            <option value="Resource Change">Resource Change</option>
+                                            <option value="Manual Log">Manual Log</option>
+                                        </select>
                                     </div>
                                 </div>
                                 <div class="col-md-8">
@@ -1828,7 +1859,7 @@
             
             context.WorkOrderEvents.Add(new WorkOrderEvent {
                 WorkOrderId = task.Id,
-                EventType = "System",
+                EventType = "Creation",
                 Description = "New work order record created.",
                 CreatedDate = DateTime.UtcNow
             });
@@ -1893,7 +1924,7 @@
         {
             context.WorkOrderEvents.Add(new WorkOrderEvent {
                 WorkOrderId = task.Id,
-                EventType = "System",
+                EventType = "Progress",
                 Description = $"LOC updated from {oldLocVal}% to {newLocVal}%",
                 CreatedDate = DateTime.UtcNow
             });
@@ -1908,7 +1939,7 @@
         {
             context.WorkOrderEvents.Add(new WorkOrderEvent {
                 WorkOrderId = task.Id,
-                EventType = "System",
+                EventType = "Status",
                 Description = $"Status changed from {oldStatus} to {task.Status}",
                 CreatedDate = DateTime.UtcNow
             });
@@ -1945,7 +1976,7 @@
         {
             context.WorkOrderEvents.Add(new WorkOrderEvent {
                 WorkOrderId = task.Id,
-                EventType = "System",
+                EventType = "Priority",
                 Description = $"Priority changed from '{existing.Priority}' to '{task.Priority}'",
                 CreatedDate = DateTime.UtcNow
             });
@@ -1957,7 +1988,7 @@
             var newU = resourceUsers.FirstOrDefault(x => x.UserID == task.AssignedUserId)?.FullName ?? "Unassigned";
             context.WorkOrderEvents.Add(new WorkOrderEvent {
                 WorkOrderId = task.Id,
-                EventType = "System",
+                EventType = "Assignment",
                 Description = $"Assignment changed from '{oldU}' to '{newU}'",
                 CreatedDate = DateTime.UtcNow
             });
@@ -2000,7 +2031,7 @@
             var newL = locations.FirstOrDefault(x => x.Id == task.LocationId)?.Name ?? "None";
             context.WorkOrderEvents.Add(new WorkOrderEvent {
                 WorkOrderId = task.Id,
-                EventType = "System",
+                EventType = "Location",
                 Description = $"Location changed from '{oldL}' to '{newL}'",
                 CreatedDate = DateTime.UtcNow
             });
