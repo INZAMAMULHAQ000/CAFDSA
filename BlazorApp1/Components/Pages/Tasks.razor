@@ -210,7 +210,7 @@
         public string Title { get; set; } = string.Empty;
     }
 
-    private async Task InitializeColumns()
+    private void InitializeColumns()
     {
         allColumns = new Dictionary<string, ColumnDef>
         {
@@ -259,6 +259,11 @@
             { "Description", new ColumnDef { Key = "Description", Label = "Description", Width = "350px", CellRenderer = t => __builder => { <td class="text-truncate-cell" title="@t.Description">@t.Description</td>; } } },
         };
 
+        columnOrder = allColumns.Keys.ToList();
+    }
+
+    private async Task LoadColumnPreferences()
+    {
         var savedOrder = await JS.InvokeAsync<string?>("localStorage.getItem", "tasks_column_order");
         var savedVisibility = await JS.InvokeAsync<string?>("localStorage.getItem", "tasks_column_visibility");
 
@@ -266,17 +271,18 @@
         {
             try
             {
-                columnOrder = System.Text.Json.JsonSerializer.Deserialize<List<string>>(savedOrder) ?? new();
+                var order = System.Text.Json.JsonSerializer.Deserialize<List<string>>(savedOrder) ?? new();
+                columnOrder = new();
+                foreach (var key in order)
+                {
+                    if (allColumns.ContainsKey(key)) columnOrder.Add(key);
+                }
                 foreach (var key in allColumns.Keys)
                 {
                     if (!columnOrder.Contains(key)) columnOrder.Add(key);
                 }
             }
             catch { columnOrder = allColumns.Keys.ToList(); }
-        }
-        else
-        {
-            columnOrder = allColumns.Keys.ToList();
         }
 
         if (!string.IsNullOrEmpty(savedVisibility))
@@ -443,7 +449,7 @@
         _debounceTimer.Elapsed += OnDebounceElapsed;
         _debounceTimer.AutoReset = false;
 
-        await InitializeColumns();
+        InitializeColumns();
 
         await LoadData();
     }
@@ -726,8 +732,10 @@
     {
         if (firstRender)
         {
+            await LoadColumnPreferences();
             await JS.InvokeVoidAsync("smartGrid.setupResizers", "tasksGrid");
             await JS.InvokeVoidAsync("smartGrid.fixDragCursor", "tasksGrid");
+            StateHasChanged();
         }
     }
 
