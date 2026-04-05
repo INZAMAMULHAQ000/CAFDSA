@@ -475,7 +475,36 @@ textarea::placeholder {
 .notification-list {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.notification-scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary) var(--item-bg);
+}
+
+.notification-scroll-area::-webkit-scrollbar {
+    width: 6px;
+}
+
+.notification-scroll-area::-webkit-scrollbar-track {
+    background: var(--item-bg);
+    border-radius: 3px;
+}
+
+.notification-scroll-area::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 3px;
+}
+
+.notification-scroll-area::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-dark, #1a3a5c);
 }
 
 .notification-item {

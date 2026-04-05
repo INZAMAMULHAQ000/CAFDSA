@@ -149,42 +149,44 @@ else if (AuthService.IsAuthenticated)
             @if (notifications.Any())
             {
                 <div class="d-flex justify-content-between align-items-center mb-2 px-3 pt-2">
-                    <span class="small text-muted fw-bold">Recent</span>
+                    <span class="small text-muted fw-bold">Recent (@notifications.Count)</span>
                     <button class="btn btn-sm btn-link text-decoration-none p-0 small" @onclick="MarkAllAsRead">Mark All as Read</button>
                 </div>
-                @foreach (var n in notifications)
-                {
-                    <div class="notification-item border-bottom mb-0 p-3 @(n.IsRead ? "bg-white" : "bg-primary-subtle fw-bold")" 
-                         style="cursor:pointer; border-left: 2px solid @(n.IsRead ? "transparent" : "#0d6efd"); transition: all 0.2s;" 
-                         @onclick="() => OnNotificationClick(n)">
-                        <div class="d-flex justify-content-between align-items-start mb-1">
-                            <span class="text-primary" style="font-size: 0.85rem;">@n.Title</span>
-                            <span class="badge @(GetBadgeClass(n.Type))" style="font-size: 0.6rem;">@n.Type</span>
+                <div class="notification-scroll-area">
+                    @foreach (var n in notifications)
+                    {
+                        <div class="notification-item border-bottom mb-0 p-3 @(n.IsRead ? "bg-white" : "bg-primary-subtle fw-bold")" 
+                             style="cursor:pointer; border-left: 2px solid @(n.IsRead ? "transparent" : "#0d6efd"); transition: all 0.2s;" 
+                             @onclick="() => OnNotificationClick(n)">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <span class="text-primary" style="font-size: 0.85rem;">@n.Title</span>
+                                <span class="badge @(GetBadgeClass(n.Type))" style="font-size: 0.6rem;">@n.Type</span>
+                            </div>
+                            <p class="mb-1 text-muted" style="font-size: 0.8rem; line-height: 1.3; margin-bottom: 4px;">@n.Message</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-secondary" style="font-size: 0.7rem;"><i class="bi bi-clock me-1"></i>@GetTimeAgo(n.CreatedDate)</small>
+                                @if (!n.IsRead)
+                                {
+                                    <span class="badge rounded-pill bg-primary p-1" style="height: 6px; width: 6px;"><span class="visually-hidden">New</span></span>
+                                }
+                            </div>
                         </div>
-                        <p class="mb-1 text-muted" style="font-size: 0.8rem; line-height: 1.3; margin-bottom: 4px;">@n.Message</p>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <small class="text-secondary" style="font-size: 0.7rem;"><i class="bi bi-clock me-1"></i>@GetTimeAgo(n.CreatedDate)</small>
-                            @if (!n.IsRead)
-                            {
-                                <span class="badge rounded-pill bg-primary p-1" style="height: 6px; width: 6px;"><span class="visually-hidden">New</span></span>
-                            }
+                    }
+                    
+                    <!-- Load More -->
+                    @if (hasMoreNotifications)
+                    {
+                        <div class="text-center py-2">
+                            <button class="btn btn-sm btn-outline-primary" @onclick="LoadMoreNotifications" disabled="@isLoadingMore">
+                                @if (isLoadingMore)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                }
+                                Load More
+                            </button>
                         </div>
-                    </div>
-                }
-                
-                <!-- Load More -->
-                @if (hasMoreNotifications)
-                {
-                    <div class="text-center py-2">
-                        <button class="btn btn-sm btn-outline-primary" @onclick="LoadMoreNotifications" disabled="@isLoadingMore">
-                            @if (isLoadingMore)
-                            {
-                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>
-                            }
-                            Load More
-                        </button>
-                    </div>
-                }
+                    }
+                </div>
             }
             else if (HasActiveFilters)
             {
@@ -284,6 +286,15 @@ else if (AuthService.IsAuthenticated)
             await module.InvokeVoidAsync("initResizer", ".cafm-sidebar", "#left-resizer", true);
             await module.InvokeVoidAsync("initResizer", ".cafm-right-panel", "#right-resizer", false);
             
+            try
+            {
+                await JS.InvokeVoidAsync("requestDesktopNotificationPermission");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Desktop notification permission request failed: {ex.Message}");
+            }
+            
             // Connect to SignalR Notification Hub
             if (AuthService.CurrentUser != null)
             {
@@ -299,6 +310,12 @@ else if (AuthService.IsAuthenticated)
                     if (notifications.Count > 15) notifications.RemoveAt(notifications.Count - 1);
                     
                     if (!notification.IsRead) unreadCount++;
+                    
+                    _ = JS.InvokeVoidAsync("showDesktopNotification", 
+                        notification.Title, 
+                        notification.Message, 
+                        notification.Type, 
+                        notification.RelatedWorkOrderId);
                     
                     InvokeAsync(StateHasChanged);
                 });

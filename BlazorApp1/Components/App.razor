@@ -280,6 +280,51 @@
                 }, 400);
             }, 5000);
         };
+
+        window.requestDesktopNotificationPermission = async () => {
+            if (!('Notification' in window)) return 'unsupported';
+            if (Notification.permission === 'granted') return 'granted';
+            if (Notification.permission !== 'denied') {
+                const permission = await Notification.requestPermission();
+                return permission;
+            }
+            return Notification.permission;
+        };
+
+        window.showDesktopNotification = (title, message, type, workOrderId) => {
+            if (!('Notification' in window)) return;
+            if (Notification.permission !== 'granted') return;
+
+            const iconMap = {
+                'Assignment': '📋',
+                'SLA': '⚠️',
+                'Document': '📄',
+                'Requirement': '📝',
+                'Status': '✅',
+                'General': '🔔'
+            };
+
+            const icon = iconMap[type] || '🔔';
+
+            const options = {
+                body: message,
+                icon: '/favicon.png',
+                badge: '/favicon.png',
+                tag: `wo-${workOrderId}-${type}`,
+                requireInteraction: false,
+                silent: false
+            };
+
+            const notification = new Notification(`${icon} ${title}`, options);
+
+            notification.onclick = () => {
+                window.focus();
+                if (workOrderId) {
+                    window.location.href = `/task/edit/${workOrderId}`;
+                }
+                notification.close();
+            };
+        };
     </script>
 </body>
 

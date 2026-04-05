@@ -17,6 +17,72 @@ public class NotificationDispatcher
         _notificationService = notificationService;
     }
 
+    private async Task<List<int>> GetAllInvolvedUserIds(int workOrderId, int excludeUserId)
+    {
+        using var context = await _contextFactory.CreateDbContextAsync();
+        
+        var involvedIds = new HashSet<int>();
+        
+        var wo = await context.WorkOrders.FindAsync(workOrderId);
+        if (wo != null && wo.AssignedUserId.HasValue && wo.AssignedUserId.Value != excludeUserId)
+        {
+            involvedIds.Add(wo.AssignedUserId.Value);
+        }
+        
+        var resourceUserIds = await context.WorkOrderResources
+            .Where(r => r.WorkOrderId == workOrderId && r.UserId != excludeUserId)
+            .Select(r => r.UserId)
+            .ToListAsync();
+        
+        foreach (var uid in resourceUserIds)
+        {
+            involvedIds.Add(uid);
+        }
+        
+        var adminIds = await context.UserAccounts
+            .Where(u => (u.AccountProfile == "Admin" || u.IntuitiveUserRole == "Admin") && u.UserID != excludeUserId)
+            .Select(u => u.UserID)
+            .ToListAsync();
+        
+        foreach (var aid in adminIds)
+        {
+            involvedIds.Add(aid);
+        }
+        
+        return involvedIds.ToList();
+    }
+
+    private async Task NotifyAllInvolved(int workOrderId, string title, string message, string type, int excludeUserId)
+    {
+        var userIds = await GetAllInvolvedUserIds(workOrderId, excludeUserId);
+        
+        foreach (var uid in userIds)
+        {
+            await _notificationService.CreateNotification(uid, title, message, type, workOrderId);
+        }
+    }
+
+    private async Task NotifyAllResources(int workOrderId, string title, string message, string type, int excludeUserId)
+    {
+        using var context = await _contextFactory.CreateDbContextAsync();
+        
+        var wo = await context.WorkOrders.FindAsync(workOrderId);
+        if (wo != null && wo.AssignedUserId.HasValue && wo.AssignedUserId.Value != excludeUserId)
+        {
+            await _notificationService.CreateNotification(wo.AssignedUserId.Value, title, message, type, workOrderId);
+        }
+        
+        var resourceUserIds = await context.WorkOrderResources
+            .Where(r => r.WorkOrderId == workOrderId && r.UserId != excludeUserId)
+            .Select(r => r.UserId)
+            .ToListAsync();
+        
+        foreach (var uid in resourceUserIds)
+        {
+            await _notificationService.CreateNotification(uid, title, message, type, workOrderId);
+        }
+    }
+
     public async Task NotifyAssignment(int assignedUserId, string taskNumber, int workOrderId)
     {
         await _notificationService.CreateNotification(
@@ -74,6 +140,16 @@ public class NotificationDispatcher
                     workOrderId);
             }
         }
+    }
+
+    public async Task NotifyAllOfWOUpdate(string taskNumber, int workOrderId, string title, string message, string type, int actorUserId)
+    {
+        await NotifyAllInvolved(workOrderId, title, message, type, actorUserId);
+    }
+
+    public async Task NotifyAllResourcesOfAdminAction(string taskNumber, int workOrderId, string title, string message, string type, int actorUserId)
+    {
+        await NotifyAllResources(workOrderId, title, message, type, actorUserId);
     }
 
     public async Task NotifyAdminsOfCompletion(string taskNumber, int workOrderId, int actorUserId)

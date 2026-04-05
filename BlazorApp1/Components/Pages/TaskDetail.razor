@@ -1828,18 +1828,20 @@
         }
     }
 
+    private async Task NotifyAllParties(string title, string message, string type)
+    {
+        await Dispatcher.NotifyAllOfWOUpdate(task.TaskNumber, task.Id, title, message, type, AuthService.CurrentUser?.UserID ?? 0);
+    }
+
     private async Task NotifyCounterparty(string title, string message)
     {
         if (isResource)
         {
             await Dispatcher.NotifyAdminsOfResourceAction(task.TaskNumber, task.Id, message, AuthService.CurrentUser?.UserID ?? 0);
         }
-        else if (AuthService.IsAdmin && task.AssignedUserId.HasValue)
+        else if (AuthService.IsAdmin)
         {
-            if (task.AssignedUserId.Value != AuthService.CurrentUser?.UserID)
-            {
-                await NotificationService.CreateNotification(task.AssignedUserId.Value, title, message, "General", task.Id);
-            }
+            await Dispatcher.NotifyAllResourcesOfAdminAction(task.TaskNumber, task.Id, title, message, "General", AuthService.CurrentUser?.UserID ?? 0);
         }
     }
 
@@ -1972,23 +1974,18 @@
                 CreatedDate = DateTime.UtcNow
             });
 
-            // Notify assigned user about LOC change
-            if (task.AssignedUserId.HasValue)
+            var actionText = newLocVal switch
             {
-                await Dispatcher.NotifyLocChanged(task.AssignedUserId.Value, task.TaskNumber, task.Id, oldLocVal, newLocVal);
-            }
-            
-            // If resource made the change, notify all admins
-            if (isResource)
-            {
-                var actionDesc = newLocVal switch
-                {
-                    > 0 when oldLocVal == 0 => $"Resource accepted and started working on WorkOrder {task.TaskNumber}",
-                    100 => $"Resource completed WorkOrder {task.TaskNumber}",
-                    _ => $"Resource updated WorkOrder {task.TaskNumber} (LOC: {oldLocVal}% → {newLocVal}%)"
-                };
-                await Dispatcher.NotifyAdminsOfResourceAction(task.TaskNumber, task.Id, actionDesc, AuthService.CurrentUser?.UserID ?? 0);
-            }
+                > 0 when oldLocVal == 0 => "accepted and started working on",
+                100 => "completed",
+                _ => "updated"
+            };
+
+            // Notify ALL involved parties (assigned user, all resources, all admins)
+            await NotifyAllParties(
+                $"WorkOrder {actionText}",
+                $"WorkOrder {task.TaskNumber} LOC changed from {oldLocVal}% to {newLocVal}%.",
+                "Status");
         }
 
         // Status Change Event
@@ -2029,10 +2026,10 @@
                 CreatedDate = DateTime.UtcNow
             });
             
-            if (task.AssignedUserId.HasValue)
-            {
-                await Dispatcher.NotifyPriorityChanged(task.AssignedUserId.Value, task.TaskNumber, task.Id, existing.Priority, task.Priority);
-            }
+            await NotifyAllParties(
+                "Priority Changed",
+                $"WorkOrder {task.TaskNumber} priority changed from '{existing.Priority}' to '{task.Priority}'.",
+                "General");
         }
 
         if (existing.DueDate != task.DueDate)
@@ -2043,11 +2040,13 @@
                 Description = $"Due date changed from '{existing.DueDate}' to '{task.DueDate}'",
                 CreatedDate = DateTime.UtcNow
             });
-            
-            if (task.AssignedUserId.HasValue)
-            {
-                await Dispatcher.NotifyDueDateChanged(task.AssignedUserId.Value, task.TaskNumber, task.Id, existing.DueDate, task.DueDate);
-            }
+
+            var oldStr = existing.DueDate?.ToString("yyyy-MM-dd") ?? "none";
+            var newStr = task.DueDate?.ToString("yyyy-MM-dd") ?? "none";
+            await NotifyAllParties(
+                "Due Date Changed",
+                $"WorkOrder {task.TaskNumber} due date changed from {oldStr} to {newStr}.",
+                "General");
         }
 
         if (existing.AssignedUserId != task.AssignedUserId)
@@ -2082,10 +2081,11 @@
                 await Dispatcher.NotifyUnassigned(existing.AssignedUserId.Value, task.TaskNumber, task.Id);
             }
             
-            // Notify admins about reassignment
-            await Dispatcher.NotifyAdminsOfResourceAction(task.TaskNumber, task.Id, 
-                $"WorkOrder {task.TaskNumber} reassigned from '{resourceUsers.FirstOrDefault(x => x.UserID == existing.AssignedUserId)?.FullName ?? "Unassigned"}' to '{resourceUsers.FirstOrDefault(x => x.UserID == task.AssignedUserId)?.FullName ?? "Unassigned"}'", 
-                AuthService.CurrentUser?.UserID ?? 0);
+            // Notify ALL parties about reassignment
+            await NotifyAllParties(
+                "Assignment Changed",
+                $"WorkOrder {task.TaskNumber} reassigned from '{resourceUsers.FirstOrDefault(x => x.UserID == existing.AssignedUserId)?.FullName ?? "Unassigned"}' to '{resourceUsers.FirstOrDefault(x => x.UserID == task.AssignedUserId)?.FullName ?? "Unassigned"}'",
+                "Assignment");
         }
 
         if (existing.LocationId != task.LocationId)
@@ -2098,6 +2098,11 @@
                 Description = $"Location changed from '{oldL}' to '{newL}'",
                 CreatedDate = DateTime.UtcNow
             });
+            
+            await NotifyAllParties(
+                "Location Changed",
+                $"WorkOrder {task.TaskNumber} location changed from '{oldL}' to '{newL}'.",
+                "General");
         }
 
         // 5. Apply Updates to Database Record
