@@ -208,6 +208,26 @@
         context.WorkOrderResources.Add(newRes);
         await context.SaveChangesAsync();
 
+        // Auto-start timer for the newly assigned resource
+        var existingActiveTimer = await context.TimeRecords
+            .AnyAsync(tr => tr.WorkOrderId == WorkOrderId && tr.UserId == newResourceId && tr.IsActive);
+
+        if (!existingActiveTimer)
+        {
+            var timeRecord = new WorkOrderTimeRecord
+            {
+                WorkOrderId = WorkOrderId,
+                UserId = newResourceId,
+                DateStarted = DateTime.UtcNow,
+                DateFinished = DateTime.UtcNow,
+                IsActive = true,
+                TotalHours = 0
+            };
+
+            context.TimeRecords.Add(timeRecord);
+            await context.SaveChangesAsync();
+        }
+
         // Notify the newly added resource
         var wo = await context.WorkOrders.FindAsync(WorkOrderId);
         var taskNum = wo?.TaskNumber ?? TaskNumber;
@@ -217,9 +237,17 @@
             await Dispatcher.NotifyAdminsOfResourceAction(taskNum, WorkOrderId, 
                 $"New resource '{availableUsers.FirstOrDefault(u => u.UserID == newResourceId)?.FullName}' added to WorkOrder {taskNum}", 
                 AuthService.CurrentUser?.UserID ?? 0);
+            
+            if (!existingActiveTimer)
+            {
+                await Dispatcher.NotifyTimerStarted(newResourceId, taskNum, WorkOrderId);
+                await Dispatcher.NotifyAdminsOfResourceAction(taskNum, WorkOrderId, 
+                    $"Timer auto-started for WorkOrder {taskNum} by {availableUsers.FirstOrDefault(u => u.UserID == newResourceId)?.FullName}", 
+                    newResourceId);
+            }
         }
 
-        NotificationService.ShowSuccess("Successfully assigned resource to work order.", "Resource Added");
+        NotificationService.ShowSuccess("Successfully assigned resource to work order. Timer started automatically.", "Resource Added");
         
         newResourceId = 0;
         newResourceRole = "Support";

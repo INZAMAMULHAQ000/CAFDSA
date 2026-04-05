@@ -1981,6 +1981,35 @@
         if (newLocVal == 100)
         {
             task.FinishedDate ??= DateTime.Now;
+
+            // Auto-stop all active timers for this workorder when completed
+            var activeTimers = await context.TimeRecords
+                .Where(tr => tr.WorkOrderId == task.Id && tr.IsActive)
+                .ToListAsync();
+
+            foreach (var timer in activeTimers)
+            {
+                timer.DateFinished = DateTime.UtcNow;
+                timer.TotalHours = (decimal)(timer.DateFinished - timer.DateStarted).TotalHours;
+                timer.IsActive = false;
+
+                // Create event for each auto-stopped timer
+                var user = await context.UserAccounts.FindAsync(timer.UserId);
+                var userName = user?.FullName ?? "Resource";
+                context.WorkOrderEvents.Add(new WorkOrderEvent
+                {
+                    WorkOrderId = task.Id,
+                    EventType = "Time Logged",
+                    Description = $"{userName} timer auto-stopped on completion: {timer.TotalHours:N2} hours",
+                    CreatedDate = DateTime.UtcNow
+                });
+            }
+
+            // Send notifications for auto-stopped timers
+            foreach (var timer in activeTimers)
+            {
+                await Dispatcher.NotifyTimerStopped(timer.UserId, task.TaskNumber, task.Id, timer.TotalHours);
+            }
         }
 
         // PHASE 4: Check for breaches on save
@@ -2187,6 +2216,8 @@
             .Where(r => r.WorkOrderId == task.Id && r.Role == "Lead")
             .ToListAsync();
 
+        int? newLeadWithTimer = null;
+
         if (task.AssignedUserId == null)
         {
             // Requirement 6: Cleanup - If AssignedUserId becomes NULL, remove any "Lead" role entries
@@ -2222,12 +2253,61 @@
                     Role = "Lead",
                     AssignedDate = DateTime.Now
                 });
+
+                // Auto-start timer for the newly assigned Lead
+                var existingActiveTimer = await context.TimeRecords
+                    .AnyAsync(tr => tr.WorkOrderId == task.Id && tr.UserId == task.AssignedUserId.Value && tr.IsActive);
+
+                if (!existingActiveTimer)
+                {
+                    context.TimeRecords.Add(new WorkOrderTimeRecord
+                    {
+                        WorkOrderId = task.Id,
+                        UserId = task.AssignedUserId.Value,
+                        DateStarted = DateTime.UtcNow,
+                        DateFinished = DateTime.UtcNow,
+                        IsActive = true,
+                        TotalHours = 0
+                    });
+
+                    newLeadWithTimer = task.AssignedUserId.Value;
+                }
             }
             else
             {
                 // If the user already exists in resources, ensure their role is updated to "Lead"
                 existingResource.Role = "Lead";
+
+                // Auto-start timer for the newly assigned Lead if no active timer
+                var existingActiveTimer = await context.TimeRecords
+                    .AnyAsync(tr => tr.WorkOrderId == task.Id && tr.UserId == task.AssignedUserId.Value && tr.IsActive);
+
+                if (!existingActiveTimer)
+                {
+                    context.TimeRecords.Add(new WorkOrderTimeRecord
+                    {
+                        WorkOrderId = task.Id,
+                        UserId = task.AssignedUserId.Value,
+                        DateStarted = DateTime.UtcNow,
+                        DateFinished = DateTime.UtcNow,
+                        IsActive = true,
+                        TotalHours = 0
+                    });
+
+                    newLeadWithTimer = task.AssignedUserId.Value;
+                }
             }
+        }
+
+        // Send notifications for auto-started timers
+        if (newLeadWithTimer.HasValue)
+        {
+            var user = await context.UserAccounts.FindAsync(newLeadWithTimer.Value);
+            var userName = user?.FullName ?? "Resource";
+            await Dispatcher.NotifyTimerStarted(newLeadWithTimer.Value, task.TaskNumber, task.Id);
+            await Dispatcher.NotifyAdminsOfResourceAction(task.TaskNumber, task.Id,
+                $"Timer auto-started for WorkOrder {task.TaskNumber} by {userName}",
+                newLeadWithTimer.Value);
         }
     }
 

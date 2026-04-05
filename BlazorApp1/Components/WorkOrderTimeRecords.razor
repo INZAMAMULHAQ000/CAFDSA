@@ -16,17 +16,36 @@
         </div>
     </div>
 
-    <!-- Timer Controls (New) -->
+    <!-- Timer Status (Auto-managed) -->
     @if (canLogTime)
     {
-        <div class="card border-0 shadow-sm rounded-3 mb-4 bg-gradient-light border-start border-4 @(activeRecord != null ? "border-danger" : "border-primary")">
+        <div class="card border-0 shadow-sm rounded-3 mb-4 bg-gradient-light border-start border-4 @(activeRecord != null ? "border-danger" : "border-success")">
             <div class="card-body p-4">
                 <div class="row align-items-center">
                     <div class="col-lg-7 mb-3 mb-lg-0">
-                        @if (activeRecord == null)
+                        @if (activeRecord == null && !hasPreviousRecords)
                         {
-                            <h4 class="m-0 fw-bold text-dark">Ready to Start?</h4>
-                            <p class="text-muted small m-0 mt-1">Start your enterprise real-time tracker to log work for this order.</p>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="timer-badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
+                                    <i class="bi bi-check-circle-fill me-1"></i> AUTO-STARTED
+                                </div>
+                                <div>
+                                    <h4 class="m-0 fw-bold text-dark">Timer Started Automatically</h4>
+                                    <p class="text-muted small m-0 mt-1">Your timer was automatically started when you were assigned to this work order.</p>
+                                </div>
+                            </div>
+                        }
+                        else if (activeRecord == null && hasPreviousRecords)
+                        {
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="timer-badge bg-info-subtle text-info border border-info-subtle px-3 py-2 rounded-pill">
+                                    <i class="bi bi-pause-circle-fill me-1"></i> PAUSED
+                                </div>
+                                <div>
+                                    <h4 class="m-0 fw-bold text-dark">Timer Paused</h4>
+                                    <p class="text-muted small m-0 mt-1">Your previous session ended. Timer will auto-start on re-assignment.</p>
+                                </div>
+                            </div>
                         }
                         else
                         {
@@ -42,17 +61,11 @@
                         }
                     </div>
                     <div class="col-lg-5 text-lg-end">
-                        @if (activeRecord == null)
+                        @if (activeRecord != null)
                         {
-                            <button class="btn btn-primary btn-lg shadow px-5 border-0 rounded-pill" @onclick="StartWork">
-                                <i class="bi bi-play-circle-fill me-2 fs-5"></i> START WORK
-                            </button>
-                        }
-                        else
-                        {
-                            <button class="btn btn-danger btn-lg shadow px-5 border-0 rounded-pill" @onclick="StopWork">
-                                <i class="bi bi-stop-circle-fill me-2 fs-5"></i> STOP WORK
-                            </button>
+                            <div class="text-muted small">
+                                <i class="bi bi-info-circle me-1"></i>Timer will auto-stop when work is completed
+                            </div>
                         }
                     </div>
                 </div>
@@ -216,6 +229,7 @@
     private System.Threading.Timer? timer;
     private string elapsedTimeDisplay = "00:00:00";
     private string elapsedTimeDisplayRaw = "0.00";
+    private bool hasPreviousRecords;
 
     private bool isAdmin => AuthService.IsAdmin;
     private bool isResource => AuthService.IsResource;
@@ -273,6 +287,13 @@
             .Where(r => r.WorkOrderId == WorkOrderId)
             .ToListAsync();
 
+        // Check if user has any previous time records for this workorder
+        if (AuthService.CurrentUser != null)
+        {
+            hasPreviousRecords = await context.TimeRecords
+                .AnyAsync(tr => tr.WorkOrderId == WorkOrderId && tr.UserId == AuthService.CurrentUser.UserID && !tr.IsActive);
+        }
+
         // Load Eligible Users for "Log Time" dropdown
         if (isAdmin)
         {
@@ -285,86 +306,6 @@
         {
             eligibleUsers = new List<UserAccount> { AuthService.CurrentUser };
         }
-    }
-
-    private async Task StartWork()
-    {
-        if (!canLogTime) return;
-
-        using var context = DbFactory.CreateDbContext();
-
-        // Validation: Prevent multiple active timers per user per workorder
-        var existingActive = await context.TimeRecords
-            .AnyAsync(tr => tr.WorkOrderId == WorkOrderId && tr.UserId == AuthService.CurrentUser!.UserID && tr.IsActive);
-
-        if (existingActive)
-        {
-            NotificationService.ShowWarning("You already have an active timer for this work order.");
-            return;
-        }
-
-        var record = new WorkOrderTimeRecord
-        {
-            WorkOrderId = WorkOrderId,
-            UserId = AuthService.CurrentUser!.UserID,
-            DateStarted = DateTime.UtcNow,
-            IsActive = true,
-            DateFinished = DateTime.UtcNow // Placeholder as it's required in model usually, but will be updated on stop
-        };
-
-        context.TimeRecords.Add(record);
-        await context.SaveChangesAsync();
-
-        // Notify assigned user and admins
-        var wo = await context.WorkOrders.FindAsync(WorkOrderId);
-        var taskNum = wo?.TaskNumber ?? TaskNumber;
-        await Dispatcher.NotifyTimerStarted(AuthService.CurrentUser.UserID, taskNum, WorkOrderId);
-        await Dispatcher.NotifyAdminsOfResourceAction(taskNum, WorkOrderId, 
-            $"Timer started for WorkOrder {taskNum} by {AuthService.CurrentUser.FullName}", 
-            AuthService.CurrentUser.UserID);
-
-        NotificationService.ShowSuccess("Work timer started.");
-        await LoadData();
-    }
-
-    private async Task StopWork()
-    {
-        if (activeRecord == null) return;
-
-        using var context = DbFactory.CreateDbContext();
-        
-        var record = await context.TimeRecords.FindAsync(activeRecord.Id);
-        if (record != null)
-        {
-            record.DateFinished = DateTime.UtcNow;
-            record.TotalHours = (decimal)(record.DateFinished - record.DateStarted).TotalHours;
-            record.IsActive = false;
-
-            // Create WorkOrderEvent
-            var user = AuthService.CurrentUser!;
-            var ev = new WorkOrderEvent
-            {
-                WorkOrderId = WorkOrderId,
-                EventType = "Time Logged",
-                Description = $"{user.FullName} logged {record.TotalHours:N2} hours",
-                CreatedDate = DateTime.UtcNow
-            };
-            context.WorkOrderEvents.Add(ev);
-
-            await context.SaveChangesAsync();
-            
-            // Notify assigned user and admins
-            var wo = await context.WorkOrders.FindAsync(WorkOrderId);
-            var taskNum = wo?.TaskNumber ?? TaskNumber;
-            await Dispatcher.NotifyTimerStopped(record.UserId, taskNum, WorkOrderId, record.TotalHours);
-            await Dispatcher.NotifyAdminsOfResourceAction(taskNum, WorkOrderId, 
-                $"Timer stopped for WorkOrder {taskNum}: {record.TotalHours:N2} hours logged by {user.FullName}", 
-                user.UserID);
-            
-            NotificationService.ShowSuccess($"Work timer stopped. Logged {record.TotalHours:N2} hours.");
-        }
-
-        await LoadData();
     }
 
     private async Task LogTime()
