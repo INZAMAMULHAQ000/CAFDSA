@@ -50,6 +50,12 @@ namespace BlazorApp1.Services
         {
             using var context = await _contextFactory.CreateDbContextAsync();
             
+            var user = await context.UserAccounts.FindAsync(userId);
+            if (user != null && !ShouldSendNotification(user, type))
+            {
+                return;
+            }
+            
             var notification = new Notification
             {
                 UserId = userId,
@@ -74,6 +80,41 @@ namespace BlazorApp1.Services
                 CreatedDate = notification.CreatedDate,
                 IsRead = notification.IsRead
             });
+        }
+
+        private bool ShouldSendNotification(UserAccount user, string type)
+        {
+            return type switch
+            {
+                "Assignment" => user.NotifyOnAssignment,
+                "SLA" => user.NotifyOnSLABreach,
+                "Status" => user.NotifyOnCompletion,
+                "Document" => user.NotifyOnDocument,
+                "Requirement" => user.NotifyOnRequirement,
+                _ => true
+            };
+        }
+
+        public async Task UpdateNotificationPreferences(int userId, bool assignment, bool sla, bool completion, bool document, bool requirement)
+        {
+            using var context = await _contextFactory.CreateDbContextAsync();
+            var user = await context.UserAccounts.FindAsync(userId);
+            if (user != null)
+            {
+                user.NotifyOnAssignment = assignment;
+                user.NotifyOnSLABreach = sla;
+                user.NotifyOnCompletion = completion;
+                user.NotifyOnDocument = document;
+                user.NotifyOnRequirement = requirement;
+                user.ModifiedDate = DateTime.Now;
+                await context.SaveChangesAsync();
+            }
+        }
+
+        public async Task<UserAccount?> GetUserWithPreferences(int userId)
+        {
+            using var context = await _contextFactory.CreateDbContextAsync();
+            return await context.UserAccounts.FindAsync(userId);
         }
 
         public async Task<List<Notification>> GetLatestNotifications(int userId, int limit = 10)
@@ -117,6 +158,119 @@ namespace BlazorApp1.Services
             }
 
             await context.SaveChangesAsync();
+        }
+
+        public async Task<NotificationResult> GetFilteredNotifications(int userId, NotificationFilter filter)
+        {
+            using var context = await _contextFactory.CreateDbContextAsync();
+            
+            var query = context.Notifications
+                .Where(n => n.UserId == userId)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.Type))
+            {
+                query = query.Where(n => n.Type == filter.Type);
+            }
+
+            if (filter.IsRead.HasValue)
+            {
+                query = query.Where(n => n.IsRead == filter.IsRead.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.SearchTerm))
+            {
+                var term = filter.SearchTerm.ToLower();
+                query = query.Where(n => 
+                    n.Title.ToLower().Contains(term) || 
+                    n.Message.ToLower().Contains(term));
+            }
+
+            if (filter.DateFrom.HasValue)
+            {
+                query = query.Where(n => n.CreatedDate >= filter.DateFrom.Value);
+            }
+
+            if (filter.DateTo.HasValue)
+            {
+                query = query.Where(n => n.CreatedDate <= filter.DateTo.Value);
+            }
+
+            if (filter.RelatedWorkOrderId.HasValue)
+            {
+                query = query.Where(n => n.RelatedWorkOrderId == filter.RelatedWorkOrderId.Value);
+            }
+
+            var totalCount = await query.CountAsync();
+
+            var notifications = await query
+                .OrderByDescending(n => n.CreatedDate)
+                .Skip((filter.Page - 1) * filter.PageSize)
+                .Take(filter.PageSize)
+                .ToListAsync();
+
+            return new NotificationResult
+            {
+                Notifications = notifications,
+                TotalCount = totalCount,
+                Page = filter.Page,
+                PageSize = filter.PageSize
+            };
+        }
+
+        public async Task<int> GetFilteredCount(int userId, NotificationFilter filter)
+        {
+            using var context = await _contextFactory.CreateDbContextAsync();
+            
+            var query = context.Notifications
+                .Where(n => n.UserId == userId)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(filter.Type))
+            {
+                query = query.Where(n => n.Type == filter.Type);
+            }
+
+            if (filter.IsRead.HasValue)
+            {
+                query = query.Where(n => n.IsRead == filter.IsRead.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(filter.SearchTerm))
+            {
+                var term = filter.SearchTerm.ToLower();
+                query = query.Where(n => 
+                    n.Title.ToLower().Contains(term) || 
+                    n.Message.ToLower().Contains(term));
+            }
+
+            if (filter.DateFrom.HasValue)
+            {
+                query = query.Where(n => n.CreatedDate >= filter.DateFrom.Value);
+            }
+
+            if (filter.DateTo.HasValue)
+            {
+                query = query.Where(n => n.CreatedDate <= filter.DateTo.Value);
+            }
+
+            if (filter.RelatedWorkOrderId.HasValue)
+            {
+                query = query.Where(n => n.RelatedWorkOrderId == filter.RelatedWorkOrderId.Value);
+            }
+
+            return await query.CountAsync();
+        }
+
+        public async Task<List<string>> GetNotificationTypes(int userId)
+        {
+            using var context = await _contextFactory.CreateDbContextAsync();
+            return await context.Notifications
+                .Where(n => n.UserId == userId)
+                .Select(n => n.Type)
+                .Distinct()
+                .OrderBy(t => t)
+                .ToListAsync();
         }
     }
 }

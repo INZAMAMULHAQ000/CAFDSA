@@ -110,6 +110,41 @@ else if (AuthService.IsAuthenticated)
                 <i class="bi bi-chevron-double-right"></i>
             </button>
         </div>
+        
+        <!-- Filter Bar -->
+        <div class="notification-filters px-3 pb-2">
+            <div class="filter-search mb-2">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted" style="font-size: 0.75rem;"></i></span>
+                    <input type="text" class="form-control border-start-0" placeholder="Search notifications..."
+                           value="@filterSearchTerm" @oninput="OnSearchInput" />
+                </div>
+            </div>
+            <div class="d-flex gap-1 mb-2">
+                <select class="form-select form-select-sm flex-grow-1" value="@filterType" @onchange="OnTypeChanged">
+                    <option value="">All Types</option>
+                    <option value="Assignment">Assignment</option>
+                    <option value="SLA">SLA</option>
+                    <option value="Document">Document</option>
+                    <option value="Requirement">Requirement</option>
+                    <option value="Status">Status</option>
+                    <option value="General">General</option>
+                </select>
+                <select class="form-select form-select-sm" style="width: 100px;" value="@filterReadStatus" @onchange="OnReadStatusChanged">
+                    <option value="">All</option>
+                    <option value="unread">Unread</option>
+                    <option value="read">Read</option>
+                </select>
+            </div>
+            @if (HasActiveFilters)
+            {
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small text-muted">@filteredTotal result@(filteredTotal != 1 ? "s" : "")</span>
+                    <button class="btn btn-sm btn-link text-decoration-none p-0" @onclick="ClearFilters" style="font-size: 0.75rem;">Clear filters</button>
+                </div>
+            }
+        </div>
+
         <div class="notification-list p-0">
             @if (notifications.Any())
             {
@@ -136,6 +171,30 @@ else if (AuthService.IsAuthenticated)
                         </div>
                     </div>
                 }
+                
+                <!-- Load More -->
+                @if (hasMoreNotifications)
+                {
+                    <div class="text-center py-2">
+                        <button class="btn btn-sm btn-outline-primary" @onclick="LoadMoreNotifications" disabled="@isLoadingMore">
+                            @if (isLoadingMore)
+                            {
+                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                            }
+                            Load More
+                        </button>
+                    </div>
+                }
+            }
+            else if (HasActiveFilters)
+            {
+                <div class="p-5 text-center text-muted">
+                    <div class="mb-3">
+                        <i class="bi bi-funnel fs-1 opacity-25"></i>
+                    </div>
+                    <p class="mb-0">No notifications match your filters.</p>
+                    <button class="btn btn-sm btn-link text-decoration-none mt-2" @onclick="ClearFilters">Clear all filters</button>
+                </div>
             }
             else
             {
@@ -178,6 +237,17 @@ else if (AuthService.IsAuthenticated)
     private bool isInitializing = true;
     private int unreadCount = 0;
     private List<BlazorApp1.Models.Notification> notifications = new();
+    
+    // Filter state
+    private string filterSearchTerm = "";
+    private string filterType = "";
+    private string filterReadStatus = "";
+    private int filterPage = 1;
+    private const int filterPageSize = 15;
+    private int filteredTotal = 0;
+    private bool hasMoreNotifications = false;
+    private bool isLoadingMore = false;
+    private bool HasActiveFilters => !string.IsNullOrWhiteSpace(filterSearchTerm) || !string.IsNullOrWhiteSpace(filterType) || !string.IsNullOrWhiteSpace(filterReadStatus);
 
     protected override async Task OnInitializedAsync()
     {
@@ -217,15 +287,14 @@ else if (AuthService.IsAuthenticated)
             // Connect to SignalR Notification Hub
             if (AuthService.CurrentUser != null)
             {
+                var authToken = GenerateNotificationAuthToken(AuthService.CurrentUser.UserID);
                 hubConnection = new HubConnectionBuilder()
-                    .WithUrl(NavigationManager.ToAbsoluteUri($"/notificationHub?userId={AuthService.CurrentUser.UserID}"))
+                    .WithUrl(NavigationManager.ToAbsoluteUri($"/notificationHub?userId={AuthService.CurrentUser.UserID}&authToken={authToken}"))
                     .WithAutomaticReconnect()
                     .Build();
 
                 hubConnection.On<BlazorApp1.Models.Notification>("ReceiveNotification", (notification) =>
                 {
-                    // Since SignalR might receive a slightly different object shape if anonymous, 
-                    // we handle it here or ensure the Model matches perfectly.
                     notifications.Insert(0, notification);
                     if (notifications.Count > 15) notifications.RemoveAt(notifications.Count - 1);
                     
@@ -233,6 +302,19 @@ else if (AuthService.IsAuthenticated)
                     
                     InvokeAsync(StateHasChanged);
                 });
+
+                hubConnection.Reconnecting += async (error) =>
+                {
+                    Console.WriteLine("SignalR reconnecting...");
+                    await Task.CompletedTask;
+                };
+
+                hubConnection.Reconnected += async (connectionId) =>
+                {
+                    Console.WriteLine("SignalR reconnected. Reloading notifications from DB...");
+                    await LoadNotifications();
+                    await InvokeAsync(StateHasChanged);
+                };
 
                 try
                 {
@@ -261,6 +343,87 @@ else if (AuthService.IsAuthenticated)
             notifications = await PersistentNotificationService.GetLatestNotifications(AuthService.CurrentUser.UserID, 15);
             unreadCount = await PersistentNotificationService.GetUnreadCount(AuthService.CurrentUser.UserID);
         }
+    }
+
+    private async Task ApplyFilters()
+    {
+        if (AuthService.CurrentUser == null) return;
+        
+        isLoadingMore = true;
+        StateHasChanged();
+        
+        try
+        {
+            var filter = new BlazorApp1.Models.NotificationFilter
+            {
+                SearchTerm = string.IsNullOrWhiteSpace(filterSearchTerm) ? null : filterSearchTerm,
+                Type = string.IsNullOrWhiteSpace(filterType) ? null : filterType,
+                IsRead = string.IsNullOrWhiteSpace(filterReadStatus) ? null : (filterReadStatus == "read" ? true : false),
+                Page = filterPage,
+                PageSize = filterPageSize
+            };
+
+            var result = await PersistentNotificationService.GetFilteredNotifications(AuthService.CurrentUser.UserID, filter);
+            
+            if (filterPage == 1)
+            {
+                notifications = result.Notifications;
+            }
+            else
+            {
+                notifications.AddRange(result.Notifications);
+            }
+            
+            filteredTotal = result.TotalCount;
+            hasMoreNotifications = result.HasNextPage;
+        }
+        finally
+        {
+            isLoadingMore = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task OnFilterChanged(ChangeEventArgs args)
+    {
+        filterPage = 1;
+        await ApplyFilters();
+    }
+
+    private async Task OnSearchInput(ChangeEventArgs args)
+    {
+        filterSearchTerm = args.Value?.ToString() ?? "";
+        filterPage = 1;
+        await ApplyFilters();
+    }
+
+    private async Task OnTypeChanged(ChangeEventArgs args)
+    {
+        filterType = args.Value?.ToString() ?? "";
+        filterPage = 1;
+        await ApplyFilters();
+    }
+
+    private async Task OnReadStatusChanged(ChangeEventArgs args)
+    {
+        filterReadStatus = args.Value?.ToString() ?? "";
+        filterPage = 1;
+        await ApplyFilters();
+    }
+
+    private async Task LoadMoreNotifications()
+    {
+        filterPage++;
+        await ApplyFilters();
+    }
+
+    private async Task ClearFilters()
+    {
+        filterSearchTerm = "";
+        filterType = "";
+        filterReadStatus = "";
+        filterPage = 1;
+        await LoadNotifications();
     }
 
     private async Task OnNotificationClick(BlazorApp1.Models.Notification n)
@@ -324,6 +487,14 @@ else if (AuthService.IsAuthenticated)
         "Status" => "bg-success-subtle text-success border border-success-subtle",
         _ => "bg-light text-muted border"
     };
+
+    private string GenerateNotificationAuthToken(int userId)
+    {
+        var dateKey = DateTime.UtcNow.ToString("yyyyMMdd");
+        var combined = $"notif-{userId}-{dateKey}-CAFSGSH2026";
+        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(combined));
+        return Convert.ToHexString(hash).Substring(0, 16);
+    }
 
     async ValueTask IAsyncDisposable.DisposeAsync()
     {

@@ -4,6 +4,7 @@
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject BlazorApp1.Services.AuthService AuthService
 @inject BlazorApp1.Services.NotificationService NotificationService
+@inject BlazorApp1.Services.NotificationDispatcher Dispatcher
 
 <div class="resources-module d-flex flex-column gap-4 p-3 anim-fade-in">
     <!-- Resources Table -->
@@ -148,6 +149,7 @@
 
 @code {
     [Parameter] public int WorkOrderId { get; set; }
+    [Parameter] public string TaskNumber { get; set; } = "";
     private List<WorkOrderResource> assignedResources = new();
     private List<UserAccount> availableUsers = new();
     
@@ -206,6 +208,17 @@
         context.WorkOrderResources.Add(newRes);
         await context.SaveChangesAsync();
 
+        // Notify the newly added resource
+        var wo = await context.WorkOrders.FindAsync(WorkOrderId);
+        var taskNum = wo?.TaskNumber ?? TaskNumber;
+        if (wo != null)
+        {
+            await Dispatcher.NotifyResourceAdded(newResourceId, taskNum, WorkOrderId);
+            await Dispatcher.NotifyAdminsOfResourceAction(taskNum, WorkOrderId, 
+                $"New resource '{availableUsers.FirstOrDefault(u => u.UserID == newResourceId)?.FullName}' added to WorkOrder {taskNum}", 
+                AuthService.CurrentUser?.UserID ?? 0);
+        }
+
         NotificationService.ShowSuccess("Successfully assigned resource to work order.", "Resource Added");
         
         newResourceId = 0;
@@ -221,6 +234,18 @@
         {
             context.WorkOrderResources.Remove(res);
             await context.SaveChangesAsync();
+            
+            // Notify the removed resource
+            var wo = await context.WorkOrders.FindAsync(WorkOrderId);
+            var taskNum = wo?.TaskNumber ?? TaskNumber;
+            if (wo != null)
+            {
+                await Dispatcher.NotifyResourceRemoved(res.UserId, taskNum, WorkOrderId);
+                await Dispatcher.NotifyAdminsOfResourceAction(taskNum, WorkOrderId, 
+                    $"Resource '{res.UserAccount?.FullName}' removed from WorkOrder {taskNum}", 
+                    AuthService.CurrentUser?.UserID ?? 0);
+            }
+            
             NotificationService.ShowSuccess("Successfully removed resource assignment.", "Resource Removed");
             await LoadData();
         }

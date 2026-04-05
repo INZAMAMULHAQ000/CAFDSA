@@ -61,6 +61,14 @@ public class UserAccount
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;
     public DateTime ModifiedDate { get; set; } = DateTime.Now;
+
+    // Notification Preferences
+    public bool NotifyOnAssignment { get; set; } = true;
+    public bool NotifyOnSLABreach { get; set; } = true;
+    public bool NotifyOnCompletion { get; set; } = true;
+    public bool NotifyOnDocument { get; set; } = true;
+    public bool NotifyOnRequirement { get; set; } = true;
+
     public virtual ICollection<WorkOrderResource> WorkOrderResources { get; set; } = new List<WorkOrderResource>();
     public virtual ICollection<WorkOrderTimeRecord> TimeRecords { get; set; } = new List<WorkOrderTimeRecord>();
     public virtual ICollection<WorkOrderDocument> Documents { get; set; } = new List<WorkOrderDocument>();

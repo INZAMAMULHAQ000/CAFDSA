@@ -4,6 +4,7 @@
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject BlazorApp1.Services.AuthService AuthService
 @inject BlazorApp1.Services.NotificationService NotificationService
+@inject BlazorApp1.Services.NotificationDispatcher Dispatcher
 
 <div class="requirements-module d-flex flex-column gap-4 p-3 anim-fade-in">
     <!-- Requirements Table -->
@@ -158,6 +159,7 @@
 
 @code {
     [Parameter] public int WorkOrderId { get; set; }
+    [Parameter] public string TaskNumber { get; set; } = "";
     private List<WorkOrderRequirement> requirements = new();
     
     private string newDescription = string.Empty;
@@ -208,15 +210,16 @@
 
         // Notify Assigned User
         var wo = await context.WorkOrders.FindAsync(WorkOrderId);
+        var taskNum = wo?.TaskNumber ?? TaskNumber;
         if (wo != null && wo.AssignedUserId.HasValue && wo.AssignedUserId != AuthService.CurrentUser?.UserID)
         {
-            await NotificationService.CreateNotification(
-                wo.AssignedUserId.Value,
-                "New Requirement Added",
-                $"A new requirement '{req.Description}' has been added to WorkOrder {wo.TaskNumber}.",
-                "Requirement",
-                WorkOrderId);
+            await Dispatcher.NotifyRequirementAdded(wo.AssignedUserId.Value, taskNum, WorkOrderId, req.Description);
         }
+        
+        // Also notify all admins
+        await Dispatcher.NotifyAdminsOfResourceAction(taskNum, WorkOrderId, 
+            $"New requirement '{req.Description}' added to WorkOrder {taskNum}", 
+            AuthService.CurrentUser?.UserID ?? 0);
 
         NotificationService.ShowSuccess("Successfully added requirement.", "Requirement Added");
         

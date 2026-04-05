@@ -8,6 +8,7 @@
 @inject NavigationManager NavManager
 @inject IJSRuntime JS
 @inject BlazorApp1.Services.NotificationService NotificationService
+@inject BlazorApp1.Services.NotificationDispatcher Dispatcher
 @inject BlazorApp1.Services.AuthService AuthService
 @inject BlazorApp1.Services.SlaService SlaService
 @layout TaskDetailLayout
@@ -771,19 +772,19 @@
             }
             else if (activeMainTab == "Resources" && task.Id != 0)
             {
-                <WorkOrderResources WorkOrderId="@task.Id" />
+                <WorkOrderResources WorkOrderId="@task.Id" TaskNumber="@task.TaskNumber" />
             }
             else if (activeMainTab == "Time Records" && task.Id != 0)
             {
-                <WorkOrderTimeRecords WorkOrderId="@task.Id" />
+                <WorkOrderTimeRecords WorkOrderId="@task.Id" TaskNumber="@task.TaskNumber" />
             }
             else if (activeMainTab == "Requirements" && task.Id != 0)
             {
-                <WorkOrderRequirements WorkOrderId="@task.Id" />
+                <WorkOrderRequirements WorkOrderId="@task.Id" TaskNumber="@task.TaskNumber" />
             }
             else if (activeMainTab == "Documents" && task.Id != 0)
             {
-                <WorkOrderDocuments WorkOrderId="@task.Id" />
+                <WorkOrderDocuments WorkOrderId="@task.Id" TaskNumber="@task.TaskNumber" />
             }
             else if (activeMainTab == "Assignment History")
             {
@@ -1831,12 +1832,10 @@
     {
         if (isResource)
         {
-            // Notify Admin (Assumption: UserID 1 is the primary tracking Admin)
-            await NotificationService.CreateNotification(1, title, message, "General", task.Id);
+            await Dispatcher.NotifyAdminsOfResourceAction(task.TaskNumber, task.Id, message, AuthService.CurrentUser?.UserID ?? 0);
         }
         else if (AuthService.IsAdmin && task.AssignedUserId.HasValue)
         {
-            // Notify Assigned User (Skip if Admin assigned it to themselves)
             if (task.AssignedUserId.Value != AuthService.CurrentUser?.UserID)
             {
                 await NotificationService.CreateNotification(task.AssignedUserId.Value, title, message, "General", task.Id);
@@ -1906,16 +1905,17 @@
                 Description = "New work order record created.",
                 CreatedDate = DateTime.UtcNow
             });
+            
             // Trigger Assignment Notification if assigned on creation
             if (task.AssignedUserId.HasValue)
             {
-                await NotificationService.CreateNotification(
-                    task.AssignedUserId.Value, 
-                    "Assigned New Task", 
-                    $"You have been assigned to newly created WorkOrder {task.TaskNumber}.", 
-                    "Assignment",
-                    task.Id);
+                await Dispatcher.NotifyAssignment(task.AssignedUserId.Value, task.TaskNumber, task.Id);
             }
+            
+            // Notify ALL admins that a new WO was created
+            await Dispatcher.NotifyAdminsOfResourceAction(task.TaskNumber, task.Id, 
+                $"New WorkOrder created: {task.TaskNumber} - {task.Description}", 
+                AuthService.CurrentUser?.UserID ?? 0);
 
             NotificationService.ShowSuccess($"Task Created: {task.TaskNumber}");
             
@@ -1972,9 +1972,23 @@
                 CreatedDate = DateTime.UtcNow
             });
 
-            await NotifyCounterparty(
-                "Work Order Updated", 
-                $"LOC changed from {oldLocVal}% to {newLocVal}% on {task.TaskNumber}.");
+            // Notify assigned user about LOC change
+            if (task.AssignedUserId.HasValue)
+            {
+                await Dispatcher.NotifyLocChanged(task.AssignedUserId.Value, task.TaskNumber, task.Id, oldLocVal, newLocVal);
+            }
+            
+            // If resource made the change, notify all admins
+            if (isResource)
+            {
+                var actionDesc = newLocVal switch
+                {
+                    > 0 when oldLocVal == 0 => $"Resource accepted and started working on WorkOrder {task.TaskNumber}",
+                    100 => $"Resource completed WorkOrder {task.TaskNumber}",
+                    _ => $"Resource updated WorkOrder {task.TaskNumber} (LOC: {oldLocVal}% → {newLocVal}%)"
+                };
+                await Dispatcher.NotifyAdminsOfResourceAction(task.TaskNumber, task.Id, actionDesc, AuthService.CurrentUser?.UserID ?? 0);
+            }
         }
 
         // Status Change Event
@@ -2000,17 +2014,8 @@
                         task.Id);
                 }
                 
-                // Fallback / Admin notification to ensure it isn't missed
-                // Assuming UserId = 1 is the main Admin for testing
-                if (!task.AssignedUserId.HasValue || task.AssignedUserId.Value != 1)
-                {
-                     await NotificationService.CreateNotification(
-                        1, 
-                        "Task Completed", 
-                        $"WorkOrder {task.TaskNumber} has been marked as Completed.", 
-                        "Status",
-                        task.Id);
-                }
+                // Notify ALL admins (not just hardcoded userId=1)
+                await Dispatcher.NotifyAdminsOfCompletion(task.TaskNumber, task.Id, AuthService.CurrentUser?.UserID ?? 0);
             }
         }
 
@@ -2023,6 +2028,26 @@
                 Description = $"Priority changed from '{existing.Priority}' to '{task.Priority}'",
                 CreatedDate = DateTime.UtcNow
             });
+            
+            if (task.AssignedUserId.HasValue)
+            {
+                await Dispatcher.NotifyPriorityChanged(task.AssignedUserId.Value, task.TaskNumber, task.Id, existing.Priority, task.Priority);
+            }
+        }
+
+        if (existing.DueDate != task.DueDate)
+        {
+            context.WorkOrderEvents.Add(new WorkOrderEvent {
+                WorkOrderId = task.Id,
+                EventType = "DueDate",
+                Description = $"Due date changed from '{existing.DueDate}' to '{task.DueDate}'",
+                CreatedDate = DateTime.UtcNow
+            });
+            
+            if (task.AssignedUserId.HasValue)
+            {
+                await Dispatcher.NotifyDueDateChanged(task.AssignedUserId.Value, task.TaskNumber, task.Id, existing.DueDate, task.DueDate);
+            }
         }
 
         if (existing.AssignedUserId != task.AssignedUserId)
@@ -2048,24 +2073,19 @@
             // Trigger Assignment Notification
             if (task.AssignedUserId.HasValue)
             {
-                await NotificationService.CreateNotification(
-                    task.AssignedUserId.Value, 
-                    "Assigned New Task", 
-                    $"You have been assigned to WorkOrder {task.TaskNumber}.", 
-                    "Assignment",
-                    task.Id);
+                await Dispatcher.NotifyAssignment(task.AssignedUserId.Value, task.TaskNumber, task.Id);
             }
 
             // REASSIGNMENT: Notify OLD user
             if (existing.AssignedUserId.HasValue && existing.AssignedUserId != task.AssignedUserId)
             {
-                await NotificationService.CreateNotification(
-                    existing.AssignedUserId.Value,
-                    "Unassigned from Task",
-                    $"You have been unassigned from WorkOrder {task.TaskNumber}.",
-                    "Assignment",
-                    task.Id);
+                await Dispatcher.NotifyUnassigned(existing.AssignedUserId.Value, task.TaskNumber, task.Id);
             }
+            
+            // Notify admins about reassignment
+            await Dispatcher.NotifyAdminsOfResourceAction(task.TaskNumber, task.Id, 
+                $"WorkOrder {task.TaskNumber} reassigned from '{resourceUsers.FirstOrDefault(x => x.UserID == existing.AssignedUserId)?.FullName ?? "Unassigned"}' to '{resourceUsers.FirstOrDefault(x => x.UserID == task.AssignedUserId)?.FullName ?? "Unassigned"}'", 
+                AuthService.CurrentUser?.UserID ?? 0);
         }
 
         if (existing.LocationId != task.LocationId)

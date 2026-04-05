@@ -5,6 +5,7 @@
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject BlazorApp1.Services.AuthService AuthService
 @inject BlazorApp1.Services.NotificationService NotificationService
+@inject BlazorApp1.Services.NotificationDispatcher Dispatcher
 
 <div class="time-records-module p-4 anim-fade-in">
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -200,6 +201,7 @@
 
 @code {
     [Parameter] public int WorkOrderId { get; set; }
+    [Parameter] public string TaskNumber { get; set; } = "";
     
     private List<WorkOrderTimeRecord> timeRecords = new();
     private List<UserAccount> eligibleUsers = new();
@@ -313,6 +315,14 @@
         context.TimeRecords.Add(record);
         await context.SaveChangesAsync();
 
+        // Notify assigned user and admins
+        var wo = await context.WorkOrders.FindAsync(WorkOrderId);
+        var taskNum = wo?.TaskNumber ?? TaskNumber;
+        await Dispatcher.NotifyTimerStarted(AuthService.CurrentUser.UserID, taskNum, WorkOrderId);
+        await Dispatcher.NotifyAdminsOfResourceAction(taskNum, WorkOrderId, 
+            $"Timer started for WorkOrder {taskNum} by {AuthService.CurrentUser.FullName}", 
+            AuthService.CurrentUser.UserID);
+
         NotificationService.ShowSuccess("Work timer started.");
         await LoadData();
     }
@@ -342,6 +352,15 @@
             context.WorkOrderEvents.Add(ev);
 
             await context.SaveChangesAsync();
+            
+            // Notify assigned user and admins
+            var wo = await context.WorkOrders.FindAsync(WorkOrderId);
+            var taskNum = wo?.TaskNumber ?? TaskNumber;
+            await Dispatcher.NotifyTimerStopped(record.UserId, taskNum, WorkOrderId, record.TotalHours);
+            await Dispatcher.NotifyAdminsOfResourceAction(taskNum, WorkOrderId, 
+                $"Timer stopped for WorkOrder {taskNum}: {record.TotalHours:N2} hours logged by {user.FullName}", 
+                user.UserID);
+            
             NotificationService.ShowSuccess($"Work timer stopped. Logged {record.TotalHours:N2} hours.");
         }
 

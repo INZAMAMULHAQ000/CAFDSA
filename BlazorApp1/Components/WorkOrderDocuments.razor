@@ -6,6 +6,7 @@
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject BlazorApp1.Services.AuthService AuthService
 @inject BlazorApp1.Services.NotificationService NotificationService
+@inject BlazorApp1.Services.NotificationDispatcher Dispatcher
 @inject IWebHostEnvironment Environment
 @inject NavigationManager NavigationManager
 
@@ -160,6 +161,7 @@
 
 @code {
     [Parameter] public int WorkOrderId { get; set; }
+    [Parameter] public string TaskNumber { get; set; } = "";
     
     private List<WorkOrderDocument> documents = new();
     private IBrowserFile? selectedFile;
@@ -243,15 +245,16 @@
 
             // Notify Assigned User
             var wo = await context.WorkOrders.FindAsync(WorkOrderId);
+            var taskNum = wo?.TaskNumber ?? TaskNumber;
             if (wo != null && wo.AssignedUserId.HasValue && wo.AssignedUserId != AuthService.CurrentUser?.UserID)
             {
-                await NotificationService.CreateNotification(
-                    wo.AssignedUserId.Value,
-                    "New Document Added",
-                    $"A new document '{doc.FileName}' has been added to WorkOrder {wo.TaskNumber}.",
-                    "Document",
-                    WorkOrderId);
+                await Dispatcher.NotifyDocumentUploaded(wo.AssignedUserId.Value, taskNum, WorkOrderId, doc.FileName);
             }
+            
+            // Also notify all admins
+            await Dispatcher.NotifyAdminsOfResourceAction(taskNum, WorkOrderId, 
+                $"New document '{doc.FileName}' uploaded to WorkOrder {taskNum} by {AuthService.CurrentUser?.FullName}", 
+                AuthService.CurrentUser?.UserID ?? 0);
 
             NotificationService.ShowSuccess("Document uploaded successfully.");
             selectedFile = null;

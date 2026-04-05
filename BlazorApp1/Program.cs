@@ -15,6 +15,7 @@ builder.Services.AddDbContextFactory<CafmDbContext>(options =>
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<BlazorApp1.Services.NotificationService>();
+builder.Services.AddScoped<BlazorApp1.Services.NotificationDispatcher>();
 builder.Services.AddScoped<BlazorApp1.Services.AuthService>();
 builder.Services.AddScoped<BlazorApp1.Services.SlaService>();
 
