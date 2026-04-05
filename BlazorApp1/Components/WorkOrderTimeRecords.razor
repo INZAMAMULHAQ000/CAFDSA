@@ -9,7 +9,7 @@
 
 <div class="time-records-module p-4 anim-fade-in">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h5 class="m-0 text-dark fw-bold"><i class="bi bi-clock-history me-2 text-primary"></i>Time Records</h5>
+        <h5 class="m-0 text-dark fw-bold"><i class="bi bi-clock-history me-2 text-primary"></i>Time Records @(string.IsNullOrEmpty(TaskNumber) ? "" : $" - {TaskNumber}")</h5>
         <div class="badge bg-light text-dark border p-2 px-3 shadow-sm">
             <span class="text-muted small text-uppercase fw-bold me-2">Total Hours Worked:</span>
             <span class="fs-5 font-monospace text-primary">@totalWorkHours.ToString("N2")</span>
@@ -55,7 +55,7 @@
                                 </div>
                                 <div>
                                     <h4 class="m-0 fw-bold text-dark font-monospace text-danger">@elapsedTimeDisplay</h4>
-                                    <p class="text-muted small m-0 mt-1">Timer started at @activeRecord.DateStarted.ToLocalTime().ToString("HH:mm:ss")</p>
+                                    <p class="text-muted small m-0 mt-1">Timer started at @(activeRecord?.DateStarted.ToLocalTime().ToString("HH:mm:ss") ?? "--:--:--")</p>
                                 </div>
                             </div>
                         }
@@ -232,7 +232,6 @@
     private bool hasPreviousRecords;
 
     private bool isAdmin => AuthService.IsAdmin;
-    private bool isResource => AuthService.IsResource;
     private bool canLogTime => (isAdmin || assignedResources.Any(r => r.UserId == AuthService.CurrentUser?.UserID)) && AuthService.CurrentUser != null;
 
     protected override async Task OnInitializedAsync()
@@ -246,9 +245,9 @@
         }
 
         // Start UI update timer
-        timer = new System.Threading.Timer(_ => 
+        timer = new System.Threading.Timer(async _ => 
         {
-            InvokeAsync(UpdateElapsedTime);
+            await InvokeAsync(UpdateElapsedTime);
         }, null, 0, 1000);
     }
 
