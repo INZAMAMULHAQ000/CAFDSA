@@ -225,17 +225,17 @@
             { "TaskType", new ColumnDef { Key = "TaskType", Label = "Type", Width = "140px", CellRenderer = t => __builder => { <td>@t.TaskType</td>; } } },
             { "Status", new ColumnDef { Key = "Status", Label = "Status", Width = "130px", CellRenderer = t => __builder => { <td><span class="badge bg-secondary">@t.Status</span></td>; } } },
             { "Priority", new ColumnDef { Key = "Priority", Label = "Priority", Width = "130px", CellRenderer = t => __builder => { <td><span class="badge @(GetPriorityClass(t.Priority))">@t.Priority</span></td>; } } },
-            { "IsResponseBreached", new ColumnDef { Key = "IsResponseBreached", Label = "SLA Respond", Width = "140px", CellRenderer = t => __builder => {
+            { "RespondBy", new ColumnDef { Key = "RespondBy", Label = "SLA Respond", Width = "140px", CellRenderer = t => __builder => {
                 <td>
-                    @if (t.IsResponseBreached) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
-                    else if (t.RespondDate != null && !t.IsResponseBreached) { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
+                    @if (t.SLAStatus == "Response Breached" || t.SLAStatus == "Resolution Breached") { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
+                    else if (t.RespondDate != null) { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
                     else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75">Pending</span> }
                 </td>;
             } } },
-            { "IsResolutionBreached", new ColumnDef { Key = "IsResolutionBreached", Label = "SLA Resolution", Width = "140px", CellRenderer = t => __builder => {
+            { "ResolveBy", new ColumnDef { Key = "ResolveBy", Label = "SLA Resolution", Width = "140px", CellRenderer = t => __builder => {
                 <td>
-                    @if (t.IsResolutionBreached) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
-                    else if (t.FinishedDate != null && !t.IsResolutionBreached) { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
+                    @if (t.SLAStatus == "Resolution Breached") { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
+                    else if (t.FinishedDate != null) { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
                     else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75">Pending</span> }
                 </td>;
             } } },
@@ -754,13 +754,9 @@
                 else if (col.Key == "Contract.Title") val = task.Contract?.Title ?? "";
                 else if (col.Key == "DueDate") val = task.DueDate?.ToShortDateString() ?? "";
                 else if (col.Key == "ReportedDate") val = task.ReportedDate.ToString("g");
-                else if (col.Key == "IsResponseBreached")
+                else if (col.Key == "RespondBy" || col.Key == "ResolveBy")
                 {
-                    val = task.IsResponseBreached ? "Breached" : (task.RespondDate != null ? "On Time" : "Pending");
-                }
-                else if (col.Key == "IsResolutionBreached")
-                {
-                    val = task.IsResolutionBreached ? "Breached" : (task.FinishedDate != null ? "On Time" : "Pending");
+                    val = task.SLAStatus;
                 }
                 return $"\"{val.Replace("\"", "\"\"")}\"";
             }).ToList();

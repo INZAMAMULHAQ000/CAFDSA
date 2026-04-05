@@ -17,61 +17,74 @@ public class SlaService
 
     public void InitializeSla(WorkOrder task)
     {
-        // PHASE 2: Default SLA rules (hardcoded)
-        // Response SLA = 2 hours from ReportedDate
-        // Resolution SLA = 24 hours from ReportedDate
-        task.ResponseDueDate = task.ReportedDate.AddHours(2);
-        task.ResolutionDueDate = task.ReportedDate.AddHours(24);
+        // New System-Driven SLA: Starts on Assignment
+        if (task.AssignedUserId.HasValue)
+        {
+            task.AssignedDate = DateTime.UtcNow;
+            task.RespondBy = task.AssignedDate.Value.AddHours(1);
+            task.ResolveBy = task.AssignedDate.Value.AddHours(24);
+            task.SLAStatus = "Within SLA";
+        }
+        else
+        {
+            task.AssignedDate = null;
+            task.RespondBy = null;
+            task.ResolveBy = null;
+            task.SLAStatus = "Within SLA";
+        }
+    }
+
+    public void UpdateSLAStatus(WorkOrder task)
+    {
+        if (task.AssignedUserId == null || !task.RespondBy.HasValue || !task.ResolveBy.HasValue)
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        var oldStatus = task.SLAStatus;
+
+        if (now > task.ResolveBy)
+        {
+            task.SLAStatus = "Resolution Breached";
+        }
+        else if (now > task.RespondBy)
+        {
+            task.SLAStatus = "Response Breached";
+        }
+        else
+        {
+            task.SLAStatus = "Within SLA";
+        }
     }
 
     public async Task<bool> CheckAndLogBreaches(WorkOrder task)
     {
-        bool changed = false;
+        var oldStatus = task.SLAStatus;
+        UpdateSLAStatus(task);
 
-        // Retroactive Initialization: If SLA dates are missing (older tickets), set them now
-        if (task.ResponseDueDate == null || task.ResolutionDueDate == null)
+        if (oldStatus != task.SLAStatus)
         {
-            InitializeSla(task);
-            changed = true;
-        }
-
-        var now = DateTime.Now;
-
-        // PHASE 4 & 5: Breach Detection & Event Logging
-        // Response SLA
-        if (!task.IsResponseBreached && task.ResponseDueDate.HasValue && now > task.ResponseDueDate.Value && task.RespondDate == null)
-        {
-            task.IsResponseBreached = true;
-            await LogSlaBreach(task.Id, "Response SLA breached");
-            if (task.AssignedUserId.HasValue)
+            if (task.SLAStatus == "Response Breached")
             {
-                await _notificationService.CreateNotification(task.AssignedUserId.Value, "Response SLA Breach", $"WorkOrder {task.TaskNumber} has breached its response SLA.", "SLA", task.Id);
+                await LogSlaEvent(task.Id, "SLA Response Breached");
             }
-            changed = true;
-        }
-
-        // Resolution SLA
-        if (!task.IsResolutionBreached && task.ResolutionDueDate.HasValue && now > task.ResolutionDueDate.Value && task.FinishedDate == null)
-        {
-            task.IsResolutionBreached = true;
-            await LogSlaBreach(task.Id, "Resolution SLA breached");
-            if (task.AssignedUserId.HasValue)
+            else if (task.SLAStatus == "Resolution Breached")
             {
-                await _notificationService.CreateNotification(task.AssignedUserId.Value, "Resolution SLA Breach", $"WorkOrder {task.TaskNumber} has breached its resolution SLA.", "SLA", task.Id);
+                await LogSlaEvent(task.Id, "SLA Resolution Breached");
             }
-            changed = true;
+            return true;
         }
 
-        return changed;
+        return false;
     }
 
-    private async Task LogSlaBreach(int workOrderId, string description)
+    private async Task LogSlaEvent(int workOrderId, string description)
     {
         if (workOrderId == 0) return;
 
         using var context = _dbFactory.CreateDbContext();
         
-        // IMPORTANT: Only log ONCE (avoid duplicates)
         bool alreadyLogged = await context.WorkOrderEvents
             .AnyAsync(e => e.WorkOrderId == workOrderId && e.Description == description);
 
@@ -88,3 +101,4 @@ public class SlaService
         }
     }
 }
+

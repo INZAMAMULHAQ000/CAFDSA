@@ -287,7 +287,7 @@
                     OpenWorkOrders = g.Count(w => w.Status == "New"),
                     InProgressWorkOrders = g.Count(w => w.Status == "In Progress" || w.Status == "Started"),
                     CompletedWorkOrders = g.Count(w => w.Status == "Completed" || w.Status == "Finished"),
-                    SlaBreached = g.Count(w => w.IsResponseBreached || w.IsResolutionBreached)
+                    SlaBreached = g.Count(w => w.SLAStatus != "Within SLA")
                 })
                 .FirstOrDefaultAsync() ?? new DashboardMetrics();
                 
@@ -296,7 +296,7 @@
             // Phase 3: Overdue Tasks Query (Optimized projection)
             allOverdueTasks = await context.WorkOrders
                 .AsNoTracking()
-                .Where(w => w.IsResponseBreached || w.IsResolutionBreached || (w.DueDate.HasValue && w.DueDate < now && w.Status != "Completed" && w.Status != "Finished"))
+                .Where(w => w.SLAStatus != "Within SLA" || (w.DueDate.HasValue && w.DueDate < now && w.Status != "Completed" && w.Status != "Finished"))
                 .Select(w => new OverdueTaskDto
                 {
                     TaskNumber = w.TaskNumber,
@@ -322,7 +322,7 @@
                     TotalTasks = g.Count(),
                     CompletedTasks = g.Count(w => w.Status == "Completed" || w.Status == "Finished"),
                     PendingTasks = g.Count(w => w.Status != "Completed" && w.Status != "Finished"),
-                    SlaBreaches = g.Count(w => w.IsResponseBreached || w.IsResolutionBreached),
+                    SlaBreaches = g.Count(w => w.SLAStatus != "Within SLA"),
                     CompletionRate = g.Count(w => w.Status == "Completed" || w.Status == "Finished") * 100.0 / g.Count(),
                     AvgCompletionTimeHours = g.Where(w => (w.Status == "Completed" || w.Status == "Finished") && w.FinishedDate != null)
                                               .Average(w => (double?)EF.Functions.DateDiffMinute(w.ReportedDate, w.FinishedDate)) / 60.0

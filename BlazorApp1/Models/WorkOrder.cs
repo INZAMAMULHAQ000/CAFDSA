@@ -73,11 +73,12 @@ public class WorkOrder
     public DateTime? ContainDate { get; set; }
     public DateTime? FinishedDate { get; set; }
 
-    // SLA Tracking
-    public DateTime? ResponseDueDate { get; set; }
-    public DateTime? ResolutionDueDate { get; set; }
-    public bool IsResponseBreached { get; set; }
-    public bool IsResolutionBreached { get; set; }
+    // SLA Tracking (System-Driven SLA Engine)
+    public DateTime? AssignedDate { get; set; }
+    public DateTime? RespondBy { get; set; }
+    public DateTime? ResolveBy { get; set; }
+    public string SLAStatus { get; set; } = "Within SLA";
+
 
     // Assignment
     public int? AssignedUserId { get; set; }
