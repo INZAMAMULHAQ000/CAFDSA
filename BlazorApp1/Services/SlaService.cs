@@ -17,66 +17,154 @@ public class SlaService
 
     public void InitializeSla(WorkOrder task)
     {
-        // New System-Driven SLA: Starts on Assignment
+        // Enterprise SLA: Starts on Assignment
         if (task.AssignedUserId.HasValue)
         {
-            task.AssignedDate = DateTime.UtcNow;
-            task.RespondBy = task.AssignedDate.Value.AddHours(1);
-            task.ResolveBy = task.AssignedDate.Value.AddHours(24);
+            var now = DateTime.UtcNow;
+            task.AssignedDate = now;
+            
+            // Core Requirements: 1h Response, 4h Resolution
+            task.ResponseDueDate = now.AddHours(1);
+            task.ResolutionDueDate = now.AddHours(4);
+            
+            // Initialize Breach Flags
+            task.IsResponseBreached = false;
+            task.IsResolutionBreached = false;
+            task.IsResponseWarningSent = false;
+            task.IsResolutionWarningSent = false;
+
+            // Legacy compatibility (if still used)
+            task.RespondBy = task.ResponseDueDate;
+            task.ResolveBy = task.ResolutionDueDate;
             task.SLAStatus = "Within SLA";
         }
         else
         {
             task.AssignedDate = null;
+            task.ResponseDueDate = null;
+            task.ResolutionDueDate = null;
             task.RespondBy = null;
             task.ResolveBy = null;
             task.SLAStatus = "Within SLA";
         }
     }
 
-    public void UpdateSLAStatus(WorkOrder task)
+    public async Task<bool> MonitorSla(WorkOrder task)
     {
-        if (task.AssignedUserId == null || !task.RespondBy.HasValue || !task.ResolveBy.HasValue)
+        if (task.AssignedUserId == null || !task.ResponseDueDate.HasValue || !task.ResolutionDueDate.HasValue)
         {
-            return;
+            return false;
         }
 
         var now = DateTime.UtcNow;
-        var oldStatus = task.SLAStatus;
+        bool changed = false;
 
-        if (now > task.ResolveBy)
+        // 1. Response SLA Monitoring
+        if (!task.IsResponseBreached)
         {
-            task.SLAStatus = "Resolution Breached";
+            if (now > task.ResponseDueDate.Value)
+            {
+                task.IsResponseBreached = true;
+                task.SLAStatus = "Response Breached";
+                await LogSlaEvent(task.Id, "Response SLA Breached");
+                await NotifySlaBreach(task, "Response");
+                changed = true;
+            }
+            else if (!task.IsResponseWarningSent && task.AssignedDate.HasValue)
+            {
+                // Warning Stage: 75% of SLA time
+                var duration = task.ResponseDueDate.Value - task.AssignedDate.Value;
+                var warningTime = task.AssignedDate.Value.Add(duration * 0.75);
+                if (now >= warningTime)
+                {
+                    task.IsResponseWarningSent = true;
+                    await LogSlaEvent(task.Id, "Response SLA nearing breach");
+                    await NotifySlaWarning(task, "Response");
+                    changed = true;
+                }
+            }
         }
-        else if (now > task.RespondBy)
+
+        // 2. Resolution SLA Monitoring
+        if (!task.IsResolutionBreached)
         {
-            task.SLAStatus = "Response Breached";
+            if (now > task.ResolutionDueDate.Value)
+            {
+                task.IsResolutionBreached = true;
+                task.SLAStatus = "Resolution Breached";
+                await LogSlaEvent(task.Id, "Resolution SLA Breached");
+                await NotifySlaBreach(task, "Resolution");
+                changed = true;
+            }
+            else if (!task.IsResolutionWarningSent && task.AssignedDate.HasValue)
+            {
+                // Warning Stage: 75% of SLA time
+                var duration = task.ResolutionDueDate.Value - task.AssignedDate.Value;
+                var warningTime = task.AssignedDate.Value.Add(duration * 0.75);
+                if (now >= warningTime)
+                {
+                    task.IsResolutionWarningSent = true;
+                    await LogSlaEvent(task.Id, "Resolution SLA nearing breach");
+                    await NotifySlaWarning(task, "Resolution");
+                    changed = true;
+                }
+            }
         }
-        else
+
+        return changed;
+    }
+
+    private async Task NotifySlaBreach(WorkOrder task, string type)
+    {
+        var title = $"{type} SLA Breached!";
+        var message = $"Work Order #{task.TaskNumber} has breached its {type} SLA.";
+        await BroadcastToAssignedAndAdmins(task, title, message, "SLA");
+    }
+
+    private async Task NotifySlaWarning(WorkOrder task, string type)
+    {
+        var title = $"{type} SLA Nearing Breach";
+        var message = $"Work Order #{task.TaskNumber} is at 75% of its {type} SLA time.";
+        await BroadcastToAssignedAndAdmins(task, title, message, "SLA");
+    }
+
+    private async Task BroadcastToAssignedAndAdmins(WorkOrder task, string title, string message, string category)
+    {
+        using var context = _dbFactory.CreateDbContext();
+        
+        // Notify Assigned User
+        if (task.AssignedUserId.HasValue)
         {
-            task.SLAStatus = "Within SLA";
+            await _notificationService.CreateNotification(task.AssignedUserId.Value, title, message, category, task.Id);
+        }
+
+        // Notify Admins
+        var admins = await context.UserAccounts
+            .Where(u => u.AccountProfile == "Admin" || u.IntuitiveUserRole == "Admin")
+            .Select(u => u.UserID)
+            .ToListAsync();
+
+        foreach (var adminId in admins)
+        {
+            if (adminId != task.AssignedUserId) // Avoid duplicate
+            {
+                await _notificationService.CreateNotification(adminId, title, message, category, task.Id);
+            }
         }
     }
 
     public async Task<bool> CheckAndLogBreaches(WorkOrder task)
     {
-        var oldStatus = task.SLAStatus;
-        UpdateSLAStatus(task);
+        // Now unified into MonitorSla
+        return await MonitorSla(task);
+    }
 
-        if (oldStatus != task.SLAStatus)
-        {
-            if (task.SLAStatus == "Response Breached")
-            {
-                await LogSlaEvent(task.Id, "SLA Response Breached");
-            }
-            else if (task.SLAStatus == "Resolution Breached")
-            {
-                await LogSlaEvent(task.Id, "SLA Resolution Breached");
-            }
-            return true;
-        }
-
-        return false;
+    public void UpdateSLAStatus(WorkOrder task)
+    {
+        // Status is now updated inside MonitorSla or via Initialize
+        if (task.IsResolutionBreached) task.SLAStatus = "Resolution Breached";
+        else if (task.IsResponseBreached) task.SLAStatus = "Response Breached";
+        else task.SLAStatus = "Within SLA";
     }
 
     private async Task LogSlaEvent(int workOrderId, string description)
@@ -93,7 +181,7 @@ public class SlaService
             context.WorkOrderEvents.Add(new WorkOrderEvent
             {
                 WorkOrderId = workOrderId,
-                EventType = "SLA Breach",
+                EventType = "SLA Event",
                 Description = description,
                 CreatedDate = DateTime.UtcNow
             });

@@ -50,7 +50,10 @@
         {
             <span class="fw-semibold px-2 py-1 rounded" style="background-color: #e0e7ff; color: #3730a3;"><i class="bi bi-person-check me-1"></i>@(task.AssignedUser != null ? $"Assigned to: {task.AssignedUser.FullName}" : "Unassigned")</span>
         }
-        <button class="btn btn-sm ms-auto fw-bold" style="background-color: #16a34a; color: #fff; border-color: #16a34a;" @onclick="() => HandleSave(true)"><i class="bi bi-check-circle me-1"></i> Mark Task as Complete</button>
+        @if (isAdmin)
+        {
+            <button class="btn btn-sm ms-auto fw-bold" style="background-color: #16a34a; color: #fff; border-color: #16a34a;" @onclick="() => HandleSave(true)"><i class="bi bi-check-circle me-1"></i> Mark Task as Complete</button>
+        }
         <div class="ms-3 d-flex align-items-center gap-3">
              <div class="text-end">
                 <div class="fw-bold text-primary">Status: @task.Status</div>
@@ -62,24 +65,38 @@
 
     <div class="sla-header-banner bg-white border-bottom px-3 py-2 d-flex align-items-center gap-4">
         <div class="d-flex align-items-center gap-2">
-            <span class="text-muted small fw-bold">RESPOND BY:</span>
-            <span class="font-monospace small">@(task.RespondBy?.ToString("yyyy-MM-dd HH:mm") ?? "N/A")</span>
+            <span class="text-muted small fw-bold">RESPONSE SLA:</span>
+            @{
+                var responseColor = GetSlaColor(task.AssignedDate, task.ResponseDueDate, task.IsResponseBreached);
+                var responseTimeLeft = GetTimeLeft(task.ResponseDueDate, task.IsResponseBreached);
+            }
+            <div class="d-flex align-items-center gap-1">
+                <span class="badge @responseColor" style="min-width: 80px;">@responseTimeLeft</span>
+                <span class="font-monospace x-small text-muted">(@(task.ResponseDueDate?.ToString("HH:mm") ?? "N/A"))</span>
+            </div>
         </div>
-        <div class="d-flex align-items-center gap-2">
-            <span class="text-muted small fw-bold">RESOLVE BY:</span>
-            <span class="font-monospace small">@(task.ResolveBy?.ToString("yyyy-MM-dd HH:mm") ?? "N/A")</span>
+        <div class="d-flex align-items-center gap-2 border-start ps-4">
+            <span class="text-muted small fw-bold">RESOLUTION SLA:</span>
+            @{
+                var resolutionColor = GetSlaColor(task.AssignedDate, task.ResolutionDueDate, task.IsResolutionBreached);
+                var resolutionTimeLeft = GetTimeLeft(task.ResolutionDueDate, task.IsResolutionBreached);
+            }
+            <div class="d-flex align-items-center gap-1">
+                <span class="badge @resolutionColor" style="min-width: 80px;">@resolutionTimeLeft</span>
+                <span class="font-monospace x-small text-muted">(@(task.ResolutionDueDate?.ToString("HH:mm") ?? "N/A"))</span>
+            </div>
         </div>
-        <div class="d-flex align-items-center gap-2">
-            <span class="text-muted small fw-bold">SLA STATUS:</span>
+        <div class="ms-auto d-flex align-items-center gap-2">
+            <span class="text-muted small fw-bold">OVERALL:</span>
             @{
                 var slaBadgeClass = task.SLAStatus switch {
                     "Within SLA" => "bg-success",
-                    "Response Breached" => "bg-warning",
+                    "Response Breached" => "bg-danger",
                     "Resolution Breached" => "bg-danger",
                     _ => "bg-secondary"
                 };
             }
-            <span class="badge @slaBadgeClass">@task.SLAStatus</span>
+            <span class="badge @slaBadgeClass shadow-sm">@task.SLAStatus.ToUpper()</span>
         </div>
     </div>
     <!-- Header Info -->
@@ -567,21 +584,25 @@
 
                                 <div class="sla-tracking border-top pt-2">
                                     <div class="row g-1 small mb-1 align-items-center">
-                                        <div class="col-4 text-muted uppercase" style="font-size: 0.7rem;">Respond By</div>
+                                        <div class="col-4 text-muted uppercase" style="font-size: 0.70rem;">Response SLA</div>
                                         <div class="col-8 d-flex align-items-center gap-2">
-                                            <span class="small font-monospace">@(task.RespondBy?.ToString("yyyy-MM-dd HH:mm") ?? "N/A")</span>
-                                            @if (task.SLAStatus == "Response Breached") { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
-                                            else if (task.RespondDate != null && task.SLAStatus != "Response Breached") { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
-                                            else { <span class="badge bg-light text-muted border"><i class="bi bi-clock me-1"></i>Pending</span> }
+                                            @{
+                                                var respCol = GetSlaColor(task.AssignedDate, task.ResponseDueDate, task.IsResponseBreached);
+                                                var respTime = GetTimeLeft(task.ResponseDueDate, task.IsResponseBreached);
+                                            }
+                                            <span class="badge @respCol shadow-xs" style="min-width: 85px;">@respTime</span>
+                                            <span class="x-small font-monospace text-muted">due @(task.ResponseDueDate?.ToString("HH:mm") ?? "N/A")</span>
                                         </div>
                                     </div>
                                     <div class="row g-1 small mb-2 align-items-center">
-                                        <div class="col-4 text-muted uppercase" style="font-size: 0.7rem;">Resolution SLA</div>
+                                        <div class="col-4 text-muted uppercase" style="font-size: 0.70rem;">Resolution SLA</div>
                                         <div class="col-8 d-flex align-items-center gap-2">
-                                            <span class="small font-monospace">@(task.ResolveBy?.ToString("yyyy-MM-dd HH:mm") ?? "N/A")</span>
-                                            @if (task.SLAStatus == "Resolution Breached") { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
-                                            else if (task.FinishedDate != null && task.SLAStatus != "Resolution Breached") { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
-                                            else { <span class="badge bg-light text-muted border"><i class="bi bi-clock me-1"></i>Pending</span> }
+                                            @{
+                                                var resCol = GetSlaColor(task.AssignedDate, task.ResolutionDueDate, task.IsResolutionBreached);
+                                                var resTime = GetTimeLeft(task.ResolutionDueDate, task.IsResolutionBreached);
+                                            }
+                                            <span class="badge @resCol shadow-xs" style="min-width: 85px;">@resTime</span>
+                                            <span class="x-small font-monospace text-muted">due @(task.ResolutionDueDate?.ToString("HH:mm") ?? "N/A")</span>
                                         </div>
                                     </div>
 
@@ -660,17 +681,21 @@
                              <div class="row mb-1"><label class="col-5 small text-muted font-monospace">Due By</label><div class="col-7 small fw-bold text-danger">@(task.DueDate?.ToShortDateString() ?? "N/A")</div></div>
                              <div class="row mb-1"><label class="col-5 small text-muted">Est Time</label><div class="col-7 small">@task.EstTime</div></div>
                              <div class="mt-3 SLA-summary pt-2 border-top">
-                                 <div class="small mb-1 d-flex justify-content-between align-items-center">
-                                     <span class="text-muted">Response SLA:</span>
-                                     @if (task.SLAStatus == "Response Breached") { <span class="text-danger fw-bold">❌ Breached</span> }
-                                     else if (task.RespondDate != null && task.SLAStatus != "Response Breached") { <span class="text-success fw-bold">✔ On Time</span> }
-                                     else { <span class="text-muted">Pending</span> }
+                                 <div class="small mb-2 d-flex justify-content-between align-items-center">
+                                     <span class="text-muted fw-bold">RESPONSE:</span>
+                                     @{
+                                         var rCol = GetSlaColor(task.AssignedDate, task.ResponseDueDate, task.IsResponseBreached);
+                                         var rTime = GetTimeLeft(task.ResponseDueDate, task.IsResponseBreached);
+                                     }
+                                     <span class="badge @rCol" style="min-width: 80px;">@rTime</span>
                                  </div>
-                                 <div class="small mb-2 d-flex justify-content-between align-items-center border-bottom pb-2">
-                                     <span class="text-muted">Resolution SLA:</span>
-                                     @if (task.SLAStatus == "Resolution Breached") { <span class="text-danger fw-bold">❌ Breached</span> }
-                                     else if (task.FinishedDate != null && task.SLAStatus != "Resolution Breached") { <span class="text-success fw-bold">✔ On Time</span> }
-                                     else { <span class="text-muted">Pending</span> }
+                                 <div class="small mb-3 d-flex justify-content-between align-items-center border-bottom pb-2">
+                                     <span class="text-muted fw-bold">RESOLUTION:</span>
+                                     @{
+                                         var rsCol = GetSlaColor(task.AssignedDate, task.ResolutionDueDate, task.IsResolutionBreached);
+                                         var rsTime = GetTimeLeft(task.ResolutionDueDate, task.IsResolutionBreached);
+                                     }
+                                     <span class="badge @rsCol" style="min-width: 80px;">@rsTime</span>
                                  </div>
 
                                  <div class="small mb-1 d-flex justify-content-between text-muted"><span>Respond:</span> <span>@(task.RespondDate?.ToShortDateString() ?? "N/A")</span></div>
@@ -1141,6 +1166,24 @@
 
         await LoadRefs();
         UpdateSLAStatus();
+
+        // Start SLA Monitor Timer (every 1 minute for background checks)
+        _slaTimer = new System.Threading.Timer(async _ => await InvokeAsync(OnSlaTimerTick), null, 60000, 60000);
+    }
+
+    private async Task OnSlaTimerTick()
+    {
+        if (task.Id != 0 && task.AssignedUserId.HasValue && !task.IsResolutionBreached)
+        {
+            var changed = await SlaService.MonitorSla(task);
+            if (changed)
+            {
+                using var context = await DbFactory.CreateDbContextAsync();
+                context.WorkOrders.Update(task);
+                await context.SaveChangesAsync();
+            }
+            StateHasChanged();
+        }
     }
 
     protected override async Task OnParametersSetAsync()
@@ -1161,7 +1204,7 @@
             else
             {
                 // PHASE 4: Check for breaches on load
-                var changed = await SlaService.CheckAndLogBreaches(task);
+                var changed = await SlaService.MonitorSla(task);
                 
                 // If we initialized SLA dates for an old record, save them now
                 if (changed)
@@ -2014,7 +2057,7 @@
 
         // PHASE 4: Check for breaches on save
         UpdateSLAStatus();
-        await SlaService.CheckAndLogBreaches(task);
+        await SlaService.MonitorSla(task);
 
         // 4. Record Events (Only if changed)
         // LOC Change Event
@@ -2417,7 +2460,39 @@
                 // Ignore disconnection errors during disposal
             }
         }
+        _slaTimer?.Dispose();
         objRef?.Dispose();
+    }
+
+    private System.Threading.Timer? _slaTimer;
+
+    private string GetSlaColor(DateTime? assignedDate, DateTime? dueDate, bool isBreached)
+    {
+        if (isBreached) return "bg-danger";
+        if (!assignedDate.HasValue || !dueDate.HasValue) return "bg-secondary";
+        
+        var now = DateTime.UtcNow;
+        if (now > dueDate.Value) return "bg-danger";
+        
+        var totalTime = dueDate.Value - assignedDate.Value;
+        var warningThreshold = assignedDate.Value.Add(totalTime * 0.75);
+        
+        if (now >= warningThreshold) return "bg-warning text-dark";
+        return "bg-success";
+    }
+
+    private string GetTimeLeft(DateTime? dueDate, bool isBreached)
+    {
+        if (isBreached) return "BREACHED";
+        if (!dueDate.HasValue) return "N/A";
+        
+        var diff = dueDate.Value - DateTime.UtcNow;
+        if (diff.TotalSeconds <= 0) return "BREACHED";
+        
+        if (diff.TotalHours >= 24)
+            return $"{(int)diff.TotalDays}d {(int)diff.Hours}h";
+            
+        return $"{(int)diff.TotalHours:D2}:{diff.Minutes:D2}:{diff.Seconds:D2}";
     }
 
     private void OnFieldChanged(object? sender, FieldChangedEventArgs e)

@@ -227,16 +227,26 @@
             { "Priority", new ColumnDef { Key = "Priority", Label = "Priority", Width = "130px", CellRenderer = t => __builder => { <td><span class="badge @(GetPriorityClass(t.Priority))">@t.Priority</span></td>; } } },
             { "RespondBy", new ColumnDef { Key = "RespondBy", Label = "SLA Respond", Width = "140px", CellRenderer = t => __builder => {
                 <td>
-                    @if (t.SLAStatus == "Response Breached" || t.SLAStatus == "Resolution Breached") { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
-                    else if (t.RespondDate != null) { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
-                    else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75">Pending</span> }
+                    @if (t.IsResponseBreached) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle w-100"><i class="bi bi-x-circle me-1"></i>Breached</span> }
+                    else if (t.RespondDate != null) { <span class="badge bg-success-subtle text-success border border-success-subtle w-100"><i class="bi bi-check-circle me-1"></i>On Time</span> }
+                    else { 
+                        var diff = t.ResponseDueDate - DateTime.UtcNow;
+                        if (diff.HasValue && diff.Value.TotalMinutes < 15 && diff.Value.TotalSeconds > 0) { <span class="badge bg-warning-subtle text-warning border border-warning-subtle w-100">Near Breach</span> }
+                        else if (diff.HasValue && diff.Value.TotalSeconds <= 0) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle w-100">Breached</span> }
+                        else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75 w-100">In SLA</span> }
+                    }
                 </td>;
             } } },
             { "ResolveBy", new ColumnDef { Key = "ResolveBy", Label = "SLA Resolution", Width = "140px", CellRenderer = t => __builder => {
                 <td>
-                    @if (t.SLAStatus == "Resolution Breached") { <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle me-1"></i>Breached</span> }
-                    else if (t.FinishedDate != null) { <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>On Time</span> }
-                    else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75">Pending</span> }
+                    @if (t.IsResolutionBreached) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle w-100"><i class="bi bi-x-circle me-1"></i>Breached</span> }
+                    else if (t.FinishedDate != null) { <span class="badge bg-success-subtle text-success border border-success-subtle w-100"><i class="bi bi-check-circle me-1"></i>On Time</span> }
+                    else { 
+                        var diff = t.ResolutionDueDate - DateTime.UtcNow;
+                        if (diff.HasValue && diff.Value.TotalMinutes < 30 && diff.Value.TotalSeconds > 0) { <span class="badge bg-warning-subtle text-warning border border-warning-subtle w-100">Near Breach</span> }
+                        else if (diff.HasValue && diff.Value.TotalSeconds <= 0) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle w-100">Breached</span> }
+                        else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75 w-100">In SLA</span> }
+                    }
                 </td>;
             } } },
             { "LevelOfCompletion", new ColumnDef { Key = "LevelOfCompletion", Label = "LoC", Width = "180px", CellRenderer = t => __builder => { <td>@t.LevelOfCompletion</td>; } } },

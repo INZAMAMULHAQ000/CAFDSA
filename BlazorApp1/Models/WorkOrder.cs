@@ -79,6 +79,14 @@ public class WorkOrder
     public DateTime? ResolveBy { get; set; }
     public string SLAStatus { get; set; } = "Within SLA";
 
+    // Enterprise SLA Engine Fields
+    public DateTime? ResponseDueDate { get; set; }
+    public DateTime? ResolutionDueDate { get; set; }
+    public bool IsResponseBreached { get; set; }
+    public bool IsResolutionBreached { get; set; }
+    public bool IsResponseWarningSent { get; set; }
+    public bool IsResolutionWarningSent { get; set; }
+
 
     // Assignment
     public int? AssignedUserId { get; set; }
