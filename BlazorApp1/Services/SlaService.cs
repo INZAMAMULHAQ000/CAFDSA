@@ -33,6 +33,14 @@ public class SlaService
             task.IsResponseWarningSent = false;
             task.IsResolutionWarningSent = false;
 
+            // NEW Dynamic Reactive SLA (1 hour from assignment)
+            if (task.ServiceType == "Reactive")
+            {
+                task.SLAStartTime = now;
+                task.SLADueTime = now.AddHours(1);
+                task.Priority = "Critical"; // Enforce Critical priority for Reactive
+            }
+
             // Legacy compatibility (if still used)
             task.RespondBy = task.ResponseDueDate;
             task.ResolveBy = task.ResolutionDueDate;
@@ -43,6 +51,8 @@ public class SlaService
             task.AssignedDate = null;
             task.ResponseDueDate = null;
             task.ResolutionDueDate = null;
+            task.SLAStartTime = null;
+            task.SLADueTime = null;
             task.RespondBy = null;
             task.ResolveBy = null;
             task.SLAStatus = "Within SLA";
@@ -59,7 +69,19 @@ public class SlaService
         var now = DateTime.UtcNow;
         bool changed = false;
 
-        // 1. Response SLA Monitoring
+        // 1. Dynamic Reactive SLA Monitoring
+        if (task.ServiceType == "Reactive" && task.SLADueTime.HasValue && !task.SLAStatus.Contains("Breached"))
+        {
+            if (now > task.SLADueTime.Value)
+            {
+                task.SLAStatus = "Reactive Breached";
+                await LogSlaEvent(task.Id, "1H Reactive SLA Breached");
+                await NotifySlaBreach(task, "Reactive");
+                changed = true;
+            }
+        }
+ 
+        // 2. Response SLA Monitoring
         if (!task.IsResponseBreached)
         {
             if (now > task.ResponseDueDate.Value)
@@ -173,6 +195,7 @@ public class SlaService
     public void UpdateSLAStatus(WorkOrder task)
     {
         // Status is now updated inside MonitorSla or via Initialize
+        if (task.SLAStatus == "Reactive Breached") return; // Keep it
         if (task.IsResolutionBreached) task.SLAStatus = "Resolution Breached";
         else if (task.IsResponseBreached) task.SLAStatus = "Response Breached";
         else task.SLAStatus = "Within SLA";

@@ -79,6 +79,11 @@ public class WorkOrder
     public DateTime? ResolveBy { get; set; }
     public string SLAStatus { get; set; } = "Within SLA";
 
+    // Dynamic WorkOrder Behavior Fields
+    public string ServiceType { get; set; } = "Corrective"; // Default to Corrective (CM)
+    public DateTime? SLAStartTime { get; set; }
+    public DateTime? SLADueTime { get; set; }
+
     // Enterprise SLA Engine Fields
     public DateTime? ResponseDueDate { get; set; }
     public DateTime? ResolutionDueDate { get; set; }
