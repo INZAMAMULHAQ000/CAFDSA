@@ -84,6 +84,7 @@ public class CafmDbContext : DbContext
     public DbSet<Notification> Notifications { get; set; }
     public DbSet<WorkOrderRequirement> WorkOrderRequirements { get; set; }
     public DbSet<WorkOrderDocument> WorkOrderDocuments { get; set; }
+    public DbSet<ServiceType> ServiceTypes { get; set; }
 
 
 
@@ -617,6 +618,14 @@ public class CafmDbContext : DbContext
             new CostCode { Id = 1, Key = "CC-001", Code = "MAINT-01", Mandatory = "No", ShortDescription = "General Maintenance", GroupingCode = "MAINT" },
             new CostCode { Id = 2, Key = "CC-002", Code = "ELEC-01", Mandatory = "Yes", ShortDescription = "Electrical Repairs", GroupingCode = "ELEC" },
             new CostCode { Id = 3, Key = "CC-003", Code = "PLUM-01", Mandatory = "No", ShortDescription = "Plumbing Services", GroupingCode = "PLUM" }
+        );
+
+        modelBuilder.Entity<ServiceType>().ToTable("ServiceTypes");
+        modelBuilder.Entity<ServiceType>().HasData(
+            new ServiceType { Id = 1, Key = "RM", Description = "Reactive maintenance" },
+            new ServiceType { Id = 2, Key = "CM", Description = "Corrective maintenance" },
+            new ServiceType { Id = 3, Key = "PPM", Description = "Planned preventive maintenance" },
+            new ServiceType { Id = 4, Key = "P(A)M", Description = "Proactive maintenance" }
         );
 
         modelBuilder.Entity<UserDefinedItem>().HasData(

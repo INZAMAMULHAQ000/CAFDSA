@@ -110,6 +110,16 @@
             }
         };
 
+        let serviceTypeDotNetRef = null;
+        window.registerServiceTypeCallback = (dotNetRef) => {
+            serviceTypeDotNetRef = dotNetRef;
+        };
+        window.selectServiceType = (key, description) => {
+            if (serviceTypeDotNetRef) {
+                serviceTypeDotNetRef.invokeMethodAsync('SetServiceTypeFromLookup', key, description);
+            }
+        };
+
         let userDefinedDotNetRef = null;
         window.registerUserDefinedCallback = (dotNetRef) => {
             userDefinedDotNetRef = dotNetRef;

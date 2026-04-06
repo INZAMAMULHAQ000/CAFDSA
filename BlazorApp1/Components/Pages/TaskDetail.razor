@@ -453,9 +453,32 @@
                                         </div>
                                     </div>
                                     <div class="col-6">
-                                        <div class="row g-2 align-items-center mb-1">
+                                         <div class="row g-2 align-items-center mb-1">
                                             <label class="col-4 small">Serv.Type</label>
-                                            <div class="col-8"><InputText @bind-Value="task.ServType" class="form-control form-control-sm" /></div>
+                                            <div class="col-8">
+                                                <div class="input-group input-group-sm position-relative">
+                                                    <input type="text" class="form-control form-control-sm" 
+                                                           @bind="task.ServType" 
+                                                           @oninput="OnServiceTypeInput" 
+                                                           @onfocusout="HideServiceTypeSuggestionsDelayed"
+                                                           placeholder="Type or search..." />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick="OpenServiceTypeLookup">
+                                                        <i class="bi bi-search"></i>
+                                                    </button>
+                                                    
+                                                    @if (showServiceTypeSuggestions && serviceTypeSuggestions.Any())
+                                                    {
+                                                        <div class="autocomplete-suggestions shadow-sm border">
+                                                            @foreach (var s in serviceTypeSuggestions)
+                                                            {
+                                                                <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectServiceType(s)">
+                                                                    <strong>@s.Key</strong> - @s.Description
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
                                         </div>
                                          <div class="row g-2 align-items-center mb-1">
                                             <label class="col-4 small">Cost Code</label>
@@ -1142,6 +1165,10 @@
     private List<UserDefinedItem> allUserDefinedItems = new();
     private List<UserDefinedItem> userDefinedSuggestions = new();
     private bool showUserDefinedSuggestions = false;
+
+    private List<ServiceType> allServiceTypes = new();
+    private List<ServiceType> serviceTypeSuggestions = new();
+    private bool showServiceTypeSuggestions = false;
     private bool showAssignDropdown = false;
     private bool showActionsDropdown = false;
     private bool hasUnsavedChanges = false;
@@ -1254,6 +1281,7 @@
         allCostCentres = await context.CostCentres.ToListAsync();
         allCostCodes = await context.CostCodes.ToListAsync();
         allUserDefinedItems = await context.UserDefinedItems.ToListAsync();
+        allServiceTypes = await context.ServiceTypes.ToListAsync();
         resourceUsers = await context.UserAccounts
             .Where(u => !u.AccountDisabled && (u.AccountProfile == "Resource" || u.IntuitiveUserRole == "Resource"))
             .ToListAsync();
@@ -1292,6 +1320,7 @@
             await JS.InvokeVoidAsync("registerCostCentreCallback", objRef);
             await JS.InvokeVoidAsync("registerCostCodeCallback", objRef);
             await JS.InvokeVoidAsync("registerUserDefinedCallback", objRef);
+            await JS.InvokeVoidAsync("registerServiceTypeCallback", objRef);
             await JS.InvokeVoidAsync("registerReporterProfileCallback", objRef);
 
             // Initialize Resizer
@@ -1686,6 +1715,53 @@
     private async Task OpenCostCodeLookup()
     {
         await JS.InvokeVoidAsync("window.open", "/cost-code-lookup", "CostCodeLookup", "width=1000,height=600");
+    }
+
+    // Service Type methods
+    private void OnServiceTypeInput(ChangeEventArgs e)
+    {
+        var val = e.Value?.ToString() ?? "";
+        task.ServType = val;
+        if (string.IsNullOrWhiteSpace(val))
+        {
+            serviceTypeSuggestions.Clear();
+            showServiceTypeSuggestions = false;
+        }
+        else
+        {
+            serviceTypeSuggestions = allServiceTypes
+                .Where(s => s.Key.Contains(val, StringComparison.OrdinalIgnoreCase) || 
+                            s.Description.Contains(val, StringComparison.OrdinalIgnoreCase))
+                .Take(10)
+                .ToList();
+            showServiceTypeSuggestions = serviceTypeSuggestions.Any();
+        }
+    }
+
+    private void SelectServiceType(ServiceType s)
+    {
+        task.ServType = s.Key;
+        showServiceTypeSuggestions = false;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void SetServiceTypeFromLookup(string key, string description)
+    {
+        task.ServType = key;
+        StateHasChanged();
+    }
+
+    private async Task HideServiceTypeSuggestionsDelayed()
+    {
+        await Task.Delay(200); 
+        showServiceTypeSuggestions = false;
+        StateHasChanged();
+    }
+
+    private async Task OpenServiceTypeLookup()
+    {
+        await JS.InvokeVoidAsync("window.open", "/service-type-lookup", "ServiceTypeLookup", "width=800,height=600");
     }
 
     // User Defined methods
