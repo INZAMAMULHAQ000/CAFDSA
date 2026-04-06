@@ -86,6 +86,7 @@ public class CafmDbContext : DbContext
     public DbSet<WorkOrderDocument> WorkOrderDocuments { get; set; }
     public DbSet<ServiceType> ServiceTypes { get; set; }
     public DbSet<IssueDescription> IssueDescriptions { get; set; }
+    public DbSet<WorkOrderMaterial> WorkOrderMaterials { get; set; }
 
 
 
@@ -259,6 +260,18 @@ public class CafmDbContext : DbContext
             .WithMany()
             .HasForeignKey(n => n.RelatedWorkOrderId)
             .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<WorkOrderMaterial>().ToTable("work_order_materials")
+            .HasOne(m => m.WorkOrder)
+            .WithMany(w => w.Materials)
+            .HasForeignKey(m => m.WorkOrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<WorkOrderMaterial>()
+            .HasOne(m => m.UsedByUser)
+            .WithMany(u => u.Materials)
+            .HasForeignKey(m => m.UsedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
 
 
         // Configure Manager relationship (self-referencing via Employment)

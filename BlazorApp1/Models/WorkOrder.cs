@@ -111,4 +111,5 @@ public class WorkOrder
     public virtual ICollection<WorkOrderTimeRecord> TimeRecords { get; set; } = new List<WorkOrderTimeRecord>();
     public virtual ICollection<WorkOrderRequirement> Requirements { get; set; } = new List<WorkOrderRequirement>();
     public virtual ICollection<WorkOrderDocument> Documents { get; set; } = new List<WorkOrderDocument>();
+    public virtual ICollection<WorkOrderMaterial> Materials { get; set; } = new List<WorkOrderMaterial>();
 }

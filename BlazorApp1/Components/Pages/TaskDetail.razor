@@ -144,6 +144,7 @@
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Resources" ? "active" : "")" @onclick='() => activeMainTab = "Resources"' href="javascript:void(0)"><i class="bi bi-people"></i> Resources</a></li>
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Time Records" ? "active" : "")" @onclick='() => activeMainTab = "Time Records"' href="javascript:void(0)"><i class="bi bi-stopwatch"></i> Time Records</a></li>
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Assignment History" ? "active" : "")" @onclick='() => SelectMainTab("Assignment History")' href="javascript:void(0)"><i class="bi bi-person-badge"></i> Assignment History</a></li>
+                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Materials Used" ? "active" : "")" @onclick='() => SelectMainTab("Materials Used")' href="javascript:void(0)"><i class="bi bi-box-seam"></i> Materials Used (@materials.Count)</a></li>
                 </ul>
 
 
@@ -883,6 +884,91 @@
             {
                 <WorkOrderDocuments WorkOrderId="@task.Id" TaskNumber="@task.TaskNumber" />
             }
+            else if (activeMainTab == "Materials Used" && task.Id != 0)
+            {
+                <div class="p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="m-0"><i class="bi bi-box-seam me-2"></i>Materials Consumption Log</h5>
+                        <div class="text-muted small">Total Items: @materials.Count</div>
+                    </div>
+
+                    <div class="border rounded bg-white shadow-sm mb-4">
+                        <div class="table-responsive" style="max-height: 450px;">
+                            <table class="table table-sm table-hover mb-0 align-middle">
+                                <thead class="bg-light sticky-top">
+                                    <tr class="small text-uppercase fw-bold text-muted border-bottom">
+                                        <th class="px-3" style="width: 40%;">Item Name</th>
+                                        <th class="px-3" style="width: 15%;">Quantity</th>
+                                        <th class="px-3" style="width: 15%;">Unit</th>
+                                        <th class="px-3" style="width: 15%;">Used By</th>
+                                        <th class="px-3 text-end" style="width: 15%;">Used Date</th>
+                                        @if (isAdmin) { <th class="text-center" style="width: 50px;"></th> }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (materials.Any())
+                                    {
+                                        @foreach (var m in materials)
+                                        {
+                                            <tr>
+                                                <td class="px-3 fw-bold">@m.ItemName</td>
+                                                <td class="px-3">@m.QuantityUsed.ToString("N2")</td>
+                                                <td class="px-3 text-muted">@m.Unit</td>
+                                                <td class="px-3">@(m.UsedByUser?.FullName ?? "Unknown")</td>
+                                                <td class="px-3 text-end text-muted font-monospace small">@m.UsedDate.ToLocalTime().ToString("yyyy-MM-dd h:mm tt")</td>
+                                                @if (isAdmin)
+                                                {
+                                                    <td class="text-center">
+                                                        <button class="btn btn-sm btn-link text-danger p-0" title="Delete record" @onclick="() => DeleteMaterial(m.Id)"><i class="bi bi-trash"></i></button>
+                                                    </td>
+                                                }
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="@(isAdmin ? 6 : 5)" class="text-center py-5 text-muted">
+                                                <i class="bi bi-box-seam fs-2 d-block mb-2" style="opacity: 0.3;"></i>
+                                                <p class="mb-0">No materials logged for this task yet.</p>
+                                                <small>Actual material usage is separate from planned requirements.</small>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Add Material Form -->
+                    <div class="card border-0 shadow-sm" style="background: #f8fafc; border: 1px solid #e2e8f0 !important;">
+                        <div class="card-header bg-white border-bottom py-2">
+                             <span class="small fw-bold text-primary"><i class="bi bi-plus-circle me-1"></i> LOG ACTUAL MATERIAL USAGE</span>
+                        </div>
+                        <div class="card-body p-3">
+                            <div class="row g-3">
+                                <div class="col-md-5">
+                                    <label class="form-label small fw-bold text-muted mb-1">Item Name</label>
+                                    <input type="text" class="form-control form-control-sm border-secondary-subtle" @bind="newMaterial.ItemName" placeholder="e.g. Copper Pipe 15mm, Sealant White" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small fw-bold text-muted mb-1">Quantity</label>
+                                    <input type="number" class="form-control form-control-sm border-secondary-subtle" @bind="newMaterial.QuantityUsed" step="0.01" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small fw-bold text-muted mb-1">Unit</label>
+                                    <input type="text" class="form-control form-control-sm border-secondary-subtle" @bind="newMaterial.Unit" placeholder="Meters, Qty, Box" />
+                                </div>
+                                <div class="col-md-3 d-flex align-items-end">
+                                    <button class="btn btn-sm btn-primary w-100 shadow-sm fw-bold py-2" @onclick="AddMaterial">
+                                        <i class="bi bi-plus-lg me-1"></i> Log Usage
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
             else if (activeMainTab == "Assignment History")
             {
                 <div class="p-3">
@@ -1147,6 +1233,8 @@
     private List<ReporterProfile> reporterProfiles = new();
     private List<UserAccount> resourceUsers = new();
     private List<WorkOrderAssignmentHistory> assignmentHistories = new();
+    private List<WorkOrderMaterial> materials = new();
+    private WorkOrderMaterial newMaterial = new();
 
     private bool showBuildingModal = false;
     private bool showReporterModal = false;
@@ -1295,7 +1383,14 @@
                 .Include(w => w.AssignedUser)
                 .Include(w => w.WorkOrderResources)
                     .ThenInclude(r => r.UserAccount)
+                .Include(w => w.Materials)
+                    .ThenInclude(m => m.UsedByUser)
                 .FirstOrDefaultAsync(w => w.Id == Id) ?? new WorkOrder();
+            
+            if (task.Id != 0)
+            {
+                materials = task.Materials.ToList();
+            }
 
             if (task.Id == 0)
             {
@@ -2205,6 +2300,20 @@
                 return;
             }
 
+            // --- MATERIALS VALIDATION ---
+            if (markComplete || GetLocValue(task.LevelOfCompletion) == 100)
+            {
+                if (isReactive || isCorrective)
+                {
+                    if (!materials.Any())
+                    {
+                        NotificationService.ShowWarning("Please log materials used before completing the task.");
+                        isSaving = false;
+                        return;
+                    }
+                }
+            }
+
             if (task.DueDate.HasValue && task.ReportedDate.HasValue && task.DueDate.Value < task.ReportedDate.Value.Date)
             {
                 NotificationService.ShowWarning("Due Date cannot be earlier than the reported date.");
@@ -2661,6 +2770,89 @@
         else if (tabName == "Assignment History")
         {
             await LoadAssignmentHistory();
+        }
+        else if (tabName == "Materials Used")
+        {
+            await LoadMaterials();
+        }
+    }
+
+    private async Task LoadMaterials()
+    {
+        if (task.Id != 0)
+        {
+            using var context = DbFactory.CreateDbContext();
+            materials = await context.WorkOrderMaterials
+                .Include(m => m.UsedByUser)
+                .Where(m => m.WorkOrderId == task.Id)
+                .OrderByDescending(m => m.UsedDate)
+                .ToListAsync();
+        }
+    }
+
+    private async Task AddMaterial()
+    {
+        if (task.Id == 0)
+        {
+            NotificationService.ShowWarning("Notice: Please save the Work Order before logging materials.");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(newMaterial.ItemName) || newMaterial.QuantityUsed <= 0)
+        {
+            NotificationService.ShowWarning("Notice: Item Name and Quantity are required.");
+            return;
+        }
+
+        newMaterial.WorkOrderId = task.Id;
+        newMaterial.UsedByUserId = AuthService.CurrentUser?.UserID ?? 0;
+        newMaterial.UsedDate = DateTime.Now;
+
+        using var context = DbFactory.CreateDbContext();
+        context.WorkOrderMaterials.Add(newMaterial);
+        
+        // Event Logging
+        context.WorkOrderEvents.Add(new WorkOrderEvent 
+        {
+            WorkOrderId = task.Id,
+            EventType = "Material",
+            Description = $"Material used: {newMaterial.ItemName} (Qty: {newMaterial.QuantityUsed} {newMaterial.Unit})",
+            CreatedDate = DateTime.UtcNow
+        });
+
+        await context.SaveChangesAsync();
+        
+        await NotifyCounterparty(
+            "Material Logged", 
+            $"New material used: {newMaterial.ItemName} (Qty: {newMaterial.QuantityUsed}) for {task.TaskNumber}.");
+
+        newMaterial = new WorkOrderMaterial(); // Reset form
+        await LoadMaterials();
+        NotificationService.ShowSuccess("Success: Material consumption logged.");
+    }
+
+    private async Task DeleteMaterial(int materialId)
+    {
+        if (!isAdmin) return;
+
+        using var context = DbFactory.CreateDbContext();
+        var m = await context.WorkOrderMaterials.FindAsync(materialId);
+        if (m != null)
+        {
+            context.WorkOrderMaterials.Remove(m);
+            
+            // Event Logging
+            context.WorkOrderEvents.Add(new WorkOrderEvent 
+            {
+                WorkOrderId = task.Id,
+                EventType = "Material",
+                Description = $"Material deleted: {m.ItemName}",
+                CreatedDate = DateTime.UtcNow
+            });
+
+            await context.SaveChangesAsync();
+            await LoadMaterials();
+            NotificationService.ShowSuccess("Material record deleted.");
         }
     }
 
