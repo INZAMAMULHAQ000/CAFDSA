@@ -6,6 +6,7 @@
 @inject AuthService AuthService
 @inject NavigationManager NavManager
 @inject IDbContextFactory<CafmDbContext> DbFactory
+@inject BlazorApp1.Services.NotificationService NotificationService
 @rendermode InteractiveServer
 
 <PageTitle>My Tasks - CAFM Portal</PageTitle>
@@ -109,14 +110,27 @@
         try
         {
             using var context = await DbFactory.CreateDbContextAsync();
+            var userId = AuthService.CurrentUser != null ? AuthService.CurrentUser.UserID : -1;
+
+            // Include WOs directly assigned + WOs where user is listed as a resource
+            var resourceWoIds = await context.WorkOrderResources
+                .Where(r => r.UserId == userId)
+                .Select(r => r.WorkOrderId)
+                .ToListAsync();
+
             assignedTasks = await context.WorkOrders
-                .Where(w => w.AssignedUserId == (AuthService.CurrentUser != null ? AuthService.CurrentUser.UserID : -1))
+                .Where(w => w.AssignedUserId == userId || resourceWoIds.Contains(w.Id))
                 .OrderByDescending(w => w.ReportedDate)
                 .ToListAsync();
+        }
+        catch (Exception)
+        {
+            NotificationService.ShowError("Failed to load tasks. Please refresh.");
         }
         finally
         {
             isLoading = false;
+            StateHasChanged();
         }
     }
 
@@ -131,6 +145,7 @@
         "in progress" => "status-progress",
         "pending" => "status-pending",
         "completed" => "status-completed",
+        "closed" => "status-closed",
         _ => "status-default"
     };
 
@@ -255,6 +270,7 @@
     .status-progress { background: #fef9c3; color: #854d0e; }
     .status-pending { background: #ffedd5; color: #9a3412; }
     .status-completed { background: #dcfce7; color: #15803d; }
+    .status-closed { background: #e5e7eb; color: #374151; }
     .status-default { background: #f1f5f9; color: #475569; }
 
     .priority-label {

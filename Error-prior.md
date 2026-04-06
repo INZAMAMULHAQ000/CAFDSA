@@ -27,3 +27,9 @@ Actual Behaviour :
 5. Work Order is completed. (Admin is not notified by notification panel instantly)
 
 -- Here once the Resource completed the Work order the SLA is not updated instantly and still the SLA timer at top and sidebars is running. (This is in correct)
+
+
+Admin -> Assigns -> Resource -> SLA starts -> Resource notification updates -> Resource Accept the WO -> Response SLA stops since resource responded by changing Loc to Accepted -> Admin gets notified -> Resource completes the WO -> Completion SLA stops since resource completed the WO -> Both Resource and Admin gets notified -> Admin closes the WO by clicking the button "Mark as Closed" -> 
+
+
+Since the Admin view has the green button at top ("Mark as Complete") we need to change it as Mark as closed. because our application tells Completed [resource completed the WO] and Closed [Admin closed the WO (which means Wo ticket is no longer active but still shown in tasks list view)] so begin with here or as per your best plan..!!

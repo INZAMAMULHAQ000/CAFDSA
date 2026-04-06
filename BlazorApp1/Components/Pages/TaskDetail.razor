@@ -52,7 +52,14 @@
         }
         @if (isAdmin)
         {
-            <button class="btn btn-sm ms-auto fw-bold" style="background-color: #16a34a; color: #fff; border-color: #16a34a;" @onclick="() => HandleSave(true)"><i class="bi bi-check-circle me-1"></i> Mark Task as Complete</button>
+            @if (task.Status != "Closed")
+            {
+                <button class="btn btn-sm ms-auto fw-bold" style="background-color: #7c3aed; color: #fff; border-color: #7c3aed;" @onclick="() => HandleMarkClosed()"><i class="bi bi-lock-fill me-1"></i> Mark as Closed</button>
+            }
+            else
+            {
+                <span class="badge px-3 py-2 ms-auto" style="background-color: #4b5563; color:#fff; font-size:0.85rem;"><i class="bi bi-lock-fill me-1"></i> CLOSED</span>
+            }
         }
         <div class="ms-3 d-flex align-items-center gap-3">
              <div class="text-end">
@@ -1251,7 +1258,9 @@
         if (_slaTickCounter >= 60)
         {
             _slaTickCounter = 0;
-            if (task.Id != 0 && task.AssignedUserId.HasValue && !task.IsResolutionBreached)
+            // Stop monitoring once WO is completed or closed — SLA is frozen
+            bool isFinished = task.Status == "Completed" || task.Status == "Closed";
+            if (task.Id != 0 && task.AssignedUserId.HasValue && !task.IsResolutionBreached && !isFinished)
             {
                 var changed = await SlaService.MonitorSla(task);
                 if (changed)
@@ -2038,6 +2047,56 @@
         }
     }
 
+    // Admin-only: Mark WO as Closed (final state, overrides LOC logic)
+    private async Task HandleMarkClosed()
+    {
+        if (isSaving) return;
+        isSaving = true;
+        StateHasChanged();
+        try
+        {
+            using var context = DbFactory.CreateDbContext();
+            var existing = await context.WorkOrders.FindAsync(task.Id);
+            if (existing == null) { NotificationService.ShowError("Task not found."); return; }
+
+            string oldStatus = existing.Status;
+            task.Status = "Closed";
+            task.LevelOfCompletion = "Completed";
+            task.FinishedDate ??= DateTime.Now;
+
+            // Freeze SLA — mark resolution as met (not breached), stop monitoring
+            task.IsResolutionBreached = false;
+
+            context.Entry(existing).CurrentValues.SetValues(task);
+
+            // Log closure event
+            context.WorkOrderEvents.Add(new WorkOrderEvent {
+                WorkOrderId = task.Id,
+                EventType = "Status",
+                Description = $"Work Order closed by {AuthService.CurrentUser?.FullName ?? "Admin"}. Status changed from '{oldStatus}' to 'Closed'.",
+                CreatedDate = DateTime.UtcNow
+            });
+
+            await context.SaveChangesAsync();
+
+            // Notify all involved parties (resources + admins)
+            await Dispatcher.NotifyAllOfWOUpdate(
+                task.TaskNumber, task.Id,
+                $"Work Order Closed: {task.TaskNumber}",
+                $"Work Order {task.TaskNumber} has been officially closed by {AuthService.CurrentUser?.FullName ?? "Admin"}.",
+                "Status",
+                AuthService.CurrentUser?.UserID ?? 0);
+
+            NotificationService.ShowSuccess($"Work Order {task.TaskNumber} has been closed.");
+            hasUnsavedChanges = false;
+        }
+        finally
+        {
+            isSaving = false;
+            StateHasChanged();
+        }
+    }
+
     private async Task HandleSave(bool markComplete = false)
     {
         if (isSaving) return;
@@ -2095,10 +2154,14 @@
         using var context = DbFactory.CreateDbContext();
         
         // --- PHASE 2: STANDARDIZE STATUS + LOC ---
+        // "Closed" is a final admin-driven state — never override it via LOC logic
         int currentLocVal = GetLocValue(task.LevelOfCompletion);
-        if (currentLocVal == 0) task.Status = "New";
-        else if (currentLocVal == 100) task.Status = "Completed";
-        else task.Status = "In Progress";
+        if (task.Status != "Closed")
+        {
+            if (currentLocVal == 0) task.Status = "New";
+            else if (currentLocVal == 100) task.Status = "Completed";
+            else task.Status = "In Progress";
+        }
 
         // --- NEW RECORD FLOW ---
         if (task.Id == 0)
@@ -2260,10 +2323,20 @@
                 CreatedDate = DateTime.UtcNow
             });
 
-            // Trigger Completion Notification (notifies assigned user, all resources, and all admins)
+            // Resource completed → notify all admins immediately
             if (task.Status == "Completed")
             {
                 await Dispatcher.NotifyAdminsOfCompletion(task.TaskNumber, task.Id, AuthService.CurrentUser?.UserID ?? 0);
+            }
+            // Admin closed → notify ALL parties
+            else if (task.Status == "Closed")
+            {
+                await Dispatcher.NotifyAllOfWOUpdate(
+                    task.TaskNumber, task.Id,
+                    $"Work Order Closed: {task.TaskNumber}",
+                    $"Work Order {task.TaskNumber} has been officially closed.",
+                    "Status",
+                    AuthService.CurrentUser?.UserID ?? 0);
             }
         }
 
@@ -2631,6 +2704,8 @@
 
     private string GetSlaColor(DateTime? assignedDate, DateTime? dueDate, bool isBreached)
     {
+        // Freeze SLA display when WO is completed or closed
+        if (task.Status == "Completed" || task.Status == "Closed") return "bg-secondary";
         if (isBreached) return "bg-danger";
         if (!assignedDate.HasValue || !dueDate.HasValue) return "bg-secondary";
         
@@ -2646,6 +2721,9 @@
 
     private string GetTimeLeft(DateTime? dueDate, bool isBreached)
     {
+        // Freeze SLA display when WO is completed or closed
+        if (task.Status == "Completed") return "✓ DONE";
+        if (task.Status == "Closed") return "✓ CLOSED";
         if (isBreached) return "BREACHED";
         if (!dueDate.HasValue) return "N/A";
         
