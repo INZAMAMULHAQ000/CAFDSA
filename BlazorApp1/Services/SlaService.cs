@@ -17,31 +17,42 @@ public class SlaService
 
     public void InitializeSla(WorkOrder task)
     {
-        // Enterprise SLA: Starts on Assignment
         if (task.AssignedUserId.HasValue)
         {
             var now = DateTime.UtcNow;
             task.AssignedDate = now;
-            
-            // Core Requirements: 1h Response, 4h Resolution
-            task.ResponseDueDate = now.AddHours(1);
-            task.ResolutionDueDate = now.AddHours(4);
-            
+
+            // Check if Reactive Maintenance (RM) — strict 60-min total SLA
+            bool isReactiveMaintenance = task.ServiceType == "RM";
+
+            if (isReactiveMaintenance)
+            {
+                // Reactive: Entire job must be done in 60 minutes
+                // Response = 15 min (attend), Resolution = 60 min (complete)
+                task.ResponseDueDate = now.AddMinutes(15);
+                task.ResolutionDueDate = now.AddMinutes(60);
+
+                // Reactive SLA countdown = 60 mins
+                task.SLAStartTime = now;
+                task.SLADueTime = now.AddMinutes(60);
+                task.Priority = "Critical";
+            }
+            else
+            {
+                // Standard SLA: 1h Response, 4h Resolution
+                task.ResponseDueDate = now.AddHours(1);
+                task.ResolutionDueDate = now.AddHours(4);
+                task.SLAStartTime = null;
+                task.SLADueTime = null;
+            }
+
             // Initialize Breach Flags
             task.IsResponseBreached = false;
             task.IsResolutionBreached = false;
             task.IsResponseWarningSent = false;
             task.IsResolutionWarningSent = false;
 
-            // NEW Dynamic Reactive SLA (1 hour from assignment)
-            if (task.ServiceType == "Reactive")
-            {
-                task.SLAStartTime = now;
-                task.SLADueTime = now.AddHours(1);
-                task.Priority = "Critical"; // Enforce Critical priority for Reactive
-            }
-
-            // Legacy compatibility (if still used)
+            // Legacy compatibility
             task.RespondBy = task.ResponseDueDate;
             task.ResolveBy = task.ResolutionDueDate;
             task.SLAStatus = "Within SLA";
@@ -69,14 +80,15 @@ public class SlaService
         var now = DateTime.UtcNow;
         bool changed = false;
 
-        // 1. Dynamic Reactive SLA Monitoring
-        if (task.ServiceType == "Reactive" && task.SLADueTime.HasValue && !task.SLAStatus.Contains("Breached"))
+        // 1. Dynamic Reactive SLA Monitoring (RM = 60 min hard limit)
+        if (task.ServiceType == "RM" && task.SLADueTime.HasValue && !task.SLAStatus.Contains("Breached"))
         {
             if (now > task.SLADueTime.Value)
             {
                 task.SLAStatus = "Reactive Breached";
-                await LogSlaEvent(task.Id, "1H Reactive SLA Breached");
-                await NotifySlaBreach(task, "Reactive");
+                task.IsResolutionBreached = true;
+                await LogSlaEvent(task.Id, "60-Min Reactive SLA Breached");
+                await NotifySlaBreach(task, "60-Min Reactive");
                 changed = true;
             }
         }

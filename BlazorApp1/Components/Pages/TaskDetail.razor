@@ -71,7 +71,7 @@
             }
             <div class="d-flex align-items-center gap-1">
                 <span class="badge @responseColor" style="min-width: 80px;">@responseTimeLeft</span>
-                <span class="font-monospace x-small text-muted">(@(task.ResponseDueDate?.ToString("HH:mm") ?? "N/A"))</span>
+                <span class="font-monospace x-small text-muted">(@(task.ResponseDueDate?.ToLocalTime().ToString("h:mm tt") ?? "N/A"))</span>
             </div>
         </div>
         <div class="d-flex align-items-center gap-2 border-start ps-4">
@@ -82,7 +82,7 @@
             }
             <div class="d-flex align-items-center gap-1">
                 <span class="badge @resolutionColor" style="min-width: 80px;">@resolutionTimeLeft</span>
-                <span class="font-monospace x-small text-muted">(@(task.ResolutionDueDate?.ToString("HH:mm") ?? "N/A"))</span>
+                <span class="font-monospace x-small text-muted">(@(task.ResolutionDueDate?.ToLocalTime().ToString("h:mm tt") ?? "N/A"))</span>
             </div>
         </div>
         <div class="ms-auto d-flex align-items-center gap-2">
@@ -100,13 +100,15 @@
         @if (isReactive && task.SLADueTime.HasValue)
         {
             <div class="ms-3 d-flex align-items-center gap-2 border-start ps-4 border-danger">
-                <span class="text-danger small fw-bold" style="font-size: 0.75rem;">1H REACTIVE SLA:</span>
+                <span class="text-danger small fw-bold" style="font-size: 0.75rem;">60-MIN EMERGENCY SLA:</span>
                 @{
-                    var reactiveColor = GetSlaColor(task.SLAStartTime, task.SLADueTime, task.SLAStatus.Contains("Breached")); // Simplified check
+                    var reactiveColor = GetSlaColor(task.SLAStartTime, task.SLADueTime, task.SLAStatus.Contains("Breached"));
+                    var reactiveTimeLeft = GetReactiveCountdown(task.SLADueTime, task.SLAStatus.Contains("Breached"));
                 }
                 <span class="badge @reactiveColor shadow-sm" style="font-size: 1rem; min-width: 90px; border: 1px solid rgba(255,255,255,0.3)">
-                    @GetTimeLeft(task.SLADueTime, task.SLAStatus.Contains("Breached"))
+                    @reactiveTimeLeft
                 </span>
+                <span class="font-monospace x-small text-danger fw-bold">due @(task.SLADueTime?.ToLocalTime().ToString("h:mm tt") ?? "N/A")</span>
             </div>
         }
     </div>
@@ -163,7 +165,27 @@
                 if (isAdmin)
                 {
                     <EditForm EditContext="editContext" OnValidSubmit="() => HandleSave(false)">
-                    <div class="row g-0">
+                        <div class="p-3 border-bottom bg-light">
+                            <div class="row g-2 align-items-center">
+                                <label class="col-2 fw-bold text-primary">SERVICE TYPE</label>
+                                <div class="col-10">
+                                    <InputSelect TValue="string" Value="task.ServiceType" ValueExpression="@(() => task.ServiceType)" ValueChanged="OnServiceTypeChanged" 
+                                               class='@($"form-select shadow-sm fw-bold {(string.IsNullOrEmpty(task.ServiceType) ? "border-danger bg-warning-subtle" : "border-primary")}")'>
+                                        <option value="">-- Select Service Type --</option>
+                                        @foreach (var st in allServiceTypes)
+                                        {
+                                            <option value="@st.Key">@st.Description (@st.Key)</option>
+                                        }
+                                    </InputSelect>
+                                    @if (isReactive)
+                                    {
+                                        <div class="mt-2 text-end"><span class="badge bg-danger shadow-sm px-3 py-2" style="font-size: 0.9rem;"><i class="bi bi-exclamation-triangle-fill me-1"></i> EMERGENCY MODE</span></div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <fieldset disabled="@(string.IsNullOrEmpty(task.ServiceType))">
+                        <div class="row g-0 flex-grow-1">
                         <!-- Left Section: Details & Notes -->
                         <div class="col-8 border-end d-flex flex-column">
                             <div class="tabs-header border-bottom bg-light px-3 py-1 flex-shrink-0">
@@ -173,21 +195,6 @@
                             <div class="p-3 flex-grow-1 overflow-auto">
                                     @if (activeSubTab == "Details")
                                     {
-                                        <div class="row g-2 align-items-center mb-4 border-bottom pb-3">
-                                            <label class="col-2 fw-bold text-primary">SERVICE TYPE</label>
-                                            <div class="col-10">
-                                                <InputSelect TValue="string" Value="task.ServiceType" ValueExpression="@(() => task.ServiceType)" ValueChanged="OnServiceTypeChanged" class="form-select border-primary shadow-sm fw-bold">
-                                                    <option value="">-- Select Service Type --</option>
-                                                    <option value="Reactive">Reactive (RM)</option>
-                                                    <option value="Corrective">Corrective (CM)</option>
-                                                    <option value="Preventive">Preventive (PPM)</option>
-                                                </InputSelect>
-                                                @if (isReactive)
-                                                {
-                                                    <div class="mt-2 text-end"><span class="badge bg-danger shadow-sm px-3 py-2" style="font-size: 0.9rem;"><i class="bi bi-exclamation-triangle-fill me-1"></i> EMERGENCY MODE</span></div>
-                                                }
-                                            </div>
-                                        </div>
 
                                         <div class="row g-2 mb-3">
                                             <div class="col-md-6 border-end pe-3">
@@ -573,11 +580,11 @@
                                 {
                                     <div class="row g-2 align-items-center mb-1 border-top pt-2">
                                         <label class="col-4 small font-monospace text-danger fw-bold">SLA Started</label>
-                                        <div class="col-8 small font-monospace">@task.SLAStartTime?.ToString("HH:mm:ss")</div>
+                                        <div class="col-8 small font-monospace">@task.SLAStartTime?.ToLocalTime().ToString("h:mm tt")</div>
                                     </div>
                                     <div class="row g-2 align-items-center mb-1">
                                         <label class="col-4 small font-monospace text-danger fw-bold">SLA Due</label>
-                                        <div class="col-8 small font-monospace">@task.SLADueTime?.ToString("HH:mm:ss")</div>
+                                        <div class="col-8 small font-monospace fw-bold text-danger">@task.SLADueTime?.ToLocalTime().ToString("h:mm tt")</div>
                                     </div>
                                 }
 
@@ -590,7 +597,7 @@
                                                 var respTime = GetTimeLeft(task.ResponseDueDate, task.IsResponseBreached);
                                             }
                                             <span class="badge @respCol shadow-xs" style="min-width: 85px;">@respTime</span>
-                                            <span class="x-small font-monospace text-muted">due @(task.ResponseDueDate?.ToString("HH:mm") ?? "N/A")</span>
+                                            <span class="x-small font-monospace text-muted">due @(task.ResponseDueDate?.ToLocalTime().ToString("h:mm tt") ?? "N/A")</span>
                                         </div>
                                     </div>
                                     <div class="row g-1 small mb-2 align-items-center">
@@ -601,7 +608,7 @@
                                                 var resTime = GetTimeLeft(task.ResolutionDueDate, task.IsResolutionBreached);
                                             }
                                             <span class="badge @resCol shadow-xs" style="min-width: 85px;">@resTime</span>
-                                            <span class="x-small font-monospace text-muted">due @(task.ResolutionDueDate?.ToString("HH:mm") ?? "N/A")</span>
+                                            <span class="x-small font-monospace text-muted">due @(task.ResolutionDueDate?.ToLocalTime().ToString("h:mm tt") ?? "N/A")</span>
                                         </div>
                                     </div>
 
@@ -622,6 +629,7 @@
                             </div>
                         </div>
                     </div>
+                    </fieldset>
                     </EditForm>
                 }
                 else if (isResource)
@@ -1146,9 +1154,9 @@
     private bool showActionsDropdown = false;
     private bool hasUnsavedChanges = false;
     private bool isSaving = false;
-    private bool isReactive => task.ServiceType == "Reactive";
-    private bool isCorrective => task.ServiceType == "Corrective";
-    private bool isPPM => task.ServiceType == "Preventive";
+    private bool isReactive => task.ServiceType == "RM";
+    private bool isCorrective => task.ServiceType == "CM";
+    private bool isPPM => task.ServiceType == "PPM";
 
     private void OnServiceTypeChanged(string? newValue)
     {
@@ -1158,6 +1166,22 @@
             task.Priority = "Critical";
             task.LevelOfCompletion = "New Work Order";
             task.Status = "New";
+            // Note: SLA timers are started by SlaService.InitializeSla() on assignment
+            // We only pre-clear old SLA data here for a fresh reactive task
+            if (task.Id == 0)
+            {
+                task.SLAStartTime = null;
+                task.SLADueTime = null;
+            }
+        }
+        else
+        {
+            // Reset reactive SLA fields if switching away from RM (new tasks only)
+            if (task.Id == 0)
+            {
+                task.SLAStartTime = null;
+                task.SLADueTime = null;
+            }
         }
         StateHasChanged();
     }
@@ -1738,15 +1762,15 @@
     private void SelectServiceType(ServiceType s)
     {
         task.ServType = s.Key;
+        OnServiceTypeChanged(s.Key);
         showServiceTypeSuggestions = false;
-        StateHasChanged();
     }
 
     [JSInvokable]
     public void SetServiceTypeFromLookup(string key, string description)
     {
         task.ServType = key;
-        StateHasChanged();
+        OnServiceTypeChanged(key);
     }
 
     private async Task HideServiceTypeSuggestionsDelayed()
@@ -2602,6 +2626,23 @@
             return $"{(int)diff.TotalDays}d {(int)diff.Hours}h";
             
         return $"{(int)diff.TotalHours:D2}:{diff.Minutes:D2}:{diff.Seconds:D2}";
+    }
+
+    /// <summary>
+    /// Dedicated countdown for the 60-min Reactive SLA — shows mm:ss when under 60 mins for maximum urgency visibility.
+    /// </summary>
+    private string GetReactiveCountdown(DateTime? dueDate, bool isBreached)
+    {
+        if (isBreached) return "⚠ BREACHED";
+        if (!dueDate.HasValue) return "N/A";
+
+        var diff = dueDate.Value - DateTime.UtcNow;
+        if (diff.TotalSeconds <= 0) return "⚠ BREACHED";
+
+        // Show mm:ss for the entire 60-min window for urgency
+        var totalMins = (int)diff.TotalMinutes;
+        var secs = diff.Seconds;
+        return $"{totalMins:D2}:{secs:D2} min";
     }
 
     private void OnFieldChanged(object? sender, FieldChangedEventArgs e)
