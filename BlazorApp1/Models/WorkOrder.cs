@@ -11,7 +11,7 @@ public class WorkOrder
     public string TaskNumber { get; set; } = string.Empty;
     public string TaskId { get; set; } = string.Empty;
     public string LoggedBy { get; set; } = "System User";
-    public DateTime ReportedDate { get; set; } = DateTime.Now;
+    public DateTime? ReportedDate { get; set; } = DateTime.Now;
 
     // Reporter Info
     public int? ReporterProfileId { get; set; }

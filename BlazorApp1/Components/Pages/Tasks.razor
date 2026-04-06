@@ -218,7 +218,7 @@
             { "TaskId", new ColumnDef { Key = "TaskId", Label = "Task ID", Width = "130px", CellRenderer = t => __builder => { <td>@t.TaskId</td>; } } },
             { "ReqId", new ColumnDef { Key = "ReqId", Label = "Req. ID", Width = "130px", CellRenderer = t => __builder => { <td>@t.ReqId</td>; } } },
             { "LoggedBy", new ColumnDef { Key = "LoggedBy", Label = "Logged By", Width = "160px", CellRenderer = t => __builder => { <td>@t.LoggedBy</td>; } } },
-            { "ReportedDate", new ColumnDef { Key = "ReportedDate", Label = "Reported Date", Width = "180px", CellRenderer = t => __builder => { <td>@t.ReportedDate.ToString("g")</td>; } } },
+            { "ReportedDate", new ColumnDef { Key = "ReportedDate", Label = "Reported Date", Width = "180px", CellRenderer = t => __builder => { <td>@(t.ReportedDate?.ToLocalTime().ToString("dd/MM/yyyy h:mm tt") ?? "N/A")</td>; } } },
             { "Reporter", new ColumnDef { Key = "Reporter", Label = "Reporter", Width = "160px", CellRenderer = t => __builder => { <td class="fw-medium">@t.Reporter</td>; } } },
             { "Email", new ColumnDef { Key = "Email", Label = "Email", Width = "200px", CellRenderer = t => __builder => { <td>@t.Email</td>; } } },
             { "PhoneNo", new ColumnDef { Key = "PhoneNo", Label = "Phone", Width = "140px", CellRenderer = t => __builder => { <td>@t.PhoneNo</td>; } } },
@@ -263,7 +263,7 @@
             { "FaultCode", new ColumnDef { Key = "FaultCode", Label = "Fault Code", Width = "160px", CellRenderer = t => __builder => { <td>@t.FaultCode</td>; } } },
             { "AssetCode", new ColumnDef { Key = "AssetCode", Label = "Asset Code", Width = "160px", CellRenderer = t => __builder => { <td>@t.AssetCode</td>; } } },
             { "AssetName", new ColumnDef { Key = "AssetName", Label = "Asset Name", Width = "160px", CellRenderer = t => __builder => { <td>@t.AssetName</td>; } } },
-            { "DueDate", new ColumnDef { Key = "DueDate", Label = "Due Date", Width = "160px", CellRenderer = t => __builder => { <td>@(t.DueDate?.ToShortDateString() ?? "N/A")</td>; } } },
+            { "DueDate", new ColumnDef { Key = "DueDate", Label = "Due Date", Width = "160px", CellRenderer = t => __builder => { <td>@(t.DueDate?.ToLocalTime().ToString("dd/MM/yyyy h:mm tt") ?? "N/A")</td>; } } },
             { "TimeLeft", new ColumnDef { Key = "TimeLeft", Label = "Time Left", Width = "140px", CellRenderer = t => __builder => { <td class="fw-bold @(t.TimeLeft == "Overdue" ? "text-danger" : "text-success")">@t.TimeLeft</td>; } } },
             { "Problem", new ColumnDef { Key = "Problem", Label = "Problem", Width = "250px", CellRenderer = t => __builder => { <td class="text-truncate-cell" title="@t.Problem">@t.Problem</td>; } } },
             { "Description", new ColumnDef { Key = "Description", Label = "Description", Width = "350px", CellRenderer = t => __builder => { <td class="text-truncate-cell" title="@t.Description">@t.Description</td>; } } },
@@ -472,11 +472,11 @@
 
     private async void OnDebounceElapsed(object? sender, ElapsedEventArgs e)
     {
-        await InvokeAsync(() =>
-        {
-            FilterAndSortTasks();
-            StateHasChanged();
-        });
+            await InvokeAsync(async () =>
+            {
+                await FilterAndSortTasks();
+                StateHasChanged();
+            });
     }
 
     private async Task LoadData()
@@ -763,7 +763,7 @@
                 else if (col.Key == "Location.Name") val = task.Location?.Name ?? "";
                 else if (col.Key == "Contract.Title") val = task.Contract?.Title ?? "";
                 else if (col.Key == "DueDate") val = task.DueDate?.ToShortDateString() ?? "";
-                else if (col.Key == "ReportedDate") val = task.ReportedDate.ToString("g");
+                else if (col.Key == "ReportedDate") val = task.ReportedDate?.ToLocalTime().ToString("dd/MM/yyyy h:mm tt") ?? "";
                 else if (col.Key == "RespondBy" || col.Key == "ResolveBy")
                 {
                     val = task.SLAStatus;
