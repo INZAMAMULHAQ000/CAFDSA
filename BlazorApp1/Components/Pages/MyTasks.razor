@@ -110,16 +110,9 @@
         try
         {
             using var context = await DbFactory.CreateDbContextAsync();
-            var userId = AuthService.CurrentUser != null ? AuthService.CurrentUser.UserID : -1;
-
-            // Include WOs directly assigned + WOs where user is listed as a resource
-            var resourceWoIds = await context.WorkOrderResources
-                .Where(r => r.UserId == userId)
-                .Select(r => r.WorkOrderId)
-                .ToListAsync();
-
+            var userId = AuthService.CurrentUser?.UserID ?? -1;
             assignedTasks = await context.WorkOrders
-                .Where(w => w.AssignedUserId == userId || resourceWoIds.Contains(w.Id))
+                .Where(w => w.AssignedUserId == userId || context.WorkOrderResources.Any(r => r.WorkOrderId == w.Id && r.UserId == userId))
                 .OrderByDescending(w => w.ReportedDate)
                 .ToListAsync();
         }
