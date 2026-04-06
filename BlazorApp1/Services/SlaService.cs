@@ -138,6 +138,17 @@ public class SlaService
             await _notificationService.CreateNotification(task.AssignedUserId.Value, title, message, category, task.Id);
         }
 
+        // Notify Additional Resources
+        var resourceIds = await context.WorkOrderResources
+            .Where(r => r.WorkOrderId == task.Id && r.UserId != task.AssignedUserId)
+            .Select(r => r.UserId)
+            .ToListAsync();
+
+        foreach (var resourceId in resourceIds)
+        {
+            await _notificationService.CreateNotification(resourceId, title, message, category, task.Id);
+        }
+
         // Notify Admins
         var admins = await context.UserAccounts
             .Where(u => u.AccountProfile == "Admin" || u.IntuitiveUserRole == "Admin")
@@ -146,7 +157,7 @@ public class SlaService
 
         foreach (var adminId in admins)
         {
-            if (adminId != task.AssignedUserId) // Avoid duplicate
+            if (adminId != task.AssignedUserId && !resourceIds.Contains(adminId))
             {
                 await _notificationService.CreateNotification(adminId, title, message, category, task.Id);
             }

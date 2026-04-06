@@ -2094,20 +2094,9 @@
                 CreatedDate = DateTime.UtcNow
             });
 
-            // Trigger Completion Notification
+            // Trigger Completion Notification (notifies assigned user, all resources, and all admins)
             if (task.Status == "Completed")
             {
-                if (task.AssignedUserId.HasValue)
-                {
-                    await NotificationService.CreateNotification(
-                        task.AssignedUserId.Value, 
-                        "Task Completed", 
-                        $"WorkOrder {task.TaskNumber} has been marked as Completed.", 
-                        "Status",
-                        task.Id);
-                }
-                
-                // Notify ALL admins (not just hardcoded userId=1)
                 await Dispatcher.NotifyAdminsOfCompletion(task.TaskNumber, task.Id, AuthService.CurrentUser?.UserID ?? 0);
             }
         }

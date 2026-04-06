@@ -208,12 +208,12 @@
         context.WorkOrderRequirements.Add(req);
         await context.SaveChangesAsync();
 
-        // Notify Assigned User
+        // Notify Assigned User and All Resources
         var wo = await context.WorkOrders.FindAsync(WorkOrderId);
         var taskNum = wo?.TaskNumber ?? TaskNumber;
-        if (wo != null && wo.AssignedUserId.HasValue && wo.AssignedUserId != AuthService.CurrentUser?.UserID)
+        if (wo != null)
         {
-            await Dispatcher.NotifyRequirementAdded(wo.AssignedUserId.Value, taskNum, WorkOrderId, req.Description);
+            await Dispatcher.NotifyRequirementAdded(WorkOrderId, taskNum, req.Description, AuthService.CurrentUser?.UserID ?? 0);
         }
         
         // Also notify all admins

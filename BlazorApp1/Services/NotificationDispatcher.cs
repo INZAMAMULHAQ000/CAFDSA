@@ -155,6 +155,39 @@ public class NotificationDispatcher
     public async Task NotifyAdminsOfCompletion(string taskNumber, int workOrderId, int actorUserId)
     {
         using var context = await _contextFactory.CreateDbContextAsync();
+        
+        var wo = await context.WorkOrders.FindAsync(workOrderId);
+        var notifiedIds = new HashSet<int>();
+        
+        if (wo != null && wo.AssignedUserId.HasValue && wo.AssignedUserId.Value != actorUserId)
+        {
+            notifiedIds.Add(wo.AssignedUserId.Value);
+            await _notificationService.CreateNotification(
+                wo.AssignedUserId.Value,
+                "Task Completed",
+                $"WorkOrder {taskNumber} has been marked as Completed.",
+                "Status",
+                workOrderId);
+        }
+        
+        var resourceUserIds = await context.WorkOrderResources
+            .Where(r => r.WorkOrderId == workOrderId && r.UserId != actorUserId)
+            .Select(r => r.UserId)
+            .ToListAsync();
+        
+        foreach (var uid in resourceUserIds)
+        {
+            if (notifiedIds.Add(uid))
+            {
+                await _notificationService.CreateNotification(
+                    uid,
+                    "Task Completed",
+                    $"WorkOrder {taskNumber} has been marked as Completed.",
+                    "Status",
+                    workOrderId);
+            }
+        }
+        
         var adminIds = await context.UserAccounts
             .Where(u => u.AccountProfile == "Admin" || u.IntuitiveUserRole == "Admin")
             .Select(u => u.UserID)
@@ -162,7 +195,7 @@ public class NotificationDispatcher
 
         foreach (var adminId in adminIds)
         {
-            if (adminId != actorUserId)
+            if (adminId != actorUserId && notifiedIds.Add(adminId))
             {
                 await _notificationService.CreateNotification(
                     adminId,
@@ -247,23 +280,75 @@ public class NotificationDispatcher
             workOrderId);
     }
 
-    public async Task NotifyDocumentUploaded(int assignedUserId, string taskNumber, int workOrderId, string fileName)
+    public async Task NotifyDocumentUploaded(int workOrderId, string taskNumber, string fileName, int excludeUserId)
     {
-        await _notificationService.CreateNotification(
-            assignedUserId,
-            "New Document Added",
-            $"A new document '{fileName}' has been added to WorkOrder {taskNumber}.",
-            "Document",
-            workOrderId);
+        using var context = await _contextFactory.CreateDbContextAsync();
+        var notifiedIds = new HashSet<int>();
+        
+        var wo = await context.WorkOrders.FindAsync(workOrderId);
+        if (wo != null && wo.AssignedUserId.HasValue && wo.AssignedUserId.Value != excludeUserId)
+        {
+            notifiedIds.Add(wo.AssignedUserId.Value);
+            await _notificationService.CreateNotification(
+                wo.AssignedUserId.Value,
+                "New Document Added",
+                $"A new document '{fileName}' has been added to WorkOrder {taskNumber}.",
+                "Document",
+                workOrderId);
+        }
+        
+        var resourceUserIds = await context.WorkOrderResources
+            .Where(r => r.WorkOrderId == workOrderId && r.UserId != excludeUserId)
+            .Select(r => r.UserId)
+            .ToListAsync();
+        
+        foreach (var uid in resourceUserIds)
+        {
+            if (notifiedIds.Add(uid))
+            {
+                await _notificationService.CreateNotification(
+                    uid,
+                    "New Document Added",
+                    $"A new document '{fileName}' has been added to WorkOrder {taskNumber}.",
+                    "Document",
+                    workOrderId);
+            }
+        }
     }
 
-    public async Task NotifyRequirementAdded(int assignedUserId, string taskNumber, int workOrderId, string description)
+    public async Task NotifyRequirementAdded(int workOrderId, string taskNumber, string description, int excludeUserId)
     {
-        await _notificationService.CreateNotification(
-            assignedUserId,
-            "New Requirement Added",
-            $"A new requirement '{description}' has been added to WorkOrder {taskNumber}.",
-            "Requirement",
-            workOrderId);
+        using var context = await _contextFactory.CreateDbContextAsync();
+        var notifiedIds = new HashSet<int>();
+        
+        var wo = await context.WorkOrders.FindAsync(workOrderId);
+        if (wo != null && wo.AssignedUserId.HasValue && wo.AssignedUserId.Value != excludeUserId)
+        {
+            notifiedIds.Add(wo.AssignedUserId.Value);
+            await _notificationService.CreateNotification(
+                wo.AssignedUserId.Value,
+                "New Requirement Added",
+                $"A new requirement '{description}' has been added to WorkOrder {taskNumber}.",
+                "Requirement",
+                workOrderId);
+        }
+        
+        var resourceUserIds = await context.WorkOrderResources
+            .Where(r => r.WorkOrderId == workOrderId && r.UserId != excludeUserId)
+            .Select(r => r.UserId)
+            .ToListAsync();
+        
+        foreach (var uid in resourceUserIds)
+        {
+            if (notifiedIds.Add(uid))
+            {
+                await _notificationService.CreateNotification(
+                    uid,
+                    "New Requirement Added",
+                    $"A new requirement '{description}' has been added to WorkOrder {taskNumber}.",
+                    "Requirement",
+                    workOrderId);
+            }
+        }
     }
 }

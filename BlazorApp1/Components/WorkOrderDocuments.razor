@@ -243,12 +243,12 @@
             context.WorkOrderDocuments.Add(doc);
             await context.SaveChangesAsync();
 
-            // Notify Assigned User
+            // Notify Assigned User and All Resources
             var wo = await context.WorkOrders.FindAsync(WorkOrderId);
             var taskNum = wo?.TaskNumber ?? TaskNumber;
-            if (wo != null && wo.AssignedUserId.HasValue && wo.AssignedUserId != AuthService.CurrentUser?.UserID)
+            if (wo != null)
             {
-                await Dispatcher.NotifyDocumentUploaded(wo.AssignedUserId.Value, taskNum, WorkOrderId, doc.FileName);
+                await Dispatcher.NotifyDocumentUploaded(WorkOrderId, taskNum, doc.FileName, AuthService.CurrentUser?.UserID ?? 0);
             }
             
             // Also notify all admins

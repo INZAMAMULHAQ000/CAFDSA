@@ -121,7 +121,7 @@ else if (AuthService.IsAuthenticated)
                 </div>
             </div>
             <div class="d-flex gap-1 mb-2">
-                <select class="form-select form-select-sm flex-grow-1" value="@filterType" @onchange="OnTypeChanged">
+                <select class="form-select form-select-sm flex-grow-1" @bind="filterType" @bind:after="OnTypeFilterApplied">
                     <option value="">All Types</option>
                     <option value="Assignment">Assignment</option>
                     <option value="SLA">SLA</option>
@@ -130,7 +130,7 @@ else if (AuthService.IsAuthenticated)
                     <option value="Status">Status</option>
                     <option value="General">General</option>
                 </select>
-                <select class="form-select form-select-sm" style="width: 100px;" value="@filterReadStatus" @onchange="OnReadStatusChanged">
+                <select class="form-select form-select-sm" style="width: 100px;" @bind="filterReadStatus" @bind:after="OnReadStatusFilterApplied">
                     <option value="">All</option>
                     <option value="unread">Unread</option>
                     <option value="read">Read</option>
@@ -414,16 +414,14 @@ else if (AuthService.IsAuthenticated)
         await ApplyFilters();
     }
 
-    private async Task OnTypeChanged(ChangeEventArgs args)
+    private async Task OnTypeFilterApplied()
     {
-        filterType = args.Value?.ToString() ?? "";
         filterPage = 1;
         await ApplyFilters();
     }
 
-    private async Task OnReadStatusChanged(ChangeEventArgs args)
+    private async Task OnReadStatusFilterApplied()
     {
-        filterReadStatus = args.Value?.ToString() ?? "";
         filterPage = 1;
         await ApplyFilters();
     }
