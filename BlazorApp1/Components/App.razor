@@ -173,6 +173,16 @@
             if (reporterProfileDetailDotNetRef) reporterProfileDetailDotNetRef.invokeMethodAsync('SetLocation', id, name);
         };
 
+        let problemDotNetRef = null;
+        window.registerProblemCallback = (dotNetRef) => {
+            problemDotNetRef = dotNetRef;
+        };
+        window.selectProblem = (description) => {
+            if (problemDotNetRef) {
+                problemDotNetRef.invokeMethodAsync('SetProblemFromLookup', description);
+            }
+        };
+
         window.downloadFile = (filename, contentType, content) => {
 
             const link = document.createElement('a');

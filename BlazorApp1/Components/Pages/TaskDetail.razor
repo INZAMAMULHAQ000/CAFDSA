@@ -172,26 +172,19 @@
                 if (isAdmin)
                 {
                     <EditForm EditContext="editContext" OnValidSubmit="@(async () => await HandleSave(false))">
-                        <div class="p-3 border-bottom bg-light">
-                            <div class="row g-2 align-items-center">
-                                <label class="col-2 fw-bold text-primary">SERVICE TYPE</label>
-                                <div class="col-10">
-                                    <InputSelect TValue="string" Value="task.ServiceType" ValueExpression="@(() => task.ServiceType)" ValueChanged="OnServiceTypeChanged" 
-                                               class='@($"form-select shadow-sm fw-bold {(string.IsNullOrEmpty(task.ServiceType) ? "border-danger bg-warning-subtle" : "border-primary")}")'>
-                                        <option value="">-- Select Service Type --</option>
-                                        @foreach (var st in allServiceTypes)
-                                        {
-                                            <option value="@st.Key">@st.Description (@st.Key)</option>
-                                        }
-                                    </InputSelect>
-                                    @if (isReactive)
+                        <div class="p-2 border-bottom bg-light d-flex align-items-center justify-content-start gap-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <label class="small fw-bold text-muted text-uppercase mb-0" style="font-size: 0.75rem; letter-spacing: 0.5px;">Service Type</label>
+                                <InputSelect TValue="string" Value="task.ServiceType" ValueExpression="@(() => task.ServiceType)" ValueChanged="OnServiceTypeChanged"
+                                           class='@($"form-select form-select-sm shadow-sm {(string.IsNullOrEmpty(task.ServiceType) ? "border-warning-subtle bg-white text-muted" : "border-secondary-subtle bg-white text-dark")}")' style="width: auto; min-width: 300px; font-weight: 500;">
+                                    <option value="" disabled selected>-- Select Service Type --</option>
+                                    @foreach (var st in allServiceTypes)
                                     {
-                                        <div class="mt-2 text-end"><span class="badge bg-danger shadow-sm px-3 py-2" style="font-size: 0.9rem;"><i class="bi bi-exclamation-triangle-fill me-1"></i> EMERGENCY MODE</span></div>
+                                        <option value="@st.Key" class="text-dark bg-white">@st.Description (@st.Key)</option>
                                     }
-                                </div>
+                                </InputSelect>
                             </div>
-                        </div>
-                        <fieldset disabled="@(string.IsNullOrEmpty(task.ServiceType))">
+                        </div>                        <fieldset disabled="@(string.IsNullOrEmpty(task.ServiceType))">
                         <div class="row g-0 flex-grow-1">
                         <!-- Left Section: Details & Notes -->
                         <div class="col-8 border-end d-flex flex-column">
@@ -217,13 +210,10 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        @if (!isReactive)
-                                        {
-                                            <div class="row g-2 align-items-center mb-2">
-                                                <label class="col-4 small">Email</label>
-                                                <div class="col-8"><InputText @bind-Value="task.Email" class="form-control form-control-sm" readonly="@IsReadOnly" /></div>
-                                            </div>
-                                        }
+                                        <div class="row g-2 align-items-center mb-2">
+                                            <label class="col-4 small">Email</label>
+                                            <div class="col-8"><InputText @bind-Value="task.Email" class="form-control form-control-sm" readonly="@IsReadOnly" /></div>
+                                        </div>
                                         <div class="row g-2 align-items-center mb-2">
                                             <label class="col-4 small">Building</label>
                                             <div class="col-8">
@@ -252,12 +242,11 @@
                                             <label class="col-4 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenPriorityDetail">Priority</label>
                                             <div class="col-8">
                                                 <div class="input-group input-group-sm position-relative">
-                                                    <input type="text" class="form-control form-control-sm @(isReactive ? "bg-light" : "")" 
+                                                    <input type="text" class="form-control form-control-sm" 
                                                            @bind="task.Priority" 
                                                            @oninput="OnPriorityInput" 
                                                            @onfocusout="HideSuggestionsDelayed"
-                                                           placeholder="Type or search..."
-                                                           readonly="@isReactive" />
+                                                           placeholder="Type or search..." />
                                                     <button type="button" class="btn btn-outline-secondary" @onclick="OpenPriorityLookup">
                                                         <i class="bi bi-search"></i>
                                                     </button>
@@ -276,157 +265,26 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        @if (!isReactive)
-                                        {
-                                            <div class="row g-2 align-items-center mb-2">
-                                                <label class="col-4 small">Contract</label>
-                                                <div class="col-8">
-                                                    <div class="input-group input-group-sm position-relative">
-                                                        <input type="text" class="form-control form-control-sm" 
-                                                               @bind="contractSearchTerm" 
-                                                               @oninput="OnContractInput" 
-                                                               @onfocusout="HideContractSuggestionsDelayed"
-                                                               placeholder="Search contract..." />
-                                                        <button type="button" class="btn btn-outline-secondary" @onclick="OpenContractLookup">
-                                                            <i class="bi bi-search"></i>
-                                                        </button>
-                                                        
-                                                        @if (showContractSuggestions && contractSuggestions.Any())
-                                                        {
-                                                            <div class="autocomplete-suggestions shadow-sm border">
-                                                                @foreach (var c in contractSuggestions)
-                                                                {
-                                                                    <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectContract(c)">
-                                                                        <strong>@c.Title</strong> <span class="text-muted small">(@c.Reference)</span>
-                                                                    </div>
-                                                                }
-                                                            </div>
-                                                        }
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        }
-                                    </div>
-                                    <div class="col-md-6 ps-3">
-                                        @if (!isReactive)
-                                        {
-                                            <div class="row g-2 align-items-center mb-2">
-                                                <label class="col-4 small">Phone</label>
-                                                <div class="col-8"><InputText @bind-Value="task.PhoneNo" class="form-control form-control-sm" /></div>
-                                            </div>
-                                            <div class="row g-2 align-items-center mb-2">
-                                                <label class="col-4 small">Req. ID</label>
-                                                <div class="col-8"><InputText @bind-Value="task.ReqId" class="form-control form-control-sm" readonly /></div>
-                                            </div>
-                                        }
-                                        @if (!isReactive)
-                                        {
-                                            <div class="row g-2 align-items-center mb-2">
-                                                <label class="col-4 small">Dept</label>
-                                                <div class="col-8">
-                                                    <div class="input-group input-group-sm position-relative">
-                                                        <input type="text" class="form-control form-control-sm" 
-                                                               @bind="task.Department" 
-                                                               @oninput="OnDepartmentInput" 
-                                                               @onfocusout="HideDepartmentSuggestionsDelayed"
-                                                               placeholder="Type or search..." />
-                                                        <button type="button" class="btn btn-outline-secondary" @onclick="OpenDepartmentLookup">
-                                                            <i class="bi bi-search"></i>
-                                                        </button>
-                                                        
-                                                        @if (showDepartmentSuggestions && departmentSuggestions.Any())
-                                                        {
-                                                            <div class="autocomplete-suggestions shadow-sm border">
-                                                                @foreach (var d in departmentSuggestions)
-                                                                {
-                                                                    <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectDepartment(d)">
-                                                                        <strong>@d.Code</strong> - @d.Name
-                                                                    </div>
-                                                                }
-                                                            </div>
-                                                        }
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="row g-2 align-items-center mb-2">
-                                                <label class="col-4 small">Category</label>
-                                                <div class="col-8">
-                                                    <div class="input-group input-group-sm position-relative">
-                                                        <input type="text" class="form-control form-control-sm" 
-                                                               @bind="task.Category" 
-                                                               @oninput="OnCategoryInput" 
-                                                               @onfocusout="HideCategorySuggestionsDelayed"
-                                                               placeholder="Type or search..." />
-                                                        <button type="button" class="btn btn-outline-secondary" @onclick="OpenCategoryLookup">
-                                                            <i class="bi bi-search"></i>
-                                                        </button>
-                                                        
-                                                        @if (showCategorySuggestions && categorySuggestions.Any())
-                                                        {
-                                                            <div class="autocomplete-suggestions shadow-sm border">
-                                                                @foreach (var c in categorySuggestions)
-                                                                {
-                                                                    <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectCategory(c)">
-                                                                        <strong>@c.Code</strong> - @c.Description
-                                                                    </div>
-                                                                }
-                                                            </div>
-                                                        }
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="row g-2 align-items-center mb-2">
-                                                <label class="col-4 small">Item</label>
-                                                <div class="col-8"><InputText @bind-Value="task.Item" class="form-control form-control-sm" /></div>
-                                            </div>
-                                            <div class="row g-2 align-items-center mb-2">
-                                                <label class="col-4 small">Discipline</label>
-                                                <div class="col-8">
-                                                    <div class="input-group input-group-sm position-relative">
-                                                        <input type="text" class="form-control form-control-sm" 
-                                                               @bind="task.Discipline" 
-                                                               @oninput="OnDisciplineInput" 
-                                                               @onfocusout="HideDisciplineSuggestionsDelayed"
-                                                               placeholder="Type or search..." />
-                                                        <button type="button" class="btn btn-outline-secondary" @onclick="OpenDisciplineLookup">
-                                                            <i class="bi bi-search"></i>
-                                                        </button>
-                                                        
-                                                        @if (showDisciplineSuggestions && disciplineSuggestions.Any())
-                                                        {
-                                                            <div class="autocomplete-suggestions shadow-sm border">
-                                                                @foreach (var d in disciplineSuggestions)
-                                                                {
-                                                                    <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectDiscipline(d)">
-                                                                        <strong>@d.Code</strong> - @d.Name
-                                                                    </div>
-                                                                }
-                                                            </div>
-                                                        }
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        }
                                         <div class="row g-2 align-items-center mb-2">
-                                            <label class="col-4 small @(isReactive ? "fw-bold" : "")">Progress (% complete)</label>
+                                            <label class="col-4 small">Contract</label>
                                             <div class="col-8">
                                                 <div class="input-group input-group-sm position-relative">
                                                     <input type="text" class="form-control form-control-sm" 
-                                                           @bind="task.LevelOfCompletion" 
-                                                           @oninput="OnLocInput" 
-                                                           @onfocusout="HideLocSuggestionsDelayed"
-                                                           placeholder="Type or search..." />
-                                                    <button type="button" class="btn btn-outline-secondary" @onclick="OpenLocLookup">
+                                                           @bind="contractSearchTerm" 
+                                                           @oninput="OnContractInput" 
+                                                           @onfocusout="HideContractSuggestionsDelayed"
+                                                           placeholder="Search contract..." />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick="OpenContractLookup">
                                                         <i class="bi bi-search"></i>
                                                     </button>
                                                     
-                                                    @if (showLocSuggestions && locSuggestions.Any())
+                                                    @if (showContractSuggestions && contractSuggestions.Any())
                                                     {
                                                         <div class="autocomplete-suggestions shadow-sm border">
-                                                            @foreach (var l in locSuggestions)
+                                                            @foreach (var c in contractSuggestions)
                                                             {
-                                                                <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectLoc(l)">
-                                                                    <strong>@l.Code</strong> - @l.Name
+                                                                <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectContract(c)">
+                                                                    <strong>@c.Title</strong> <span class="text-muted small">(@c.Reference)</span>
                                                                 </div>
                                                             }
                                                         </div>
@@ -435,18 +293,170 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <div class="col-md-6 ps-3">
+                                        <div class="row g-2 align-items-center mb-2">
+                                            <label class="col-4 small">Phone</label>
+                                            <div class="col-8"><InputText @bind-Value="task.PhoneNo" class="form-control form-control-sm" /></div>
+                                        </div>
+                                        @* <div class="row g-2 align-items-center mb-2">
+                                            <label class="col-4 small">Req. ID</label>
+                                            <div class="col-8"><InputText @bind-Value="task.ReqId" class="form-control form-control-sm" readonly /></div>
+                                        </div> *@
+                                        <div class="row g-2 align-items-center mb-2">
+                                            <label class="col-4 small">Dept</label>
+                                            <div class="col-8">
+                                                <div class="input-group input-group-sm position-relative">
+                                                    <input type="text" class="form-control form-control-sm" 
+                                                           @bind="task.Department" 
+                                                           @oninput="OnDepartmentInput" 
+                                                           @onfocusout="HideDepartmentSuggestionsDelayed"
+                                                           placeholder="Type or search..." />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick="OpenDepartmentLookup">
+                                                        <i class="bi bi-search"></i>
+                                                    </button>
+                                                    
+                                                    @if (showDepartmentSuggestions && departmentSuggestions.Any())
+                                                    {
+                                                        <div class="autocomplete-suggestions shadow-sm border">
+                                                            @foreach (var d in departmentSuggestions)
+                                                            {
+                                                                <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectDepartment(d)">
+                                                                    <strong>@d.Code</strong> - @d.Name
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row g-2 align-items-center mb-2">
+                                            <label class="col-4 small">Category</label>
+                                            <div class="col-8">
+                                                <div class="input-group input-group-sm position-relative">
+                                                    <input type="text" class="form-control form-control-sm" 
+                                                           @bind="task.Category" 
+                                                           @oninput="OnCategoryInput" 
+                                                           @onfocusout="HideCategorySuggestionsDelayed"
+                                                           placeholder="Type or search..." />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick="OpenCategoryLookup">
+                                                        <i class="bi bi-search"></i>
+                                                    </button>
+                                                    
+                                                    @if (showCategorySuggestions && categorySuggestions.Any())
+                                                    {
+                                                        <div class="autocomplete-suggestions shadow-sm border">
+                                                            @foreach (var c in categorySuggestions)
+                                                            {
+                                                                <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectCategory(c)">
+                                                                    <strong>@c.Code</strong> - @c.Description
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row g-2 align-items-center mb-2">
+                                            <label class="col-4 small">Item</label>
+                                            <div class="col-8"><InputText @bind-Value="task.Item" class="form-control form-control-sm" /></div>
+                                        </div>
+                                        <div class="row g-2 align-items-center mb-2">
+                                            <label class="col-4 small">Discipline</label>
+                                            <div class="col-8">
+                                                <div class="input-group input-group-sm position-relative">
+                                                    <input type="text" class="form-control form-control-sm" 
+                                                           @bind="task.Discipline" 
+                                                           @oninput="OnDisciplineInput" 
+                                                           @onfocusout="HideDisciplineSuggestionsDelayed"
+                                                           placeholder="Type or search..." />
+                                                    <button type="button" class="btn btn-outline-secondary" @onclick="OpenDisciplineLookup">
+                                                        <i class="bi bi-search"></i>
+                                                    </button>
+                                                    
+                                                    @if (showDisciplineSuggestions && disciplineSuggestions.Any())
+                                                    {
+                                                        <div class="autocomplete-suggestions shadow-sm border">
+                                                            @foreach (var d in disciplineSuggestions)
+                                                            {
+                                                                <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectDiscipline(d)">
+                                                                    <strong>@d.Code</strong> - @d.Name
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row g-2 align-items-center mb-2">
+                                            <label class="col-4 small @(isReactive ? "fw-bold" : "")">Progress (% complete)</label>
+                                            <div class="col-8">
+                                                @if (task.Id == 0 || (task.AssignedUserId == null && isAdmin))
+                                                {
+                                                    <div class="p-2 border rounded bg-light text-muted uppercase fw-bold" style="font-size: 0.75rem;">
+                                                        <i class="bi bi-info-circle me-1"></i> New Work Order
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div class="input-group input-group-sm position-relative">
+                                                        <input type="text" class="form-control form-control-sm" 
+                                                               @bind="task.LevelOfCompletion" 
+                                                               @oninput="OnLocInput" 
+                                                               @onfocusout="HideLocSuggestionsDelayed"
+                                                               placeholder="Type or search..." />
+                                                        <button type="button" class="btn btn-outline-secondary" @onclick="OpenLocLookup">
+                                                            <i class="bi bi-search"></i>
+                                                        </button>
+                                                        
+                                                        @if (showLocSuggestions && locSuggestions.Any())
+                                                        {
+                                                            <div class="autocomplete-suggestions shadow-sm border">
+                                                                @foreach (var l in locSuggestions)
+                                                                {
+                                                                    <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectLoc(l)">
+                                                                        <strong>@l.Code</strong> - @l.Name
+                                                                    </div>
+                                                                }
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                                 
                                 <div class="row g-2 align-items-center mb-2 border-top pt-2">
-                                    <label class="col-2 small">Problem</label>
-                                    <div class="col-10"><InputText @bind-Value="task.Problem" class="form-control form-control-sm" /></div>
+                                    <label class="col-2 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenProblemLookup">Issue Description</label>
+                                    <div class="col-10">
+                                        <div class="input-group input-group-sm position-relative">
+                                            <input type="text" class="form-control form-control-sm" 
+                                                   @bind="task.Problem" 
+                                                   @oninput="OnProblemInput" 
+                                                   @onfocusout="HideProblemSuggestionsDelayed"
+                                                   placeholder="Type or search issue..." />
+                                            <button type="button" class="btn btn-outline-secondary" @onclick="OpenProblemLookup">
+                                                <i class="bi bi-search"></i>
+                                            </button>
+                                            
+                                            @if (showIssueSuggestions && issueSuggestions.Any())
+                                            {
+                                                <div class="autocomplete-suggestions shadow-sm border">
+                                                    @foreach (var issue in issueSuggestions)
+                                                    {
+                                                        <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectProblem(issue)">
+                                                            @issue.Description
+                                                        </div>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="mb-3">
                                     <InputTextArea @bind-Value="task.Description" class="form-control form-control-sm" rows="5" placeholder="Broken window in Classroom" />
                                 </div>
 
-                                @if (!isReactive)
-                                {
                                     <div class="row g-2 border-top pt-2">
                                         <div class="col-6">
                                              <div class="row g-2 align-items-center mb-1">
@@ -513,16 +523,15 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                             <div class="row g-2 align-items-center mb-1">
+                                             @* <div class="row g-2 align-items-center mb-1">
                                                 <label class="col-4 small">Source</label>
                                                 <div class="col-8"><InputText @bind-Value="task.Source" class="form-control form-control-sm" /></div>
-                                            </div>
+                                            </div> *@
                                              <div class="row g-2 align-items-center mb-1">
 
                                             </div>
                                         </div>
                                     </div>
-                                }
                                 }
                                 else if (activeSubTab == "Notes")
                                 {
@@ -705,7 +714,7 @@
                                         </div>
                                     </div>
                                     <div class="border-top pt-2">
-                                        <label class="small text-muted mb-1 d-block">Problem</label><div class="p-2 bg-light rounded small mb-2">@task.Problem</div>
+                                        <label class="small text-muted mb-1 d-block">Issue Description</label><div class="p-2 bg-light rounded small mb-2">@task.Problem</div>
                                         <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small">@task.Description</div>
                                     </div>
                                     <div class="mt-4 text-end"><button class="btn btn-primary shadow-sm" @onclick="() => HandleSave()"><i class="bi bi-check-circle me-1"></i> Update Level of Completion</button></div>
@@ -1189,6 +1198,10 @@
     private bool showServiceTypeSuggestions = false;
     private bool showAssignDropdown = false;
     private bool showActionsDropdown = false;
+
+    private List<IssueDescription> allIssues = new();
+    private List<IssueDescription> issueSuggestions = new();
+    private bool showIssueSuggestions = false;
     private bool hasUnsavedChanges = false;
     private bool isSaving = false;
     private bool isReactive => task.ServiceType == "RM";
@@ -1342,6 +1355,7 @@
         allCostCodes = await context.CostCodes.ToListAsync();
         allUserDefinedItems = await context.UserDefinedItems.ToListAsync();
         allServiceTypes = await context.ServiceTypes.ToListAsync();
+        allIssues = await context.IssueDescriptions.Where(i => i.IsActive).ToListAsync();
         resourceUsers = await context.UserAccounts
             .Where(u => !u.AccountDisabled && (u.AccountProfile == "Resource" || u.IntuitiveUserRole == "Resource"))
             .ToListAsync();
@@ -1382,6 +1396,7 @@
             await JS.InvokeVoidAsync("registerUserDefinedCallback", objRef);
             await JS.InvokeVoidAsync("registerServiceTypeCallback", objRef);
             await JS.InvokeVoidAsync("registerReporterProfileCallback", objRef);
+            await JS.InvokeVoidAsync("registerProblemCallback", objRef);
 
             // Initialize Resizer
             resizerModule = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Layout/MainLayout.razor.js");
@@ -1796,6 +1811,52 @@
                 .ToList();
             showServiceTypeSuggestions = serviceTypeSuggestions.Any();
         }
+    }
+
+    // Issue Description (Problem) methods
+    private void OnProblemInput(ChangeEventArgs e)
+    {
+        var val = e.Value?.ToString() ?? "";
+        task.Problem = val;
+        if (string.IsNullOrWhiteSpace(val))
+        {
+            issueSuggestions.Clear();
+            showIssueSuggestions = false;
+        }
+        else
+        {
+            issueSuggestions = allIssues
+                .Where(i => i.Description.Contains(val, StringComparison.OrdinalIgnoreCase))
+                .Take(10)
+                .ToList();
+            showIssueSuggestions = issueSuggestions.Any();
+        }
+    }
+
+    private void SelectProblem(IssueDescription i)
+    {
+        task.Problem = i.Description;
+        showIssueSuggestions = false;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void SetProblemFromLookup(string description)
+    {
+        task.Problem = description;
+        StateHasChanged();
+    }
+
+    private async Task HideProblemSuggestionsDelayed()
+    {
+        await Task.Delay(200);
+        showIssueSuggestions = false;
+        StateHasChanged();
+    }
+
+    private async Task OpenProblemLookup()
+    {
+        await JS.InvokeVoidAsync("window.open", "/issue-description-lookup", "IssueDescriptionLookup", "width=800,height=600");
     }
 
     private void SelectServiceType(ServiceType s)

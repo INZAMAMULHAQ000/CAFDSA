@@ -85,6 +85,7 @@ public class CafmDbContext : DbContext
     public DbSet<WorkOrderRequirement> WorkOrderRequirements { get; set; }
     public DbSet<WorkOrderDocument> WorkOrderDocuments { get; set; }
     public DbSet<ServiceType> ServiceTypes { get; set; }
+    public DbSet<IssueDescription> IssueDescriptions { get; set; }
 
 
 
@@ -519,29 +520,21 @@ public class CafmDbContext : DbContext
 
         // Seed data for categories based on user's reference image
         modelBuilder.Entity<Category>().HasData(
-            new Category { Id = 1, Code = "Portering", Description = "5.4.5 Steam and Condensate Distribution" },
-            new Category { Id = 2, Code = "Access Control", Description = "Auto Doors" },
-            new Category { Id = 3, Code = "Accidents & Incidents", Description = "Incident - MAJOR" },
-            new Category { Id = 4, Code = "Accidents & Incidents", Description = "Incident - Minor" },
-            new Category { Id = 5, Code = "Accidents & Incidents", Description = "Injury/Accident" },
-            new Category { Id = 6, Code = "Actuators", Description = "Actuators" },
-            new Category { Id = 7, Code = "Actuators", Description = "Actuators" },
-            new Category { Id = 8, Code = "Air Conditioning", Description = "Air Conditioning" },
-            new Category { Id = 9, Code = "Air Handling Units", Description = "Air Handling Units" },
-            new Category { Id = 10, Code = "Audit & Inspection", Description = "Bio Hazards Storage" },
-            new Category { Id = 11, Code = "Audit & Inspection", Description = "Building Inspection" },
-            new Category { Id = 12, Code = "Audit & Inspection", Description = "Chemical Storage" },
-            new Category { Id = 13, Code = "Audit & Inspection", Description = "Drugs & Medication Storage" },
-            new Category { Id = 14, Code = "Audit & Inspection", Description = "Location Inspection" },
-            new Category { Id = 15, Code = "Audit & Inspection", Description = "QA/QC" },
-            new Category { Id = 16, Code = "Audit & Inspection", Description = "Site Inspection" },
-            new Category { Id = 17, Code = "Audit & Inspection", Description = "Storage" },
-            new Category { Id = 18, Code = "Audit & Inspection", Description = "Waste Management" },
-            new Category { Id = 19, Code = "Belts", Description = "Belts" },
-            new Category { Id = 20, Code = "Boiler - Oil", Description = "Boiler - Oil" },
-            new Category { Id = 21, Code = "Boilers/Heat Generators", Description = "Boilers/Heat Generators" },
-            new Category { Id = 22, Code = "Building Management Systems", Description = "Building Management Systems" },
-            new Category { Id = 23, Code = "Burners", Description = "Burners" }
+            new Category { Id = 1, Code = "MECH", Description = "Mechanical" },
+            new Category { Id = 2, Code = "HVAC", Description = "Heating Ventillation Air-Conditioning" },
+            new Category { Id = 3, Code = "CHWS", Description = "Chilled Water Systems" },
+            new Category { Id = 4, Code = "ELEC", Description = "Electrical Systems" },
+            new Category { Id = 5, Code = "PLMB", Description = "Plumbing Systems" },
+            new Category { Id = 6, Code = "ELVV", Description = "Elevators & Vertical Transport" },
+            new Category { Id = 7, Code = "ARC", Description = "Architectural Assets" },
+            new Category { Id = 8, Code = "CVL", Description = "Civil Assets" },
+            new Category { Id = 9, Code = "STR", Description = "Structural Assets" },
+            new Category { Id = 10, Code = "ICT", Description = "Information & Communication Technology" },
+            new Category { Id = 11, Code = "SEC", Description = "Security Systems" },
+            new Category { Id = 12, Code = "FLS", Description = "Fire & Life Safety" },
+            new Category { Id = 13, Code = "VEH", Description = "Buggies & Operational Vehicles" },
+            new Category { Id = 14, Code = "BIO", Description = "Biological Assets" },
+            new Category { Id = 15, Code = "TOOL", Description = "Operational Tools & Cleaning Equipement" }
         );
 
         // Seed data for Disciplines
@@ -803,6 +796,59 @@ public class CafmDbContext : DbContext
             new UniversalLookup { UniversalLookupId = 6, Category = "Condition", Value = "Good", ModuleScope = "Building", IsActive = true, SortOrder = 2, CreatedDate = DateTime.Parse("2026-02-20") },
             new UniversalLookup { UniversalLookupId = 7, Category = "Condition", Value = "Fair", ModuleScope = "Building", IsActive = true, SortOrder = 3, CreatedDate = DateTime.Parse("2026-02-20") },
             new UniversalLookup { UniversalLookupId = 8, Category = "Condition", Value = "Poor", ModuleScope = "Building", IsActive = true, SortOrder = 4, CreatedDate = DateTime.Parse("2026-02-20") }
+        );
+
+        modelBuilder.Entity<IssueDescription>().HasData(
+            new IssueDescription { Id = 1, Description = "AC Not Cooling" },
+            new IssueDescription { Id = 2, Description = "Broken Window" },
+            new IssueDescription { Id = 3, Description = "Leaking Pipe" },
+            new IssueDescription { Id = 4, Description = "Flickering Lights" },
+            new IssueDescription { Id = 5, Description = "Door Handle Loose" },
+            new IssueDescription { Id = 6, Description = "Elevator Stuck" },
+            new IssueDescription { Id = 7, Description = "Smell of Burning" },
+            new IssueDescription { Id = 8, Description = "Water Leakage from Ceiling" },
+            new IssueDescription { Id = 9, Description = "Toilet Clogged" },
+            new IssueDescription { Id = 10, Description = "Power Outage in Office" },
+            new IssueDescription { Id = 11, Description = "Pest Control Required" },
+            new IssueDescription { Id = 12, Description = "Furniture Repair" },
+            new IssueDescription { Id = 13, Description = "Painting Required" },
+            new IssueDescription { Id = 14, Description = "Carpeting Torn" },
+            new IssueDescription { Id = 15, Description = "Fire Alarm Beeping" },
+            new IssueDescription { Id = 16, Description = "Emergency Exit Blocked" },
+            new IssueDescription { Id = 17, Description = "Internet Connectivity Issue" },
+            new IssueDescription { Id = 18, Description = "Printer Not Responding" },
+            new IssueDescription { Id = 19, Description = "Broken Lock on Storage Room" },
+            new IssueDescription { Id = 20, Description = "Spilled Liquid in Hallway" },
+            new IssueDescription { Id = 21, Description = "Waste Bin Overflowing" },
+            new IssueDescription { Id = 22, Description = "Vandalism/Graffiti" },
+            new IssueDescription { Id = 23, Description = "Excessive Noise from HVAC" },
+            new IssueDescription { Id = 24, Description = "Slippery Floor Warning Needed" },
+            new IssueDescription { Id = 25, Description = "Light Bulb Needs Replacement" },
+            new IssueDescription { Id = 26, Description = "Faulty Power Socket" },
+            new IssueDescription { Id = 27, Description = "Broken Desk Chair" },
+            new IssueDescription { Id = 28, Description = "Air Purifier Filter Replacement" },
+            new IssueDescription { Id = 29, Description = "Clogged Drain in Cafeteria" },
+            new IssueDescription { Id = 30, Description = "Thermostat Malfunction" },
+            new IssueDescription { Id = 31, Description = "Wall Crack Inspection" },
+            new IssueDescription { Id = 32, Description = "Roof Leakage After Rain" },
+            new IssueDescription { Id = 33, Description = "Infestation of Ants" },
+            new IssueDescription { Id = 34, Description = "Faulty Projector in Meeting Room" },
+            new IssueDescription { Id = 35, Description = "Loose Electrical Wiring" },
+            new IssueDescription { Id = 36, Description = "Security Camera Blind Spot" },
+            new IssueDescription { Id = 37, Description = "Intercom System Not Working" },
+            new IssueDescription { Id = 38, Description = "Broken Mirror in Restroom" },
+            new IssueDescription { Id = 39, Description = "Hand Sanitizer Dispenser Empty" },
+            new IssueDescription { Id = 40, Description = "Stair Tread Worn Out" },
+            new IssueDescription { Id = 41, Description = "Automatic Door Sensor Fail" },
+            new IssueDescription { Id = 42, Description = "Pantry Sink Faucet Leaking" },
+            new IssueDescription { Id = 43, Description = "Damaged Partition Wall" },
+            new IssueDescription { Id = 44, Description = "Broken Blind/Shade" },
+            new IssueDescription { Id = 45, Description = "Cooler Water Supply Issue" },
+            new IssueDescription { Id = 46, Description = "Gym Equipment Malfunction" },
+            new IssueDescription { Id = 47, Description = "Parking Lot Light Out" },
+            new IssueDescription { Id = 48, Description = "Landscape Sprinkler Broken" },
+            new IssueDescription { Id = 49, Description = "Main Entry Gate Jammed" },
+            new IssueDescription { Id = 50, Description = "External Wall Paint Peeling" }
         );
     }
 }

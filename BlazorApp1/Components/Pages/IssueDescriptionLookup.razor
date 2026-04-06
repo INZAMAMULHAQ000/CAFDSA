@@ -1,0 +1,165 @@
+@page "/issue-description-lookup"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@using System.Text
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject IJSRuntime JS
+@inject BlazorApp1.Services.NotificationService NotificationService
+@layout TaskDetailLayout
+
+<div class="lookup-container">
+    <div class="lookup-header border-bottom bg-white d-flex align-items-center p-1">
+        <div class="lookup-top-actions d-flex align-items-center gap-2 px-2 border-end me-2">
+            <i class="bi bi-cursor-fill text-muted cursor-pointer" title="Select"></i>
+            <i class="bi bi-x-circle text-danger cursor-pointer" @onclick="ClearAllFilters" title="Clear All Filters"></i>
+        </div>
+        <div class="flex-grow-1 position-relative d-flex align-items-center">
+            <input type="text" class="form-control form-control-sm border-0 shadow-none search-input" 
+                   placeholder="Search Issue Descriptions" @bind="SearchTerm" @bind:event="oninput" @onkeyup="HandleSearch" />
+            @if(!string.IsNullOrEmpty(searchTerm))
+            {
+                <i class="bi bi-x cursor-pointer me-2 text-muted" @onclick="() => SearchTerm = string.Empty"></i>
+            }
+            <i class="bi bi-search ms-auto me-2 text-muted"></i>
+        </div>
+        <div class="ms-2 pe-1 border-start">
+            <button class="btn btn-sm text-muted" @onclick="Close" title="Close Window"><i class="bi bi-x-lg"></i></button>
+        </div>
+    </div>
+
+    <div class="lookup-table-container flex-grow-1 overflow-auto">
+        <table class="table table-sm table-hover mb-0">
+            <thead class="bg-light sticky-top">
+                <tr>
+                    <th>
+                        <div class="column-header">
+                            <span>Issue Description</span>
+                            <i class="bi bi-caret-up-fill ms-2"></i>
+                        </div>
+                        <div class="filter-input-container">
+                            <input type="text" class="form-control form-control-sm filter-input" @bind="DescFilter" @bind:event="oninput" />
+                            <i class="bi bi-filter filter-icon"></i>
+                        </div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in filteredIssues.Skip((currentPage - 1) * pageSize).Take(pageSize))
+                {
+                    <tr @onclick="() => SelectIssue(item)" class="cursor-pointer">
+                        <td>@item.Description</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="lookup-footer p-1 bg-light border-top d-flex align-items-center justify-content-between">
+        <div class="pagination-controls d-flex align-items-center gap-1 small">
+            <button class="btn btn-xs btn-light border" @onclick="() => currentPage = 1" disabled="@(currentPage == 1)"><i class="bi bi-chevron-double-left"></i></button>
+            <button class="btn btn-xs btn-light border" @onclick="() => currentPage--" disabled="@(currentPage == 1)"><i class="bi bi-chevron-left"></i></button>
+            <span class="mx-1">Page</span>
+            <input type="number" class="form-control form-control-sm pagination-input" @bind="currentPage" style="width: 40px; height: 24px;" />
+            <button class="btn btn-xs btn-light border" @onclick="() => currentPage++" disabled="@(currentPage == totalPages)"><i class="bi bi-chevron-right"></i></button>
+            <button class="btn btn-xs btn-light border" @onclick="() => currentPage = totalPages" disabled="@(currentPage == totalPages)"><i class="bi bi-chevron-double-right"></i></button>
+            <span class="ms-2">@((currentPage - 1) * pageSize + 1) to @(Math.Min(currentPage * pageSize, filteredIssues.Count)) of @filteredIssues.Count</span>
+        </div>
+        <div class="footer-actions d-flex align-items-center gap-1">
+            <button class="btn btn-xs btn-light border ripple" @onclick="LoadData" title="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+            <button class="btn btn-xs btn-light border ripple" @onclick="AddNewIssue" title="Add New"><i class="bi bi-plus-lg"></i></button>
+        </div>
+    </div>
+</div>
+
+@if (showAddModal)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0,0,0,0.5); z-index: 2000;">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary text-white py-2">
+                    <h6 class="modal-title m-0">Add New Issue Description</h6>
+                    <button type="button" class="btn-close btn-close-white" @onclick="() => showAddModal = false"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <div class="mb-0">
+                        <label class="form-label small mb-1">Issue Description</label>
+                        <input type="text" class="form-control form-control-sm" @bind="newIssue.Description" placeholder="e.g. AC Not Cooling" />
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-sm btn-secondary" @onclick="() => showAddModal = false">Cancel</button>
+                    <button type="button" class="btn btn-sm btn-primary" @onclick="SaveNewIssue">Save Description</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .lookup-container { height: 100vh; width: 100vw; display: flex; flex-direction: column; font-family: 'Segoe UI', Arial, sans-serif; font-size: 0.8rem; }
+    .search-input { padding-right: 30px; border-radius: 0; border: 1px solid #ddd; }
+    .column-header { display: flex; align-items: center; gap: 5px; font-weight: 500; padding: 5px; }
+    .filter-input-container { position: relative; padding: 0 5px 5px 5px; }
+    .filter-input { padding-right: 25px; border-radius: 2px; border: 1px solid #eee; height: 24px; font-size: 0.75rem; }
+    .filter-icon { position: absolute; right: 10px; top: 5px; color: #ccc; }
+    .table tbody td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; }
+    .cursor-pointer { cursor: pointer; }
+    .cursor-pointer:hover { background-color: #f5faff !important; }
+    .btn-xs { padding: 0.1rem 0.3rem; font-size: 0.75rem; }
+    .pagination-input { padding: 0 5px; text-align: center; border-radius: 2px; }
+</style>
+
+@code {
+    private List<IssueDescription> issues = new();
+    private List<IssueDescription> filteredIssues => issues
+        .Where(i => (string.IsNullOrEmpty(searchTerm) || i.Description.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+                    && (string.IsNullOrEmpty(descFilter) || i.Description.Contains(descFilter, StringComparison.OrdinalIgnoreCase)))
+        .ToList();
+
+    private int currentPage = 1;
+    private int pageSize = 25;
+    private string searchTerm = "";
+    private string SearchTerm { get => searchTerm; set { searchTerm = value; currentPage = 1; StateHasChanged(); } }
+    private string descFilter = "";
+    private string DescFilter { get => descFilter; set { descFilter = value; currentPage = 1; StateHasChanged(); } }
+    private int totalPages => filteredIssues.Any() ? (int)Math.Ceiling(filteredIssues.Count / (double)pageSize) : 1;
+    private bool showAddModal = false;
+    private IssueDescription newIssue = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        using var context = DbFactory.CreateDbContext();
+        issues = await context.IssueDescriptions.Where(i => i.IsActive).OrderBy(i => i.Description).ToListAsync();
+        StateHasChanged();
+    }
+
+    private async Task SelectIssue(IssueDescription item)
+    {
+        try { await JS.InvokeVoidAsync("eval", $"if(window.opener && window.opener.selectProblem) window.opener.selectProblem('{item.Description}')"); }
+        catch { }
+        await Close();
+    }
+
+    private void HandleSearch() { currentPage = 1; }
+    private async Task Close() { await JS.InvokeVoidAsync("window.close"); }
+    private void AddNewIssue() { newIssue = new IssueDescription(); showAddModal = true; }
+
+    private async Task SaveNewIssue()
+    {
+        if (string.IsNullOrWhiteSpace(newIssue.Description)) return;
+        using var context = DbFactory.CreateDbContext();
+        context.IssueDescriptions.Add(newIssue);
+        await context.SaveChangesAsync();
+        NotificationService.ShowSuccess("Issue Description saved.", "Success");
+        await LoadData();
+        showAddModal = false;
+    }
+
+    private void ClearAllFilters() { searchTerm = ""; descFilter = ""; currentPage = 1; }
+}
