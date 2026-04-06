@@ -31,5 +31,15 @@ public class WorkOrderAction
     public string Comments { get; set; } = string.Empty;
     public decimal Duration { get; set; }
 
+    // Checklist Enforcement Fields
+    public bool IsMandatory { get; set; } = true;
+    public string Status { get; set; } = "Pending"; // Pending, Completed, Failed
+    public string? Remarks { get; set; }
+    public int? CompletedByUserId { get; set; }
+    
+    [ForeignKey("CompletedByUserId")]
+    public virtual UserAccount? CompletedByUser { get; set; }
+    public DateTime? CompletedDate { get; set; }
+
     public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
 }
