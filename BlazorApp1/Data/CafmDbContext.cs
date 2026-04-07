@@ -360,7 +360,6 @@ public class CafmDbContext : DbContext
             .HasOne(l => l.Building)
             .WithMany()
             .HasForeignKey(l => l.BuildingId)
-            .IsRequired()
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Location>()

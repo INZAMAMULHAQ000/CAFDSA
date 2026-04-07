@@ -222,8 +222,10 @@
     private async Task LoadBuildings(int locationId)
     {
         using var context = DbFactory.CreateDbContext();
+        
+        // Use the new LocationId column on Buildings to filter by parent location
         buildings = await context.Buildings
-            .Where(b => b.IsActive)
+            .Where(b => b.LocationId == locationId && b.IsActive)
             .OrderBy(b => b.Name)
             .ToListAsync();
     }

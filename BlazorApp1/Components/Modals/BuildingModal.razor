@@ -6,68 +6,55 @@
 
 @if (IsVisible)
 {
-    <div class="modal-backdrop fade show"></div>
-    <div class="modal fade show d-block" tabindex="-1" role="dialog">
-        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg">
-                <div class="modal-header bg-teal text-white py-2">
-                    <h5 class="modal-title fs-6 fw-bold">Create Building</h5>
-                    <button type="button" class="btn-close btn-close-white" @onclick="Close" aria-label="Close"></button>
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-building me-2"></i>
+                        @(building.Id == 0 ? "Add New Building" : "Edit Building")
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="Close"></button>
                 </div>
                 <div class="modal-body p-4">
                     <EditForm Model="building" OnValidSubmit="HandleSubmit">
                         <DataAnnotationsValidator />
                         
-                        <div class="row mb-3 align-items-center">
-                            <label class="col-sm-3 col-form-label small text-muted">Code/UDPRN</label>
-                            <div class="col-sm-9">
-                                <InputText @bind-Value="building.Code" class="form-control form-control-sm bg-light-blue" />
-                            </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Parent Location <span class="text-danger">*</span></label>
+                            <select class="form-select" @bind="selectedLocationId" disabled="@(LocationId.HasValue)">
+                                <option value="0">-- Select Location --</option>
+                                @foreach (var l in locations)
+                                {
+                                    <option value="@l.Id">@l.Name</option>
+                                }
+                            </select>
+                            @if (selectedLocationId == 0 && showErrors)
+                            {
+                                <div class="text-danger small mt-1">Please select a parent location.</div>
+                            }
                         </div>
 
-                        <div class="row mb-3 align-items-center">
-                            <label class="col-sm-3 col-form-label small text-muted">Building Name</label>
-                            <div class="col-sm-9">
-                                <InputText @bind-Value="building.Name" class="form-control form-control-sm bg-light-blue" />
-                                <ValidationMessage For="@(() => building.Name)" />
-                            </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Building Name <span class="text-danger">*</span></label>
+                            <InputText @bind-Value="building.Name" class="form-control" placeholder="e.g., Block A, East Wing" />
+                            <ValidationMessage For="@(() => building.Name)" />
                         </div>
 
-                        <div class="row mb-3">
-                            <label class="col-sm-3 col-form-label small text-muted">Address</label>
-                            <div class="col-sm-9">
-                                <InputTextArea @bind-Value="building.General!.Address" class="form-control form-control-sm" rows="4" maxlength="300" />
-                                <div class="text-end small text-muted">@(building.General?.Address?.Length ?? 0)/300</div>
-                            </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Building Code</label>
+                            <InputText @bind-Value="building.Code" class="form-control" placeholder="e.g., BLD-01" />
                         </div>
 
-                        <div class="row mb-3 align-items-center">
-                            <label class="col-sm-3 col-form-label small text-muted">Country</label>
-                            <div class="col-sm-9">
-                                <div class="input-group input-group-sm">
-                                    <InputSelect @bind-Value="building.General!.Country" class="form-select form-select-sm">
-                                        <option value="">No selection</option>
-                                        <option value="UK">United Kingdom</option>
-                                        <option value="USA">USA</option>
-                                        <option value="UAE">UAE</option>
-                                    </InputSelect>
-                                    <span class="input-group-text bg-white border-start-0"><i class="bi bi-search small text-muted"></i></span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row mb-4 align-items-center">
-                            <label class="col-sm-3 col-form-label small text-muted">PostCode</label>
-                            <div class="col-sm-9">
-                                <InputText @bind-Value="building.General!.Postcode" class="form-control form-control-sm" />
-                            </div>
-                        </div>
-
-                        <hr />
-
-                        <div class="d-flex justify-content-center gap-2 mt-3">
-                            <button type="submit" class="btn btn-primary-custom px-4">Create Building</button>
-                            <button type="button" class="btn btn-outline-secondary px-4" @onclick="Close">Cancel</button>
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button type="button" class="btn btn-secondary px-4" @onclick="Close">Cancel</button>
+                            <button type="submit" class="btn btn-primary px-4" disabled="@isSaving">
+                                @if (isSaving)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-1"></span>
+                                }
+                                <i class="bi bi-save me-1"></i> Save Building
+                            </button>
                         </div>
                     </EditForm>
                 </div>
@@ -76,73 +63,97 @@
     </div>
 }
 
-<style>
-    .bg-teal {
-        background-color: #005f73 !important;
-    }
-    .bg-light-blue {
-        background-color: #e9f5f8 !important;
-    }
-    .btn-primary-custom {
-        background-color: #0096c7;
-        border-color: #0096c7;
-        color: white;
-    }
-    .btn-primary-custom:hover {
-        background-color: #0077b6;
-        border-color: #0077b6;
-        color: white;
-    }
-    .modal-content {
-        border-radius: 4px;
-    }
-    .form-control-sm, .form-select-sm {
-        border-radius: 2px;
-        border: 1px solid #ced4da;
-    }
-    .col-form-label.small {
-        font-size: 0.85rem;
-    }
-</style>
-
 @code {
     [Parameter] public bool IsVisible { get; set; }
     [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; }
     [Parameter] public EventCallback<Building> OnBuildingAdded { get; set; }
+    [Parameter] public int? LocationId { get; set; }
 
     private Building building = new() { General = new() };
+    private List<Location> locations = new();
+    private int selectedLocationId = 0;
+    private bool isSaving = false;
+    private bool showErrors = false;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (IsVisible)
+        {
+            await LoadLocations();
+            if (building.Id == 0)
+            {
+                building = new Building { General = new() };
+                if (LocationId.HasValue)
+                {
+                    selectedLocationId = LocationId.Value;
+                }
+            }
+        }
+    }
+
+    private async Task LoadLocations()
+    {
+        using var context = DbFactory.CreateDbContext();
+        locations = await context.Locations.OrderBy(l => l.Name).ToListAsync();
+    }
 
     private async Task Close()
     {
         IsVisible = false;
+        showErrors = false;
         await IsVisibleChanged.InvokeAsync(false);
+        building = new Building { General = new() };
     }
 
     private async Task HandleSubmit()
     {
+        if (selectedLocationId == 0)
+        {
+            showErrors = true;
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(building.Name)) return;
 
-        using var context = DbFactory.CreateDbContext();
-        
-        // Ensure child records are initialized if they aren't already
-        if (building.General == null) building.General = new BuildingGeneral();
-        building.Details = new BuildingDetails();
-        building.Geographic = new BuildingGeographic();
-        building.Other = new BuildingOther();
-        building.Notes = new BuildingNote();
+        isSaving = true;
+        try
+        {
+            using var context = DbFactory.CreateDbContext();
+            
+            // Ensure child records are initialized
+            if (building.General == null) building.General = new BuildingGeneral();
+            building.Details = new BuildingDetails();
+            building.Geographic = new BuildingGeographic();
+            building.Other = new BuildingOther();
+            building.Notes = new BuildingNote();
 
-        context.Buildings.Add(building);
-        await context.SaveChangesAsync();
+            if (building.Id == 0)
+            {
+                building.CreatedDate = DateTime.Now;
+                building.LocationId = selectedLocationId; // Save the parent link
+                context.Buildings.Add(building);
+            }
+            else
+            {
+                building.ModifiedDate = DateTime.Now;
+                building.LocationId = selectedLocationId; // Update the parent link if changed
+                context.Buildings.Update(building);
+            }
 
-        // Foreign keys are handled by EF because of the navigation properties
-        // but let's be explicit if needed. Since they are new objects added with the building,
-        // EF will set BuildingId automatically.
+            await context.SaveChangesAsync();
 
-        NotificationService.ShowSuccess($"Building '{building.Name}' has been created.", "Building Saved");
+            NotificationService.ShowSuccess($"Building '{building.Name}' has been saved.", "Building Saved");
 
-        await OnBuildingAdded.InvokeAsync(building);
-        building = new Building { General = new() }; // Reset for next time
-        await Close();
+            await OnBuildingAdded.InvokeAsync(building);
+            await Close();
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError($"Error saving building: {ex.Message}");
+        }
+        finally
+        {
+            isSaving = false;
+        }
     }
 }
-

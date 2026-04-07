@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace BlazorApp1.Models;
 
 public class Building
@@ -10,6 +12,10 @@ public class Building
     public DateTime? ModifiedDate { get; set; }
 
     // Navigation properties
+    public int? LocationId { get; set; }
+    [ForeignKey("LocationId")]
+    public virtual Location? Location { get; set; }
+
     public virtual BuildingGeneral? General { get; set; }
     public virtual BuildingDetails? Details { get; set; }
     public virtual BuildingGeographic? Geographic { get; set; }

@@ -3,7 +3,7 @@ namespace BlazorApp1.Models;
 public class Location
 {
     public int Id { get; set; }
-    public int BuildingId { get; set; }
+    public int? BuildingId { get; set; }
     public Building? Building { get; set; }
     public string? Floor { get; set; }
     public string? Description { get; set; }
@@ -12,4 +12,7 @@ public class Location
     public LocationGeneral? General { get; set; }
     public LocationOther? Other { get; set; }
     public LocationNote? Notes { get; set; }
+
+    // Child buildings
+    public virtual ICollection<Building> Buildings { get; set; } = new List<Building>();
 }
