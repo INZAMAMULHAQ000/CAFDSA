@@ -190,18 +190,18 @@
                         <div class="row g-0 flex-grow-1">
                         <!-- Left Section: Details & Notes -->
                         <div class="col-8 border-end d-flex flex-column">
-                            <div class="tabs-header border-bottom bg-light px-3 py-1 flex-shrink-0">
-                                <button type="button" class="btn btn-sm btn-link text-decoration-none @(activeSubTab == "Details" ? "active border-bottom border-primary fw-bold" : "text-muted")" @onclick='() => activeSubTab = "Details"'>Details</button>
-                                <button type="button" class="btn btn-sm btn-link text-decoration-none @(activeSubTab == "Notes" ? "active border-bottom border-primary fw-bold" : "text-muted")" @onclick='() => activeSubTab = "Notes"'>Notes</button>
-                            </div>
+                             <div class="tabs-header border-bottom bg-light px-3 py-1 flex-shrink-0">
+                                 <button type="button" class="btn btn-sm btn-link text-decoration-none @(activeSubTab == "Details" ? "active border-bottom border-primary fw-bold" : "text-muted")" @onclick='() => activeSubTab = "Details"'>Details</button>
+                                 <button type="button" class="btn btn-sm btn-link text-decoration-none @(activeSubTab == "Notes" ? "active border-bottom border-primary fw-bold" : "text-muted")" @onclick='() => activeSubTab = "Notes"' style="display: none;">Notes</button>
+                             </div>
                             <div class="p-3 flex-grow-1 overflow-auto">
                                     @if (activeSubTab == "Details")
                                     {
 
                                         <div class="row g-2 mb-3">
                                             <div class="col-md-6 border-end pe-3">
-                                        <div class="row g-2 align-items-center mb-2">
-                                            <label class="col-4 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenReporterProfile">Reporter</label>
+                                         <div class="row g-2 align-items-center mb-2">
+                                             <label class="col-4 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenReporterProfile">Raised by</label>
                                             <div class="col-8">
                                                 <div class="input-group input-group-sm">
                                                     <InputSelect TValue="int?" Value="task.ReporterProfileId" ValueExpression="@(() => task.ReporterProfileId)" ValueChanged="@((int? val) => OnReporterChanged(val))" class="form-select">
@@ -305,7 +305,7 @@
                                             <div class="col-8"><InputText @bind-Value="task.ReqId" class="form-control form-control-sm" readonly /></div>
                                         </div> *@
                                         <div class="row g-2 align-items-center mb-2">
-                                            <label class="col-4 small">Dept</label>
+                                            <label class="col-4 small">Department</label>
                                             <div class="col-8">
                                                 <div class="input-group input-group-sm position-relative">
                                                     <input type="text" class="form-control form-control-sm" 
@@ -358,10 +358,10 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="row g-2 align-items-center mb-2">
-                                            <label class="col-4 small">Item</label>
-                                            <div class="col-8"><InputText @bind-Value="task.Item" class="form-control form-control-sm" /></div>
-                                        </div>
+                                         <div class="row g-2 align-items-center mb-2" style="display: none;">
+                                             <label class="col-4 small">Item</label>
+                                             <div class="col-8"><InputText @bind-Value="task.Item" class="form-control form-control-sm" /></div>
+                                         </div>
                                         <div class="row g-2 align-items-center mb-2">
                                             <label class="col-4 small">Discipline</label>
                                             <div class="col-8">
@@ -557,7 +557,7 @@
 
                             </div>
                             <div class="p-3">
-                                <div class="row g-2 align-items-center mb-1">
+                                <div class="row g-2 align-items-center mb-1" style="display: none;">
                                     <label class="col-4 small font-monospace">Raised</label>
                                     <div class="col-8">
                                         <div class="input-group input-group-sm">
@@ -566,7 +566,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row g-2 align-items-center mb-1">
+                                <div class="row g-2 align-items-center mb-1" style="display: none;">
                                     <label class="col-4 small font-monospace">Due By <i class="bi bi-lock"></i></label>
                                     <div class="col-8">
                                         <div class="input-group input-group-sm">
@@ -591,18 +591,18 @@
                                 @if (!isReactive)
                                 {
 
-                                     <div class="row g-2 align-items-center mb-1">
+                                     <div class="row g-2 align-items-center mb-1" style="display: none;">
                                         <label class="col-4 small font-monospace">No. Staff</label>
                                         <div class="col-8"><InputNumber @bind-Value="task.NoStaff" class="form-control form-control-sm" /></div>
                                     </div>
                                }
                                 @if (!isReactive)
                                 {
-                                     <div class="row g-2 align-items-center mb-1">
+                                     <div class="row g-2 align-items-center mb-1" style="display: none;">
                                         <label class="col-4 small font-monospace">Sched. Status</label>
                                         <div class="col-8"><InputText @bind-Value="task.SchedStatus" class="form-control form-control-sm" /></div>
                                     </div>
-                                     <div class="row g-2 align-items-center mb-1">
+                                     <div class="row g-2 align-items-center mb-1" style="display: none;">
                                         <label class="col-4 small font-monospace">Cont. Status</label>
                                         <div class="col-8"><InputText @bind-Value="task.ContStatus" class="form-control form-control-sm" /></div>
                                     </div>
