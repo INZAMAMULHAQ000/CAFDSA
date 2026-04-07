@@ -1,0 +1,359 @@
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<CafmDbContext> DbFactory
+
+<div class="cascading-location-selector">
+    <!-- Location Dropdown -->
+    <div class="row mb-2 align-items-center">
+        <label class="col-md-3 small text-muted">Location</label>
+        <div class="col-md-8">
+            <SearchableDropdown TItem="Location" TValue="int?"
+                Items="@locations"
+                Value="@SelectedLocationId"
+                ValueChanged="@OnLocationChanged"
+                TextSelector="@(i => i.Name)"
+                ValueSelector="@(i => i.Id)"
+                Placeholder="Select Location" />
+        </div>
+        @if (ShowAddButtons)
+        {
+            <div class="col-md-1">
+                <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => OnAddLocation.InvokeAsync()" title="Add Location">
+                    <i class="bi bi-plus-lg"></i>
+                </button>
+            </div>
+        }
+    </div>
+
+    <!-- Building Dropdown -->
+    <div class="row mb-2 align-items-center">
+        <label class="col-md-3 small text-muted">Building</label>
+        <div class="col-md-8">
+            @if (SelectedLocationId == null)
+            {
+                <input type="text" class="form-control form-control-sm" placeholder="Select Location first" disabled />
+            }
+            else
+            {
+                <SearchableDropdown TItem="Building" TValue="int?"
+                    Items="@buildings"
+                    Value="@SelectedBuildingId"
+                    ValueChanged="@OnBuildingChanged"
+                    TextSelector="@(i => i.Name)"
+                    ValueSelector="@(i => i.Id)"
+                    Placeholder="Select Building" />
+            }
+        </div>
+        @if (ShowAddButtons)
+        {
+            <div class="col-md-1">
+                <button type="button" class="btn btn-sm btn-outline-primary" 
+                        @onclick="() => OnAddBuilding.InvokeAsync()" 
+                        disabled="@(SelectedLocationId == null)"
+                        title="Add Building">
+                    <i class="bi bi-plus-lg"></i>
+                </button>
+            </div>
+        }
+    </div>
+
+    <!-- Floor Dropdown -->
+    <div class="row mb-2 align-items-center">
+        <label class="col-md-3 small text-muted">Floor</label>
+        <div class="col-md-8">
+            @if (SelectedBuildingId == null)
+            {
+                <input type="text" class="form-control form-control-sm" placeholder="Select Building first" disabled />
+            }
+            else
+            {
+                <SearchableDropdown TItem="Floor" TValue="int?"
+                    Items="@floors"
+                    Value="@SelectedFloorId"
+                    ValueChanged="@OnFloorChanged"
+                    TextSelector="@(i => i.Name)"
+                    ValueSelector="@(i => i.Id)"
+                    Placeholder="Select Floor" />
+            }
+        </div>
+        @if (ShowAddButtons)
+        {
+            <div class="col-md-1">
+                <button type="button" class="btn btn-sm btn-outline-primary" 
+                        @onclick="() => OnAddFloor.InvokeAsync()" 
+                        disabled="@(SelectedBuildingId == null)"
+                        title="Add Floor">
+                    <i class="bi bi-plus-lg"></i>
+                </button>
+            </div>
+        }
+    </div>
+
+    <!-- Room Dropdown -->
+    <div class="row mb-2 align-items-center">
+        <label class="col-md-3 small text-muted">Room</label>
+        <div class="col-md-8">
+            @if (SelectedFloorId == null)
+            {
+                <input type="text" class="form-control form-control-sm" placeholder="Select Floor first" disabled />
+            }
+            else
+            {
+                <SearchableDropdown TItem="Room" TValue="int?"
+                    Items="@rooms"
+                    Value="@SelectedRoomId"
+                    ValueChanged="@OnRoomChanged"
+                    TextSelector="@(i => i.Name)"
+                    ValueSelector="@(i => i.Id)"
+                    Placeholder="Select Room" />
+            }
+        </div>
+        @if (ShowAddButtons)
+        {
+            <div class="col-md-1">
+                <button type="button" class="btn btn-sm btn-outline-primary" 
+                        @onclick="() => OnAddRoom.InvokeAsync()" 
+                        disabled="@(SelectedFloorId == null)"
+                        title="Add Room">
+                    <i class="bi bi-plus-lg"></i>
+                </button>
+            </div>
+        }
+    </div>
+
+    <!-- Asset Dropdown -->
+    <div class="row mb-2 align-items-center">
+        <label class="col-md-3 small text-muted">Asset</label>
+        <div class="col-md-8">
+            @if (SelectedRoomId == null)
+            {
+                <input type="text" class="form-control form-control-sm" placeholder="Select Room first" disabled />
+            }
+            else
+            {
+                <SearchableDropdown TItem="Asset" TValue="int?"
+                    Items="@assets"
+                    Value="@SelectedAssetId"
+                    ValueChanged="@OnAssetChanged"
+                    TextSelector="@(i => $"{i.AssetCode} - {i.AssetName}")"
+                    ValueSelector="@(i => i.Id)"
+                    Placeholder="Select Asset" />
+            }
+        </div>
+        @if (ShowAddButtons)
+        {
+            <div class="col-md-1">
+                <button type="button" class="btn btn-sm btn-outline-primary" 
+                        @onclick="() => OnAddAsset.InvokeAsync()" 
+                        disabled="@(SelectedRoomId == null)"
+                        title="Add Asset">
+                    <i class="bi bi-plus-lg"></i>
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public int? SelectedLocationId { get; set; }
+    [Parameter] public EventCallback<int?> SelectedLocationIdChanged { get; set; }
+    
+    [Parameter] public int? SelectedBuildingId { get; set; }
+    [Parameter] public EventCallback<int?> SelectedBuildingIdChanged { get; set; }
+    
+    [Parameter] public int? SelectedFloorId { get; set; }
+    [Parameter] public EventCallback<int?> SelectedFloorIdChanged { get; set; }
+    
+    [Parameter] public int? SelectedRoomId { get; set; }
+    [Parameter] public EventCallback<int?> SelectedRoomIdChanged { get; set; }
+    
+    [Parameter] public int? SelectedAssetId { get; set; }
+    [Parameter] public EventCallback<int?> SelectedAssetIdChanged { get; set; }
+
+    [Parameter] public bool ShowAddButtons { get; set; } = true;
+    
+    [Parameter] public EventCallback OnAddLocation { get; set; }
+    [Parameter] public EventCallback OnAddBuilding { get; set; }
+    [Parameter] public EventCallback OnAddFloor { get; set; }
+    [Parameter] public EventCallback OnAddRoom { get; set; }
+    [Parameter] public EventCallback OnAddAsset { get; set; }
+
+    private List<Location> locations = new();
+    private List<Building> buildings = new();
+    private List<Floor> floors = new();
+    private List<Room> rooms = new();
+    private List<Asset> assets = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadLocations();
+        
+        // Load cascaded data if IDs are pre-selected
+        if (SelectedLocationId.HasValue)
+        {
+            await LoadBuildings(SelectedLocationId.Value);
+            
+            if (SelectedBuildingId.HasValue)
+            {
+                await LoadFloors(SelectedBuildingId.Value);
+                
+                if (SelectedFloorId.HasValue)
+                {
+                    await LoadRooms(SelectedFloorId.Value);
+                    
+                    if (SelectedRoomId.HasValue)
+                    {
+                        await LoadAssets(SelectedRoomId.Value);
+                    }
+                }
+            }
+        }
+    }
+
+    private async Task LoadLocations()
+    {
+        using var context = DbFactory.CreateDbContext();
+        locations = await context.Locations
+            .OrderBy(l => l.Name)
+            .ToListAsync();
+    }
+
+    private async Task LoadBuildings(int locationId)
+    {
+        using var context = DbFactory.CreateDbContext();
+        buildings = await context.Buildings
+            .Where(b => b.IsActive)
+            .OrderBy(b => b.Name)
+            .ToListAsync();
+    }
+
+    private async Task LoadFloors(int buildingId)
+    {
+        using var context = DbFactory.CreateDbContext();
+        floors = await context.Floors
+            .Where(f => f.BuildingId == buildingId)
+            .OrderBy(f => f.Name)
+            .ToListAsync();
+    }
+
+    private async Task LoadRooms(int floorId)
+    {
+        using var context = DbFactory.CreateDbContext();
+        rooms = await context.Rooms
+            .Where(r => r.FloorId == floorId)
+            .OrderBy(r => r.Name)
+            .ToListAsync();
+    }
+
+    private async Task LoadAssets(int roomId)
+    {
+        using var context = DbFactory.CreateDbContext();
+        assets = await context.Assets
+            .Where(a => a.RoomId == roomId)
+            .OrderBy(a => a.AssetCode)
+            .ToListAsync();
+    }
+
+    private async Task OnLocationChanged(int? locationId)
+    {
+        SelectedLocationId = locationId;
+        await SelectedLocationIdChanged.InvokeAsync(locationId);
+        
+        // Reset children
+        SelectedBuildingId = null;
+        await SelectedBuildingIdChanged.InvokeAsync(null);
+        SelectedFloorId = null;
+        await SelectedFloorIdChanged.InvokeAsync(null);
+        SelectedRoomId = null;
+        await SelectedRoomIdChanged.InvokeAsync(null);
+        SelectedAssetId = null;
+        await SelectedAssetIdChanged.InvokeAsync(null);
+        
+        buildings.Clear();
+        floors.Clear();
+        rooms.Clear();
+        assets.Clear();
+        
+        if (locationId.HasValue)
+        {
+            await LoadBuildings(locationId.Value);
+        }
+    }
+
+    private async Task OnBuildingChanged(int? buildingId)
+    {
+        SelectedBuildingId = buildingId;
+        await SelectedBuildingIdChanged.InvokeAsync(buildingId);
+        
+        // Reset children
+        SelectedFloorId = null;
+        await SelectedFloorIdChanged.InvokeAsync(null);
+        SelectedRoomId = null;
+        await SelectedRoomIdChanged.InvokeAsync(null);
+        SelectedAssetId = null;
+        await SelectedAssetIdChanged.InvokeAsync(null);
+        
+        floors.Clear();
+        rooms.Clear();
+        assets.Clear();
+        
+        if (buildingId.HasValue)
+        {
+            await LoadFloors(buildingId.Value);
+        }
+    }
+
+    private async Task OnFloorChanged(int? floorId)
+    {
+        SelectedFloorId = floorId;
+        await SelectedFloorIdChanged.InvokeAsync(floorId);
+        
+        // Reset children
+        SelectedRoomId = null;
+        await SelectedRoomIdChanged.InvokeAsync(null);
+        SelectedAssetId = null;
+        await SelectedAssetIdChanged.InvokeAsync(null);
+        
+        rooms.Clear();
+        assets.Clear();
+        
+        if (floorId.HasValue)
+        {
+            await LoadRooms(floorId.Value);
+        }
+    }
+
+    private async Task OnRoomChanged(int? roomId)
+    {
+        SelectedRoomId = roomId;
+        await SelectedRoomIdChanged.InvokeAsync(roomId);
+        
+        // Reset children
+        SelectedAssetId = null;
+        await SelectedAssetIdChanged.InvokeAsync(null);
+        
+        assets.Clear();
+        
+        if (roomId.HasValue)
+        {
+            await LoadAssets(roomId.Value);
+        }
+    }
+
+    private async Task OnAssetChanged(int? assetId)
+    {
+        SelectedAssetId = assetId;
+        await SelectedAssetIdChanged.InvokeAsync(assetId);
+    }
+
+    public async Task RefreshData()
+    {
+        await LoadLocations();
+        if (SelectedLocationId.HasValue) await LoadBuildings(SelectedLocationId.Value);
+        if (SelectedBuildingId.HasValue) await LoadFloors(SelectedBuildingId.Value);
+        if (SelectedFloorId.HasValue) await LoadRooms(SelectedFloorId.Value);
+        if (SelectedRoomId.HasValue) await LoadAssets(SelectedRoomId.Value);
+        StateHasChanged();
+    }
+}

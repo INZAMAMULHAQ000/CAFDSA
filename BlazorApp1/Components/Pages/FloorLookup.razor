@@ -5,6 +5,7 @@
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject IJSRuntime JS
 @layout TaskDetailLayout
+@rendermode InteractiveServer
 
 <div class="lookup-container">
     <div class="lookup-header border-bottom bg-white d-flex align-items-center p-1">
@@ -27,13 +28,15 @@
             <thead class="bg-light sticky-top">
                 <tr>
                     <th>Floor Name</th>
+                    <th>Building</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var f in filteredFloors)
+                @foreach (var floor in filteredFloors)
                 {
-                    <tr @onclick="() => SelectFloor(f)" class="cursor-pointer">
-                        <td>@f.Name</td>
+                    <tr @onclick="() => SelectFloor(floor)" class="cursor-pointer">
+                        <td>@floor.Name</td>
+                        <td>@floor.Building?.Name</td>
                     </tr>
                 }
             </tbody>
@@ -57,18 +60,23 @@
 
     private List<Floor> filteredFloors => floors
         .Where(f => string.IsNullOrEmpty(searchTerm) || 
-                   (f.Name?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false))
+                   (f.Name?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                   (f.Building?.Name?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false))
         .ToList();
 
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        floors = await context.Floors.OrderBy(f => f.Name).ToListAsync();
+        floors = await context.Floors
+            .Include(f => f.Building)
+            .OrderBy(f => f.Building.Name)
+            .ThenBy(f => f.Name)
+            .ToListAsync();
     }
 
-    private async Task SelectFloor(Floor f)
+    private async Task SelectFloor(Floor floor)
     {
-        await JS.InvokeVoidAsync("eval", $"if(window.opener && window.opener.selectFloor) window.opener.selectFloor({f.Id}, '{f.Name}')");
+        await JS.InvokeVoidAsync("eval", $"if(window.opener && window.opener.selectFloor) window.opener.selectFloor({floor.Id}, '{floor.Name}')");
         await Close();
     }
 

@@ -32,11 +32,21 @@ public class WorkOrder
     public string Priority { get; set; } = "Medium";
     public string LevelOfCompletion { get; set; } = "New Work Order";
 
-    // Building, Location & Department
-    public int? BuildingId { get; set; }
-    public Building? Building { get; set; }
+    // Hierarchical Location Structure
     public int? LocationId { get; set; }
     public Location? Location { get; set; }
+    
+    public int? BuildingId { get; set; }
+    public Building? Building { get; set; }
+    
+    public int? FloorId { get; set; }
+    public Floor? Floor { get; set; }
+    
+    public int? RoomId { get; set; }
+    public Room? Room { get; set; }
+    
+    public int? AssetId { get; set; }
+    public Asset? Asset { get; set; }
 
     // Contract & Departments
     public int? ContractId { get; set; }
@@ -45,9 +55,7 @@ public class WorkOrder
     public string Discipline { get; set; } = string.Empty;
     public string Item { get; set; } = string.Empty;
 
-    // Codes
-    public string? Floor { get; set; }
-    public string? RoomNumber { get; set; }
+    // Codes (Legacy - kept for backward compatibility)
     public string AssetCode { get; set; } = string.Empty;
     public string AssetName { get; set; } = string.Empty;
     public string FaultCode { get; set; } = string.Empty;

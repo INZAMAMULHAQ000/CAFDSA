@@ -1,0 +1,131 @@
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<CafmDbContext> DbFactory
+
+@if (IsVisible)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-door-closed me-2"></i>
+                        @(Room?.Id == 0 ? "Add New Room" : "Edit Room")
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="Cancel"></button>
+                </div>
+                <div class="modal-body">
+                    <EditForm Model="Room" OnValidSubmit="HandleSave">
+                        <DataAnnotationsValidator />
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Room Name/Number <span class="text-danger">*</span></label>
+                            <InputText @bind-Value="Room.Name" class="form-control" placeholder="e.g., Room 101, Conference Room A" />
+                            <ValidationMessage For="@(() => Room.Name)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Floor <span class="text-danger">*</span></label>
+                            <select class="form-select" @bind="Room.FloorId" disabled="@(FloorId.HasValue)">
+                                <option value="0">-- Select Floor --</option>
+                                @foreach (var floor in floors)
+                                {
+                                    <option value="@floor.Id">@floor.Name</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+                            <button type="submit" class="btn btn-primary" disabled="@isSaving">
+                                @if (isSaving)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-1"></span>
+                                }
+                                <i class="bi bi-save me-1"></i> Save
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; }
+    [Parameter] public EventCallback OnSaved { get; set; }
+    [Parameter] public int? FloorId { get; set; }
+
+    private Room Room { get; set; } = new();
+    private List<Floor> floors = new();
+    private bool isSaving = false;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (IsVisible && Room.Id == 0)
+        {
+            Room = new Room();
+            if (FloorId.HasValue)
+            {
+                Room.FloorId = FloorId.Value;
+            }
+            await LoadFloors();
+        }
+    }
+
+    private async Task LoadFloors()
+    {
+        using var context = DbFactory.CreateDbContext();
+        floors = await context.Floors
+            .OrderBy(f => f.Name)
+            .ToListAsync();
+    }
+
+    private async Task HandleSave()
+    {
+        if (Room.FloorId == 0)
+        {
+            return;
+        }
+
+        isSaving = true;
+        try
+        {
+            using var context = DbFactory.CreateDbContext();
+            
+            if (Room.Id == 0)
+            {
+                Room.CreatedDate = DateTime.UtcNow;
+                context.Rooms.Add(Room);
+            }
+            else
+            {
+                Room.ModifiedDate = DateTime.UtcNow;
+                context.Rooms.Update(Room);
+            }
+            
+            await context.SaveChangesAsync();
+            await OnSaved.InvokeAsync();
+            await Close();
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private async Task Cancel()
+    {
+        await Close();
+    }
+
+    private async Task Close()
+    {
+        IsVisible = false;
+        await IsVisibleChanged.InvokeAsync(false);
+        Room = new();
+    }
+}

@@ -56,6 +56,8 @@ public class CafmDbContext : DbContext
     public DbSet<ContractPaymentMechanism> ContractPaymentMechanisms { get; set; }
     public DbSet<LocationGeneral> LocationsGeneral { get; set; }
     public DbSet<Floor> Floors { get; set; }
+    public DbSet<Room> Rooms { get; set; }
+    public DbSet<Asset> Assets { get; set; }
     public DbSet<Area> Areas { get; set; }
     public DbSet<Calendar> Calendars { get; set; }
     public DbSet<LocationalStatus> LocationalStatuses { get; set; }
@@ -863,6 +865,60 @@ public class CafmDbContext : DbContext
             new IssueDescription { Id = 49, Description = "Main Entry Gate Jammed" },
             new IssueDescription { Id = 50, Description = "External Wall Paint Peeling" }
         );
+
+        // Hierarchical Location Structure Configuration
+        modelBuilder.Entity<Floor>()
+            .HasOne(f => f.Building)
+            .WithMany(b => b.Floors)
+            .HasForeignKey(f => f.BuildingId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Floor>()
+            .HasIndex(f => f.BuildingId)
+            .HasDatabaseName("IX_Floors_BuildingId");
+
+        modelBuilder.Entity<Room>().ToTable("Rooms")
+            .HasOne(r => r.Floor)
+            .WithMany(f => f.Rooms)
+            .HasForeignKey(r => r.FloorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Room>()
+            .HasIndex(r => r.FloorId)
+            .HasDatabaseName("IX_Rooms_FloorId");
+
+        modelBuilder.Entity<Asset>().ToTable("Assets")
+            .HasOne(a => a.Room)
+            .WithMany(r => r.Assets)
+            .HasForeignKey(a => a.RoomId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Asset>()
+            .HasIndex(a => a.RoomId)
+            .HasDatabaseName("IX_Assets_RoomId");
+
+        modelBuilder.Entity<Asset>()
+            .HasIndex(a => a.AssetCode)
+            .HasDatabaseName("IX_Assets_AssetCode");
+
+        // WorkOrder hierarchical location relationships
+        modelBuilder.Entity<WorkOrder>()
+            .HasOne(w => w.Floor)
+            .WithMany()
+            .HasForeignKey(w => w.FloorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<WorkOrder>()
+            .HasOne(w => w.Room)
+            .WithMany()
+            .HasForeignKey(w => w.RoomId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<WorkOrder>()
+            .HasOne(w => w.Asset)
+            .WithMany()
+            .HasForeignKey(w => w.AssetId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
 

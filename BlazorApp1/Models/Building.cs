@@ -15,5 +15,6 @@ public class Building
     public virtual BuildingGeographic? Geographic { get; set; }
     public virtual BuildingOther? Other { get; set; }
     public virtual BuildingNote? Notes { get; set; }
+    public virtual ICollection<Floor> Floors { get; set; } = new List<Floor>();
 }
 

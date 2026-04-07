@@ -224,29 +224,23 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="row g-2 align-items-center mb-2">
-                                                    <label class="col-4 small">Building</label>
-                                                    <div class="col-8">
-                                                        <div class="input-group input-group-sm">
-                                                            <InputSelect @bind-Value="task.BuildingId" class="form-select">
-                                                                <option value="">No selection</option>
-                                                                @foreach(var b in buildings) { <option value="@b.Id">@b.Name</option> }
-                                                            </InputSelect>
-                                                            <button type="button" class="btn btn-outline-secondary" @onclick="() => showBuildingModal = true">+</button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="row g-2 align-items-center mb-2">
-                                                    <label class="col-4 small">Floor</label>
-                                                    <div class="col-8"><InputText @bind-Value="task.Floor" class="form-control form-control-sm" /></div>
-                                                </div>
-                                                <div class="row g-2 align-items-center mb-2">
-                                                    <label class="col-4 small">Room Number</label>
-                                                    <div class="col-8"><InputText @bind-Value="task.RoomNumber" class="form-control form-control-sm" /></div>
-                                                </div>
-                                                <div class="row g-2 align-items-center mb-2">
-                                                    <label class="col-4 small">Asset ID</label>
-                                                    <div class="col-8"><InputText @bind-Value="task.AssetCode" class="form-control form-control-sm" /></div>
+                                                
+                                                <!-- Hierarchical Location Selector -->
+                                                <div class="section-container mb-3">
+                                                    <div class="section-title border-bottom pb-1 mb-2 fw-bold text-dark small">Location Hierarchy</div>
+                                                    <CascadingLocationSelector 
+                                                        @bind-SelectedLocationId="task.LocationId"
+                                                        @bind-SelectedBuildingId="task.BuildingId"
+                                                        @bind-SelectedFloorId="task.FloorId"
+                                                        @bind-SelectedRoomId="task.RoomId"
+                                                        @bind-SelectedAssetId="task.AssetId"
+                                                        ShowAddButtons="true"
+                                                        OnAddLocation="() => showLocationModal = true"
+                                                        OnAddBuilding="() => showBuildingModal = true"
+                                                        OnAddFloor="() => showFloorModal = true"
+                                                        OnAddRoom="() => showRoomModal = true"
+                                                        OnAddAsset="() => showAssetModal = true"
+                                                        @ref="cascadingLocationSelector" />
                                                 </div>
                                             </div>
                                             <div class="col-md-6 ps-3">
@@ -1171,6 +1165,9 @@
 <BuildingModal @bind-IsVisible="showBuildingModal" OnBuildingAdded="HandleBuildingAdded" />
 <ReporterModal @bind-IsVisible="showReporterModal" OnReporterAdded="HandleReporterAdded" />
 <LocationModal @bind-IsVisible="showLocationModal" OnLocationAdded="HandleLocationAdded" />
+<FloorModal @bind-IsVisible="showFloorModal" BuildingId="@task.BuildingId" OnSaved="HandleFloorAdded" />
+<RoomModal @bind-IsVisible="showRoomModal" FloorId="@task.FloorId" OnSaved="HandleRoomAdded" />
+<AssetModal @bind-IsVisible="showAssetModal" RoomId="@task.RoomId" OnSaved="HandleAssetAdded" />
 
 <style>
     .task-form-window {
@@ -1347,6 +1344,10 @@
     private bool showBuildingModal = false;
     private bool showReporterModal = false;
     private bool showLocationModal = false;
+    private bool showFloorModal = false;
+    private bool showRoomModal = false;
+    private bool showAssetModal = false;
+    private CascadingLocationSelector? cascadingLocationSelector;
     private string contractSearchTerm = "";
     private List<Contract> contractSuggestions = new();
     private bool showContractSuggestions = false;
@@ -2217,6 +2218,37 @@
     {
         await LoadRefs();
         task.LocationId = l.Id;
+        if (cascadingLocationSelector != null)
+        {
+            await cascadingLocationSelector.RefreshData();
+        }
+        StateHasChanged();
+    }
+
+    private async Task HandleFloorAdded()
+    {
+        if (cascadingLocationSelector != null)
+        {
+            await cascadingLocationSelector.RefreshData();
+        }
+        StateHasChanged();
+    }
+
+    private async Task HandleRoomAdded()
+    {
+        if (cascadingLocationSelector != null)
+        {
+            await cascadingLocationSelector.RefreshData();
+        }
+        StateHasChanged();
+    }
+
+    private async Task HandleAssetAdded()
+    {
+        if (cascadingLocationSelector != null)
+        {
+            await cascadingLocationSelector.RefreshData();
+        }
         StateHasChanged();
     }
 
