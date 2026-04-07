@@ -124,7 +124,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 1,
                             Code = "MC01",
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 315, DateTimeKind.Local).AddTicks(7833),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 467, DateTimeKind.Local).AddTicks(9326),
                             IsActive = true,
                             Name = "Main Campus"
                         },
@@ -132,7 +132,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 2,
                             Code = "RL02",
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 315, DateTimeKind.Local).AddTicks(8535),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 468, DateTimeKind.Local).AddTicks(284),
                             IsActive = true,
                             Name = "Research Lab"
                         },
@@ -140,56 +140,56 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 3,
                             Code = "AO03",
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 315, DateTimeKind.Local).AddTicks(8537),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 468, DateTimeKind.Local).AddTicks(286),
                             IsActive = true,
                             Name = "Admin Office"
                         },
                         new
                         {
                             Id = 4,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 315, DateTimeKind.Local).AddTicks(8538),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 468, DateTimeKind.Local).AddTicks(287),
                             IsActive = true,
                             Name = "Building 4"
                         },
                         new
                         {
                             Id = 5,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 315, DateTimeKind.Local).AddTicks(8539),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 468, DateTimeKind.Local).AddTicks(289),
                             IsActive = true,
                             Name = "Building 5"
                         },
                         new
                         {
                             Id = 6,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 315, DateTimeKind.Local).AddTicks(8540),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 468, DateTimeKind.Local).AddTicks(290),
                             IsActive = true,
                             Name = "Building 6"
                         },
                         new
                         {
                             Id = 7,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 315, DateTimeKind.Local).AddTicks(8540),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 468, DateTimeKind.Local).AddTicks(318),
                             IsActive = true,
                             Name = "Building 7"
                         },
                         new
                         {
                             Id = 8,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 315, DateTimeKind.Local).AddTicks(8541),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 468, DateTimeKind.Local).AddTicks(319),
                             IsActive = true,
                             Name = "Building 8"
                         },
                         new
                         {
                             Id = 9,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 315, DateTimeKind.Local).AddTicks(8542),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 468, DateTimeKind.Local).AddTicks(321),
                             IsActive = true,
                             Name = "Building 9"
                         },
                         new
                         {
                             Id = 10,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 315, DateTimeKind.Local).AddTicks(8543),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 468, DateTimeKind.Local).AddTicks(322),
                             IsActive = true,
                             Name = "Building 10"
                         });
@@ -802,140 +802,92 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             Id = 1,
-                            Code = "Portering",
-                            Description = "5.4.5 Steam and Condensate Distribution"
+                            Code = "MECH",
+                            Description = "Mechanical"
                         },
                         new
                         {
                             Id = 2,
-                            Code = "Access Control",
-                            Description = "Auto Doors"
+                            Code = "HVAC",
+                            Description = "Heating Ventillation Air-Conditioning"
                         },
                         new
                         {
                             Id = 3,
-                            Code = "Accidents & Incidents",
-                            Description = "Incident - MAJOR"
+                            Code = "CHWS",
+                            Description = "Chilled Water Systems"
                         },
                         new
                         {
                             Id = 4,
-                            Code = "Accidents & Incidents",
-                            Description = "Incident - Minor"
+                            Code = "ELEC",
+                            Description = "Electrical Systems"
                         },
                         new
                         {
                             Id = 5,
-                            Code = "Accidents & Incidents",
-                            Description = "Injury/Accident"
+                            Code = "PLMB",
+                            Description = "Plumbing Systems"
                         },
                         new
                         {
                             Id = 6,
-                            Code = "Actuators",
-                            Description = "Actuators"
+                            Code = "ELVV",
+                            Description = "Elevators & Vertical Transport"
                         },
                         new
                         {
                             Id = 7,
-                            Code = "Actuators",
-                            Description = "Actuators"
+                            Code = "ARC",
+                            Description = "Architectural Assets"
                         },
                         new
                         {
                             Id = 8,
-                            Code = "Air Conditioning",
-                            Description = "Air Conditioning"
+                            Code = "CVL",
+                            Description = "Civil Assets"
                         },
                         new
                         {
                             Id = 9,
-                            Code = "Air Handling Units",
-                            Description = "Air Handling Units"
+                            Code = "STR",
+                            Description = "Structural Assets"
                         },
                         new
                         {
                             Id = 10,
-                            Code = "Audit & Inspection",
-                            Description = "Bio Hazards Storage"
+                            Code = "ICT",
+                            Description = "Information & Communication Technology"
                         },
                         new
                         {
                             Id = 11,
-                            Code = "Audit & Inspection",
-                            Description = "Building Inspection"
+                            Code = "SEC",
+                            Description = "Security Systems"
                         },
                         new
                         {
                             Id = 12,
-                            Code = "Audit & Inspection",
-                            Description = "Chemical Storage"
+                            Code = "FLS",
+                            Description = "Fire & Life Safety"
                         },
                         new
                         {
                             Id = 13,
-                            Code = "Audit & Inspection",
-                            Description = "Drugs & Medication Storage"
+                            Code = "VEH",
+                            Description = "Buggies & Operational Vehicles"
                         },
                         new
                         {
                             Id = 14,
-                            Code = "Audit & Inspection",
-                            Description = "Location Inspection"
+                            Code = "BIO",
+                            Description = "Biological Assets"
                         },
                         new
                         {
                             Id = 15,
-                            Code = "Audit & Inspection",
-                            Description = "QA/QC"
-                        },
-                        new
-                        {
-                            Id = 16,
-                            Code = "Audit & Inspection",
-                            Description = "Site Inspection"
-                        },
-                        new
-                        {
-                            Id = 17,
-                            Code = "Audit & Inspection",
-                            Description = "Storage"
-                        },
-                        new
-                        {
-                            Id = 18,
-                            Code = "Audit & Inspection",
-                            Description = "Waste Management"
-                        },
-                        new
-                        {
-                            Id = 19,
-                            Code = "Belts",
-                            Description = "Belts"
-                        },
-                        new
-                        {
-                            Id = 20,
-                            Code = "Boiler - Oil",
-                            Description = "Boiler - Oil"
-                        },
-                        new
-                        {
-                            Id = 21,
-                            Code = "Boilers/Heat Generators",
-                            Description = "Boilers/Heat Generators"
-                        },
-                        new
-                        {
-                            Id = 22,
-                            Code = "Building Management Systems",
-                            Description = "Building Management Systems"
-                        },
-                        new
-                        {
-                            Id = 23,
-                            Code = "Burners",
-                            Description = "Burners"
+                            Code = "TOOL",
+                            Description = "Operational Tools & Cleaning Equipement"
                         });
                 });
 
@@ -1346,7 +1298,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 1,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 317, DateTimeKind.Local).AddTicks(6018),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 470, DateTimeKind.Local).AddTicks(3066),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1363,7 +1315,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 2,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 317, DateTimeKind.Local).AddTicks(6384),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 470, DateTimeKind.Local).AddTicks(3736),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1380,7 +1332,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 3,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 317, DateTimeKind.Local).AddTicks(6389),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 470, DateTimeKind.Local).AddTicks(3743),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1397,7 +1349,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 4,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 317, DateTimeKind.Local).AddTicks(6392),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 470, DateTimeKind.Local).AddTicks(3748),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1414,7 +1366,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 5,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 317, DateTimeKind.Local).AddTicks(6395),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 470, DateTimeKind.Local).AddTicks(3752),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1431,7 +1383,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 6,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 317, DateTimeKind.Local).AddTicks(6398),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 470, DateTimeKind.Local).AddTicks(3756),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1448,7 +1400,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 7,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 317, DateTimeKind.Local).AddTicks(6401),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 470, DateTimeKind.Local).AddTicks(3760),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1465,7 +1417,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 8,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 317, DateTimeKind.Local).AddTicks(6403),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 470, DateTimeKind.Local).AddTicks(3764),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1482,7 +1434,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 9,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 317, DateTimeKind.Local).AddTicks(6426),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 470, DateTimeKind.Local).AddTicks(3769),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1499,7 +1451,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 10,
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 317, DateTimeKind.Local).AddTicks(6433),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 470, DateTimeKind.Local).AddTicks(3777),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -2388,6 +2340,329 @@ namespace BlazorApp1.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.IssueDescription", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("IssueDescriptions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "AC Not Cooling",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Broken Window",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Leaking Pipe",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Flickering Lights",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "Door Handle Loose",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "Elevator Stuck",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Description = "Smell of Burning",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Description = "Water Leakage from Ceiling",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Description = "Toilet Clogged",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Description = "Power Outage in Office",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Description = "Pest Control Required",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Description = "Furniture Repair",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Description = "Painting Required",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Description = "Carpeting Torn",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Description = "Fire Alarm Beeping",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 16,
+                            Description = "Emergency Exit Blocked",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Description = "Internet Connectivity Issue",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Description = "Printer Not Responding",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Description = "Broken Lock on Storage Room",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Description = "Spilled Liquid in Hallway",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Description = "Waste Bin Overflowing",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Description = "Vandalism/Graffiti",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Description = "Excessive Noise from HVAC",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 24,
+                            Description = "Slippery Floor Warning Needed",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 25,
+                            Description = "Light Bulb Needs Replacement",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 26,
+                            Description = "Faulty Power Socket",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 27,
+                            Description = "Broken Desk Chair",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 28,
+                            Description = "Air Purifier Filter Replacement",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 29,
+                            Description = "Clogged Drain in Cafeteria",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 30,
+                            Description = "Thermostat Malfunction",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 31,
+                            Description = "Wall Crack Inspection",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 32,
+                            Description = "Roof Leakage After Rain",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 33,
+                            Description = "Infestation of Ants",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 34,
+                            Description = "Faulty Projector in Meeting Room",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 35,
+                            Description = "Loose Electrical Wiring",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 36,
+                            Description = "Security Camera Blind Spot",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 37,
+                            Description = "Intercom System Not Working",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 38,
+                            Description = "Broken Mirror in Restroom",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 39,
+                            Description = "Hand Sanitizer Dispenser Empty",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 40,
+                            Description = "Stair Tread Worn Out",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 41,
+                            Description = "Automatic Door Sensor Fail",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 42,
+                            Description = "Pantry Sink Faucet Leaking",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 43,
+                            Description = "Damaged Partition Wall",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 44,
+                            Description = "Broken Blind/Shade",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 45,
+                            Description = "Cooler Water Supply Issue",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 46,
+                            Description = "Gym Equipment Malfunction",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 47,
+                            Description = "Parking Lot Light Out",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 48,
+                            Description = "Landscape Sprinkler Broken",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 49,
+                            Description = "Main Entry Gate Jammed",
+                            IsActive = true
+                        },
+                        new
+                        {
+                            Id = 50,
+                            Description = "External Wall Paint Peeling",
+                            IsActive = true
+                        });
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.LevelOfCompletion", b =>
                 {
                     b.Property<int>("Id")
@@ -3166,7 +3441,7 @@ namespace BlazorApp1.Migrations
                             Id = 1,
                             Code = "P1",
                             CreatedBy = "System",
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 313, DateTimeKind.Local).AddTicks(6550),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 465, DateTimeKind.Local).AddTicks(880),
                             IsActive = true,
                             Name = "Critical",
                             SchedulingWeight = 100
@@ -3176,7 +3451,7 @@ namespace BlazorApp1.Migrations
                             Id = 2,
                             Code = "P2",
                             CreatedBy = "System",
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 314, DateTimeKind.Local).AddTicks(8660),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 466, DateTimeKind.Local).AddTicks(7232),
                             IsActive = true,
                             Name = "High",
                             SchedulingWeight = 80
@@ -3186,7 +3461,7 @@ namespace BlazorApp1.Migrations
                             Id = 3,
                             Code = "P3",
                             CreatedBy = "System",
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 314, DateTimeKind.Local).AddTicks(8686),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 466, DateTimeKind.Local).AddTicks(7253),
                             IsActive = true,
                             Name = "Medium",
                             SchedulingWeight = 50
@@ -3196,7 +3471,7 @@ namespace BlazorApp1.Migrations
                             Id = 4,
                             Code = "P4",
                             CreatedBy = "System",
-                            CreatedDate = new DateTime(2026, 4, 6, 12, 20, 40, 314, DateTimeKind.Local).AddTicks(8688),
+                            CreatedDate = new DateTime(2026, 4, 7, 13, 32, 41, 466, DateTimeKind.Local).AddTicks(7255),
                             IsActive = true,
                             Name = "Low",
                             SchedulingWeight = 20
@@ -4329,6 +4604,10 @@ namespace BlazorApp1.Migrations
                     b.Property<DateTime?>("FinishedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Floor")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("HistoryStatus")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -4379,7 +4658,7 @@ namespace BlazorApp1.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ReportedDate")
+                    b.Property<DateTime?>("ReportedDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Reporter")
@@ -4407,6 +4686,10 @@ namespace BlazorApp1.Migrations
 
                     b.Property<DateTime?>("ResponseDueDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("RoomNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("SLADueTime")
                         .HasColumnType("datetime2");
@@ -4498,11 +4781,20 @@ namespace BlazorApp1.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("CompletedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("CompletedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
                     b.Property<decimal>("Duration")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("IsMandatory")
+                        .HasColumnType("bit");
 
                     b.Property<int?>("LocationId")
                         .HasColumnType("int");
@@ -4511,8 +4803,15 @@ namespace BlazorApp1.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("WorkOrderId")
                         .HasColumnType("int");
@@ -4520,6 +4819,8 @@ namespace BlazorApp1.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BuildingId");
+
+                    b.HasIndex("CompletedByUserId");
 
                     b.HasIndex("LocationId");
 
@@ -4632,6 +4933,44 @@ namespace BlazorApp1.Migrations
                     b.HasIndex("WorkOrderId");
 
                     b.ToTable("work_order_events", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.WorkOrderMaterial", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ItemName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal>("QuantityUsed")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("UsedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UsedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("WorkOrderId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsedByUserId");
+
+                    b.HasIndex("WorkOrderId");
+
+                    b.ToTable("work_order_materials", (string)null);
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.WorkOrderRequirement", b =>
@@ -5259,6 +5598,10 @@ namespace BlazorApp1.Migrations
                         .WithMany()
                         .HasForeignKey("BuildingId");
 
+                    b.HasOne("BlazorApp1.Models.UserAccount", "CompletedByUser")
+                        .WithMany()
+                        .HasForeignKey("CompletedByUserId");
+
                     b.HasOne("BlazorApp1.Models.Location", "Location")
                         .WithMany()
                         .HasForeignKey("LocationId");
@@ -5270,6 +5613,8 @@ namespace BlazorApp1.Migrations
                         .IsRequired();
 
                     b.Navigation("Building");
+
+                    b.Navigation("CompletedByUser");
 
                     b.Navigation("Location");
 
@@ -5335,6 +5680,25 @@ namespace BlazorApp1.Migrations
                         .HasForeignKey("WorkOrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("WorkOrder");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.WorkOrderMaterial", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.UserAccount", "UsedByUser")
+                        .WithMany("Materials")
+                        .HasForeignKey("UsedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BlazorApp1.Models.WorkOrder", "WorkOrder")
+                        .WithMany("Materials")
+                        .HasForeignKey("WorkOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UsedByUser");
 
                     b.Navigation("WorkOrder");
                 });
@@ -5445,6 +5809,8 @@ namespace BlazorApp1.Migrations
                 {
                     b.Navigation("Documents");
 
+                    b.Navigation("Materials");
+
                     b.Navigation("TimeRecords");
 
                     b.Navigation("WorkOrderResources");
@@ -5459,6 +5825,8 @@ namespace BlazorApp1.Migrations
                     b.Navigation("Documents");
 
                     b.Navigation("Events");
+
+                    b.Navigation("Materials");
 
                     b.Navigation("Requirements");
 

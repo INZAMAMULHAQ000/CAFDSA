@@ -46,6 +46,8 @@ public class WorkOrder
     public string Item { get; set; } = string.Empty;
 
     // Codes
+    public string? Floor { get; set; }
+    public string? RoomNumber { get; set; }
     public string AssetCode { get; set; } = string.Empty;
     public string AssetName { get; set; } = string.Empty;
     public string FaultCode { get; set; } = string.Empty;
