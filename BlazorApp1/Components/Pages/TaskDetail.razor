@@ -143,7 +143,7 @@
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Task Events" ? "active" : "")" @onclick='() => SelectMainTab("Task Events")' href="javascript:void(0)"><i class="bi bi-clock-history"></i> Task Events</a></li>
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Resources" ? "active" : "")" @onclick='() => activeMainTab = "Resources"' href="javascript:void(0)"><i class="bi bi-people"></i> Resources</a></li>
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Time Records" ? "active" : "")" @onclick='() => activeMainTab = "Time Records"' href="javascript:void(0)"><i class="bi bi-stopwatch"></i> Time Records</a></li>
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Assignment History" ? "active" : "")" @onclick='() => SelectMainTab("Assignment History")' href="javascript:void(0)"><i class="bi bi-person-badge"></i> Assignment History</a></li>
+                    <!-- <li class="nav-item"><a class="nav-link @(activeMainTab == "Assignment History" ? "active" : "")" @onclick='() => SelectMainTab("Assignment History")' href="javascript:void(0)"><i class="bi bi-person-badge"></i> Assignment History</a></li> -->
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Materials Used" ? "active" : "")" @onclick='() => SelectMainTab("Materials Used")' href="javascript:void(0)"><i class="bi bi-box-seam"></i> Materials Used (@materials.Count)</a></li>
                 </ul>
 
@@ -532,131 +532,7 @@
                         </div>
 
                         <!-- Right Section: Dates & SLA -->
-                        <div class="col-4 bg-light">
-                            <div class="tabs-header border-bottom bg-light px-3 py-1">
-                                <button type="button" class="btn btn-sm btn-link text-decoration-none active border-bottom border-primary">Dates and SLA</button>
-
-                            </div>
-                            <div class="p-3">
-                                <div class="row g-2 align-items-center mb-1" style="display: none;">
-                                    <label class="col-4 small font-monospace">Raised</label>
-                                    <div class="col-8">
-                                        <div class="input-group input-group-sm">
-                                            <InputDate @bind-Value="task.ReportedDate" class="form-control" />
-                                            <TimePicker12Hr @bind-Value="task.ReportedDate" />
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row g-2 align-items-center mb-1" style="display: none;">
-                                    <label class="col-4 small font-monospace">Due By <i class="bi bi-lock"></i></label>
-                                    <div class="col-8">
-                                        <div class="input-group input-group-sm">
-                                            <InputDate @bind-Value="task.DueDate" class="form-control" />
-                                            <TimePicker12Hr @bind-Value="task.DueDate" />
-                                        </div>
-                                    </div>
-                                </div>
-                                @if (isPPM)
-                                {
-                                    <div class="row g-2 align-items-center mb-1">
-                                        <label class="col-4 small font-monospace text-muted">Scheduled</label>
-                                        <div class="col-8">
-                                            <div class="input-group input-group-sm">
-                                                <InputDate @bind-Value="task.ScheduledDate" class="form-control" />
-                                                <TimePicker12Hr @bind-Value="task.ScheduledDate" />
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                }
-                                @if (!isReactive)
-                                {
-
-                                     <div class="row g-2 align-items-center mb-1" style="display: none;">
-                                        <label class="col-4 small font-monospace">No. Staff</label>
-                                        <div class="col-8"><InputNumber @bind-Value="task.NoStaff" class="form-control form-control-sm" /></div>
-                                    </div>
-                               }
-                                @if (!isReactive)
-                                {
-                                     <div class="row g-2 align-items-center mb-1" style="display: none;">
-                                        <label class="col-4 small font-monospace">Sched. Status</label>
-                                        <div class="col-8"><InputText @bind-Value="task.SchedStatus" class="form-control form-control-sm" /></div>
-                                    </div>
-                                     <div class="row g-2 align-items-center mb-1" style="display: none;">
-                                        <label class="col-4 small font-monospace">Cont. Status</label>
-                                        <div class="col-8"><InputText @bind-Value="task.ContStatus" class="form-control form-control-sm" /></div>
-                                    </div>
-
-
-                                }
-                                else if (isReactive && task.SLAStartTime.HasValue)
-                                {
-                                    <div class="row g-2 align-items-center mb-1 border-top pt-2">
-                                        <label class="col-4 small font-monospace text-danger fw-bold">SLA Started</label>
-                                        <div class="col-8 small font-monospace">@task.SLAStartTime?.ToLocalTime().ToString("h:mm tt")</div>
-                                    </div>
-                                    <div class="row g-2 align-items-center mb-1">
-                                        <label class="col-4 small font-monospace text-danger fw-bold">SLA Due</label>
-                                        <div class="col-8 small font-monospace fw-bold text-danger">@task.SLADueTime?.ToLocalTime().ToString("h:mm tt")</div>
-                                    </div>
-                                }
-
-                                <div class="sla-tracking border-top pt-2">
-                                    <div class="row g-1 small mb-1 align-items-center">
-                                        <div class="col-4 text-muted uppercase" style="font-size: 0.70rem;">Response SLA</div>
-                                        <div class="col-8 d-flex align-items-center gap-2">
-                                            @{
-                                                var respCol = GetSlaColor(task.AssignedDate, task.ResponseDueDate, task.IsResponseBreached);
-                                                var respTime = GetTimeLeft(task.ResponseDueDate, task.IsResponseBreached);
-                                            }
-                                            <span class="badge @respCol shadow-xs" style="min-width: 85px;">@respTime</span>
-                                            <span class="x-small font-monospace text-muted">due @(task.ResponseDueDate?.ToLocalTime().ToString("h:mm tt") ?? "N/A")</span>
-                                        </div>
-                                    </div>
-                                    <div class="row g-1 small mb-2 align-items-center">
-                                        <div class="col-4 text-muted uppercase" style="font-size: 0.70rem;">Resolution SLA</div>
-                                        <div class="col-8 d-flex align-items-center gap-2">
-                                            @{
-                                                var resCol = GetSlaColor(task.AssignedDate, task.ResolutionDueDate, task.IsResolutionBreached);
-                                                var resTime = GetTimeLeft(task.ResolutionDueDate, task.IsResolutionBreached);
-                                            }
-                                            <span class="badge @resCol shadow-xs" style="min-width: 85px;">@resTime</span>
-                                            <span class="x-small font-monospace text-muted">due @(task.ResolutionDueDate?.ToLocalTime().ToString("h:mm tt") ?? "N/A")</span>
-                                        </div>
-                                    </div>
-
-                                    <div class="row g-1 small mb-1 border-top pt-2">
-                                        <div class="col-4 text-muted">Respond Date</div>
-                                        <div class="col-8">
-                                            <div class="input-group input-group-sm">
-                                                <InputDate @bind-Value="task.RespondDate" class="form-control border-0 bg-transparent p-0" />
-                                                @if (task.RespondDate.HasValue) { <TimePicker12Hr @bind-Value="task.RespondDate" /> }
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row g-1 small mb-1">
-                                        <div class="col-4 text-muted">Attend Date</div>
-                                        <div class="col-8">
-                                            <div class="input-group input-group-sm">
-                                                <InputDate @bind-Value="task.AttendDate" class="form-control border-0 bg-transparent p-0" />
-                                                @if (task.AttendDate.HasValue) { <TimePicker12Hr @bind-Value="task.AttendDate" /> }
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="row g-1 small mb-1">
-                                        <div class="col-4 text-muted">Finished Date</div>
-                                        <div class="col-8">
-                                            <div class="input-group input-group-sm">
-                                                <InputDate @bind-Value="task.FinishedDate" class="form-control text-danger fw-bold border-0 bg-transparent p-0" />
-                                                @if (task.FinishedDate.HasValue) { <TimePicker12Hr @bind-Value="task.FinishedDate" /> }
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <div class="col-4 bg-light"></div>
                     </div>
                     </fieldset>
                     </EditForm>
@@ -1056,7 +932,7 @@
                     }
                 </div>
             }
-            else if (activeMainTab == "Assignment History")
+            @* else if (activeMainTab == "Assignment History")
             {
                 <div class="p-3">
                     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -1102,7 +978,7 @@
                         </div>
                     </div>
                 </div>
-            }
+            } *@
             else
             {
                 <div class="p-5 text-center text-muted">
@@ -2953,10 +2829,10 @@
         {
             await LoadTaskEvents();
         }
-        else if (tabName == "Assignment History")
-        {
-            await LoadAssignmentHistory();
-        }
+        // else if (tabName == "Assignment History")
+        // {
+        //     await LoadAssignmentHistory();
+        // }
         else if (tabName == "Materials Used")
         {
             await LoadMaterials();
