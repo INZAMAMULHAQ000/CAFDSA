@@ -104,31 +104,11 @@
             }
             <span class="badge @slaBadgeClass shadow-sm">@task.SLAStatus.ToUpper()</span>
         </div>
-        @if (isReactive && task.SLADueTime.HasValue)
-        {
-            <div class="ms-3 d-flex align-items-center gap-2 border-start ps-4 border-danger">
-                <span class="text-danger small fw-bold" style="font-size: 0.75rem;">60-MIN EMERGENCY SLA:</span>
-                @{
-                    var reactiveColor = GetSlaColor(task.SLAStartTime, task.SLADueTime, task.SLAStatus.Contains("Breached"));
-                    var reactiveTimeLeft = GetReactiveCountdown(task.SLADueTime, task.SLAStatus.Contains("Breached"));
-                }
-                <span class="badge @reactiveColor shadow-sm" style="font-size: 1rem; min-width: 90px; border: 1px solid rgba(255,255,255,0.3)">
-                    @reactiveTimeLeft
-                </span>
-                <span class="font-monospace x-small text-danger fw-bold">due @(task.SLADueTime?.ToLocalTime().ToString("h:mm tt") ?? "N/A")</span>
-            </div>
-        }
     </div>
     <!-- Header Info -->
-    <div class="header-banner p-3 border-bottom @(isReactive ? "bg-danger text-white border-danger" : "bg-white") shadow-sm">
+    <div class="header-banner p-3 border-bottom bg-white shadow-sm">
         <div class="d-flex align-items-center justify-content-between">
-            <h4 class="m-0 @(isReactive ? "text-white fw-bold" : "text-primary fw-bold")">@task.TaskNumber - @task.Description</h4>
-            @if (isReactive)
-            {
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-white text-danger px-3 py-2 shadow-sm" style="font-size: 0.95rem;"><i class="bi bi-broadcast me-2"></i> EMERGENCY</span>
-                </div>
-            }
+            <h4 class="m-0 text-primary fw-bold">@task.TaskNumber - @task.Description</h4>
         </div>
     </div>
 
@@ -375,7 +355,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="row g-2 align-items-center mb-2" style="display: none;">
-                                                    <label class="col-4 small @(isReactive ? "fw-bold" : "")">Progress (% complete)</label>
+                                                    <label class="col-4 small">Progress (% complete)</label>
                                                     <div class="col-8">
                                                         @if (task.Id == 0 || (task.AssignedUserId == null && isAdmin))
                                                         {
@@ -1264,35 +1244,13 @@
     private bool showIssueSuggestions = false;
     private bool hasUnsavedChanges = false;
     private bool isSaving = false;
-    private bool isReactive => task.ServiceType == "RM";
     private bool isCorrective => task.ServiceType == "CM";
     private bool isPPM => task.ServiceType == "PPM";
 
     private void OnServiceTypeChanged(string? newValue)
     {
         task.ServiceType = newValue ?? "";
-        if (isReactive)
-        {
-            task.Priority = "Critical";
-            task.LevelOfCompletion = "New Work Order";
-            task.Status = "New";
-            // Note: SLA timers are started by SlaService.InitializeSla() on assignment
-            // We only pre-clear old SLA data here for a fresh reactive task
-            if (task.Id == 0)
-            {
-                task.SLAStartTime = null;
-                task.SLADueTime = null;
-            }
-        }
-        else
-        {
-            // Reset reactive SLA fields if switching away from RM (new tasks only)
-            if (task.Id == 0)
-            {
-                task.SLAStartTime = null;
-                task.SLADueTime = null;
-            }
-        }
+        // ServiceType is now purely informational - no side effects
         StateHasChanged();
     }
 
@@ -2335,17 +2293,6 @@
                     isSaving = false;
                     return;
                 }
-
-                // --- MATERIALS VALIDATION ---
-                if (isReactive || isCorrective)
-                {
-                    if (!materials.Any())
-                    {
-                        NotificationService.ShowWarning("Please log materials used before completing the task.");
-                        isSaving = false;
-                        return;
-                    }
-                }
             }
 
             if (task.DueDate.HasValue && task.ReportedDate.HasValue && task.DueDate.Value < task.ReportedDate.Value.Date)
@@ -2375,13 +2322,6 @@
             if (task.AssignedUserId.HasValue) 
             {
                 SlaService.InitializeSla(task);
-                
-                // Dynamic Reactive SLA Integration
-                if (isReactive && task.SLAStartTime == null)
-                {
-                    task.SLAStartTime = DateTime.Now;
-                    task.SLADueTime = DateTime.Now.AddHours(1);
-                }
             }
 
             context.WorkOrders.Add(task);
@@ -2464,19 +2404,6 @@
                     WorkOrderId = task.Id,
                     EventType = "Time Logged",
                     Description = $"{userName} timer auto-stopped on completion: {timer.TotalHours:N2} hours",
-                    CreatedDate = DateTime.UtcNow
-                });
-            }
-
-            // Dynamic Reactive SLA Event
-            if (isReactive && task.AssignedUserId.HasValue && task.SLAStartTime == null)
-            {
-                task.SLAStartTime = DateTime.Now;
-                task.SLADueTime = DateTime.Now.AddHours(1);
-                context.WorkOrderEvents.Add(new WorkOrderEvent {
-                    WorkOrderId = task.Id,
-                    EventType = "SLA",
-                    Description = "SLA started (1 hour) for emergency ticket",
                     CreatedDate = DateTime.UtcNow
                 });
             }
@@ -2613,13 +2540,6 @@
             if (task.AssignedUserId.HasValue)
             {
                 SlaService.InitializeSla(task);
-
-                // Dynamic Reactive SLA Integration
-                if (isReactive && task.SLAStartTime == null)
-                {
-                    task.SLAStartTime = DateTime.Now;
-                    task.SLADueTime = DateTime.Now.AddHours(1);
-                }
 
                 context.WorkOrderEvents.Add(new WorkOrderEvent
                 {
