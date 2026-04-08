@@ -78,7 +78,7 @@
             }
             <div class="d-flex align-items-center gap-1">
                 <span class="badge @responseColor" style="min-width: 80px;">@responseTimeLeft</span>
-                <span class="font-monospace x-small text-muted">(@(task.RespondDueTime?.ToLocalTime().ToString("h:mm tt") ?? "N/A"))</span>
+                <span class="font-monospace x-small text-muted">(@(task.RespondDueTime?.ToString("h:mm tt") ?? "N/A"))</span>
             </div>
         </div>
         <div class="d-flex align-items-center gap-2 border-start ps-4">
@@ -89,7 +89,7 @@
             }
             <div class="d-flex align-items-center gap-1">
                 <span class="badge @resolutionColor" style="min-width: 80px;">@resolutionTimeLeft</span>
-                <span class="font-monospace x-small text-muted">(@(task.ResolveDueTime?.ToLocalTime().ToString("h:mm tt") ?? "N/A"))</span>
+                <span class="font-monospace x-small text-muted">(@(task.ResolveDueTime?.ToString("h:mm tt") ?? "N/A"))</span>
             </div>
         </div>
         <div class="ms-auto d-flex align-items-center gap-2">
@@ -728,7 +728,7 @@
                                                 <td class="px-3">@m.QuantityUsed.ToString("N2")</td>
                                                 <td class="px-3 text-muted">@m.Unit</td>
                                                 <td class="px-3">@(m.UsedByUser?.FullName ?? "Unknown")</td>
-                                                <td class="px-3 text-end text-muted font-monospace small">@m.UsedDate.ToLocalTime().ToString("yyyy-MM-dd h:mm tt")</td>
+                                                <td class="px-3 text-end text-muted font-monospace small">@m.UsedDate.ToString("yyyy-MM-dd h:mm tt")</td>
                                                 @if (isAdmin)
                                                 {
                                                     <td class="text-center">
@@ -837,7 +837,7 @@
                                                 </td>
                                                 <td class="px-3 small">@(action.CompletedByUser?.FullName ?? "-")</td>
                                                 <td class="px-3 text-end text-muted font-monospace small">
-                                                    @(action.CompletedDate?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "-")
+                                                    @(action.CompletedDate?.ToLocalTime().ToString("yyyy-MM-dd h:mm tt") ?? "-")
                                                     @if (isAdmin)
                                                     {
                                                         <button class="btn btn-link btn-xs text-danger ms-2" @onclick="() => RemoveAction(action)" title="Remove Action"><i class="bi bi-trash"></i></button>
@@ -2632,7 +2632,7 @@
                 context.WorkOrderEvents.Add(new WorkOrderEvent {
                     WorkOrderId = task.Id,
                     EventType = "SLA Event",
-                    Description = $"Attend SLA triggered: Resource arrived on site at {task.AttendActualTime.Value.ToLocalTime():yyyy-MM-dd h:mm:ss tt}",
+                    Description = $"Attend SLA triggered: Resource arrived on site at {task.AttendActualTime.Value:yyyy-MM-dd h:mm:ss tt}",
                     CreatedDate = DateTime.UtcNow
                 });
             }
