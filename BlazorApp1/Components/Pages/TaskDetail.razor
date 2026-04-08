@@ -735,32 +735,17 @@
                                                     }
                                                 </td>
                                                 <td class="px-3">
-                                                    @if (isAdmin)
+                                                    @if (m.AssignedToUserId.HasValue)
                                                     {
-                                                        <select class="form-select form-select-sm" @onchange="@(e => UpdateMaterialAssignment(m.Id, e.Value?.ToString()))">
-                                                            <option value="">-- Not assigned --</option>
-                                                            @foreach (var res in workOrderResources)
-                                                            {
-                                                                <option value="@res.UserId" selected="@(m.AssignedToUserId == res.UserId)">
-                                                                    @res.UserAccount?.FullName (@res.Role)
-                                                                </option>
-                                                            }
-                                                        </select>
+                                                        <span>@m.AssignedToUser?.FullName</span>
+                                                        @if (!isAdmin && AuthService.CurrentUser?.UserID == m.AssignedToUserId)
+                                                        {
+                                                            <span class="badge bg-info-subtle text-info ms-1" style="font-size: 0.7rem;">You</span>
+                                                        }
                                                     }
                                                     else
                                                     {
-                                                        @if (m.AssignedToUserId.HasValue)
-                                                        {
-                                                            <span>@m.AssignedToUser?.FullName</span>
-                                                            @if (m.UsedByUserId == m.AssignedToUserId)
-                                                            {
-                                                                <span class="badge bg-info-subtle text-info ms-1" style="font-size: 0.7rem;">You</span>
-                                                            }
-                                                        }
-                                                        else
-                                                        {
-                                                            <span class="text-muted">Not assigned</span>
-                                                        }
+                                                        <span class="text-muted">Not assigned</span>
                                                     }
                                                 </td>
                                                 @if (isAdmin)
