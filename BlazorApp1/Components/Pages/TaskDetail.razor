@@ -167,9 +167,8 @@
                                 </InputSelect>
                             </div>
                         </div>                        <fieldset disabled="@(string.IsNullOrEmpty(task.ServiceType))">
-                        <div class="row g-0 flex-grow-1">
-                        <!-- Left Section: Details & Notes -->
-                        <div class="col-8 border-end d-flex flex-column">
+                        <!-- Details & Notes -->
+                        <div class="flex-grow-1 d-flex flex-column">
                              <div class="tabs-header border-bottom bg-light px-3 py-1 flex-shrink-0">
                                  <button type="button" class="btn btn-sm btn-link text-decoration-none @(activeSubTab == "Details" ? "active border-bottom border-primary fw-bold" : "text-muted")" @onclick='() => activeSubTab = "Details"'>Details</button>
                                  <button type="button" class="btn btn-sm btn-link text-decoration-none @(activeSubTab == "Notes" ? "active border-bottom border-primary fw-bold" : "text-muted")" @onclick='() => activeSubTab = "Notes"' style="display: none;">Notes</button>
@@ -495,17 +494,13 @@
                                 }
                             </div>
                         </div>
-
-                        <!-- Right Section: Dates & SLA -->
-                        <div class="col-4 bg-light"></div>
-                    </div>
                     </fieldset>
                     </EditForm>
                 }
                 else if (isResource)
                 {
-                    <div class="row g-0">
-                        <div class="col-8 border-end d-flex flex-column">
+                    @* Details & Notes *@
+                    <div class="flex-grow-1 d-flex flex-column">
                             <div class="tabs-header border-bottom bg-light px-3 py-1">
                                 <button type="button" class="btn btn-sm btn-link text-decoration-none @(activeSubTab == "Details" ? "active border-bottom border-primary fw-bold" : "text-muted")" @onclick='() => activeSubTab = "Details"'>Details</button>
                                 <button type="button" class="btn btn-sm btn-link text-decoration-none @(activeSubTab == "Notes" ? "active border-bottom border-primary fw-bold" : "text-muted")" @onclick='() => activeSubTab = "Notes"'>Notes</button>
@@ -563,10 +558,6 @@
                                 }
                             </div>
                         </div>
-                        <div class="col-4 bg-light p-3">
-                            <!-- Reserved space for upcoming Priority-based SLA module -->
-                        </div>
-                    </div>
                 }
             }
             else if (activeMainTab == "Task Events")
