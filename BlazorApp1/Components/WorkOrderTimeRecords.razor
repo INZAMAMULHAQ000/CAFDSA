@@ -3,357 +3,211 @@
 @using Microsoft.EntityFrameworkCore
 @implements IDisposable
 @inject IDbContextFactory<CafmDbContext> DbFactory
-@inject BlazorApp1.Services.AuthService AuthService
-@inject BlazorApp1.Services.NotificationService NotificationService
-@inject BlazorApp1.Services.NotificationDispatcher Dispatcher
 
-<div class="time-records-module p-4 anim-fade-in">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h5 class="m-0 text-dark fw-bold"><i class="bi bi-clock-history me-2 text-primary"></i>Time Records @(string.IsNullOrEmpty(TaskNumber) ? "" : $" - {TaskNumber}")</h5>
-        <div class="badge bg-light text-dark border p-2 px-3 shadow-sm">
-            <span class="text-muted small text-uppercase fw-bold me-2">Total Hours Worked:</span>
-            <span class="fs-5 font-monospace text-primary">@totalWorkHours.ToString("N2")</span>
-        </div>
+<div class="sla-timeline-sidebar">
+    <div class="timeline-header">
+        <h6 class="m-0 fw-bold text-dark">
+            <i class="bi bi-clock-history me-2"></i>SLA Timeline
+        </h6>
     </div>
 
-    <!-- Timer Status (Auto-managed) -->
-    @if (canLogTime)
-    {
-        <div class="card border-0 shadow-sm rounded-3 mb-4 bg-gradient-light border-start border-4 @(activeRecord != null ? "border-danger" : "border-success")">
-            <div class="card-body p-4">
-                <div class="row align-items-center">
-                    <div class="col-lg-7 mb-3 mb-lg-0">
-                        @if (activeRecord == null && !hasPreviousRecords)
-                        {
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="timer-badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">
-                                    <i class="bi bi-check-circle-fill me-1"></i> AUTO-STARTED
-                                </div>
-                                <div>
-                                    <h4 class="m-0 fw-bold text-dark">Timer Started Automatically</h4>
-                                    <p class="text-muted small m-0 mt-1">Your timer was automatically started when you were assigned to this work order.</p>
-                                </div>
-                            </div>
-                        }
-                        else if (activeRecord == null && hasPreviousRecords)
-                        {
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="timer-badge bg-info-subtle text-info border border-info-subtle px-3 py-2 rounded-pill">
-                                    <i class="bi bi-pause-circle-fill me-1"></i> PAUSED
-                                </div>
-                                <div>
-                                    <h4 class="m-0 fw-bold text-dark">Timer Paused</h4>
-                                    <p class="text-muted small m-0 mt-1">Your previous session ended. Timer will auto-start on re-assignment.</p>
-                                </div>
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="timer-badge anim-pulse">
-                                    <i class="bi bi-record-circle-fill text-danger me-1"></i> RECORDING
-                                </div>
-                                <div>
-                                    <h4 class="m-0 fw-bold text-dark font-monospace text-danger">@elapsedTimeDisplay</h4>
-                                    <p class="text-muted small m-0 mt-1">Timer started at @(activeRecord?.DateStarted.ToLocalTime().ToString("HH:mm:ss") ?? "--:--:--")</p>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                    <div class="col-lg-5 text-lg-end">
-                        @if (activeRecord != null)
-                        {
-                            <div class="text-muted small">
-                                <i class="bi bi-info-circle me-1"></i>Timer will auto-stop when work is completed
-                            </div>
-                        }
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
-
-    <!-- Time Records Table -->
-    <div class="card border-0 shadow-sm overflow-hidden rounded-3 mb-4">
-        <div class="table-responsive" style="max-height: 400px;">
-            <table class="table table-hover mb-0 align-middle">
-                <thead class="bg-light sticky-top">
-                    <tr class="small text-uppercase fw-bold text-muted border-bottom">
-                        <th class="px-4 py-3">Resource Name</th>
-                        <th class="px-4 py-3">Date Started</th>
-                        <th class="px-4 py-3">Date Finished</th>
-                        <th class="px-4 py-3 text-end">Total Hours</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (timeRecords.Any())
+    <div class="timeline-content">
+        @foreach (var item in timelineItems)
+        {
+            <div class="timeline-item @(item.IsCompleted ? "completed" : "pending")">
+                <div class="timeline-marker">
+                    @if (item.IsCompleted)
                     {
-                        @foreach (var tr in timeRecords)
-                        {
-                            <tr class="record-row @(tr.IsActive ? "table-danger-subtle bg-danger-subtle bg-opacity-10" : "")">
-                                <td class="px-4 py-3">
-                                    <div class="d-flex align-items-center gap-3">
-                                        <div class="avatar-circle @(tr.IsActive ? "bg-danger text-white border-0 shadow-sm anim-pulse" : "bg-light text-primary") fw-bold">@tr.User?.FullName?.Substring(0, 1).ToUpper()</div>
-                                        <div class="fw-bold">@tr.User?.FullName</div>
-                                        @if (tr.IsActive) { <span class="badge bg-danger rounded-pill px-2 py-1 ms-2 x-small anim-pulse">ACTIVE</span> }
-                                    </div>
-                                </td>
-                                <td class="px-4 py-3 font-monospace small">@tr.DateStarted.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
-                                <td class="px-4 py-3 font-monospace small">
-                                    @if (tr.IsActive) { <span class="text-danger fw-bold italic"><i class="bi bi-hourglass-split me-1"></i>In Progress...</span> }
-                                    else { @tr.DateFinished.ToLocalTime().ToString("yyyy-MM-dd HH:mm") }
-                                </td>
-                                <td class="px-4 py-3 text-end">
-                                    @if (tr.IsActive)
-                                    {
-                                        <span class="badge bg-danger bg-opacity-75 text-white border-0 fw-bold font-monospace px-3 py-2 shadow-sm">
-                                            @elapsedTimeDisplayRaw
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold font-monospace px-3 py-2">
-                                            @tr.TotalHours.ToString("N2")
-                                        </span>
-                                    }
-                                </td>
-                            </tr>
-                        }
+                        <i class="bi bi-check-circle-fill"></i>
                     }
                     else
                     {
-                        <tr>
-                            <td colspan="4" class="text-center py-5 text-muted">
-                                <i class="bi bi-hourglass-split fs-1 d-block mb-2 opacity-25"></i>
-                                <div class="small">No time records found for this work order.</div>
-                            </td>
-                        </tr>
+                        <i class="bi bi-circle"></i>
                     }
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- Manual Log Time Form (Reduced prominence) -->
-    @if (isAdmin) // Keep manual entry only for admin, or if really needed? Requirement says "Convert manual entry into Start/Stop", but "Do not remove existing table". I'll keep it collapsed or smaller.
-    {
-        <div class="accordion mb-4" id="manualLogAcc">
-            <div class="accordion-item border-0 shadow-sm rounded-3 overflow-hidden">
-                <h2 class="accordion-header">
-                    <button class="accordion-button collapsed bg-white py-3 fw-bold small text-uppercase tracking-wider" type="button" data-bs-toggle="collapse" data-bs-target="#collapseManual">
-                        <i class="bi bi-pencil-square me-2 text-warning"></i>Alternative: Manual Time Entry (Admin Only)
-                    </button>
-                </h2>
-                <div id="collapseManual" class="accordion-collapse collapse" data-bs-parent="#manualLogAcc">
-                    <div class="accordion-body bg-light-subtle p-4">
-                        <div class="row g-3 align-items-end">
-                            <div class="col-md-3">
-                                <label class="form-label small fw-bold text-muted mb-1">Resource</label>
-                                <select class="form-select form-select-sm" @bind="newRecordUserId">
-                                    <option value="0">-- Select Resource --</option>
-                                    @foreach (var user in eligibleUsers)
-                                    {
-                                        <option value="@user.UserID">@user.FullName</option>
-                                    }
-                                </select>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label small fw-bold text-muted mb-1">Date Started</label>
-                                <input type="datetime-local" class="form-control form-control-sm" @bind="newDateStarted" />
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label small fw-bold text-muted mb-1">Date Finished</label>
-                                <input type="datetime-local" class="form-control form-control-sm" @bind="newDateFinished" />
-                            </div>
-                            <div class="col-md-3">
-                                <button class="btn btn-sm btn-outline-secondary w-100 py-2 fw-bold" @onclick="LogTime">
-                                    <i class="bi bi-check-circle me-1"></i> Log Manually
-                                </button>
-                            </div>
-                        </div>
+                </div>
+                <div class="timeline-details">
+                    <div class="timeline-label">@item.Label</div>
+                    <div class="timeline-time">
+                        @if (item.Time.HasValue)
+                        {
+                            <span>@item.Time.Value.ToString("MMM dd, yyyy")</span>
+                            <span class="time-only">@item.Time.Value.ToString("h:mm tt")</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Not recorded</span>
+                        }
                     </div>
                 </div>
             </div>
-        </div>
-    }
-    else if (!canLogTime)
-    {
-        <div class="alert alert-warning border shadow-xs small">
-            <i class="bi bi-exclamation-triangle me-2"></i> Only resources assigned to this work order or administrators can log work time.
-        </div>
-    }
+        }
+    </div>
 </div>
 
 <style>
-    .anim-fade-in {
-        animation: fadeIn 0.4s ease-out;
+    .sla-timeline-sidebar {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: #f8f9fa;
     }
-    @@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    
-    .avatar-circle {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
+
+    .timeline-header {
+        padding: 1.25rem;
+        border-bottom: 2px solid #e9ecef;
+        background: white;
+    }
+
+    .timeline-content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.5rem 1.25rem;
+    }
+
+    .timeline-item {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+    .timeline-item:not(:last-child)::before {
+        content: '';
+        position: absolute;
+        left: 11px;
+        top: 28px;
+        bottom: -32px;
+        width: 2px;
+        background: #dee2e6;
+    }
+
+    .timeline-item.completed:not(:last-child)::before {
+        background: #198754;
+    }
+
+    .timeline-marker {
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
         display: flex;
         align-items: center;
         justify-content: center;
+        font-size: 1.25rem;
+        z-index: 1;
+    }
+
+    .timeline-item.completed .timeline-marker {
+        color: #198754;
+    }
+
+    .timeline-item.pending .timeline-marker {
+        color: #adb5bd;
+    }
+
+    .timeline-details {
+        flex: 1;
+        padding-top: 2px;
+    }
+
+    .timeline-label {
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 0.25rem;
+        font-size: 0.9rem;
+    }
+
+    .timeline-time {
         font-size: 0.85rem;
-        border: 1px solid rgba(0,0,0,0.05);
+        color: #6c757d;
+        font-family: 'Segoe UI', system-ui, sans-serif;
     }
-    
-    .record-row {
-        transition: background-color 0.2s ease;
+
+    .timeline-time .time-only {
+        display: block;
+        font-weight: 500;
+        color: #495057;
+        margin-top: 2px;
     }
-    .record-row:hover {
-        background-color: rgba(13, 110, 253, 0.02) !important;
-    }
-    
-    .tracking-wider { letter-spacing: 0.05em; }
-    .font-monospace { font-family: 'Cascadia Code', 'Consolas', monospace; }
 </style>
 
 @code {
     [Parameter] public int WorkOrderId { get; set; }
     [Parameter] public string TaskNumber { get; set; } = "";
     
-    private List<WorkOrderTimeRecord> timeRecords = new();
-    private List<UserAccount> eligibleUsers = new();
-    private List<WorkOrderResource> assignedResources = new();
-    
-    private decimal totalWorkHours = 0;
-    private int newRecordUserId;
-    private DateTime newDateStarted = DateTime.Now.AddHours(-1);
-    private DateTime newDateFinished = DateTime.Now;
-
-    private WorkOrderTimeRecord? activeRecord;
+    private List<TimelineItem> timelineItems = new();
     private System.Threading.Timer? timer;
-    private string elapsedTimeDisplay = "00:00:00";
-    private string elapsedTimeDisplayRaw = "0.00";
-    private bool hasPreviousRecords;
-
-    private bool isAdmin => AuthService.IsAdmin;
-    private bool canLogTime => (isAdmin || assignedResources.Any(r => r.UserId == AuthService.CurrentUser?.UserID)) && AuthService.CurrentUser != null;
 
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
         
-        // Initialize defaults based on user role
-        if (!isAdmin && AuthService.CurrentUser != null)
-        {
-            newRecordUserId = AuthService.CurrentUser.UserID;
-        }
-
-        // Start UI update timer
+        // Start UI update timer for real-time updates
         timer = new System.Threading.Timer(async _ => 
         {
-            await InvokeAsync(UpdateElapsedTime);
-        }, null, 0, 1000);
-    }
-
-    private void UpdateElapsedTime()
-    {
-        if (activeRecord != null)
-        {
-            var elapsed = DateTime.UtcNow - activeRecord.DateStarted;
-            elapsedTimeDisplay = $"{(int)elapsed.TotalHours:D2}:{elapsed.Minutes:D2}:{elapsed.Seconds:D2}";
-            elapsedTimeDisplayRaw = elapsed.TotalHours.ToString("N2");
-            StateHasChanged();
-        }
+            await InvokeAsync(StateHasChanged);
+        }, null, 0, 10000); // Update every 10 seconds
     }
 
     private async Task LoadData()
     {
         using var context = DbFactory.CreateDbContext();
         
-        // Load Time Records
-        timeRecords = await context.TimeRecords
-            .Include(tr => tr.User)
-            .Where(tr => tr.WorkOrderId == WorkOrderId)
-            .OrderByDescending(tr => tr.DateStarted)
-            .ToListAsync();
+        var workOrder = await context.WorkOrders
+            .FirstOrDefaultAsync(w => w.Id == WorkOrderId);
 
-        totalWorkHours = timeRecords.Where(tr => !tr.IsActive).Sum(tr => tr.TotalHours);
-
-        // Find active record for CURRENT USER
-        if (AuthService.CurrentUser != null)
+        if (workOrder != null)
         {
-            activeRecord = timeRecords.FirstOrDefault(tr => tr.UserId == AuthService.CurrentUser.UserID && tr.IsActive);
+            timelineItems = new List<TimelineItem>
+            {
+                new TimelineItem 
+                { 
+                    Label = "Request Raised", 
+                    Time = workOrder.ReportedTime,
+                    IsCompleted = workOrder.ReportedTime.HasValue
+                },
+                new TimelineItem 
+                { 
+                    Label = "Work Order Created", 
+                    Time = workOrder.CreatedTime,
+                    IsCompleted = workOrder.CreatedTime.HasValue
+                },
+                new TimelineItem 
+                { 
+                    Label = "Assigned", 
+                    Time = workOrder.AssignedTime,
+                    IsCompleted = workOrder.AssignedTime.HasValue
+                },
+                new TimelineItem 
+                { 
+                    Label = "Response", 
+                    Time = workOrder.RespondActualTime,
+                    IsCompleted = workOrder.RespondActualTime.HasValue
+                },
+                new TimelineItem 
+                { 
+                    Label = "Attendance", 
+                    Time = workOrder.AttendActualTime,
+                    IsCompleted = workOrder.AttendActualTime.HasValue
+                },
+                new TimelineItem 
+                { 
+                    Label = "Resolution", 
+                    Time = workOrder.ResolveActualTime,
+                    IsCompleted = workOrder.ResolveActualTime.HasValue
+                }
+            };
         }
-
-        // Load Assigned Resources to check permissions
-        assignedResources = await context.WorkOrderResources
-            .Where(r => r.WorkOrderId == WorkOrderId)
-            .ToListAsync();
-
-        // Check if user has any previous time records for this workorder
-        if (AuthService.CurrentUser != null)
-        {
-            hasPreviousRecords = await context.TimeRecords
-                .AnyAsync(tr => tr.WorkOrderId == WorkOrderId && tr.UserId == AuthService.CurrentUser.UserID && !tr.IsActive);
-        }
-
-        // Load Eligible Users for "Log Time" dropdown
-        if (isAdmin)
-        {
-            eligibleUsers = await context.UserAccounts
-                .Where(u => !u.AccountDisabled)
-                .OrderBy(u => u.FullName)
-                .ToListAsync();
-        }
-        else if (AuthService.CurrentUser != null)
-        {
-            eligibleUsers = new List<UserAccount> { AuthService.CurrentUser };
-        }
-    }
-
-    private async Task LogTime()
-    {
-        // Manual log logic (existing)
-        if (!isAdmin) return; // Only admin can manual log now per requirement but let's keep logic for admin
-
-        if (newRecordUserId == 0)
-        {
-            NotificationService.ShowWarning("Please select a resource.");
-            return;
-        }
-
-        if (newDateFinished <= newDateStarted)
-        {
-            NotificationService.ShowWarning("Date Finished must be after Date Started.");
-            return;
-        }
-
-        decimal hours = (decimal)(newDateFinished - newDateStarted).TotalHours;
-
-        if (hours <= 0)
-        {
-            NotificationService.ShowWarning("Total hours must be greater than zero.");
-            return;
-        }
-
-        // Save
-        using var context = DbFactory.CreateDbContext();
-        
-        var record = new WorkOrderTimeRecord
-        {
-            WorkOrderId = WorkOrderId,
-            UserId = newRecordUserId,
-            DateStarted = newDateStarted.ToUniversalTime(),
-            DateFinished = newDateFinished.ToUniversalTime(),
-            TotalHours = hours,
-            IsActive = false
-        };
-
-        context.TimeRecords.Add(record);
-        await context.SaveChangesAsync();
-
-        NotificationService.ShowSuccess($"Successfully logged {hours:N2} hours manually.");
-        await LoadData();
     }
 
     public void Dispose()
     {
         timer?.Dispose();
+    }
+
+    private class TimelineItem
+    {
+        public string Label { get; set; } = "";
+        public DateTime? Time { get; set; }
+        public bool IsCompleted { get; set; }
     }
 }
