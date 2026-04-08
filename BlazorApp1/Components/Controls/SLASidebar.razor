@@ -83,6 +83,12 @@
                     <div class="small text-muted mt-1">
                         Due: @FormatTime(WorkOrder.RespondDueTime)
                     </div>
+                    @if (WorkOrder.RespondActualTime.HasValue)
+                    {
+                        <div class="small fw-bold text-success mt-2 border-top pt-2">
+                            <i class="bi bi-check-circle-fill me-1"></i>Responded: @FormatTime(WorkOrder.RespondActualTime)
+                        </div>
+                    }
                 </div>
             </div>
 
@@ -102,6 +108,12 @@
                     <div class="small text-muted mt-1">
                         Due: @FormatTime(WorkOrder.AttendDueTime)
                     </div>
+                    @if (WorkOrder.AttendActualTime.HasValue)
+                    {
+                        <div class="small fw-bold text-success mt-2 border-top pt-2">
+                            <i class="bi bi-check-circle-fill me-1"></i>Attended: @FormatTime(WorkOrder.AttendActualTime)
+                        </div>
+                    }
                 </div>
             </div>
 
@@ -123,6 +135,12 @@
                         <div class="small text-muted mt-1">
                             Due: @FormatTime(WorkOrder.ResolveDueTime)
                         </div>
+                        @if (WorkOrder.ResolveActualTime.HasValue)
+                        {
+                            <div class="small fw-bold text-success mt-2 border-top pt-2">
+                                <i class="bi bi-check-circle-fill me-1"></i>Resolved: @FormatTime(WorkOrder.ResolveActualTime)
+                            </div>
+                        }
                     </div>
                 </div>
             }
