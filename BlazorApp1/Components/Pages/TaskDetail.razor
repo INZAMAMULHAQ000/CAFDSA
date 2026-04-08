@@ -214,7 +214,7 @@
                                                 </div>
                                                 <!-- Hierarchical Location Selector -->
                                                 <div class="section-container mb-3">
-                                                    <div class="section-title border-bottom pb-1 mb-2 fw-bold text-dark small">Location Hierarchy</div>
+                                                    <div class="section-title border-bottom pb-1 mb-2 fw-bold text-dark small" style="display: none;">Location Hierarchy</div>
                                                     <CascadingLocationSelector 
                                                         @bind-SelectedLocationId="task.LocationId"
                                                         @bind-SelectedBuildingId="task.BuildingId"
@@ -1575,24 +1575,32 @@
     {
         if (firstRender)
         {
-            objRef = DotNetObjectReference.Create(this);
-            await JS.InvokeVoidAsync("registerPriorityCallback", objRef);
-            await JS.InvokeVoidAsync("registerContractCallback", objRef);
-            await JS.InvokeVoidAsync("registerCategoryCallback", objRef);
-            await JS.InvokeVoidAsync("registerDisciplineCallback", objRef);
-            await JS.InvokeVoidAsync("registerDepartmentCallback", objRef);
-            await JS.InvokeVoidAsync("registerLocCallback", objRef);
-            await JS.InvokeVoidAsync("registerFaultCodeCallback", objRef);
-            await JS.InvokeVoidAsync("registerCostCentreCallback", objRef);
-            await JS.InvokeVoidAsync("registerCostCodeCallback", objRef);
-            await JS.InvokeVoidAsync("registerUserDefinedCallback", objRef);
-            await JS.InvokeVoidAsync("registerServiceTypeCallback", objRef);
-            await JS.InvokeVoidAsync("registerReporterProfileCallback", objRef);
-            await JS.InvokeVoidAsync("registerProblemCallback", objRef);
+            try
+            {
+                objRef = DotNetObjectReference.Create(this);
+                await JS.InvokeVoidAsync("registerPriorityCallback", objRef);
+                await JS.InvokeVoidAsync("registerContractCallback", objRef);
+                await JS.InvokeVoidAsync("registerCategoryCallback", objRef);
+                await JS.InvokeVoidAsync("registerDisciplineCallback", objRef);
+                await JS.InvokeVoidAsync("registerDepartmentCallback", objRef);
+                await JS.InvokeVoidAsync("registerLocCallback", objRef);
+                await JS.InvokeVoidAsync("registerFaultCodeCallback", objRef);
+                await JS.InvokeVoidAsync("registerCostCentreCallback", objRef);
+                await JS.InvokeVoidAsync("registerCostCodeCallback", objRef);
+                await JS.InvokeVoidAsync("registerUserDefinedCallback", objRef);
+                await JS.InvokeVoidAsync("registerServiceTypeCallback", objRef);
+                await JS.InvokeVoidAsync("registerReporterProfileCallback", objRef);
+                await JS.InvokeVoidAsync("registerProblemCallback", objRef);
 
-            // Initialize Resizer
-            resizerModule = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Layout/MainLayout.razor.js");
-            await resizerModule.InvokeVoidAsync("initResizer", "#task-inner-sidebar", "#inner-resizer", true);
+                // Initialize Resizer
+                resizerModule = await JS.InvokeAsync<IJSObjectReference>("import", "./Components/Layout/MainLayout.razor.js");
+                await resizerModule.InvokeVoidAsync("initResizer", "#task-inner-sidebar", "#inner-resizer", true);
+            }
+            catch (ObjectDisposedException ex)
+            {
+                Console.WriteLine($"ObjectDisposedException in OnAfterRenderAsync: {ex.Message}");
+                // Component is being disposed, ignore
+            }
         }
     }
 
@@ -2152,6 +2160,7 @@
     public void Dispose()
     {
         objRef?.Dispose();
+        objRef = null;
     }
 
     private void AddNew()
@@ -3168,6 +3177,7 @@
         }
         _slaTimer?.Dispose();
         objRef?.Dispose();
+        objRef = null;
     }
 
     private System.Threading.Timer? _slaTimer;
