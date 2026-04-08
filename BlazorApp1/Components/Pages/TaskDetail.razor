@@ -3310,7 +3310,11 @@
     {
         // Freeze SLA display when WO is completed or closed
         if (task.Status == "Completed" || task.Status == "Closed") return "bg-secondary";
+        
+        // If status is explicitly set, use it
+        if (status == "OK") return "bg-success";
         if (status == "BREACHED") return "bg-danger";
+        
         if (!assignedDate.HasValue || !dueDate.HasValue) return "bg-secondary";
         
         var now = DateTime.Now;
@@ -3328,7 +3332,11 @@
         // Freeze SLA display when WO is completed or closed
         if (task.Status == "Completed") return "✓ DONE";
         if (task.Status == "Closed") return "✓ CLOSED";
+        
+        // If status is explicitly set, use it
+        if (status == "OK") return "✓ OK";
         if (status == "BREACHED") return "BREACHED";
+        
         if (!dueDate.HasValue) return "N/A";
         
         var diff = dueDate.Value - DateTime.Now;
