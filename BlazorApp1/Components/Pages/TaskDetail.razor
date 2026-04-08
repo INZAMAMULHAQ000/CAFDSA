@@ -932,6 +932,9 @@
                 </div>
             }
         </div>
+
+        <!-- SLA SIDEBAR -->
+        <SLASidebar WorkOrder="@task" SLAConfig="@currentSLAConfig" />
     </div>
 
     <!-- Sticky Bottom Action Bar -->
@@ -1209,6 +1212,9 @@
     private bool hasUnsavedChanges = false;
     private bool isSaving = false;
 
+    // SLA Engine Variables
+    private SLAPriorityConfig? currentSLAConfig;
+
     private void OnServiceTypeChanged(string? newValue)
     {
         task.ServiceType = newValue ?? "";
@@ -1235,6 +1241,12 @@
 
         await LoadRefs();
         UpdateSLAStatus();
+
+        // Load SLA config if priority is set
+        if (!string.IsNullOrEmpty(task.Priority))
+        {
+            currentSLAConfig = await SlaService.GetSLAConfig(task.Priority);
+        }
 
         // Start SLA Monitor Timer (every 1 second for real-time countdown)
         _slaTimer = new System.Threading.Timer(async _ => await InvokeAsync(OnSlaTimerTick), null, 1000, 1000);
@@ -1349,10 +1361,12 @@
             .ToListAsync();
     }
 
-    private void SelectAssignee(int? userId)
+    private async Task SelectAssignee(int? userId)
     {
+        var previousUserId = task.AssignedUserId;
         task.AssignedUserId = userId;
-        // Optionally update the navigation object if needed for UI labels
+        
+        // Update navigation object for UI labels
         if (userId.HasValue)
         {
             var user = resourceUsers.FirstOrDefault(u => u.UserID == userId);
@@ -1362,7 +1376,28 @@
         {
             task.AssignedUser = null;
         }
-        showAssignDropdown = false; // Close dropdown after selection
+        
+        // Initialize SLA on first assignment
+        if (!previousUserId.HasValue && userId.HasValue && task.Id != 0 && !string.IsNullOrEmpty(task.Priority))
+        {
+            var success = await SlaService.InitializeSLAOnAssignment(task.Id, task.Priority);
+            
+            if (success)
+            {
+                // Reload task to get updated SLA fields
+                using var context = DbFactory.CreateDbContext();
+                task = await context.WorkOrders
+                    .Include(w => w.AssignedUser)
+                    .FirstOrDefaultAsync(w => w.Id == task.Id) ?? task;
+                
+                // Load SLA config
+                currentSLAConfig = await SlaService.GetSLAConfig(task.Priority);
+                
+                NotificationService.ShowSuccess("Resource assigned and SLA tracking started!");
+            }
+        }
+        
+        showAssignDropdown = false;
         StateHasChanged();
     }
 

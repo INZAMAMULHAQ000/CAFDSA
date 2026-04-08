@@ -107,6 +107,24 @@ public class WorkOrder
     public DateTime? RespondActualTime { get; set; }
     public DateTime? ResolveActualTime { get; set; }
 
+    // NEW SLA ENGINE FIELDS
+    // Time Tracking
+    public DateTime? ReportedTime { get; set; }
+    public DateTime? CreatedTime { get; set; }
+    public DateTime? AssignedTime { get; set; }
+
+    // SLA Due Times
+    public DateTime? RespondDueTime { get; set; }
+    public DateTime? AttendDueTime { get; set; }
+    public DateTime? ResolveDueTime { get; set; }
+
+    // SLA Status
+    [StringLength(20)]
+    public string? RespondStatus { get; set; } // OK, BREACHED, PENDING
+    [StringLength(20)]
+    public string? AttendStatus { get; set; }  // OK, BREACHED, PENDING
+    [StringLength(20)]
+    public string? ResolveStatus { get; set; } // OK, BREACHED, PENDING
 
     // Assignment
     public int? AssignedUserId { get; set; }

@@ -89,6 +89,7 @@ public class CafmDbContext : DbContext
     public DbSet<ServiceType> ServiceTypes { get; set; }
     public DbSet<IssueDescription> IssueDescriptions { get; set; }
     public DbSet<WorkOrderMaterial> WorkOrderMaterials { get; set; }
+    public DbSet<SLAPriorityConfig> SLAPriorityConfigs { get; set; }
 
 
 

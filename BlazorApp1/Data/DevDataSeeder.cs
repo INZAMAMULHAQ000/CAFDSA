@@ -104,6 +104,50 @@ public static class DevDataSeeder
         SeedResourceUser(context, "tech4", "Technician Four", "tech4@cafm.com");
 
         context.SaveChanges();
+
+        // 4. Seed SLA Priority Configurations
+        SeedSLAConfigurations(context);
+    }
+
+    private static void SeedSLAConfigurations(CafmDbContext context)
+    {
+        var existingConfigs = context.SLAPriorityConfigs.ToList();
+        
+        var slaConfigs = new[]
+        {
+            new { Priority = "P1", RespondMinutes = 5, AttendMinutes = 10, ResolveMinutes = (int?)60 },
+            new { Priority = "P2", RespondMinutes = 30, AttendMinutes = 60, ResolveMinutes = (int?)180 },
+            new { Priority = "P3", RespondMinutes = 180, AttendMinutes = 360, ResolveMinutes = (int?)1440 },
+            new { Priority = "P4", RespondMinutes = 1440, AttendMinutes = 2880, ResolveMinutes = (int?)null }
+        };
+
+        foreach (var config in slaConfigs)
+        {
+            var existing = existingConfigs.FirstOrDefault(c => c.Priority == config.Priority);
+            if (existing == null)
+            {
+                context.SLAPriorityConfigs.Add(new SLAPriorityConfig
+                {
+                    Priority = config.Priority,
+                    RespondMinutes = config.RespondMinutes,
+                    AttendMinutes = config.AttendMinutes,
+                    ResolveMinutes = config.ResolveMinutes,
+                    IsActive = true,
+                    CreatedDate = DateTime.Now
+                });
+            }
+            else
+            {
+                // Update existing config
+                existing.RespondMinutes = config.RespondMinutes;
+                existing.AttendMinutes = config.AttendMinutes;
+                existing.ResolveMinutes = config.ResolveMinutes;
+                existing.IsActive = true;
+                existing.ModifiedDate = DateTime.Now;
+            }
+        }
+
+        context.SaveChanges();
     }
 
     private static void SeedResourceUser(CafmDbContext context, string loginName, string fullName, string email)

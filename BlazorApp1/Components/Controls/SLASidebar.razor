@@ -1,0 +1,245 @@
+@using BlazorApp1.Models
+@using BlazorApp1.Services
+@inject SlaService SLAService
+
+<div class="sla-sidebar bg-light border-start p-3" style="width: 320px; overflow-y: auto;">
+    <!-- SECTION 1: TIMES -->
+    <div class="sla-section mb-4">
+        <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+            <i class="bi bi-clock-history me-1"></i> Timeline
+        </h6>
+        <div class="time-grid">
+            <div class="time-row mb-2">
+                <span class="time-label">Reported:</span>
+                <span class="time-value">@FormatTime(WorkOrder.ReportedTime)</span>
+            </div>
+            <div class="time-row mb-2">
+                <span class="time-label">Created:</span>
+                <span class="time-value">@FormatTime(WorkOrder.CreatedTime)</span>
+            </div>
+            <div class="time-row mb-2">
+                <span class="time-label">Assigned:</span>
+                <span class="time-value fw-bold text-primary">@FormatTime(WorkOrder.AssignedTime)</span>
+            </div>
+            <div class="time-row mb-2 border-top pt-2">
+                <span class="time-label">Current Time:</span>
+                <span class="time-value text-success fw-bold">@DateTime.Now.ToString("HH:mm:ss")</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 2: SLA CONFIG -->
+    @if (!string.IsNullOrEmpty(WorkOrder.Priority) && SLAConfig != null)
+    {
+        <div class="sla-section mb-4">
+            <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                <i class="bi bi-gear me-1"></i> SLA Configuration (@WorkOrder.Priority)
+            </h6>
+            <div class="config-grid">
+                <div class="config-row mb-2 p-2 bg-white rounded border">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">Respond:</span>
+                        <span class="badge bg-info">@SLAConfig.RespondMinutes min</span>
+                    </div>
+                </div>
+                <div class="config-row mb-2 p-2 bg-white rounded border">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">Attend:</span>
+                        <span class="badge bg-info">@SLAConfig.AttendMinutes min</span>
+                    </div>
+                </div>
+                <div class="config-row mb-2 p-2 bg-white rounded border">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">Resolve:</span>
+                        <span class="badge bg-info">@(SLAConfig.ResolveMinutes?.ToString() ?? "N/A") @(SLAConfig.ResolveMinutes.HasValue ? "min" : "")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- SECTION 3: LIVE TIMERS -->
+    @if (WorkOrder.AssignedTime.HasValue)
+    {
+        <div class="sla-section mb-4">
+            <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                <i class="bi bi-stopwatch me-1"></i> Live Timers
+            </h6>
+            
+            <!-- Respond Timer -->
+            <div class="timer-card mb-3 p-3 rounded border" style="background-color: @GetTimerBackgroundColor(WorkOrder.RespondDueTime);">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold small">RESPOND</span>
+                    @if (WorkOrder.RespondActualTime.HasValue)
+                    {
+                        <span class="badge bg-secondary">COMPLETED</span>
+                    }
+                </div>
+                <div class="timer-display text-center py-2">
+                    <div class="display-6 fw-bold" style="color: @GetTimerTextColor(WorkOrder.RespondDueTime); font-family: 'Courier New', monospace;">
+                        @FormatRemainingTime(WorkOrder.RespondDueTime, WorkOrder.RespondActualTime)
+                    </div>
+                    <div class="small text-muted mt-1">
+                        Due: @FormatTime(WorkOrder.RespondDueTime)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attend Timer -->
+            <div class="timer-card mb-3 p-3 rounded border" style="background-color: @GetTimerBackgroundColor(WorkOrder.AttendDueTime);">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-bold small">ATTEND</span>
+                    @if (WorkOrder.AttendActualTime.HasValue)
+                    {
+                        <span class="badge bg-secondary">COMPLETED</span>
+                    }
+                </div>
+                <div class="timer-display text-center py-2">
+                    <div class="display-6 fw-bold" style="color: @GetTimerTextColor(WorkOrder.AttendDueTime); font-family: 'Courier New', monospace;">
+                        @FormatRemainingTime(WorkOrder.AttendDueTime, WorkOrder.AttendActualTime)
+                    </div>
+                    <div class="small text-muted mt-1">
+                        Due: @FormatTime(WorkOrder.AttendDueTime)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resolve Timer -->
+            @if (WorkOrder.ResolveDueTime.HasValue)
+            {
+                <div class="timer-card mb-3 p-3 rounded border" style="background-color: @GetTimerBackgroundColor(WorkOrder.ResolveDueTime);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold small">RESOLVE</span>
+                        @if (WorkOrder.ResolveActualTime.HasValue)
+                        {
+                            <span class="badge bg-secondary">COMPLETED</span>
+                        }
+                    </div>
+                    <div class="timer-display text-center py-2">
+                        <div class="display-6 fw-bold" style="color: @GetTimerTextColor(WorkOrder.ResolveDueTime); font-family: 'Courier New', monospace;">
+                            @FormatRemainingTime(WorkOrder.ResolveDueTime, WorkOrder.ResolveActualTime)
+                        </div>
+                        <div class="small text-muted mt-1">
+                            Due: @FormatTime(WorkOrder.ResolveDueTime)
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- SECTION 4: STATUS -->
+    @if (WorkOrder.AssignedTime.HasValue)
+    {
+        <div class="sla-section">
+            <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                <i class="bi bi-check-circle me-1"></i> SLA Status
+            </h6>
+            <div class="status-grid">
+                <div class="status-row mb-2 p-2 rounded border d-flex justify-content-between align-items-center" style="background-color: @GetStatusBackgroundColor(WorkOrder.RespondStatus);">
+                    <span class="fw-bold small">Respond:</span>
+                    <span class="badge @GetStatusBadgeClass(WorkOrder.RespondStatus)">@(WorkOrder.RespondStatus ?? "PENDING")</span>
+                </div>
+                <div class="status-row mb-2 p-2 rounded border d-flex justify-content-between align-items-center" style="background-color: @GetStatusBackgroundColor(WorkOrder.AttendStatus);">
+                    <span class="fw-bold small">Attend:</span>
+                    <span class="badge @GetStatusBadgeClass(WorkOrder.AttendStatus)">@(WorkOrder.AttendStatus ?? "PENDING")</span>
+                </div>
+                @if (WorkOrder.ResolveDueTime.HasValue)
+                {
+                    <div class="status-row mb-2 p-2 rounded border d-flex justify-content-between align-items-center" style="background-color: @GetStatusBackgroundColor(WorkOrder.ResolveStatus);">
+                        <span class="fw-bold small">Resolve:</span>
+                        <span class="badge @GetStatusBadgeClass(WorkOrder.ResolveStatus)">@(WorkOrder.ResolveStatus ?? "PENDING")</span>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            <strong>SLA Not Started</strong>
+            <p class="mb-0 small mt-2">SLA tracking will begin when a resource is assigned to this work order.</p>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public WorkOrder WorkOrder { get; set; } = new();
+    [Parameter] public SLAPriorityConfig? SLAConfig { get; set; }
+
+    private string FormatTime(DateTime? time)
+    {
+        return time?.ToString("dd/MM/yyyy HH:mm:ss") ?? "N/A";
+    }
+
+    private string FormatRemainingTime(DateTime? dueTime, DateTime? actualTime)
+    {
+        if (actualTime.HasValue) return "✓ DONE";
+        if (!dueTime.HasValue) return "N/A";
+
+        var remaining = dueTime.Value - DateTime.Now;
+        if (remaining.TotalSeconds <= 0)
+        {
+            var overdue = TimeSpan.FromSeconds(Math.Abs(remaining.TotalSeconds));
+            return $"-{overdue.Hours:D2}:{overdue.Minutes:D2}:{overdue.Seconds:D2}";
+        }
+
+        if (remaining.TotalHours >= 24)
+        {
+            return $"{(int)remaining.TotalDays}d {remaining.Hours:D2}h";
+        }
+
+        return $"{remaining.Hours:D2}:{remaining.Minutes:D2}:{remaining.Seconds:D2}";
+    }
+
+    private string GetTimerBackgroundColor(DateTime? dueTime)
+    {
+        if (!dueTime.HasValue) return "#f8f9fa";
+
+        var remaining = dueTime.Value - DateTime.Now;
+        if (remaining.TotalSeconds <= 0) return "#fee2e2"; // Red background
+
+        var total = (dueTime.Value - (WorkOrder.AssignedTime ?? dueTime.Value)).TotalSeconds;
+        var percentRemaining = (remaining.TotalSeconds / total) * 100;
+
+        if (percentRemaining > 20) return "#d1fae5"; // Green background
+        return "#fed7aa"; // Orange background
+    }
+
+    private string GetTimerTextColor(DateTime? dueTime)
+    {
+        if (!dueTime.HasValue) return "#6b7280";
+
+        var remaining = dueTime.Value - DateTime.Now;
+        if (remaining.TotalSeconds <= 0) return "#dc2626"; // Red
+
+        var total = (dueTime.Value - (WorkOrder.AssignedTime ?? dueTime.Value)).TotalSeconds;
+        var percentRemaining = (remaining.TotalSeconds / total) * 100;
+
+        if (percentRemaining > 20) return "#059669"; // Green
+        return "#ea580c"; // Orange
+    }
+
+    private string GetStatusBadgeClass(string? status)
+    {
+        return status switch
+        {
+            "OK" => "bg-success",
+            "BREACHED" => "bg-danger",
+            "PENDING" => "bg-warning text-dark",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetStatusBackgroundColor(string? status)
+    {
+        return status switch
+        {
+            "OK" => "#d1fae5",
+            "BREACHED" => "#fee2e2",
+            "PENDING" => "#fef3c7",
+            _ => "#f3f4f6"
+        };
+    }
+}

@@ -1,207 +1,248 @@
-using BlazorApp1.Models;
 using BlazorApp1.Data;
+using BlazorApp1.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace BlazorApp1.Services;
 
 public class SlaService
 {
-    private readonly IDbContextFactory<CafmDbContext> _dbFactory;
-    private readonly NotificationService _notificationService;
+    private readonly CafmDbContext _context;
 
-    public SlaService(IDbContextFactory<CafmDbContext> dbFactory, NotificationService notificationService)
+    public SlaService(CafmDbContext context)
     {
-        _dbFactory = dbFactory;
-        _notificationService = notificationService;
+        _context = context;
     }
 
+    /// <summary>
+    /// Initialize SLA when a resource is assigned to a work order
+    /// </summary>
+    public async Task<bool> InitializeSLAOnAssignment(int workOrderId, string priority)
+    {
+        var workOrder = await _context.WorkOrders.FindAsync(workOrderId);
+        if (workOrder == null) return false;
+
+        // Prevent re-initialization
+        if (workOrder.AssignedTime.HasValue) return false;
+
+        var slaConfig = await _context.SLAPriorityConfigs
+            .FirstOrDefaultAsync(s => s.Priority == priority && s.IsActive);
+
+        if (slaConfig == null) return false;
+
+        var now = DateTime.Now;
+        workOrder.AssignedTime = now;
+
+        // Calculate SLA due times
+        workOrder.RespondDueTime = now.AddMinutes(slaConfig.RespondMinutes);
+        workOrder.AttendDueTime = now.AddMinutes(slaConfig.AttendMinutes);
+        
+        if (slaConfig.ResolveMinutes.HasValue)
+        {
+            workOrder.ResolveDueTime = now.AddMinutes(slaConfig.ResolveMinutes.Value);
+        }
+
+        // Set initial status
+        workOrder.RespondStatus = "PENDING";
+        workOrder.AttendStatus = "PENDING";
+        workOrder.ResolveStatus = slaConfig.ResolveMinutes.HasValue ? "PENDING" : null;
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    /// <summary>
+    /// Record RESPOND event (when resource accepts the work order)
+    /// </summary>
+    public async Task<bool> RecordRespondEvent(int workOrderId)
+    {
+        var workOrder = await _context.WorkOrders.FindAsync(workOrderId);
+        if (workOrder == null) return false;
+
+        // Only record once
+        if (workOrder.RespondActualTime.HasValue) return false;
+
+        var now = DateTime.Now;
+        workOrder.RespondActualTime = now;
+
+        // Check if breached
+        if (workOrder.RespondDueTime.HasValue)
+        {
+            workOrder.RespondStatus = now <= workOrder.RespondDueTime.Value ? "OK" : "BREACHED";
+        }
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    /// <summary>
+    /// Record ATTEND event (when LoC changes to "On Site")
+    /// </summary>
+    public async Task<bool> RecordAttendEvent(int workOrderId)
+    {
+        var workOrder = await _context.WorkOrders.FindAsync(workOrderId);
+        if (workOrder == null) return false;
+
+        // Only record once
+        if (workOrder.AttendActualTime.HasValue) return false;
+
+        var now = DateTime.Now;
+        workOrder.AttendActualTime = now;
+
+        // Check if breached
+        if (workOrder.AttendDueTime.HasValue)
+        {
+            workOrder.AttendStatus = now <= workOrder.AttendDueTime.Value ? "OK" : "BREACHED";
+        }
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    /// <summary>
+    /// Record RESOLVE event (when work order is completed)
+    /// </summary>
+    public async Task<bool> RecordResolveEvent(int workOrderId)
+    {
+        var workOrder = await _context.WorkOrders.FindAsync(workOrderId);
+        if (workOrder == null) return false;
+
+        // Only record once
+        if (workOrder.ResolveActualTime.HasValue) return false;
+
+        var now = DateTime.Now;
+        workOrder.ResolveActualTime = now;
+
+        // Check if breached (only if ResolveDueTime exists - P4 doesn't have resolve SLA)
+        if (workOrder.ResolveDueTime.HasValue)
+        {
+            workOrder.ResolveStatus = now <= workOrder.ResolveDueTime.Value ? "OK" : "BREACHED";
+        }
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    /// <summary>
+    /// Get SLA configuration for a priority
+    /// </summary>
+    public async Task<SLAPriorityConfig?> GetSLAConfig(string priority)
+    {
+        return await _context.SLAPriorityConfigs
+            .FirstOrDefaultAsync(s => s.Priority == priority && s.IsActive);
+    }
+
+    /// <summary>
+    /// Calculate remaining time for a due time
+    /// </summary>
+    public TimeSpan? GetRemainingTime(DateTime? dueTime)
+    {
+        if (!dueTime.HasValue) return null;
+        return dueTime.Value - DateTime.Now;
+    }
+
+    /// <summary>
+    /// Get color indicator based on remaining time percentage
+    /// </summary>
+    public string GetTimerColor(DateTime? dueTime)
+    {
+        if (!dueTime.HasValue) return "gray";
+
+        var remaining = GetRemainingTime(dueTime);
+        if (!remaining.HasValue) return "gray";
+
+        if (remaining.Value.TotalSeconds <= 0) return "red";
+
+        var total = dueTime.Value - (DateTime.Now - remaining.Value);
+        var percentRemaining = (remaining.Value.TotalSeconds / total.TotalSeconds) * 100;
+
+        if (percentRemaining > 20) return "green";
+        return "orange";
+    }
+
+    /// <summary>
+    /// Format remaining time as string
+    /// </summary>
+    public string FormatRemainingTime(DateTime? dueTime)
+    {
+        if (!dueTime.HasValue) return "N/A";
+
+        var remaining = GetRemainingTime(dueTime);
+        if (!remaining.HasValue) return "N/A";
+
+        if (remaining.Value.TotalSeconds <= 0)
+        {
+            var overdue = TimeSpan.FromSeconds(Math.Abs(remaining.Value.TotalSeconds));
+            return $"-{overdue.Hours:D2}:{overdue.Minutes:D2}:{overdue.Seconds:D2}";
+        }
+
+        return $"{remaining.Value.Hours:D2}:{remaining.Value.Minutes:D2}:{remaining.Value.Seconds:D2}";
+    }
+
+    // ====================================================
+    // LEGACY COMPATIBILITY METHODS (for existing code)
+    // ====================================================
+
+    /// <summary>
+    /// Legacy method - Initialize SLA (non-async version for compatibility)
+    /// </summary>
     public void InitializeSla(WorkOrder task)
     {
-        if (task.AssignedUserId.HasValue)
-        {
-            var now = DateTime.UtcNow;
-            task.AssignedDate = now;
-
-            // SLA will be determined by Priority in future implementation
-            // For now, no automatic SLA assignment
-            task.ResponseDueDate = null;
-            task.ResolutionDueDate = null;
-            task.SLAStartTime = null;
-            task.SLADueTime = null;
-
-            // Initialize Breach Flags
-            task.IsResponseBreached = false;
-            task.IsResolutionBreached = false;
-            task.IsResponseWarningSent = false;
-            task.IsResolutionWarningSent = false;
-
-            // Legacy compatibility
-            task.RespondBy = null;
-            task.ResolveBy = null;
-            task.SLAStatus = "Within SLA";
-        }
-        else
-        {
-            task.AssignedDate = null;
-            task.ResponseDueDate = null;
-            task.ResolutionDueDate = null;
-            task.SLAStartTime = null;
-            task.SLADueTime = null;
-            task.RespondBy = null;
-            task.ResolveBy = null;
-            task.SLAStatus = "Within SLA";
-        }
+        // This is a synchronous wrapper - actual initialization happens on assignment
+        // No-op for compatibility with existing code
     }
 
+    /// <summary>
+    /// Legacy method - Monitor SLA for breaches
+    /// </summary>
     public async Task<bool> MonitorSla(WorkOrder task)
     {
-        if (task.AssignedUserId == null || !task.ResponseDueDate.HasValue || !task.ResolutionDueDate.HasValue)
-        {
-            return false;
-        }
-
-        var now = DateTime.UtcNow;
+        // Check if any SLA times need to be updated
         bool changed = false;
 
-        // Response SLA Monitoring
-        if (!task.IsResponseBreached)
+        // If no assigned time, nothing to monitor
+        if (!task.AssignedTime.HasValue) return false;
+
+        var now = DateTime.Now;
+
+        // Check Respond SLA
+        if (task.RespondDueTime.HasValue && !task.RespondActualTime.HasValue && task.RespondStatus == "PENDING")
         {
-            if (now > task.ResponseDueDate.Value)
+            if (now > task.RespondDueTime.Value)
             {
-                task.IsResponseBreached = true;
-                task.SLAStatus = "Response Breached";
-                await LogSlaEvent(task.Id, "Response SLA Breached");
-                await NotifySlaBreach(task, "Response");
+                task.RespondStatus = "BREACHED";
                 changed = true;
-            }
-            else if (!task.IsResponseWarningSent && task.AssignedDate.HasValue)
-            {
-                // Warning Stage: 75% of SLA time
-                var duration = task.ResponseDueDate.Value - task.AssignedDate.Value;
-                var warningTime = task.AssignedDate.Value.Add(duration * 0.75);
-                if (now >= warningTime)
-                {
-                    task.IsResponseWarningSent = true;
-                    await LogSlaEvent(task.Id, "Response SLA nearing breach");
-                    await NotifySlaWarning(task, "Response");
-                    changed = true;
-                }
             }
         }
 
-        // 2. Resolution SLA Monitoring
-        if (!task.IsResolutionBreached)
+        // Check Attend SLA
+        if (task.AttendDueTime.HasValue && !task.AttendActualTime.HasValue && task.AttendStatus == "PENDING")
         {
-            if (now > task.ResolutionDueDate.Value)
+            if (now > task.AttendDueTime.Value)
             {
-                task.IsResolutionBreached = true;
-                task.SLAStatus = "Resolution Breached";
-                await LogSlaEvent(task.Id, "Resolution SLA Breached");
-                await NotifySlaBreach(task, "Resolution");
+                task.AttendStatus = "BREACHED";
                 changed = true;
             }
-            else if (!task.IsResolutionWarningSent && task.AssignedDate.HasValue)
+        }
+
+        // Check Resolve SLA
+        if (task.ResolveDueTime.HasValue && !task.ResolveActualTime.HasValue && task.ResolveStatus == "PENDING")
+        {
+            if (now > task.ResolveDueTime.Value)
             {
-                // Warning Stage: 75% of SLA time
-                var duration = task.ResolutionDueDate.Value - task.AssignedDate.Value;
-                var warningTime = task.AssignedDate.Value.Add(duration * 0.75);
-                if (now >= warningTime)
-                {
-                    task.IsResolutionWarningSent = true;
-                    await LogSlaEvent(task.Id, "Resolution SLA nearing breach");
-                    await NotifySlaWarning(task, "Resolution");
-                    changed = true;
-                }
+                task.ResolveStatus = "BREACHED";
+                changed = true;
             }
         }
 
         return changed;
     }
 
-    private async Task NotifySlaBreach(WorkOrder task, string type)
-    {
-        var title = $"{type} SLA Breached!";
-        var message = $"Work Order #{task.TaskNumber} has breached its {type} SLA.";
-        await BroadcastToAssignedAndAdmins(task, title, message, "SLA");
-    }
-
-    private async Task NotifySlaWarning(WorkOrder task, string type)
-    {
-        var title = $"{type} SLA Nearing Breach";
-        var message = $"Work Order #{task.TaskNumber} is at 75% of its {type} SLA time.";
-        await BroadcastToAssignedAndAdmins(task, title, message, "SLA");
-    }
-
-    private async Task BroadcastToAssignedAndAdmins(WorkOrder task, string title, string message, string category)
-    {
-        using var context = _dbFactory.CreateDbContext();
-        
-        // Notify Assigned User
-        if (task.AssignedUserId.HasValue)
-        {
-            await _notificationService.CreateNotification(task.AssignedUserId.Value, title, message, category, task.Id);
-        }
-
-        // Notify Additional Resources
-        var resourceIds = await context.WorkOrderResources
-            .Where(r => r.WorkOrderId == task.Id && r.UserId != task.AssignedUserId)
-            .Select(r => r.UserId)
-            .ToListAsync();
-
-        foreach (var resourceId in resourceIds)
-        {
-            await _notificationService.CreateNotification(resourceId, title, message, category, task.Id);
-        }
-
-        // Notify Admins
-        var admins = await context.UserAccounts
-            .Where(u => u.AccountProfile == "Admin" || u.IntuitiveUserRole == "Admin")
-            .Select(u => u.UserID)
-            .ToListAsync();
-
-        foreach (var adminId in admins)
-        {
-            if (adminId != task.AssignedUserId && !resourceIds.Contains(adminId))
-            {
-                await _notificationService.CreateNotification(adminId, title, message, category, task.Id);
-            }
-        }
-    }
-
-    public async Task<bool> CheckAndLogBreaches(WorkOrder task)
-    {
-        // Now unified into MonitorSla
-        return await MonitorSla(task);
-    }
-
+    /// <summary>
+    /// Legacy method - Update SLA status
+    /// </summary>
     public void UpdateSLAStatus(WorkOrder task)
     {
-        // Status is now updated inside MonitorSla or via Initialize
-        if (task.IsResolutionBreached) task.SLAStatus = "Resolution Breached";
-        else if (task.IsResponseBreached) task.SLAStatus = "Response Breached";
-        else task.SLAStatus = "Within SLA";
-    }
-
-    private async Task LogSlaEvent(int workOrderId, string description)
-    {
-        if (workOrderId == 0) return;
-
-        using var context = _dbFactory.CreateDbContext();
-        
-        bool alreadyLogged = await context.WorkOrderEvents
-            .AnyAsync(e => e.WorkOrderId == workOrderId && e.Description == description);
-
-        if (!alreadyLogged)
-        {
-            context.WorkOrderEvents.Add(new WorkOrderEvent
-            {
-                WorkOrderId = workOrderId,
-                EventType = "SLA Event",
-                Description = description,
-                CreatedDate = DateTime.UtcNow
-            });
-            await context.SaveChangesAsync();
-        }
+        // This is handled by the event-driven methods now
+        // No-op for compatibility
     }
 }
-
