@@ -36,7 +36,7 @@
                 <tr>
                     <th class="border-end">
                         <div class="column-header">
-                            <span>Category Code</span>
+                            <span>Code</span>
                             <i class="bi bi-caret-up-fill"></i>
                         </div>
                         <div class="filter-input-container">
@@ -46,7 +46,7 @@
                     </th>
                     <th>
                         <div class="column-header">
-                            <span>Category</span>
+                            <span>Discipline</span>
                         </div>
                         <div class="filter-input-container">
                             <input type="text" class="form-control form-control-sm filter-input" @bind="DescFilter" @bind:event="oninput" />
@@ -114,22 +114,22 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
                 <div class="modal-header bg-primary text-white py-2">
-                    <h6 class="modal-title m-0">Add New Category</h6>
+                    <h6 class="modal-title m-0">Add New Discipline</h6>
                     <button type="button" class="btn-close btn-close-white" @onclick="() => showAddModal = false"></button>
                 </div>
                 <div class="modal-body p-3">
                     <div class="mb-2">
-                        <label class="form-label small mb-1">Category Code</label>
+                        <label class="form-label small mb-1">Code</label>
                         <input type="text" class="form-control form-control-sm" @bind="newCategory.Code" placeholder="e.g. Portering" />
                     </div>
                     <div class="mb-0">
-                        <label class="form-label small mb-1">Description</label>
+                        <label class="form-label small mb-1">Discipline</label>
                         <input type="text" class="form-control form-control-sm" @bind="newCategory.Description" placeholder="e.g. Portering Service" />
                     </div>
                 </div>
                 <div class="modal-footer py-2">
                     <button type="button" class="btn btn-sm btn-secondary" @onclick="() => showAddModal = false">Cancel</button>
-                    <button type="button" class="btn btn-sm btn-primary" @onclick="SaveNewCategory">Save Category</button>
+                    <button type="button" class="btn btn-sm btn-primary" @onclick="SaveNewCategory">Save Discipline</button>
                 </div>
             </div>
         </div>
@@ -315,7 +315,7 @@
         context.Categories.Add(newCategory);
         await context.SaveChangesAsync();
         
-        NotificationService.ShowSuccess($"Category '{newCategory.Code}' has been saved.", "Category Saved");
+        NotificationService.ShowSuccess($"Discipline '{newCategory.Code}' has been saved.", "Discipline Saved");
 
         await LoadData();
         showAddModal = false;
@@ -337,7 +337,7 @@
     private async Task ExportToExcel()
     {
         var csv = new StringBuilder();
-        csv.AppendLine("Category Code,Category Description");
+        csv.AppendLine("Code,Discipline");
         foreach (var c in filteredCategories)
         {
             csv.AppendLine($"{c.Code},{c.Description}");

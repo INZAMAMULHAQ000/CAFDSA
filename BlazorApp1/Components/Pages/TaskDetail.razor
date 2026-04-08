@@ -247,7 +247,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="row g-2 align-items-center mb-2">
-                                                    <label class="col-4 small">Category</label>
+                                                    <label class="col-4 small">Discipline</label>
                                                     <div class="col-8">
                                                         <div class="input-group input-group-sm position-relative">
                                                             <input type="text" class="form-control form-control-sm" 
@@ -274,7 +274,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="row g-2 align-items-center mb-2">
-                                                    <label class="col-4 small">Discipline</label>
+                                                    <label class="col-4 small">Resource</label>
                                                     <div class="col-8">
                                                         <div class="input-group input-group-sm position-relative">
                                                             <input type="text" class="form-control form-control-sm" 
@@ -526,7 +526,7 @@
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Phone</label><div class="col-8 small">@task.PhoneNo</div></div>
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Req. ID</label><div class="col-8 small">@task.ReqId</div></div>
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Dept</label><div class="col-8 small">@task.Department</div></div>
-                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Category</label><div class="col-8 small">@task.Category</div></div>
+                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Discipline</label><div class="col-8 small">@task.Category</div></div>
                                             <div class="row mb-2 align-items-center border-top pt-2">
                                                 <label class="col-4 small text-primary fw-bold">Update LoC</label>
                                                 <div class="col-8">
@@ -1664,7 +1664,7 @@
 
     private async Task OpenDisciplineLookup()
     {
-        await JS.InvokeVoidAsync("window.open", "/discipline-lookup", "DisciplineLookup", "width=800,height=600");
+        await JS.InvokeVoidAsync("window.open", "/resource-lookup", "ResourceLookup", "width=800,height=600");
     }
 
     // Department methods
