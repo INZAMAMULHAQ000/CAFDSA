@@ -132,7 +132,7 @@
                 <!-- PLANNING & CONTROL -->
                 <div class="sidebar-group-label">PLANNING & CONTROL</div>
                 <ul class="nav flex-column p-0 mb-3">
-                <li class="nav-item"><a class="nav-link @(activeMainTab == "Requirements" ? "active" : "")" @onclick='() => SelectMainTab("Requirements")' href="javascript:void(0)"><i class="bi bi-shield-check"></i> Requirements</a></li>
+                <li class="nav-item"><a class="nav-link @(activeMainTab == "Requirements" ? "active" : "")" @onclick='() => SelectMainTab("Requirements")' href="javascript:void(0)"><i class="bi bi-shield-check"></i> Resource Status</a></li>
                 <li class="nav-item"><a class="nav-link @(activeMainTab == "Actions" ? "active" : "")" @onclick='() => SelectMainTab("Actions")' href="javascript:void(0)"><i class="bi bi-list-check"></i> Actions @(actions.Any() ? $"({actions.Count(a => a.Status == "Completed")}/{actions.Count})" : "")</a></li>
                 </ul>
 
