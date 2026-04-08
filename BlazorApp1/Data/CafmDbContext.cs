@@ -276,6 +276,12 @@ public class CafmDbContext : DbContext
             .HasForeignKey(m => m.UsedByUserId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        modelBuilder.Entity<WorkOrderMaterial>()
+            .HasOne(m => m.AssignedToUser)
+            .WithMany()
+            .HasForeignKey(m => m.AssignedToUserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
 
         // Configure Manager relationship (self-referencing via Employment)
         modelBuilder.Entity<ReporterProfileEmployment>()

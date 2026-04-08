@@ -32,6 +32,12 @@ public class WorkOrderMaterial
     [ForeignKey("UsedByUserId")]
     public virtual UserAccount UsedByUser { get; set; } = null!;
 
+    [Column("assigned_to_user_id")]
+    public int? AssignedToUserId { get; set; }
+
+    [ForeignKey("AssignedToUserId")]
+    public virtual UserAccount? AssignedToUser { get; set; }
+
     [Required]
     public DateTime UsedDate { get; set; } = DateTime.Now;
 }

@@ -710,11 +710,11 @@
                             <table class="table table-sm table-hover mb-0 align-middle">
                                 <thead class="bg-light sticky-top">
                                     <tr class="small text-uppercase fw-bold text-muted border-bottom">
-                                        <th class="px-3" style="width: 40%;">Item Name</th>
-                                        <th class="px-3" style="width: 15%;">Quantity</th>
-                                        <th class="px-3" style="width: 15%;">Unit</th>
-                                        <th class="px-3" style="width: 15%;">Used By</th>
-                                        <th class="px-3 text-end" style="width: 15%;">Used Date</th>
+                                        <th class="px-3" style="width: 35%;">Item Name</th>
+                                        <th class="px-3" style="width: 12%;">Quantity</th>
+                                        <th class="px-3" style="width: 12%;">Unit</th>
+                                        <th class="px-3" style="width: 18%;">Raised By</th>
+                                        <th class="px-3" style="width: 18%;">Assigned To</th>
                                         @if (isAdmin) { <th class="text-center" style="width: 50px;"></th> }
                                     </tr>
                                 </thead>
@@ -727,8 +727,42 @@
                                                 <td class="px-3 fw-bold">@m.ItemName</td>
                                                 <td class="px-3">@m.QuantityUsed.ToString("N2")</td>
                                                 <td class="px-3 text-muted">@m.Unit</td>
-                                                <td class="px-3">@(m.UsedByUser?.FullName ?? "Unknown")</td>
-                                                <td class="px-3 text-end text-muted font-monospace small">@m.UsedDate.ToString("yyyy-MM-dd h:mm tt")</td>
+                                                <td class="px-3">
+                                                    @(m.UsedByUser?.FullName ?? "Unknown")
+                                                    @if (m.UsedByUserId == m.AssignedToUserId)
+                                                    {
+                                                        <span class="badge bg-success-subtle text-success ms-1" style="font-size: 0.7rem;">Self</span>
+                                                    }
+                                                </td>
+                                                <td class="px-3">
+                                                    @if (isAdmin)
+                                                    {
+                                                        <select class="form-select form-select-sm" @onchange="@(e => UpdateMaterialAssignment(m.Id, e.Value?.ToString()))">
+                                                            <option value="">-- Not assigned --</option>
+                                                            @foreach (var res in workOrderResources)
+                                                            {
+                                                                <option value="@res.UserId" selected="@(m.AssignedToUserId == res.UserId)">
+                                                                    @res.UserAccount?.FullName (@res.Role)
+                                                                </option>
+                                                            }
+                                                        </select>
+                                                    }
+                                                    else
+                                                    {
+                                                        @if (m.AssignedToUserId.HasValue)
+                                                        {
+                                                            <span>@m.AssignedToUser?.FullName</span>
+                                                            @if (m.UsedByUserId == m.AssignedToUserId)
+                                                            {
+                                                                <span class="badge bg-info-subtle text-info ms-1" style="font-size: 0.7rem;">You</span>
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">Not assigned</span>
+                                                        }
+                                                    }
+                                                </td>
                                                 @if (isAdmin)
                                                 {
                                                     <td class="text-center">
@@ -760,7 +794,7 @@
                         </div>
                         <div class="card-body p-3">
                             <div class="row g-3">
-                                <div class="col-md-5">
+                                <div class="@(isAdmin ? "col-md-4" : "col-md-5")">
                                     <label class="form-label small fw-bold text-muted mb-1">Item Name</label>
                                     <input type="text" class="form-control form-control-sm border-secondary-subtle" @bind="newMaterial.ItemName" placeholder="e.g. Copper Pipe 15mm, Sealant White" />
                                 </div>
@@ -772,11 +806,32 @@
                                     <label class="form-label small fw-bold text-muted mb-1">Unit</label>
                                     <input type="text" class="form-control form-control-sm border-secondary-subtle" @bind="newMaterial.Unit" placeholder="Meters, Qty, Box" />
                                 </div>
-                                <div class="col-md-3 d-flex align-items-end">
-                                    <button class="btn btn-sm btn-primary w-100 shadow-sm fw-bold py-2" @onclick="AddMaterial">
-                                        <i class="bi bi-plus-lg me-1"></i> Log Usage
-                                    </button>
-                                </div>
+                                @if (isAdmin)
+                                {
+                                    <div class="col-md-2">
+                                        <label class="form-label small fw-bold text-muted mb-1">Assign To</label>
+                                        <select class="form-select form-select-sm border-secondary-subtle" @bind="newMaterial.AssignedToUserId">
+                                            <option value="">-- Select --</option>
+                                            @foreach (var res in workOrderResources)
+                                            {
+                                                <option value="@res.UserId">@res.UserAccount?.FullName (@res.Role)</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2 d-flex align-items-end">
+                                        <button class="btn btn-sm btn-primary w-100 shadow-sm fw-bold py-2" @onclick="AddMaterial">
+                                            <i class="bi bi-plus-lg me-1"></i> Log Usage
+                                        </button>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="col-md-3 d-flex align-items-end">
+                                        <button class="btn btn-sm btn-primary w-100 shadow-sm fw-bold py-2" @onclick="AddMaterial">
+                                            <i class="bi bi-plus-lg me-1"></i> Log Usage
+                                        </button>
+                                    </div>
+                                }
                             </div>
                         </div>
                     </div>
@@ -1161,6 +1216,7 @@
     private List<WorkOrderAssignmentHistory> assignmentHistories = new();
     private List<WorkOrderMaterial> materials = new();
     private WorkOrderMaterial newMaterial = new();
+    private List<WorkOrderResource> workOrderResources = new();
 
     private bool showBuildingModal = false;
     private bool showReporterModal = false;
@@ -1325,12 +1381,15 @@
                     .ThenInclude(r => r.UserAccount)
                 .Include(w => w.Materials)
                     .ThenInclude(m => m.UsedByUser)
+                .Include(w => w.Materials)
+                    .ThenInclude(m => m.AssignedToUser)
                 .FirstOrDefaultAsync(w => w.Id == Id) ?? new WorkOrder();
             
             if (task.Id != 0)
             {
                 materials = task.Materials.ToList();
                 await LoadActions();
+                await LoadWorkOrderResources();
             }
 
             if (task.Id == 0)
@@ -3052,9 +3111,41 @@
             using var context = DbFactory.CreateDbContext();
             materials = await context.WorkOrderMaterials
                 .Include(m => m.UsedByUser)
+                .Include(m => m.AssignedToUser)
                 .Where(m => m.WorkOrderId == task.Id)
                 .OrderByDescending(m => m.UsedDate)
                 .ToListAsync();
+        }
+    }
+
+    private async Task LoadWorkOrderResources()
+    {
+        if (task.Id != 0)
+        {
+            using var context = DbFactory.CreateDbContext();
+            workOrderResources = await context.WorkOrderResources
+                .Include(r => r.UserAccount)
+                .Where(r => r.WorkOrderId == task.Id)
+                .OrderBy(r => r.Role == "Lead" ? 0 : 1)
+                .ThenBy(r => r.UserAccount!.FullName)
+                .ToListAsync();
+        }
+    }
+
+    private async Task UpdateMaterialAssignment(int materialId, string? userIdStr)
+    {
+        if (!isAdmin) return;
+
+        int? userId = string.IsNullOrEmpty(userIdStr) ? null : int.Parse(userIdStr);
+
+        using var context = DbFactory.CreateDbContext();
+        var material = await context.WorkOrderMaterials.FindAsync(materialId);
+        if (material != null)
+        {
+            material.AssignedToUserId = userId;
+            await context.SaveChangesAsync();
+            await LoadMaterials();
+            NotificationService.ShowSuccess("Material assignment updated.");
         }
     }
 
@@ -3075,6 +3166,12 @@
         newMaterial.WorkOrderId = task.Id;
         newMaterial.UsedByUserId = AuthService.CurrentUser?.UserID ?? 0;
         newMaterial.UsedDate = DateTime.Now;
+        
+        // If resource is logging (not admin), auto-assign to themselves
+        if (!isAdmin && AuthService.CurrentUser != null)
+        {
+            newMaterial.AssignedToUserId = AuthService.CurrentUser.UserID;
+        }
 
         using var context = DbFactory.CreateDbContext();
         context.WorkOrderMaterials.Add(newMaterial);
