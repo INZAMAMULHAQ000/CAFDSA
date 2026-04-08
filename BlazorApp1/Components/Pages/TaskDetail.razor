@@ -641,7 +641,7 @@
                         </div>
                     </div>
 
-                    <!-- New Event Form -->
+                    @*<!-- New Event Form -->
                     <div class="card border shadow-sm">
                         <div class="card-header bg-light border-bottom py-2">
                              <span class="small fw-bold text-primary"><i class="bi bi-plus-circle me-1"></i> RECORD NEW EVENT</span>
@@ -652,15 +652,15 @@
                                     <label class="form-label small fw-bold text-muted mb-1">Event Type</label>
                                     <div class="input-group input-group-sm">
                                         <span class="input-group-text bg-light"><i class="bi bi-tag"></i></span>
-                                        <select class="form-select" @bind="newEv.EventType">
-                                            <option value="">-- Select Type --</option>
-                                            <option value="Status Update">Status Update</option>
-                                            <option value="Site Note">Site Note</option>
-                                            <option value="Instruction">Instruction</option>
-                                            <option value="Communication">Communication</option>
-                                            <option value="Resource Change">Resource Change</option>
-                                            <option value="Manual Log">Manual Log</option>
-                                        </select>
+                                         <select class="form-select" @bind="newEv.EventType">
+                                             <option value="">-- Select Type --</option>
+                                             <option value="Status Update">Status Update</option>
+                                             <option value="Site Note">Site Note</option>
+                                             <option value="Instruction">Instruction</option>
+                                             <option value="Communication">Communication</option>
+                                             <option value="Resource Change">Resource Change</option>
+
+                                         </select>
                                     </div>
                                 </div>
                                 <div class="col-md-8">
@@ -678,6 +678,7 @@
                             </div>
                         </div>
                     </div>
+                    *@
                 </div>
             }
             else if (activeMainTab == "Resources" && task.Id != 0)
