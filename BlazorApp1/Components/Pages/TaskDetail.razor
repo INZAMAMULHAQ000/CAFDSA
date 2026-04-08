@@ -354,7 +354,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="row g-2 align-items-center mb-2" style="display: none;">
+                                                <div class="row g-2 align-items-center mb-2">
                                                     <label class="col-4 small">Progress (% complete)</label>
                                                     <div class="col-8">
                                                         @if (task.Id == 0 || (task.AssignedUserId == null && isAdmin))
@@ -365,28 +365,13 @@
                                                         }
                                                         else
                                                         {
-                                                            <div class="input-group input-group-sm position-relative">
-                                                                <input type="text" class="form-control form-control-sm" 
-                                                                       @bind="task.LevelOfCompletion" 
-                                                                       @oninput="OnLocInput" 
-                                                                       @onfocusout="HideLocSuggestionsDelayed"
-                                                                       placeholder="Type or search..." />
-                                                                <button type="button" class="btn btn-outline-secondary" @onclick="OpenLocLookup">
-                                                                    <i class="bi bi-search"></i>
-                                                                </button>
-                                                                
-                                                                @if (showLocSuggestions && locSuggestions.Any())
-                                                                {
-                                                                    <div class="autocomplete-suggestions shadow-sm border">
-                                                                        @foreach (var l in locSuggestions)
-                                                                        {
-                                                                            <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectLoc(l)">
-                                                                                <strong>@l.Code</strong> - @l.Name
-                                                                            </div>
-                                                                        }
-                                                                    </div>
-                                                                }
-                                                            </div>
+                                                            <select @bind="task.LevelOfCompletion" class="form-select form-select-sm">
+                                                                <option value="Assigned">Assigned</option>
+                                                                <option value="In Route">In Route</option>
+                                                                <option value="On Site">On Site</option>
+                                                                <option value="Work Started">Work Started</option>
+                                                                <option value="Work Completed">Work Completed</option>
+                                                            </select>
                                                         }
                                                     </div>
                                                 </div>
@@ -545,8 +530,12 @@
                                             <div class="row mb-2 align-items-center border-top pt-2">
                                                 <label class="col-4 small text-primary fw-bold">Update LoC</label>
                                                 <div class="col-8">
-                                                    <select @bind="task.LevelOfCompletion" class="form-select form-select-sm border-primary">
-                                                        @foreach(var l in allLevelOfCompletions) { <option value="@l.Name">@l.Name</option> }
+                                                    <select @bind="task.LevelOfCompletion" @bind:after="OnLocChanged" class="form-select form-select-sm border-primary">
+                                                        <option value="Assigned">Assigned</option>
+                                                        <option value="In Route">In Route</option>
+                                                        <option value="On Site">On Site</option>
+                                                        <option value="Work Started">Work Started</option>
+                                                        <option value="Work Completed">Work Completed</option>
                                                     </select>
                                                 </div>
                                             </div>
@@ -1666,6 +1655,19 @@
         StateHasChanged();
     }
 
+    // STEP 3 & 4: LoC Update Logic with SLA Trigger Protection
+    private void OnLocChanged()
+    {
+        // Trigger Attend SLA ONLY when LoC changes to "On Site" AND AttendActualTime is NULL
+        if (task.LevelOfCompletion == "On Site" && task.AttendActualTime == null)
+        {
+            task.AttendActualTime = DateTime.UtcNow;
+            // Mark as changed so it gets saved
+            hasUnsavedChanges = true;
+        }
+        // STEP 4: Prevent multiple triggers - if AttendActualTime is already set, do nothing
+    }
+
     [JSInvokable]
     public void SetLocFromLookup(string code, string name)
     {
@@ -2007,27 +2009,40 @@
             DueDate = DateTime.Now.AddDays(1),
             Status = "New",
             LockStatus = "Not Applied",
-            LevelOfCompletion = "New Work Order"
+            LevelOfCompletion = "Assigned"  // STEP 1: Use standardized LoC value
         };
         SlaService.InitializeSla(task);
     }
 
     private int GetLocValue(string? loc)
     {
-        if (string.IsNullOrWhiteSpace(loc) || loc.Equals("New Work Order", StringComparison.OrdinalIgnoreCase))
+        if (string.IsNullOrWhiteSpace(loc))
             return 0;
         
-        if (loc.Equals("Completed", StringComparison.OrdinalIgnoreCase))
-            return 100;
+        // STEP 1: Handle standardized LoC values
+        return loc switch
+        {
+            "Assigned" => 0,
+            "In Route" => 25,
+            "On Site" => 50,
+            "Work Started" => 75,
+            "Work Completed" => 100,
+            // Legacy support for old values
+            "New Work Order" => 0,
+            "Completed" => 100,
+            _ => TryExtractPercentage(loc)
+        };
+    }
 
-        // Try extract numbers
+    private int TryExtractPercentage(string loc)
+    {
+        // Try extract numbers from legacy percentage values like "50%", "75%"
         string digits = new string(loc.Where(char.IsDigit).ToArray());
         if (!string.IsNullOrEmpty(digits) && int.TryParse(digits, out int val))
-            return val;
-
-        // Default for known progress types in database if not explicitly numbered
-        // e.g. "Started", "Arrived", "Accepted" etc.
-        return 50; 
+            return Math.Min(100, Math.Max(0, val));
+        
+        // Default for unknown values
+        return 50;
     }
 
     private async Task HandleBuildingAdded(Building b)
@@ -2192,7 +2207,7 @@
 
             string oldStatus = existing.Status;
             task.Status = "Closed";
-            task.LevelOfCompletion = "Completed";
+            task.LevelOfCompletion = "Work Completed";  // STEP 1: Use standardized LoC value
             task.FinishedDate ??= DateTime.Now;
 
             // Freeze SLA — mark resolution as met (not breached), stop monitoring
@@ -2430,6 +2445,17 @@
                 CreatedDate = DateTime.UtcNow
             });
 
+            // STEP 3: Log Attend SLA trigger event
+            if (task.LevelOfCompletion == "On Site" && task.AttendActualTime.HasValue && existing.AttendActualTime == null)
+            {
+                context.WorkOrderEvents.Add(new WorkOrderEvent {
+                    WorkOrderId = task.Id,
+                    EventType = "SLA Event",
+                    Description = $"Attend SLA triggered: Resource arrived on site at {task.AttendActualTime.Value.ToLocalTime():yyyy-MM-dd h:mm:ss tt}",
+                    CreatedDate = DateTime.UtcNow
+                });
+            }
+
             var actionText = newLocVal switch
             {
                 > 0 when oldLocVal == 0 => "accepted and started working on",
@@ -2590,6 +2616,9 @@
             existing.RespondDate = task.RespondDate;
             existing.AttendDate = task.AttendDate;
             existing.FinishedDate = task.FinishedDate;
+            
+            // STEP 3: Save AttendActualTime when triggered by LoC = "On Site"
+            existing.AttendActualTime = task.AttendActualTime;
         }
         else
         {

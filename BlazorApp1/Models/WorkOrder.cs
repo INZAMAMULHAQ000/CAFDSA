@@ -102,6 +102,11 @@ public class WorkOrder
     public bool IsResponseWarningSent { get; set; }
     public bool IsResolutionWarningSent { get; set; }
 
+    // SLA Actual Timestamps (Event-Driven)
+    public DateTime? AttendActualTime { get; set; }
+    public DateTime? RespondActualTime { get; set; }
+    public DateTime? ResolveActualTime { get; set; }
+
 
     // Assignment
     public int? AssignedUserId { get; set; }

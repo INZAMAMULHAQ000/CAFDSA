@@ -1,35 +1,130 @@
-There are Many loop holes in Work Order Management System, which can lead to errors and inefficiencies in the system. Here are some common errors and rectify them Once and for all.
+OBJECTIVE:
+Fix the LoC (Location of Work / Work Stage) behavior so that SLA triggers correctly and ONLY once per stage.
 
-Expected Behaviour :
-1. The admin raises a Work Order (Reactive Maintanance)[RM service type] complaint.
-2. Assigns to a Resource (say Resource A).
-3. Resource A gets a Notification in Notification bar
-4. Resource Also has the updated list view in frontpage.
-4. Resource A works on it and updates the Work Order. (Admin is notified by notification panel instantly)
-5. Work Order is completed. (Admin is notified by notification panel instantly)
+---
 
--- Here once the Resource completed the Work order the SLA is also updated instantly. (This is correct)
+STEP 1: STANDARDIZE LoC VALUES
 
-6. The admin raises a Preventive Maintenance (PM) service type complaint.
-7. Assigns to a Resource (say Resource B).
-8. Resource B gets a Notification.
-9. Resource B works on it and updates the Work Order. (Admin is notified by notification panel instantly)
-10. Work Order is closed. (Admin is notified by notification panel instantly)
+Ensure the LoC dropdown ONLY uses these fixed values:
 
---Here Once the Admin closes the Work order the SLA is also updated instantly. (This is correct) [MARK AS CLOSED BUTTON]
+- Assigned
+- In Route
+- On Site
+- Work Started
+- Work Completed
 
-Actual Behaviour :
-1. The admin raises a Work Order (Reactive Maintanance)[RM service type] complaint.
-2. Assigns to a Resource (say Resource A).
-3. Resource A gets a Notification in Notification bar
-4. Resource Fails to see the updated list view in frontpage.
-4. Resource A works on it and updates the Work Order. (Admin is not notified by notification panel instantly)
-5. Work Order is completed. (Admin is not notified by notification panel instantly)
+Do NOT allow free text input.
+Do NOT use old/invalid values in UI.
 
--- Here once the Resource completed the Work order the SLA is not updated instantly and still the SLA timer at top and sidebars is running. (This is in correct)
+---
 
+STEP 2: UPDATE DATABASE LOGIC (NO TABLE DROP)
 
-Admin -> Assigns -> Resource -> SLA starts -> Resource notification updates -> Resource Accept the WO -> Response SLA stops since resource responded by changing Loc to Accepted -> Admin gets notified -> Resource completes the WO -> Completion SLA stops since resource completed the WO -> Both Resource and Admin gets notified -> Admin closes the WO by clicking the button "Mark as Closed" -> 
+Do NOT delete tables.
+Do NOT reseed database.
 
+Only ensure WorkOrder has these nullable fields:
 
-Since the Admin view has the green button at top ("Mark as Complete") we need to change it as Mark as closed. because our application tells Completed [resource completed the WO] and Closed [Admin closed the WO (which means Wo ticket is no longer active but still shown in tasks list view)] so begin with here or as per your best plan..!!
+- AttendActualTime (DateTime, nullable)
+- RespondActualTime (already exists)
+- ResolveActualTime (already exists or to be added later)
+
+---
+
+STEP 3: IMPLEMENT LoC UPDATE LOGIC
+
+When Resource updates LoC:
+
+Pseudo-code:
+
+IF (LoC == "On Site" AND AttendActualTime IS NULL)
+{
+    AttendActualTime = CURRENT SYSTEM TIME
+    SAVE to database
+}
+
+---
+
+STEP 4: PREVENT MULTIPLE TRIGGERS
+
+Add protection:
+
+IF (AttendActualTime IS NOT NULL)
+{
+    DO NOT update again
+    DO NOT overwrite existing time
+}
+
+---
+
+STEP 5: DO NOT LINK RESOLUTION TO LoC
+
+IMPORTANT:
+
+Do NOT trigger resolution SLA using:
+- "Work Completed" LoC
+
+Instead, resolution should be handled ONLY when:
+
+WorkOrder.Status == "Completed"
+
+---
+
+STEP 6: BACKEND IMPLEMENTATION (C# EXAMPLE)
+
+Inside your LoC update method:
+
+--------------------------------------------------
+
+public async Task UpdateLoC(int workOrderId, string newLoc)
+{
+    var wo = await _context.WorkOrders.FindAsync(workOrderId);
+
+    if (wo == null) return;
+
+    wo.CurrentLoC = newLoc;
+
+    // Attend SLA trigger
+    if (newLoc == "On Site" && wo.AttendActualTime == null)
+    {
+        wo.AttendActualTime = DateTime.UtcNow;
+    }
+
+    await _context.SaveChangesAsync();
+}
+
+--------------------------------------------------
+
+---
+
+STEP 7: UI BEHAVIOR
+
+- LoC dropdown should be controlled (no manual typing)
+- On change → call API immediately
+- No refresh required
+- No duplicate calls
+
+---
+
+STEP 8: TEST CASE (MANDATORY)
+
+1. Assign WorkOrder
+2. Login as Resource
+3. Change LoC step by step:
+
+Assigned → In Route → On Site
+
+EXPECTED RESULT:
+
+- AttendActualTime is set ONLY when "On Site" is selected
+- Changing again does NOTHING
+- No duplicate timestamps
+
+---
+
+FINAL RULES:
+
+- SLA must trigger ONLY from events, not every update
+- LoC is ONLY used for Attend trigger (On Site)
+- System must be idempotent (no repeated triggers)
+- Keep current DB intact (no destructive changes)
