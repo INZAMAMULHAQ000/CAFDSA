@@ -234,6 +234,11 @@ public class SlaService
             }
         }
 
+        if (changed)
+        {
+            await _context.SaveChangesAsync();
+        }
+
         return changed;
     }
 

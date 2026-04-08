@@ -1,0 +1,183 @@
+# Implementation Plan
+
+- [x] 1. Write bug condition exploration test
+  - **Property 1: Bug Condition** - SLA Tracking Initialization and Display Failures
+  - **CRITICAL**: This test MUST FAIL on unfixed code - failure confirms the bug exists
+  - **DO NOT attempt to fix the test or the code when it fails**
+  - **NOTE**: This test encodes the expected behavior - it will validate the fix when it passes after implementation
+  - **GOAL**: Surface counterexamples that demonstrate the 8 defects exist
+  - **Scoped PBT Approach**: Scope the property to concrete failing cases for each defect
+  - Test implementation details from Bug Condition in design:
+    - Defect 1: Assign resource to work order with priority P1, verify AssignedTime is null (shows "N/A")
+    - Defect 2: Assign resource, verify RespondDueTime and AttendDueTime are null (shows "N/A")
+    - Defect 3: Assign resource, verify sidebar displays "SLA Not Started" instead of config table
+    - Defect 4: Select priority P2, verify sidebar does not display SLA timing table
+    - Defect 5: Update LOC to "On Site", verify AttendActualTime remains null
+    - Defect 6: Create work order with past RespondDueTime, verify status remains "PENDING" instead of "BREACHED"
+    - Defect 7: Navigate to assigned work order, verify SLA config is not loaded (null)
+    - Defect 8: View work order with active timer, wait 5 seconds, verify countdown is static
+  - The test assertions should match the Expected Behavior Properties from design
+  - Run test on UNFIXED code
+  - **EXPECTED OUTCOME**: Test FAILS (this is correct - it proves the bugs exist)
+  - Document counterexamples found to understand root cause
+  - Mark task complete when test is written, run, and failures are documented
+  - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8_
+
+- [x] 2. Write preservation property tests (BEFORE implementing fix)
+  - **Property 2: Preservation** - Non-SLA Tracking Behavior
+  - **IMPORTANT**: Follow observation-first methodology
+  - Observe behavior on UNFIXED code for non-buggy inputs:
+    - Unassigned work orders display "SLA Not Started" message
+    - Work orders without priority do not initialize SLA tracking
+    - Re-assignment preserves original AssignedTime
+    - Completed SLA events display "✓ DONE" instead of countdown timers
+    - Priority P4 work orders do not display Resolution SLA timer
+    - Work order status change to "Closed" records resolve event
+    - Admin users view SLA information in read-only format
+    - ReportedTime and CreatedTime display correctly
+  - Write property-based tests capturing observed behavior patterns from Preservation Requirements
+  - Property-based testing generates many test cases for stronger guarantees
+  - Run tests on UNFIXED code
+  - **EXPECTED OUTCOME**: Tests PASS (this confirms baseline behavior to preserve)
+  - Mark task complete when tests are written, run, and passing on unfixed code
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8_
+
+- [-] 3. Fix for SLA tracking initialization and display
+
+  - [x] 3.1 Fix SelectAssignee method in TaskDetail.razor (Defects 1, 2, 3)
+    - Ensure `await SlaService.InitializeSLAOnAssignment(task.Id, task.Priority)` is properly awaited
+    - After successful initialization, reload work order from database to get updated SLA fields
+    - Load SLA configuration: `currentSLAConfig = await SlaService.GetSLAConfig(task.Priority)`
+    - Call `StateHasChanged()` to trigger UI update
+    - Verify SLASidebar component receives the `currentSLAConfig` parameter
+    - _Bug_Condition: isBugCondition(input) where input.type == "assignment" AND AssignedTime IS NULL OR RespondDueTime IS NULL_
+    - _Expected_Behavior: result.workOrder.AssignedTime IS NOT NULL AND result.workOrder.RespondDueTime IS NOT NULL AND result.slaConfig IS NOT NULL_
+    - _Preservation: Unassigned work orders continue to display "SLA Not Started", work orders without priority prevent SLA initialization_
+    - _Requirements: 2.1, 2.2, 2.3, 3.1, 3.2_
+
+  - [x] 3.2 Add SLA config loading on page load in TaskDetail.razor (Defect 7)
+    - In `OnInitializedAsync` or `OnParametersSetAsync`, after loading work order, check if `task.AssignedTime.HasValue && !string.IsNullOrEmpty(task.Priority)`
+    - If true, call `currentSLAConfig = await SlaService.GetSLAConfig(task.Priority)`
+    - This ensures SLA configuration is available when viewing already-assigned work orders
+    - _Bug_Condition: isBugCondition(input) where input.type == "pageLoad" AND slaConfigNotLoaded(input.workOrder.Priority)_
+    - _Expected_Behavior: result.slaConfig IS NOT NULL AND result.sidebarDisplaysConfig == true_
+    - _Preservation: All other page load operations remain unchanged_
+    - _Requirements: 2.7_
+
+  - [x] 3.3 Add attend event recording in SetLocFromLookup method (Defect 5)
+    - Modify `SetLocFromLookup` method to check if `name == "On Site"`
+    - If true and `task.Id != 0 && task.AssignedTime.HasValue && !task.AttendActualTime.HasValue`, call `await SlaService.RecordAttendEvent(task.Id)`
+    - Reload work order to get updated AttendActualTime and AttendStatus
+    - Call `StateHasChanged()`
+    - _Bug_Condition: isBugCondition(input) where input.type == "locUpdate" AND input.newLOC == "On Site" AND input.workOrder.AttendActualTime IS NULL_
+    - _Expected_Behavior: result.workOrder.AttendActualTime IS NOT NULL AND result.workOrder.AttendStatus IN ["OK", "BREACHED"]_
+    - _Preservation: LOC updates to other values remain unchanged_
+    - _Requirements: 2.5_
+
+  - [x] 3.4 Add priority selection handler in SetPriorityFromLookup method (Defect 4)
+    - Modify `SetPriorityFromLookup` method to load SLA configuration when priority is selected
+    - After setting `task.Priority = code`, call `currentSLAConfig = await SlaService.GetSLAConfig(code)`
+    - Call `StateHasChanged()` to update sidebar display
+    - _Bug_Condition: isBugCondition(input) where priority is selected AND slaConfigNotLoaded_
+    - _Expected_Behavior: result.slaConfig IS NOT NULL AND sidebar displays SLA timings_
+    - _Preservation: Priority selection for unassigned work orders remains unchanged_
+    - _Requirements: 2.4_
+
+  - [x] 3.5 Implement breach detection timer in TaskDetail.razor (Defect 6)
+    - Add a `System.Threading.Timer` field: `private Timer? _slaMonitorTimer`
+    - In `OnAfterRenderAsync` (firstRender), if `task.AssignedTime.HasValue`, start a timer that fires every 10 seconds
+    - Timer callback should call `await SlaService.MonitorSla(task)` which checks for breaches and updates status fields
+    - If `MonitorSla` returns true (changes detected), reload work order and call `InvokeAsync(StateHasChanged)`
+    - Dispose timer in `IAsyncDisposable.DisposeAsync`
+    - _Bug_Condition: isBugCondition(input) where DateTime.Now > RespondDueTime AND RespondStatus != "BREACHED"_
+    - _Expected_Behavior: status changes to "BREACHED" and displays in red_
+    - _Preservation: Completed SLA events continue to display "✓ DONE"_
+    - _Requirements: 2.6, 3.4_
+
+  - [x] 3.6 Fix header bar SLA display in TaskDetail.razor (Defect 2)
+    - Replace references to `task.ResponseDueDate` with `task.RespondDueTime`
+    - Replace references to `task.ResolutionDueDate` with `task.ResolveDueTime`
+    - Update `GetSlaColor` and `GetTimeLeft` methods to use new SLA engine fields
+    - Ensure header bar displays calculated times from `RespondDueTime` and `ResolveDueTime`
+    - _Bug_Condition: isBugCondition(input) where header displays "N/A" instead of calculated SLA times_
+    - _Expected_Behavior: header displays Response SLA and Resolution SLA with countdown timers_
+    - _Preservation: Header display for unassigned work orders remains unchanged_
+    - _Requirements: 2.2_
+
+  - [x] 3.7 Implement auto-refresh timer in SLASidebar.razor (Defect 8)
+    - Add a `System.Threading.Timer` field: `private Timer? _refreshTimer`
+    - In `OnAfterRenderAsync` (firstRender), if `WorkOrder.AssignedTime.HasValue`, start a timer that fires every 1 second
+    - Timer callback should call `InvokeAsync(StateHasChanged)` to trigger re-render and update countdown displays
+    - Dispose timer in `IAsyncDisposable.DisposeAsync` (implement IAsyncDisposable)
+    - This ensures countdown timers update live every second
+    - _Bug_Condition: isBugCondition(input) where timersNotRefreshing()_
+    - _Expected_Behavior: countdown timers update every second showing live remaining time_
+    - _Preservation: Static displays for completed events remain unchanged_
+    - _Requirements: 2.8, 3.4_
+
+  - [x] 3.8 Verify parameter binding in TaskDetail.razor
+    - Ensure SLASidebar component is instantiated with: `<SLASidebar WorkOrder="@task" SLAConfig="@currentSLAConfig" />`
+    - Verify `currentSLAConfig` variable is declared in TaskDetail.razor code section
+    - _Bug_Condition: isBugCondition(input) where SLAConfig parameter is null_
+    - _Expected_Behavior: SLASidebar receives non-null SLAConfig and displays configuration table_
+    - _Preservation: All other component parameter bindings remain unchanged_
+    - _Requirements: 2.3, 2.4_
+
+  - [x] 3.9 Enhance MonitorSla method in SlaService.cs (Defect 6)
+    - Verify `MonitorSla` properly detects when `DateTime.Now > RespondDueTime` and sets `RespondStatus = "BREACHED"`
+    - Verify it properly detects when `DateTime.Now > AttendDueTime` and sets `AttendStatus = "BREACHED"`
+    - Verify it properly detects when `DateTime.Now > ResolveDueTime` and sets `ResolveStatus = "BREACHED"`
+    - Ensure it saves changes to database: `await _context.SaveChangesAsync()`
+    - Return true if any status was changed, false otherwise
+    - _Bug_Condition: isBugCondition(input) where breach detection fails_
+    - _Expected_Behavior: status changes to "BREACHED" when SLA is overdue_
+    - _Preservation: P4 work orders continue to not have resolve SLA_
+    - _Requirements: 2.6, 3.5_
+
+  - [x] 3.10 Verify bug condition exploration test now passes
+    - **Property 1: Expected Behavior** - SLA Tracking Initialization and Display
+    - **IMPORTANT**: Re-run the SAME test from task 1 - do NOT write a new test
+    - The test from task 1 encodes the expected behavior
+    - When this test passes, it confirms the expected behavior is satisfied
+    - Run bug condition exploration test from step 1
+    - **EXPECTED OUTCOME**: Test PASSES (confirms bugs are fixed)
+    - Verify all 8 defects are resolved:
+      - AssignedTime is captured and displayed
+      - RespondDueTime and AttendDueTime are calculated and displayed
+      - Sidebar displays SLA config table and timers
+      - Priority selection displays SLA timings
+      - LOC update to "On Site" records attend event
+      - Overdue timers display "BREACHED" in red
+      - Page load populates SLA configuration
+      - Countdown timers update live every second
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8_
+
+  - [x] 3.11 Verify preservation tests still pass
+    - **Property 2: Preservation** - Non-SLA Tracking Behavior
+    - **IMPORTANT**: Re-run the SAME tests from task 2 - do NOT write new tests
+    - Run preservation property tests from step 2
+    - **EXPECTED OUTCOME**: Tests PASS (confirms no regressions)
+    - Confirm all preservation requirements are maintained:
+      - Unassigned work orders display "SLA Not Started"
+      - Work orders without priority do not initialize SLA
+      - Re-assignment preserves original AssignedTime
+      - Completed events display "✓ DONE"
+      - P4 work orders do not display resolve timer
+      - Status change to "Closed" records resolve event
+      - Admin users view SLA in read-only format
+      - ReportedTime and CreatedTime display correctly
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8_
+
+- [x] 4. Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise
+  - Verify the SLA tracking system functions correctly:
+    - Assignment captures timestamp and initializes SLA tracking
+    - Header bar displays Response and Resolution SLA with countdown timers
+    - Sidebar displays SLA configuration table and live countdown timers
+    - Priority selection loads and displays SLA timings
+    - LOC update to "On Site" records attend event
+    - Overdue timers display "BREACHED" in red
+    - Page load populates SLA configuration for assigned work orders
+    - Countdown timers auto-refresh every second
+  - Verify all preservation requirements are maintained
+  - If any issues arise, consult with user before proceeding
