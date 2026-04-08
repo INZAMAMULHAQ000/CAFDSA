@@ -179,16 +179,21 @@
 
                                          <div class="row g-2 mb-3">
                                              <div class="col-md-6 border-end pe-3">
-                                                <div class="row g-2 align-items-center mb-2">
-                                                    <label class="col-4 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenReporterProfile">Raised by</label>
-                                                    <div class="col-8">
-                                                        <div class="input-group input-group-sm">
-                                                            <InputSelect TValue="int?" Value="task.ReporterProfileId" ValueExpression="@(() => task.ReporterProfileId)" ValueChanged="@((int? val) => OnReporterChanged(val))" class="form-select">
-                                                                <option value="">No selection</option>
-                                                                @foreach(var r in reporterProfiles) { <option value="@r.Id">@r.FullName</option> }
-                                                            </InputSelect>
-                                                            <button type="button" class="btn btn-outline-secondary" @onclick="OpenNewReporterProfile">+</button>
-                                                        </div>
+                                                <div class="row mb-2 align-items-center">
+                                                    <label class="col-md-3 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenReporterProfile">Raised by</label>
+                                                    <div class="col-md-8">
+                                                        <SearchableDropdown TItem="ReporterProfile" TValue="int?"
+                                                            Items="@reporterProfiles"
+                                                            Value="@task.ReporterProfileId"
+                                                            ValueChanged="@((int? val) => OnReporterChanged(val))"
+                                                            TextSelector="@(r => r.FullName)"
+                                                            ValueSelector="@(r => (int?)r.Id)"
+                                                            Placeholder="No selection" />
+                                                    </div>
+                                                    <div class="col-md-1">
+                                                        <button type="button" class="btn btn-sm btn-outline-primary" @onclick="OpenNewReporterProfile" title="Add Reporter">
+                                                            <i class="bi bi-plus-lg"></i>
+                                                        </button>
                                                     </div>
                                                 </div>
                                                 <!-- Hierarchical Location Selector -->
@@ -211,12 +216,16 @@
                                             </div>
                                             <div class="col-md-6 ps-3">
                                                 <div class="row g-2 align-items-center mb-2">
-                                                    <label class="col-4 small">Email</label>
-                                                    <div class="col-8"><InputText @bind-Value="task.Email" class="form-control form-control-sm" readonly="@(task.ReporterProfileId.HasValue)" /></div>
+                                                    <label class="col-4 small text-muted">Email</label>
+                                                    <div class="col-8">
+                                                        <span class="small text-dark">@(string.IsNullOrEmpty(task.Email) ? "—" : task.Email)</span>
+                                                    </div>
                                                 </div>
                                                 <div class="row g-2 align-items-center mb-2">
-                                                    <label class="col-4 small">Phone</label>
-                                                    <div class="col-8"><InputText @bind-Value="task.PhoneNo" class="form-control form-control-sm" readonly="@(task.ReporterProfileId.HasValue)" /></div>
+                                                    <label class="col-4 small text-muted">Phone</label>
+                                                    <div class="col-8">
+                                                        <span class="small text-dark">@(string.IsNullOrEmpty(task.PhoneNo) ? "—" : task.PhoneNo)</span>
+                                                    </div>
                                                 </div>
                                                 <div class="row g-2 align-items-center mb-2">
                                                     <label class="col-4 small">Department</label>
