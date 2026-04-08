@@ -15,7 +15,7 @@
             </div>
             <div class="time-row mb-2">
                 <span class="time-label">Created:</span>
-                <span class="time-value">@FormatTime(WorkOrder.CreatedTime)</span>
+                <span class="time-value">@FormatCreatedTime()</span>
             </div>
             <div class="time-row mb-2">
                 <span class="time-label">Assigned:</span>
@@ -23,7 +23,7 @@
             </div>
             <div class="time-row mb-2 border-top pt-2">
                 <span class="time-label">Current Time:</span>
-                <span class="time-value text-success fw-bold">@DateTime.Now.ToString("HH:mm:ss")</span>
+                <span class="time-value text-success fw-bold">@DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")</span>
             </div>
         </div>
     </div>
@@ -171,6 +171,17 @@
     private string FormatTime(DateTime? time)
     {
         return time?.ToString("dd/MM/yyyy HH:mm:ss") ?? "N/A";
+    }
+
+    private string FormatCreatedTime()
+    {
+        // If CreatedTime is set (form was submitted), show that fixed time
+        if (WorkOrder.CreatedTime.HasValue)
+        {
+            return WorkOrder.CreatedTime.Value.ToString("dd/MM/yyyy HH:mm:ss");
+        }
+        // Otherwise show live current time (form not yet submitted)
+        return DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
     }
 
     private string FormatRemainingTime(DateTime? dueTime, DateTime? actualTime)

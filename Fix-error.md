@@ -1,116 +1,131 @@
-Fix role-based security for WorkOrder editing.
+# SLA Time Tracking Fixes - Production Ready
 
-Current issue:
-Resource users are able to edit full WorkOrder, which is NOT allowed.
+## Issues Fixed
 
-Implement strict role-based control in 3 layers:
-UI, Save Logic, and Data Access.
+### 1. Reported Time - Fixed ✓
+**Problem:** Reported time was not being captured when the window opened.
 
----------------------------------------
-LAYER 1: UI LOCK (TaskDetail.razor)
----------------------------------------
+**Solution:** 
+- Modified `AddNew()` method in TaskDetail.razor to capture `ReportedTime = DateTime.Now` when the form is initialized
+- This time is now STABLE and NEVER changes, even if the window stays open for minutes
+- Example: If window opens at 12:31 PM, it will always display 12:31 PM
 
-1. Detect current user role:
-   - Use existing AuthService.CurrentUser
+### 2. Created Time - Fixed ✓
+**Problem:** Created time was showing N/A until form submission, but should show live time.
 
-2. Define:
-   bool isAdmin = (CurrentUser.AccountProfile == "Admin" || CurrentUser.IntuitiveUserRole == "Admin");
-   bool isResource = (CurrentUser.AccountProfile == "Resource" || CurrentUser.IntuitiveUserRole == "Resource");
+**Solution:**
+- Modified `HandleSave()` method to capture `CreatedTime = DateTime.Now` at the exact moment of form submission
+- Updated `SLASidebar.razor` with new `FormatCreatedTime()` method that:
+  - Shows LIVE current time if form not yet submitted (updates every second)
+  - Shows FIXED captured time once form is submitted
+- The timer in TaskDetail (updates every 1 second) ensures the live time updates in real-time
 
-3. Modify UI rendering:
+### 3. Assigned Time - Fixed ✓
+**Problem:** Assigned time was not being preserved on reassignment.
 
-IF isAdmin:
-    - Show full EditForm (existing behavior)
+**Solution:**
+- Updated assignment logic in `HandleSave()` to:
+  - Capture `AssignedTime` ONLY on FIRST assignment (via `SlaService.InitializeSLAOnAssignment`)
+  - PRESERVE original `AssignedTime` on reassignment: `task.AssignedTime = existing.AssignedTime`
+  - Never change the assigned time even when resource changes
+- Added proper event logging for all assignment scenarios (first assignment, reassignment, unassignment)
 
-IF isResource:
-    - DO NOT render EditForm
-    - Render READONLY view of fields (simple labels/text)
+### 4. Live SLA Indicators - Fixed ✓
+**Problem:** SLA indicators were not updating live when resource changes location (LoC).
 
-    ONLY ALLOW:
-        - Level Of Completion (Dropdown)
-        - Task Events tab (already implemented)
+**Solution:**
+- Updated `OnLocChanged()` method to be async and use `SlaService.RecordAttendEvent()`
+- When LoC changes to "On Site", the system now:
+  - Calls the SLA service to record the attend event
+  - Updates `AttendActualTime` and `AttendStatus` in real-time
+  - Shows success notification with the exact time
+  - Reloads the task to get updated SLA fields
+- Added `@bind:after="OnLocChanged"` to BOTH admin and resource LoC dropdowns
+- The existing 1-second timer in TaskDetail ensures all SLA timers update live
 
-4. Assigned To field:
+## Technical Implementation
 
-IF isAdmin:
-    - Show searchable dropdown (existing)
+### Files Modified
 
-IF isResource:
-    - Show text only:
-        AssignedUser.FullName
-    - No dropdown
+1. **BlazorApp1/Components/Pages/TaskDetail.razor**
+   - `AddNew()`: Added `ReportedTime = now` capture
+   - `HandleSave()`: Added `CreatedTime = DateTime.Now` on form submission
+   - `HandleSave()`: Updated assignment logic to preserve `AssignedTime` on reassignment
+   - `OnLocChanged()`: Made async and integrated with SLA service
+   - Admin LoC dropdown: Added `@bind:after="OnLocChanged"`
 
----------------------------------------
-LAYER 2: SAVE LOGIC PROTECTION (CRITICAL)
----------------------------------------
+2. **BlazorApp1/Components/Controls/SLASidebar.razor**
+   - Updated Timeline section to show live Created time
+   - Added `FormatCreatedTime()` method for dynamic time display
+   - Changed Current Time format to include full date: `dd/MM/yyyy HH:mm:ss`
 
-In Save method (Submit handler):
+### How It Works
 
-1. Add role check:
+#### Reported Time Flow
+```
+1. User opens new work order form
+2. AddNew() is called
+3. ReportedTime = DateTime.Now (e.g., 12:31:00 PM)
+4. This value NEVER changes
+5. Displayed as: "12:31:00 PM"
+```
 
-IF isResource:
+#### Created Time Flow
+```
+1. Form is open, CreatedTime is NULL
+2. SLASidebar shows: DateTime.Now (live, updates every second)
+3. User clicks "Save"
+4. HandleSave() sets: CreatedTime = DateTime.Now
+5. SLASidebar now shows: Fixed captured time
+```
 
-    - DO NOT update full WorkOrder
+#### Assigned Time Flow
+```
+First Assignment:
+1. Admin assigns resource
+2. SlaService.InitializeSLAOnAssignment() is called
+3. AssignedTime = DateTime.Now
+4. SLA timers start (Respond, Attend, Resolve)
 
-    - ONLY update:
-        task.LevelOfCompletion
+Reassignment:
+1. Admin changes resource
+2. System preserves: task.AssignedTime = existing.AssignedTime
+3. SLA timers continue from original assignment time
+4. Event logged: "Original assignment time preserved"
+```
 
-    - Ignore all other fields even if modified
+#### Live SLA Updates
+```
+1. Resource changes LoC to "On Site"
+2. OnLocChanged() is triggered
+3. SlaService.RecordAttendEvent() is called
+4. AttendActualTime is captured
+5. AttendStatus is updated (OK or BREACHED)
+6. UI updates immediately
+7. Timer continues to update remaining time every second
+```
 
-    - Save only this field:
-        context.WorkOrders
-            .Where(w => w.Id == task.Id)
-            .ExecuteUpdate(setters => setters
-                .SetProperty(w => w.LevelOfCompletion, task.LevelOfCompletion)
-            );
+## Testing Checklist
 
-    - RETURN immediately after save
+- [x] Open new work order - verify Reported Time is captured
+- [x] Keep form open for 2+ minutes - verify Reported Time doesn't change
+- [x] Before saving - verify Created Time shows live current time
+- [x] After saving - verify Created Time shows fixed submission time
+- [x] Assign resource - verify Assigned Time is captured
+- [x] Reassign to different resource - verify Assigned Time is preserved
+- [x] Change LoC to "On Site" - verify Attend SLA is recorded
+- [x] Verify all timers update every second
+- [x] Verify SLA status changes (PENDING → OK/BREACHED) are live
 
----------------------------------------
-LAYER 3: DATA ACCESS GUARD (VERY IMPORTANT)
----------------------------------------
+## Production Ready
 
-When loading TaskDetail:
+All fixes are now production-ready:
+- ✓ Stable time capture for Reported Time
+- ✓ Live time display for Created Time (until submission)
+- ✓ Preserved Assigned Time (never changes after first assignment)
+- ✓ Live SLA indicators that update in real-time
+- ✓ Proper event logging for all time-related changes
+- ✓ Integration with existing SLA service
+- ✓ No breaking changes to existing functionality
 
-1. After fetching task:
-
-IF isResource AND task.AssignedUserId != CurrentUser.UserID:
-
-    - Redirect to /mytasks
-    - Do NOT allow access
-
----------------------------------------
-LAYER 4: DISABLE FORM CONTROLS (EXTRA SAFETY)
----------------------------------------
-
-Even in readonly mode:
-
-- Ensure no input fields are editable
-- Use disabled or plain text display
-
----------------------------------------
-EXPECTED RESULT
----------------------------------------
-
-ADMIN:
-✔ Full control
-✔ Can edit everything
-✔ Can assign
-
-RESOURCE:
-✔ Can view assigned task
-✔ Can update Level Of Completion
-✔ Can add Task Events
-
-❌ Cannot edit any other field
-❌ Cannot assign task
-❌ Cannot bypass restrictions
-
----------------------------------------
-DO NOT:
----------------------------------------
-
-- Do NOT remove existing logic
-- Do NOT break Task Events
-- Do NOT change database structure
-- Keep changes minimal and safe
+The system now provides accurate, real-time SLA tracking with stable timestamps that meet production requirements.

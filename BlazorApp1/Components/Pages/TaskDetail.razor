@@ -365,7 +365,7 @@
                                                         }
                                                         else
                                                         {
-                                                            <select @bind="task.LevelOfCompletion" class="form-select form-select-sm">
+                                                            <select @bind="task.LevelOfCompletion" @bind:after="OnLocChanged" class="form-select form-select-sm">
                                                                 <option value="Assigned">Assigned</option>
                                                                 <option value="In Route">In Route</option>
                                                                 <option value="On Site">On Site</option>
@@ -1664,16 +1664,31 @@
     }
 
     // STEP 3 & 4: LoC Update Logic with SLA Trigger Protection
-    private void OnLocChanged()
+    private async Task OnLocChanged()
     {
         // Trigger Attend SLA ONLY when LoC changes to "On Site" AND AttendActualTime is NULL
-        if (task.LevelOfCompletion == "On Site" && task.AttendActualTime == null)
+        if (task.LevelOfCompletion == "On Site" && task.AttendActualTime == null && task.Id != 0)
         {
-            task.AttendActualTime = DateTime.UtcNow;
+            // Use SLA service to record the attend event
+            var success = await SlaService.RecordAttendEvent(task.Id);
+            
+            if (success)
+            {
+                // Reload task to get updated SLA fields
+                using var context = DbFactory.CreateDbContext();
+                var updated = await context.WorkOrders.FindAsync(task.Id);
+                if (updated != null)
+                {
+                    task.AttendActualTime = updated.AttendActualTime;
+                    task.AttendStatus = updated.AttendStatus;
+                }
+                
+                NotificationService.ShowSuccess($"Attend SLA recorded at {task.AttendActualTime:HH:mm:ss}");
+            }
+            
             // Mark as changed so it gets saved
             hasUnsavedChanges = true;
         }
-        // STEP 4: Prevent multiple triggers - if AttendActualTime is already set, do nothing
     }
 
     [JSInvokable]
@@ -2009,16 +2024,19 @@
 
     private void AddNew()
     {
+        var now = DateTime.Now;
         task = new WorkOrder {
             TaskNumber = $"WO-{DateTime.Now.Ticks.ToString().Substring(10)}",
             TaskId = Guid.NewGuid().ToString().Substring(0, 8).ToUpper(),
             ReqId = $"TFM:{new Random().Next(100, 999)}",
             ReportedDate = DateTime.Now,
+            ReportedTime = now,  // Capture the exact time window opened - NEVER changes
             DueDate = DateTime.Now.AddDays(1),
             Status = "New",
             LockStatus = "Not Applied",
             LevelOfCompletion = "Assigned"  // STEP 1: Use standardized LoC value
         };
+        // CreatedTime is NOT set here - it will show live time until form submission
         SlaService.InitializeSla(task);
     }
 
@@ -2340,6 +2358,8 @@
         // --- NEW RECORD FLOW ---
         if (task.Id == 0)
         {
+            // Capture CreatedTime at the exact moment of form submission
+            task.CreatedTime = DateTime.Now;
 
             // System-Driven SLA: Starts on Assignment
             if (task.AssignedUserId.HasValue) 
@@ -2570,25 +2590,61 @@
                 await Dispatcher.NotifyUnassigned(existing.AssignedUserId.Value, task.TaskNumber, task.Id);
             }
             
-            // System-Driven SLA: Trigger on Assignment Change
-            if (task.AssignedUserId.HasValue)
+            // NEW SLA Engine: Initialize SLA ONLY on FIRST assignment (not reassignment)
+            if (!existing.AssignedUserId.HasValue && task.AssignedUserId.HasValue && !string.IsNullOrEmpty(task.Priority))
             {
-                SlaService.InitializeSla(task);
-
+                // First time assignment - initialize SLA
+                var slaInitialized = await SlaService.InitializeSLAOnAssignment(task.Id, task.Priority);
+                
+                if (slaInitialized)
+                {
+                    // Reload to get updated SLA fields
+                    var updated = await context.WorkOrders.FindAsync(task.Id);
+                    if (updated != null)
+                    {
+                        task.AssignedTime = updated.AssignedTime;
+                        task.RespondDueTime = updated.RespondDueTime;
+                        task.AttendDueTime = updated.AttendDueTime;
+                        task.ResolveDueTime = updated.ResolveDueTime;
+                        task.RespondStatus = updated.RespondStatus;
+                        task.AttendStatus = updated.AttendStatus;
+                        task.ResolveStatus = updated.ResolveStatus;
+                    }
+                    
+                    context.WorkOrderEvents.Add(new WorkOrderEvent
+                    {
+                        WorkOrderId = task.Id,
+                        EventType = "SLA Event",
+                        Description = $"SLA tracking started. Assigned at {task.AssignedTime:dd/MM/yyyy HH:mm:ss}",
+                        CreatedDate = DateTime.UtcNow
+                    });
+                    
+                    // Load SLA config for UI
+                    currentSLAConfig = await SlaService.GetSLAConfig(task.Priority);
+                }
+            }
+            else if (existing.AssignedUserId.HasValue && !task.AssignedUserId.HasValue)
+            {
+                // Unassignment - preserve AssignedTime but note the change
                 context.WorkOrderEvents.Add(new WorkOrderEvent
                 {
                     WorkOrderId = task.Id,
                     EventType = "Assignment",
-                    Description = $"SLA Started: Response due at {task.RespondBy}, Resolution due at {task.ResolveBy}",
+                    Description = $"Resource unassigned. SLA times preserved from original assignment at {existing.AssignedTime:dd/MM/yyyy HH:mm:ss}",
                     CreatedDate = DateTime.UtcNow
                 });
             }
-            else
+            else if (existing.AssignedUserId.HasValue && task.AssignedUserId.HasValue)
             {
-                task.AssignedDate = null;
-                task.RespondBy = null;
-                task.ResolveBy = null;
-                task.SLAStatus = "Within SLA";
+                // Reassignment - preserve original AssignedTime
+                task.AssignedTime = existing.AssignedTime;
+                context.WorkOrderEvents.Add(new WorkOrderEvent
+                {
+                    WorkOrderId = task.Id,
+                    EventType = "Assignment",
+                    Description = $"Resource reassigned. Original assignment time preserved: {existing.AssignedTime:dd/MM/yyyy HH:mm:ss}",
+                    CreatedDate = DateTime.UtcNow
+                });
             }
 
             // Notify ALL parties about reassignment
