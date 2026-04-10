@@ -209,6 +209,9 @@
                 }
             }
         }
+        
+        // Force UI update after all data is loaded
+        StateHasChanged();
     }
 
     private async Task LoadLocations()

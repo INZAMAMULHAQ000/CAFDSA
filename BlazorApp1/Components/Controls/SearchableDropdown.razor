@@ -68,19 +68,28 @@
         get
         {
             if (string.IsNullOrWhiteSpace(SearchText))
-                return Items;
+                return Items ?? Enumerable.Empty<TItem>();
             
-            return Items.Where(i => TextSelector(i).Contains(SearchText, StringComparison.OrdinalIgnoreCase));
+            return (Items ?? Enumerable.Empty<TItem>()).Where(i => TextSelector(i).Contains(SearchText, StringComparison.OrdinalIgnoreCase));
         }
     }
 
     private TValue? _lastValue;
+    private IEnumerable<TItem>? _lastItems;
 
     protected override void OnParametersSet()
     {
-        if (!EqualityComparer<TValue>.Default.Equals(Value, _lastValue))
+        // Check if Value changed
+        bool valueChanged = !EqualityComparer<TValue>.Default.Equals(Value, _lastValue);
+        
+        // Check if Items changed (new data loaded)
+        bool itemsChanged = !ReferenceEquals(Items, _lastItems);
+        
+        if (valueChanged || itemsChanged)
         {
             _lastValue = Value;
+            _lastItems = Items;
+            
             if (!IsDropdownVisible)
             {
                 UpdateSearchTextFromValue();
