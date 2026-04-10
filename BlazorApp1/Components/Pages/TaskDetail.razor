@@ -882,16 +882,32 @@
                                                     }
                                                 </td>
                                                 <td class="px-3">
-                                                    <select class='form-select form-select-sm @(action.Status == "Completed" ? "border-success text-success fw-bold" : action.Status == "Failed" ? "border-danger text-danger fw-bold" : "text-muted")' 
-                                                            @onchange='(e) => UpdateActionStatus(action, e.Value?.ToString() ?? "Pending")'>
-                                                        <option value="Pending" selected="@(action.Status == "Pending")">Pending</option>
-                                                        <option value="Completed" selected="@(action.Status == "Completed")">Completed ✔</option>
-                                                        <option value="Failed" selected="@(action.Status == "Failed")">Failed ❌</option>
-                                                    </select>
+                                                    @if (isAdmin)
+                                                    {
+                                                        <span class='badge @(action.Status == "Completed" ? "bg-success" : action.Status == "Failed" ? "bg-danger" : "bg-secondary")'>
+                                                            @action.Status
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <select class='form-select form-select-sm @(action.Status == "Completed" ? "border-success text-success fw-bold" : action.Status == "Failed" ? "border-danger text-danger fw-bold" : "text-muted")' 
+                                                                @onchange='(e) => UpdateActionStatus(action, e.Value?.ToString() ?? "Pending")'>
+                                                            <option value="Pending" selected="@(action.Status == "Pending")">Pending</option>
+                                                            <option value="Completed" selected="@(action.Status == "Completed")">Completed ✔</option>
+                                                            <option value="Failed" selected="@(action.Status == "Failed")">Failed ❌</option>
+                                                        </select>
+                                                    }
                                                 </td>
                                                 <td class="px-3">
-                                                    <input type="text" class='form-control form-control-sm @(action.Status == "Failed" && string.IsNullOrEmpty(action.Remarks) ? "border-danger bg-danger-subtle" : "")' 
-                                                           @bind="action.Remarks" placeholder="@(action.Status == "Failed" ? "Required for failure..." : "Optional remarks...")" />
+                                                    @if (isAdmin)
+                                                    {
+                                                        <span class="text-muted small">@(string.IsNullOrEmpty(action.Remarks) ? "-" : action.Remarks)</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <input type="text" class='form-control form-control-sm @(action.Status == "Failed" && string.IsNullOrEmpty(action.Remarks) ? "border-danger bg-danger-subtle" : "")' 
+                                                               @bind="action.Remarks" placeholder="@(action.Status == "Failed" ? "Required for failure..." : "Optional remarks...")" />
+                                                    }
                                                 </td>
                                                 <td class="px-3 small">@(action.CompletedByUser?.FullName ?? "-")</td>
                                                 <td class="px-3 text-end text-muted font-monospace small">

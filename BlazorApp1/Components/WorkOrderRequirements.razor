@@ -1,31 +1,31 @@
 @using BlazorApp1.Models
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
+@using Microsoft.JSInterop
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject BlazorApp1.Services.AuthService AuthService
 @inject BlazorApp1.Services.NotificationService NotificationService
 @inject BlazorApp1.Services.NotificationDispatcher Dispatcher
+@inject IJSRuntime JSRuntime
 
-<div class="requirements-module d-flex flex-column gap-4 p-3 anim-fade-in">
+<div class="requirements-module p-3">
     <!-- Requirements Table -->
-    <div class="card border-0 shadow-sm overflow-hidden rounded-3">
-        <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3">
-            <h6 class="m-0 fw-bold text-dark"><i class="bi bi-list-check me-2 text-primary"></i>Resource Status</h6>
-            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">
-                Total: @requirements.Count
-            </span>
+    <div class="table-container">
+        <div class="table-header">
+            <h6 class="m-0"><i class="bi bi-list-check me-2"></i>Resource Status</h6>
+            <span class="badge bg-primary text-white">Total: @requirements.Count</span>
         </div>
-        <div class="table-responsive" style="max-height: 400px;">
-            <table class="table table-hover mb-0 align-middle">
-                <thead class="bg-light sticky-top">
-                    <tr class="small text-uppercase fw-bold text-muted border-bottom">
-                        <th class="px-4 py-3">Description</th>
-                        <th class="px-4 py-3">Quantity</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3">Created Date</th>
+        <div class="table-wrapper">
+            <table class="primitive-table">
+                <thead>
+                    <tr>
+                        <th>DESCRIPTION</th>
+                        <th>QUANTITY</th>
+                        <th>STATUS</th>
+                        <th>CREATED DATE</th>
                         @if (isAdmin)
                         {
-                            <th class="px-4 py-3 text-end" style="width: 120px;">Action</th>
+                            <th>ACTION</th>
                         }
                     </tr>
                 </thead>
@@ -34,24 +34,11 @@
                     {
                         @foreach (var r in requirements)
                         {
-                            <tr class="requirement-row">
-                                <td class="px-4 py-3">
-                                    <div class="fw-bold text-dark">@r.Description</div>
-                                </td>
-                                <td class="px-4 py-3">
-                                    @(r.RequiredQuantity?.ToString("N2") ?? "N/A")
-                                </td>
-                                <td class="px-4 py-3">
+                            <tr>
+                                <td>@r.Description</td>
+                                <td>@(r.RequiredQuantity?.ToString("N2") ?? "N/A")</td>
+                                <td>
                                     @{
-                                        var statusClass = r.Status switch
-                                        {
-                                            "Requested" => "bg-info-subtle text-info border-info-subtle",
-                                            "Waiting Delivery" => "bg-warning-subtle text-warning border-warning-subtle",
-                                            "Awaiting Quotation Approval" => "bg-secondary-subtle text-secondary border-secondary-subtle",
-                                            "Awaiting Supplier quotation" => "bg-primary-subtle text-primary border-primary-subtle",
-                                            "Delivered" => "bg-success-subtle text-success border-success-subtle",
-                                            _ => "bg-secondary-subtle text-secondary border-secondary-subtle"
-                                        };
                                         var statusIcon = r.Status switch
                                         {
                                             "Requested" => "bi-cart-plus",
@@ -62,29 +49,29 @@
                                             _ => "bi-question-circle"
                                         };
                                     }
-                                    <div class="dropdown position-relative">
-                                        <button class="btn btn-sm badge @statusClass border px-2 py-1 dropdown-toggle" type="button" @onclick="() => ToggleStatusDropdown(r.Id)">
-                                            <i class="bi @statusIcon me-1"></i>@r.Status
+                                    <div class="status-dropdown-wrapper" id="dropdown-@r.Id">
+                                        <button class="status-btn" type="button" @onclick="() => ToggleStatusDropdown(r.Id)" @onclick:stopPropagation="true">
+                                            <i class="bi @statusIcon"></i> @r.Status <i class="bi bi-chevron-down ms-1"></i>
                                         </button>
                                         @if (openStatusDropdownId == r.Id && (isAdmin || isResource))
                                         {
-                                            <ul class="dropdown-menu show shadow-sm border-0 mt-1 animate slideIn" style="position: absolute; top: 100%; left: 0; z-index: 1050; min-width: 250px;">
-                                                <li><a class="dropdown-item py-2 @(r.Status == "Requested" ? "active" : "")" href="javascript:void(0)" @onclick='() => UpdateStatus(r, "Requested")'><i class="bi bi-cart-plus me-2 text-info"></i>Requested</a></li>
-                                                <li><a class="dropdown-item py-2 @(r.Status == "Waiting Delivery" ? "active" : "")" href="javascript:void(0)" @onclick='() => UpdateStatus(r, "Waiting Delivery")'><i class="bi bi-truck me-2 text-warning"></i>Waiting Delivery</a></li>
-                                                <li><a class="dropdown-item py-2 @(r.Status == "Awaiting Quotation Approval" ? "active" : "")" href="javascript:void(0)" @onclick='() => UpdateStatus(r, "Awaiting Quotation Approval")'><i class="bi bi-file-earmark-check me-2 text-secondary"></i>Awaiting Quotation Approval</a></li>
-                                                <li><a class="dropdown-item py-2 @(r.Status == "Awaiting Supplier quotation" ? "active" : "")" href="javascript:void(0)" @onclick='() => UpdateStatus(r, "Awaiting Supplier quotation")'><i class="bi bi-file-earmark-text me-2 text-primary"></i>Awaiting Supplier quotation</a></li>
-                                                <li><a class="dropdown-item py-2 @(r.Status == "Delivered" ? "active" : "")" href="javascript:void(0)" @onclick='() => UpdateStatus(r, "Delivered")'><i class="bi bi-check-circle-fill me-2 text-success"></i>Delivered</a></li>
-                                            </ul>
-                                            <div class="dropdown-backdrop" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1040;" @onclick="() => openStatusDropdownId = null"></div>
+                                            <div class="status-dropdown-menu" id="menu-@r.Id">
+                                                <a href="javascript:void(0)" @onclick='() => UpdateStatus(r, "Requested")' @onclick:stopPropagation="true"><i class="bi bi-cart-plus"></i> Requested</a>
+                                                <a href="javascript:void(0)" @onclick='() => UpdateStatus(r, "Waiting Delivery")' @onclick:stopPropagation="true"><i class="bi bi-truck"></i> Waiting Delivery</a>
+                                                <a href="javascript:void(0)" @onclick='() => UpdateStatus(r, "Awaiting Quotation Approval")' @onclick:stopPropagation="true"><i class="bi bi-file-earmark-check"></i> Awaiting Quotation Approval</a>
+                                                <a href="javascript:void(0)" @onclick='() => UpdateStatus(r, "Awaiting Supplier quotation")' @onclick:stopPropagation="true"><i class="bi bi-file-earmark-text"></i> Awaiting Supplier quotation</a>
+                                                <a href="javascript:void(0)" @onclick='() => UpdateStatus(r, "Delivered")' @onclick:stopPropagation="true"><i class="bi bi-check-circle-fill"></i> Delivered</a>
+                                            </div>
+                                            <div class="dropdown-backdrop" @onclick="() => openStatusDropdownId = null"></div>
                                         }
                                     </div>
                                 </td>
-                                <td class="px-4 py-3 text-muted small font-monospace">@r.CreatedDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@r.CreatedDate.ToString("yyyy-MM-dd HH:mm")</td>
                                 @if (isAdmin)
                                 {
-                                    <td class="px-4 py-3 text-end">
-                                        <button class="btn btn-sm btn-outline-danger border-0 rounded-circle p-1" @onclick="() => DeleteRequirement(r.Id)" title="Delete Requirement">
-                                            <i class="bi bi-trash fs-5"></i>
+                                    <td>
+                                        <button class="delete-btn" @onclick="() => DeleteRequirement(r.Id)" title="Delete">
+                                            <i class="bi bi-trash"></i>
                                         </button>
                                     </td>
                                 }
@@ -94,9 +81,9 @@
                     else
                     {
                         <tr>
-                            <td colspan="@(isAdmin ? 5 : 4)" class="text-center py-5 text-muted">
-                                <i class="bi bi-card-checklist fs-1 d-block mb-2 opacity-25"></i>
-                                <div class="small">No resource items defined for this work order.</div>
+                            <td colspan="@(isAdmin ? 5 : 4)" class="text-center">
+                                <i class="bi bi-card-checklist"></i>
+                                <div>No resource items defined for this work order.</div>
                             </td>
                         </tr>
                     }
@@ -108,25 +95,23 @@
     <!-- Add Requirement Form (Admin Only) -->
     @if (isAdmin)
     {
-        <div class="card border-0 shadow-sm rounded-3">
-            <div class="card-header bg-white border-bottom py-3">
-                <h6 class="m-0 fw-bold text-dark small text-uppercase tracking-wider">
-                    <i class="bi bi-plus-square-fill me-2 text-success"></i>Add New Resource Item
-                </h6>
+        <div class="add-form">
+            <div class="form-header">
+                <i class="bi bi-plus-square-fill me-2"></i>ADD NEW RESOURCE ITEM
             </div>
-            <div class="card-body p-4 bg-light-subtle">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-6">
-                        <label class="form-label small fw-bold text-muted mb-1">Description <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control form-control-sm border-0 shadow-sm bg-white" @bind="newDescription" placeholder="e.g., Replacement Filter, Scaffolding, HV Permit..." />
+            <div class="form-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Description <span class="text-danger">*</span></label>
+                        <input type="text" class="form-input" @bind="newDescription" placeholder="e.g., Replacement Filter, Scaffolding..." />
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label small fw-bold text-muted mb-1">Quantity (Optional)</label>
-                        <input type="number" step="0.01" class="form-control form-control-sm border-0 shadow-sm bg-white" @bind="newQuantity" placeholder="0.00" />
+                    <div class="form-group">
+                        <label>Quantity (Optional)</label>
+                        <input type="number" step="0.01" class="form-input" @bind="newQuantity" placeholder="0.00" />
                     </div>
-                    <div class="col-md-3">
-                        <button class="btn btn-sm btn-primary w-100 py-2 shadow-sm fw-bold border-0" @onclick="AddRequirement" disabled="@(string.IsNullOrWhiteSpace(newDescription))">
-                            <i class="bi bi-plus-lg me-1"></i> Add Resource Item
+                    <div class="form-group">
+                        <button class="add-btn" @onclick="AddRequirement" disabled="@(string.IsNullOrWhiteSpace(newDescription))">
+                            <i class="bi bi-plus-lg me-1"></i> Add Item
                         </button>
                     </div>
                 </div>
@@ -136,31 +121,246 @@
 </div>
 
 <style>
-    .anim-fade-in {
-        animation: fadeIn 0.4s ease-out;
+    /* Primitive Table Styles */
+    .requirements-module {
+        padding: 20px;
     }
-    @@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    
-    .requirement-row {
-        transition: background-color 0.2s ease;
-    }
-    .requirement-row:hover {
-        background-color: rgba(13, 110, 253, 0.02) !important;
-    }
-    
-    .tracking-wider { letter-spacing: 0.05em; }
-    .font-monospace { font-family: 'Cascadia Code', monospace; }
 
-    .dropdown-menu.animate {
-        animation-duration: 0.2s;
-        animation-fill-mode: both;
+    .table-container {
+        border: 1px solid #ddd;
+        background: white;
+        margin-bottom: 20px;
     }
-    .slideIn {
-        animation-name: slideIn;
+
+    .table-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #ddd;
     }
-    @@keyframes slideIn {
-        from { transform: translateY(10px); opacity: 0; }
-        to { transform: translateY(0); opacity: 1; }
+
+    .table-header h6 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+        max-height: 500px;
+        overflow-y: auto;
+    }
+
+    .primitive-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+    }
+
+    .primitive-table thead {
+        background: #f8f9fa;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .primitive-table th {
+        padding: 12px 16px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        color: #666;
+        border-bottom: 2px solid #ddd;
+        white-space: nowrap;
+    }
+
+    .primitive-table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #eee;
+        font-size: 13px;
+        color: #333;
+    }
+
+    .primitive-table tbody tr:hover {
+        background: #f8f9fa;
+    }
+
+    .primitive-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .primitive-table .text-center {
+        text-align: center;
+        padding: 40px;
+        color: #999;
+    }
+
+    /* Status Dropdown Styles */
+    .status-dropdown-wrapper {
+        position: relative;
+    }
+
+    .status-btn {
+        background: #e7f3ff;
+        border: 1px solid #0d6efd;
+        color: #0d6efd;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .status-btn:hover {
+        background: #cfe2ff;
+    }
+
+    .status-dropdown-menu {
+        position: fixed;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        min-width: 250px;
+        z-index: 9999;
+        margin-top: 4px;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .status-dropdown-menu a {
+        display: block;
+        padding: 10px 16px;
+        color: #333;
+        text-decoration: none;
+        font-size: 13px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .status-dropdown-menu a:last-child {
+        border-bottom: none;
+    }
+
+    .status-dropdown-menu a:hover {
+        background: #f8f9fa;
+    }
+
+    .status-dropdown-menu a i {
+        margin-right: 8px;
+        width: 16px;
+    }
+
+    .dropdown-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 9998;
+        background: transparent;
+    }
+
+    /* Delete Button */
+    .delete-btn {
+        background: transparent;
+        border: 1px solid #dc3545;
+        color: #dc3545;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .delete-btn:hover {
+        background: #dc3545;
+        color: white;
+    }
+
+    /* Add Form Styles */
+    .add-form {
+        border: 1px solid #ddd;
+        background: white;
+        margin-top: 20px;
+    }
+
+    .form-header {
+        padding: 12px 16px;
+        background: #f8f9fa;
+        border-bottom: 1px solid #ddd;
+        font-size: 12px;
+        font-weight: 700;
+        color: #333;
+    }
+
+    .form-body {
+        padding: 20px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr auto;
+        gap: 16px;
+        align-items: end;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .form-group label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #666;
+    }
+
+    .form-input {
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 13px;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #0d6efd;
+    }
+
+    .add-btn {
+        background: #0d6efd;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .add-btn:hover:not(:disabled) {
+        background: #0b5ed7;
+    }
+
+    .add-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+
+    .badge {
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .text-danger {
+        color: #dc3545;
     }
 </style>
 
@@ -179,6 +379,30 @@
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (openStatusDropdownId.HasValue)
+        {
+            await PositionDropdown(openStatusDropdownId.Value);
+        }
+    }
+
+    private async Task PositionDropdown(int id)
+    {
+        await JSRuntime.InvokeVoidAsync("eval", $@"
+            (function() {{
+                const button = document.querySelector('#dropdown-{id} .status-btn');
+                const menu = document.getElementById('menu-{id}');
+                if (button && menu) {{
+                    const rect = button.getBoundingClientRect();
+                    menu.style.position = 'fixed';
+                    menu.style.top = (rect.bottom + 4) + 'px';
+                    menu.style.left = rect.left + 'px';
+                }}
+            }})();
+        ");
     }
 
     private async Task LoadData()
