@@ -1,0 +1,174 @@
+@using BlazorApp1.Models
+
+<div class="sla-horizontal-timeline mb-4 py-4 px-3 bg-white border rounded shadow-sm overflow-auto">
+    <div class="timeline-container">
+        <!-- Steps -->
+        <div class="timeline-steps">
+            <!-- 1. Request Raised -->
+            <div class="timeline-step @(WorkOrder.ReportedTime.HasValue ? "completed" : "")">
+                <div class="step-marker">
+                    <i class="bi @(WorkOrder.ReportedTime.HasValue ? "bi-check-circle-fill" : "bi-circle")"></i>
+                </div>
+                <div class="step-details">
+                    <div class="step-label text-truncate">Request Raised</div>
+                    <div class="step-time">@FormatTime(WorkOrder.ReportedTime)</div>
+                </div>
+            </div>
+
+            <div class="step-line @(WorkOrder.CreatedTime.HasValue ? "completed" : "")"></div>
+
+            <!-- 2. Work Order Created -->
+            <div class="timeline-step @(WorkOrder.CreatedTime.HasValue ? "completed" : "")">
+                <div class="step-marker">
+                    <i class="bi @(WorkOrder.CreatedTime.HasValue ? "bi-check-circle-fill" : "bi-circle")"></i>
+                </div>
+                <div class="step-details">
+                    <div class="step-label text-truncate">WO Created</div>
+                    <div class="step-time">@FormatTime(WorkOrder.CreatedTime)</div>
+                </div>
+            </div>
+
+            <div class="step-line @(WorkOrder.AssignedTime.HasValue ? "completed" : "")"></div>
+
+            <!-- 3. Assigned -->
+            <div class="timeline-step @(WorkOrder.AssignedTime.HasValue ? "completed" : "")">
+                <div class="step-marker">
+                    <i class="bi @(WorkOrder.AssignedTime.HasValue ? "bi-check-circle-fill" : "bi-circle")"></i>
+                </div>
+                <div class="step-details">
+                    <div class="step-label text-truncate">Assigned</div>
+                    <div class="step-time">@FormatTime(WorkOrder.AssignedTime)</div>
+                </div>
+            </div>
+
+            <div class="step-line @(WorkOrder.RespondActualTime.HasValue ? "completed" : "")"></div>
+
+            <!-- 4. Response -->
+            <div class="timeline-step @(WorkOrder.RespondActualTime.HasValue ? "completed" : "")">
+                <div class="step-marker">
+                    <i class="bi @(WorkOrder.RespondActualTime.HasValue ? "bi-check-circle-fill" : "bi-circle")"></i>
+                </div>
+                <div class="step-details">
+                    <div class="step-label text-truncate">Response</div>
+                    <div class="step-time">@FormatTime(WorkOrder.RespondActualTime)</div>
+                </div>
+            </div>
+
+            <div class="step-line @(WorkOrder.AttendActualTime.HasValue ? "completed" : "")"></div>
+
+            <!-- 5. Attendance -->
+            <div class="timeline-step @(WorkOrder.AttendActualTime.HasValue ? "completed" : "")">
+                <div class="step-marker">
+                    <i class="bi @(WorkOrder.AttendActualTime.HasValue ? "bi-check-circle-fill" : "bi-circle")"></i>
+                </div>
+                <div class="step-details">
+                    <div class="step-label text-truncate">Attendance</div>
+                    <div class="step-time">@FormatTime(WorkOrder.AttendActualTime)</div>
+                </div>
+            </div>
+
+            <div class="step-line @(WorkOrder.ResolveActualTime.HasValue ? "completed" : "")"></div>
+
+            <!-- 6. Resolution -->
+            <div class="timeline-step @(WorkOrder.ResolveActualTime.HasValue ? "completed" : "")">
+                <div class="step-marker">
+                    <i class="bi @(WorkOrder.ResolveActualTime.HasValue ? "bi-check-circle-fill" : "bi-circle")"></i>
+                </div>
+                <div class="step-details">
+                    <div class="step-label text-truncate">Resolution</div>
+                    <div class="step-time">@FormatTime(WorkOrder.ResolveActualTime)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .sla-horizontal-timeline {
+        min-width: 0;
+    }
+
+    .timeline-container {
+        min-width: 800px;
+        padding: 0 1rem;
+    }
+
+    .timeline-steps {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+    }
+
+    .timeline-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 120px;
+        text-align: center;
+        z-index: 1;
+    }
+
+    .step-marker {
+        width: 32px;
+        height: 32px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: #dee2e6;
+        margin-bottom: 0.75rem;
+        transition: color 0.3s ease;
+    }
+
+    .timeline-step.completed .step-marker {
+        color: #198754;
+    }
+
+    .step-line {
+        flex: 1;
+        height: 3px;
+        background: #dee2e6;
+        margin-top: 15px;
+        margin-left: -10px;
+        margin-right: -10px;
+        transition: background-color 0.3s ease;
+    }
+
+    .step-line.completed {
+        background: #198754;
+    }
+
+    .step-label {
+        font-weight: 600;
+        font-size: 0.8rem;
+        color: #495057;
+        margin-bottom: 0.25rem;
+    }
+
+    .timeline-step.completed .step-label {
+        color: #212529;
+    }
+
+    .step-time {
+        font-size: 0.75rem;
+        color: #adb5bd;
+        white-space: pre-wrap;
+    }
+
+    .timeline-step.completed .step-time {
+        color: #6c757d;
+        font-weight: 500;
+    }
+</style>
+
+@code {
+    [Parameter] public WorkOrder WorkOrder { get; set; } = new();
+
+    private string FormatTime(DateTime? time)
+    {
+        if (!time.HasValue) return "—";
+        return time.Value.ToString("MMM dd, yyyy\nh:mm tt");
+    }
+}

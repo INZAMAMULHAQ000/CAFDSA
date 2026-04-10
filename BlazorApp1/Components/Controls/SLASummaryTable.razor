@@ -1,0 +1,77 @@
+@using BlazorApp1.Models
+
+<div class="sla-summary-table mb-4">
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle border-bottom">
+            <thead class="bg-light text-muted">
+                <tr>
+                    <th class="ps-3 border-0 py-2" style="font-size: 0.75rem; letter-spacing: 0.5px;">EVENT</th>
+                    <th class="border-0 py-2" style="font-size: 0.75rem; letter-spacing: 0.5px;">TARGET (MIN)</th>
+                    <th class="border-0 py-2" style="font-size: 0.75rem; letter-spacing: 0.5px;">DUE TIME</th>
+                    <th class="border-0 py-2" style="font-size: 0.75rem; letter-spacing: 0.5px;">ACTUAL TIME</th>
+                    <th class="pe-3 border-0 py-2" style="font-size: 0.75rem; letter-spacing: 0.5px;">STATUS</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Respond Row -->
+                <tr style="background-color: @GetStatusRowColor(WorkOrder.RespondStatus);">
+                    <td class="ps-3 fw-bold small text-dark"><i class="bi bi-envelope me-2"></i>Respond</td>
+                    <td class="small">@(SLAConfig?.RespondMinutes ?? 0)</td>
+                    <td class="small text-muted">@FormatTime(WorkOrder.RespondDueTime)</td>
+                    <td class="small fw-bold">@FormatTime(WorkOrder.RespondActualTime)</td>
+                    <td class="pe-3"><span class="badge @GetStatusBadgeClass(WorkOrder.RespondStatus)">@(WorkOrder.RespondStatus ?? "PENDING")</span></td>
+                </tr>
+
+                <!-- Attend Row -->
+                <tr style="background-color: @GetStatusRowColor(WorkOrder.AttendStatus);">
+                    <td class="ps-3 fw-bold small text-dark"><i class="bi bi-person-check me-2"></i>Attend</td>
+                    <td class="small">@(SLAConfig?.AttendMinutes ?? 0)</td>
+                    <td class="small text-muted">@FormatTime(WorkOrder.AttendDueTime)</td>
+                    <td class="small fw-bold">@FormatTime(WorkOrder.AttendActualTime)</td>
+                    <td class="pe-3"><span class="badge @GetStatusBadgeClass(WorkOrder.AttendStatus)">@(WorkOrder.AttendStatus ?? "PENDING")</span></td>
+                </tr>
+
+                <!-- Resolve Row -->
+                <tr style="background-color: @GetStatusRowColor(WorkOrder.ResolveStatus);">
+                    <td class="ps-3 fw-bold small text-dark"><i class="bi bi-check2-circle me-2"></i>Resolve</td>
+                    <td class="small">@(SLAConfig?.ResolveMinutes?.ToString() ?? "—")</td>
+                    <td class="small text-muted">@FormatTime(WorkOrder.ResolveDueTime)</td>
+                    <td class="small fw-bold">@FormatTime(WorkOrder.ResolveActualTime)</td>
+                    <td class="pe-3"><span class="badge @GetStatusBadgeClass(WorkOrder.ResolveStatus)">@(WorkOrder.ResolveStatus ?? (WorkOrder.ResolveDueTime.HasValue ? "PENDING" : "—"))</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    [Parameter] public WorkOrder WorkOrder { get; set; } = new();
+    [Parameter] public SLAPriorityConfig? SLAConfig { get; set; }
+
+    private string FormatTime(DateTime? time)
+    {
+        return time?.ToString("dd/MM/yyyy h:mm tt") ?? "—";
+    }
+
+    private string GetStatusBadgeClass(string? status)
+    {
+        return status switch
+        {
+            "OK" => "bg-success",
+            "BREACHED" => "bg-danger",
+            "PENDING" => "bg-warning text-dark",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetStatusRowColor(string? status)
+    {
+        return status switch
+        {
+            "OK" => "rgba(25, 135, 84, 0.05)",
+            "BREACHED" => "rgba(220, 53, 69, 0.05)",
+            "PENDING" => "rgba(255, 193, 7, 0.05)",
+            _ => "transparent"
+        };
+    }
+}

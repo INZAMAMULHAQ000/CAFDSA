@@ -218,13 +218,17 @@
                                                 <div class="row g-2 align-items-center mb-2">
                                                     <label class="col-4 small text-muted">Email</label>
                                                     <div class="col-8">
-                                                        <span class="small text-dark">@(string.IsNullOrEmpty(task.Email) ? "—" : task.Email)</span>
+                                                        <div class="p-2 border rounded bg-light text-muted fw-bold" style="font-size: 0.75rem;">
+                                                            <i class="bi bi-envelope me-1"></i> @(string.IsNullOrEmpty(task.Email) ? "—" : task.Email)
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <div class="row g-2 align-items-center mb-2">
                                                     <label class="col-4 small text-muted">Phone</label>
                                                     <div class="col-8">
-                                                        <span class="small text-dark">@(string.IsNullOrEmpty(task.PhoneNo) ? "—" : task.PhoneNo)</span>
+                                                        <div class="p-2 border rounded bg-light text-muted fw-bold" style="font-size: 0.75rem;">
+                                                            <i class="bi bi-telephone me-1"></i> @(string.IsNullOrEmpty(task.PhoneNo) ? "—" : task.PhoneNo)
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <div class="row g-2 align-items-center mb-2">
@@ -520,14 +524,28 @@
                                     <div class="row g-2 mb-3">
                                         <div class="col-md-6 border-end pe-3">
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Reporter</label><div class="col-8 small fw-bold">@task.Reporter</div></div>
-                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Email</label><div class="col-8 small">@task.Email</div></div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-4 small text-muted">Email</label>
+                                                <div class="col-8">
+                                                    <div class="p-1 border rounded bg-light text-muted fw-bold" style="font-size: 0.75rem;">
+                                                        <i class="bi bi-envelope me-1"></i> @(string.IsNullOrEmpty(task.Email) ? "—" : task.Email)
+                                                    </div>
+                                                </div>
+                                            </div>
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Assigned To</label><div class="col-8 small fw-bold text-success">@(task.AssignedUser?.FullName ?? "Unassigned")</div></div>
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Building</label><div class="col-8 small">@buildings.FirstOrDefault(b => b.Id == task.BuildingId)?.Name</div></div>
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Location</label><div class="col-8 small">@locations.FirstOrDefault(l => l.Id == task.LocationId)?.Name</div></div>
                                             <div class="row mb-2 align-items-center border-top pt-2"><label class="col-4 small text-muted">Priority</label><div class="col-8 small fw-bold">@task.Priority</div></div>
                                         </div>
                                         <div class="col-md-6 ps-3">
-                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Phone</label><div class="col-8 small">@task.PhoneNo</div></div>
+                                            <div class="row mb-2 align-items-center">
+                                                <label class="col-4 small text-muted">Phone</label>
+                                                <div class="col-8">
+                                                    <div class="p-1 border rounded bg-light text-muted fw-bold" style="font-size: 0.75rem;">
+                                                        <i class="bi bi-telephone me-1"></i> @(string.IsNullOrEmpty(task.PhoneNo) ? "—" : task.PhoneNo)
+                                                    </div>
+                                                </div>
+                                            </div>
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Req. ID</label><div class="col-8 small">@task.ReqId</div></div>
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Dept</label><div class="col-8 small">@task.Department</div></div>
                                             <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Discipline</label><div class="col-8 small">@task.Category</div></div>

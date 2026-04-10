@@ -1,213 +1,87 @@
 @using BlazorApp1.Models
 @using BlazorApp1.Data
+@using BlazorApp1.Services
+@using BlazorApp1.Components.Controls
 @using Microsoft.EntityFrameworkCore
 @implements IDisposable
 @inject IDbContextFactory<CafmDbContext> DbFactory
+@inject SlaService SLAService
 
-<div class="sla-timeline-sidebar">
-    <div class="timeline-header">
-        <h6 class="m-0 fw-bold text-dark">
-            <i class="bi bi-clock-history me-2"></i>SLA Timeline
-        </h6>
-    </div>
-
-    <div class="timeline-content">
-        @foreach (var item in timelineItems)
-        {
-            <div class="timeline-item @(item.IsCompleted ? "completed" : "pending")">
-                <div class="timeline-marker">
-                    @if (item.IsCompleted)
-                    {
-                        <i class="bi bi-check-circle-fill"></i>
-                    }
-                    else
-                    {
-                        <i class="bi bi-circle"></i>
-                    }
-                </div>
-                <div class="timeline-details">
-                    <div class="timeline-label">@item.Label</div>
-                    <div class="timeline-time">
-                        @if (item.Time.HasValue)
-                        {
-                            <span>@item.Time.Value.ToString("MMM dd, yyyy")</span>
-                            <span class="time-only">@item.Time.Value.ToString("h:mm tt")</span>
-                        }
-                        else
-                        {
-                            <span class="text-muted">Not recorded</span>
-                        }
-                    </div>
-                </div>
+<div class="time-records-container p-3">
+    @if (workOrder != null)
+    {
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="m-0 text-primary fw-bold">
+                <i class="bi bi-clock-history me-2"></i>SLA Performance Summary
+            </h5>
+            <div class="badge bg-light text-dark border shadow-sm">
+                Priority: <span class="fw-bold">@workOrder.Priority</span>
             </div>
-        }
-    </div>
+        </div>
+
+        <!-- 1. Horizontal Timeline -->
+        <SLAHorizontalTimeline WorkOrder="@workOrder" />
+
+        <!-- 2. SLA Table View -->
+        <SLASummaryTable WorkOrder="@workOrder" SLAConfig="@slaConfig" />
+
+        <!-- 3. Existing Vertical Timeline (Optional, can be kept or removed based on preference) -->
+        @* 
+        <div class="sla-timeline-section mt-4 border-top pt-4">
+            <h6 class="mb-3 fw-bold text-muted text-uppercase small">Vertical History</h6>
+            ... original timeline code ...
+        </div>
+        *@
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading SLA data...</span>
+            </div>
+            <p class="mt-2 text-muted">Loading SLA records...</p>
+        </div>
+    }
 </div>
-
-<style>
-    .sla-timeline-sidebar {
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        background: #f8f9fa;
-    }
-
-    .timeline-header {
-        padding: 1.25rem;
-        border-bottom: 2px solid #e9ecef;
-        background: white;
-    }
-
-    .timeline-content {
-        flex: 1;
-        overflow-y: auto;
-        padding: 1.5rem 1.25rem;
-    }
-
-    .timeline-item {
-        display: flex;
-        gap: 1rem;
-        margin-bottom: 2rem;
-        position: relative;
-    }
-
-    .timeline-item:not(:last-child)::before {
-        content: '';
-        position: absolute;
-        left: 11px;
-        top: 28px;
-        bottom: -32px;
-        width: 2px;
-        background: #dee2e6;
-    }
-
-    .timeline-item.completed:not(:last-child)::before {
-        background: #198754;
-    }
-
-    .timeline-marker {
-        flex-shrink: 0;
-        width: 24px;
-        height: 24px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.25rem;
-        z-index: 1;
-    }
-
-    .timeline-item.completed .timeline-marker {
-        color: #198754;
-    }
-
-    .timeline-item.pending .timeline-marker {
-        color: #adb5bd;
-    }
-
-    .timeline-details {
-        flex: 1;
-        padding-top: 2px;
-    }
-
-    .timeline-label {
-        font-weight: 600;
-        color: #212529;
-        margin-bottom: 0.25rem;
-        font-size: 0.9rem;
-    }
-
-    .timeline-time {
-        font-size: 0.85rem;
-        color: #6c757d;
-        font-family: 'Segoe UI', system-ui, sans-serif;
-    }
-
-    .timeline-time .time-only {
-        display: block;
-        font-weight: 500;
-        color: #495057;
-        margin-top: 2px;
-    }
-</style>
 
 @code {
     [Parameter] public int WorkOrderId { get; set; }
     [Parameter] public string TaskNumber { get; set; } = "";
     
-    private List<TimelineItem> timelineItems = new();
+    private WorkOrder? workOrder;
+    private SLAPriorityConfig? slaConfig;
     private System.Threading.Timer? timer;
 
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
         
-        // Start UI update timer for real-time updates
+        // Start UI update timer for real-time updates (every 10 seconds)
         timer = new System.Threading.Timer(async _ => 
         {
-            await InvokeAsync(StateHasChanged);
-        }, null, 0, 10000); // Update every 10 seconds
+            await InvokeAsync(async () => {
+                await LoadData();
+                StateHasChanged();
+            });
+        }, null, 10000, 10000);
     }
 
     private async Task LoadData()
     {
         using var context = DbFactory.CreateDbContext();
         
-        var workOrder = await context.WorkOrders
+        workOrder = await context.WorkOrders
             .FirstOrDefaultAsync(w => w.Id == WorkOrderId);
 
-        if (workOrder != null)
+        if (workOrder != null && !string.IsNullOrEmpty(workOrder.Priority))
         {
-            timelineItems = new List<TimelineItem>
-            {
-                new TimelineItem 
-                { 
-                    Label = "Request Raised", 
-                    Time = workOrder.ReportedTime,
-                    IsCompleted = workOrder.ReportedTime.HasValue
-                },
-                new TimelineItem 
-                { 
-                    Label = "Work Order Created", 
-                    Time = workOrder.CreatedTime,
-                    IsCompleted = workOrder.CreatedTime.HasValue
-                },
-                new TimelineItem 
-                { 
-                    Label = "Assigned", 
-                    Time = workOrder.AssignedTime,
-                    IsCompleted = workOrder.AssignedTime.HasValue
-                },
-                new TimelineItem 
-                { 
-                    Label = "Response", 
-                    Time = workOrder.RespondActualTime,
-                    IsCompleted = workOrder.RespondActualTime.HasValue
-                },
-                new TimelineItem 
-                { 
-                    Label = "Attendance", 
-                    Time = workOrder.AttendActualTime,
-                    IsCompleted = workOrder.AttendActualTime.HasValue
-                },
-                new TimelineItem 
-                { 
-                    Label = "Resolution", 
-                    Time = workOrder.ResolveActualTime,
-                    IsCompleted = workOrder.ResolveActualTime.HasValue
-                }
-            };
+            slaConfig = await context.SLAPriorityConfigs
+                .FirstOrDefaultAsync(s => s.Priority == workOrder.Priority && s.IsActive);
         }
     }
 
     public void Dispose()
     {
         timer?.Dispose();
-    }
-
-    private class TimelineItem
-    {
-        public string Label { get; set; } = "";
-        public DateTime? Time { get; set; }
-        public bool IsCompleted { get; set; }
     }
 }
