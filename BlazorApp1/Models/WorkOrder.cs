@@ -145,4 +145,5 @@ public class WorkOrder
     public virtual ICollection<WorkOrderRequirement> Requirements { get; set; } = new List<WorkOrderRequirement>();
     public virtual ICollection<WorkOrderDocument> Documents { get; set; } = new List<WorkOrderDocument>();
     public virtual ICollection<WorkOrderMaterial> Materials { get; set; } = new List<WorkOrderMaterial>();
+    public virtual ICollection<WorkOrderActionImage> ActionImages { get; set; } = new List<WorkOrderActionImage>();
 }

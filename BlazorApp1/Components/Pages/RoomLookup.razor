@@ -73,8 +73,8 @@
         rooms = await context.Rooms
             .Include(r => r.Floor)
                 .ThenInclude(f => f.Building)
-            .OrderBy(r => r.Floor.Building.Name)
-            .ThenBy(r => r.Floor.Name)
+            .OrderBy(r => r.Floor!.Building!.Name)
+            .ThenBy(r => r.Floor!.Name)
             .ThenBy(r => r.Name)
             .ToListAsync();
     }

@@ -206,7 +206,7 @@
             {
                 if (string.IsNullOrEmpty(c.Property)) return false;
                 var val = GetPropertyValue(item, c.Property);
-                return val != null && val.ToString().ToLower().Contains(term);
+                return val != null && val.ToString()!.ToLower().Contains(term);
             }));
         }
 
@@ -220,7 +220,7 @@
                 query = query.Where(item => 
                 {
                     var val = GetPropertyValue(item, propName);
-                    return val != null && val.ToString().ToLower().Contains(term);
+                    return val != null && val.ToString()!.ToLower().Contains(term);
                 });
             }
         }

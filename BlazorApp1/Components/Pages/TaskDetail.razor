@@ -842,124 +842,10 @@
             }
             else if (activeMainTab == "Actions" && task.Id != 0)
             {
-                <div class="p-3">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h5 class="m-0"><i class="bi bi-list-check me-2"></i>Mandatory Execution Checklist</h5>
-                        <div class="text-muted small">Completed: @actions.Count(a => a.Status == "Completed") / @actions.Count</div>
-                    </div>
-
-                    <div class="border rounded bg-white overflow-hidden mb-4 shadow-sm">
-                        <div class="table-responsive" style="max-height: 500px;">
-                            <table class="table table-sm table-hover mb-0 align-middle">
-                                <thead class="bg-light sticky-top">
-                                    <tr class="small text-uppercase fw-bold text-muted border-bottom">
-                                        <th class="px-3" style="width: 250px;">Action Name</th>
-                                        <th class="px-3 text-center" style="width: 100px;">Mandatory</th>
-                                        <th class="px-3" style="width: 150px;">Status</th>
-                                        <th class="px-3">Remarks</th>
-                                        <th class="px-3" style="width: 150px;">Completed By</th>
-                                        <th class="px-3 text-end" style="width: 180px;">Completed Date</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if (actions.Any())
-                                    {
-                                        @foreach (var action in actions)
-                                        {
-                                            <tr>
-                                                <td class="px-3">
-                                                    <div class="fw-bold">@action.Name</div>
-                                                    <div class="x-small text-muted">@action.Asset</div>
-                                                </td>
-                                                <td class="px-3 text-center">
-                                                    @if (isAdmin)
-                                                    {
-                                                        <input type="checkbox" @bind="action.IsMandatory" />
-                                                    }
-                                                    else
-                                                    {
-                                                        <i class='bi @(action.IsMandatory ? "bi-check-circle-fill text-primary" : "bi-circle text-muted")'></i>
-                                                    }
-                                                </td>
-                                                <td class="px-3">
-                                                    @if (isAdmin)
-                                                    {
-                                                        <span class='badge @(action.Status == "Completed" ? "bg-success" : action.Status == "Failed" ? "bg-danger" : "bg-secondary")'>
-                                                            @action.Status
-                                                        </span>
-                                                    }
-                                                    else
-                                                    {
-                                                        <select class='form-select form-select-sm @(action.Status == "Completed" ? "border-success text-success fw-bold" : action.Status == "Failed" ? "border-danger text-danger fw-bold" : "text-muted")' 
-                                                                @onchange='(e) => UpdateActionStatus(action, e.Value?.ToString() ?? "Pending")'>
-                                                            <option value="Pending" selected="@(action.Status == "Pending")">Pending</option>
-                                                            <option value="Completed" selected="@(action.Status == "Completed")">Completed ✔</option>
-                                                            <option value="Failed" selected="@(action.Status == "Failed")">Failed ❌</option>
-                                                        </select>
-                                                    }
-                                                </td>
-                                                <td class="px-3">
-                                                    @if (isAdmin)
-                                                    {
-                                                        <span class="text-muted small">@(string.IsNullOrEmpty(action.Remarks) ? "-" : action.Remarks)</span>
-                                                    }
-                                                    else
-                                                    {
-                                                        <input type="text" class='form-control form-control-sm @(action.Status == "Failed" && string.IsNullOrEmpty(action.Remarks) ? "border-danger bg-danger-subtle" : "")' 
-                                                               @bind="action.Remarks" placeholder="@(action.Status == "Failed" ? "Required for failure..." : "Optional remarks...")" />
-                                                    }
-                                                </td>
-                                                <td class="px-3 small">@(action.CompletedByUser?.FullName ?? "-")</td>
-                                                <td class="px-3 text-end text-muted font-monospace small">
-                                                    @(action.CompletedDate?.ToLocalTime().ToString("yyyy-MM-dd h:mm tt") ?? "-")
-                                                    @if (isAdmin)
-                                                    {
-                                                        <button class="btn btn-link btn-xs text-danger ms-2" @onclick="() => RemoveAction(action)" title="Remove Action"><i class="bi bi-trash"></i></button>
-                                                    }
-                                                </td>
-                                            </tr>
-                                        }
-                                    }
-                                    else
-                                    {
-                                        <tr>
-                                            <td colspan="6" class="text-center py-5 text-muted">
-                                                <i class="bi bi-list-task fs-2 d-block mb-2"></i>
-                                                No checklist actions defined for this task.
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                                @if (isAdmin)
-                                {
-                                    <tfoot class="bg-light-subtle border-top">
-                                        <tr class="align-middle">
-                                            <td class="px-3 py-2">
-                                                <input type="text" class="form-control form-control-sm" @bind="newAction.Name" placeholder="New Action Name..." />
-                                            </td>
-                                            <td class="px-3 py-2 text-center">
-                                                <input type="checkbox" @bind="newAction.IsMandatory" />
-                                            </td>
-                                            <td colspan="4" class="px-3 py-2">
-                                                <button class="btn btn-sm btn-primary" @onclick="AddAction">
-                                                    <i class="bi bi-plus-lg me-1"></i> Add Action
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    </tfoot>
-                                }
-                            </table>
-                        </div>
-                    </div>
-                    
-                    @if (isAdmin)
-                    {
-                        <!-- Admin Action Management -->
-                        <div class="alert alert-info py-2 small">
-                            <i class="bi bi-shield-lock me-1"></i> Admins can define mandatory actions and override status. Required actions MUST be completed before task finishing.
-                        </div>
-                    }
-                </div>
+                <WorkOrderActionsTab @ref="actionsTabRef"
+                    WorkOrderId="@task.Id"
+                    TaskNumber="@task.TaskNumber"
+                    OnHasUnsavedChanges="@((v) => { hasUnsavedChanges = v; StateHasChanged(); })" />
             }
             @* else if (activeMainTab == "Assignment History")
             {
@@ -1226,6 +1112,7 @@
     private List<WorkOrderEvent> taskEvents = new();
     private List<WorkOrderAction> actions = new();
     private WorkOrderAction newAction = new();
+    private WorkOrderActionsTab? actionsTabRef;
     private WorkOrderEvent newEv = new();
     private List<Building> buildings = new();
     private List<Location> locations = new();
@@ -1290,7 +1177,6 @@
     private List<ServiceType> serviceTypeSuggestions = new();
     private bool showServiceTypeSuggestions = false;
     private bool showAssignDropdown = false;
-    private bool showActionsDropdown = false;
 
     private List<IssueDescription> allIssues = new();
     private List<IssueDescription> issueSuggestions = new();
@@ -2517,16 +2403,14 @@
             // --- CHECKLIST VALIDATION ---
             if (markComplete || GetLocValue(task.LevelOfCompletion) == 100)
             {
-                var incompleteMandatory = actions.Where(a => a.IsMandatory && a.Status != "Completed").ToList();
-                if (incompleteMandatory.Any())
+                if (actionsTabRef?.HasIncompleteMandatory() == true || actions.Any(a => a.IsMandatory && a.Status != "Completed"))
                 {
                     NotificationService.ShowWarning("All mandatory checklist actions must be completed before finishing the task.");
                     isSaving = false;
                     return;
                 }
 
-                var failedActions = actions.Where(a => a.Status == "Failed").ToList();
-                if (failedActions.Any())
+                if (actionsTabRef?.HasFailedActions() == true || actions.Any(a => a.Status == "Failed"))
                 {
                     NotificationService.ShowWarning("One or more actions failed. Please resolve before completing.");
                     isSaving = false;

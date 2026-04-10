@@ -11,29 +11,29 @@
                 <div class="modal-header bg-primary text-white">
                     <h5 class="modal-title">
                         <i class="bi bi-box-seam me-2"></i>
-                        @(Asset?.Id == 0 ? "Add New Asset" : "Edit Asset")
+                        @(asset?.Id == 0 ? "Add New Asset" : "Edit Asset")
                     </h5>
                     <button type="button" class="btn-close btn-close-white" @onclick="Cancel"></button>
                 </div>
                 <div class="modal-body">
-                    <EditForm Model="Asset" OnValidSubmit="HandleSave">
+                    <EditForm Model="asset" OnValidSubmit="HandleSave">
                         <DataAnnotationsValidator />
                         
                         <div class="mb-3">
                             <label class="form-label">Asset Code <span class="text-danger">*</span></label>
-                            <InputText @bind-Value="Asset.AssetCode" class="form-control" placeholder="e.g., AC-101-001" />
-                            <ValidationMessage For="@(() => Asset.AssetCode)" />
+                            <InputText @bind-Value="asset.AssetCode" class="form-control" placeholder="e.g., AC-101-001" />
+                            <ValidationMessage For="@(() => asset.AssetCode)" />
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Asset Name <span class="text-danger">*</span></label>
-                            <InputText @bind-Value="Asset.AssetName" class="form-control" placeholder="e.g., Air Conditioner Unit" />
-                            <ValidationMessage For="@(() => Asset.AssetName)" />
+                            <InputText @bind-Value="asset.AssetName" class="form-control" placeholder="e.g., Air Conditioner Unit" />
+                            <ValidationMessage For="@(() => asset.AssetName)" />
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Room <span class="text-danger">*</span></label>
-                            <select class="form-select" @bind="Asset.RoomId" disabled="@(RoomId.HasValue)">
+                            <select class="form-select" @bind="asset.RoomId" disabled="@(RoomId.HasValue)">
                                 <option value="0">-- Select Room --</option>
                                 @foreach (var room in rooms)
                                 {
@@ -65,19 +65,17 @@
     [Parameter] public EventCallback OnSaved { get; set; }
     [Parameter] public int? RoomId { get; set; }
 
-    private Asset Asset { get; set; } = new();
+    private Asset asset = new();
     private List<Room> rooms = new();
     private bool isSaving = false;
 
     protected override async Task OnParametersSetAsync()
     {
-        if (IsVisible && Asset.Id == 0)
+        if (IsVisible && asset.Id == 0)
         {
-            Asset = new Asset();
+            asset = new Asset();
             if (RoomId.HasValue)
-            {
-                Asset.RoomId = RoomId.Value;
-            }
+                asset.RoomId = RoomId.Value;
             await LoadRooms();
         }
     }
@@ -85,34 +83,27 @@
     private async Task LoadRooms()
     {
         using var context = DbFactory.CreateDbContext();
-        rooms = await context.Rooms
-            .OrderBy(r => r.Name)
-            .ToListAsync();
+        rooms = await context.Rooms.OrderBy(r => r.Name).ToListAsync();
     }
 
     private async Task HandleSave()
     {
-        if (Asset.RoomId == 0)
-        {
-            return;
-        }
+        if (asset.RoomId == 0) return;
 
         isSaving = true;
         try
         {
             using var context = DbFactory.CreateDbContext();
-            
-            if (Asset.Id == 0)
+            if (asset.Id == 0)
             {
-                Asset.CreatedDate = DateTime.UtcNow;
-                context.Assets.Add(Asset);
+                asset.CreatedDate = DateTime.UtcNow;
+                context.Assets.Add(asset);
             }
             else
             {
-                Asset.ModifiedDate = DateTime.UtcNow;
-                context.Assets.Update(Asset);
+                asset.ModifiedDate = DateTime.UtcNow;
+                context.Assets.Update(asset);
             }
-            
             await context.SaveChangesAsync();
             await OnSaved.InvokeAsync();
             await Close();
@@ -123,15 +114,12 @@
         }
     }
 
-    private async Task Cancel()
-    {
-        await Close();
-    }
+    private async Task Cancel() => await Close();
 
     private async Task Close()
     {
         IsVisible = false;
         await IsVisibleChanged.InvokeAsync(false);
-        Asset = new();
+        asset = new();
     }
 }

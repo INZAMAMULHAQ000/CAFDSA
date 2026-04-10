@@ -69,7 +69,7 @@
         using var context = DbFactory.CreateDbContext();
         floors = await context.Floors
             .Include(f => f.Building)
-            .OrderBy(f => f.Building.Name)
+            .OrderBy(f => f.Building!.Name)
             .ThenBy(f => f.Name)
             .ToListAsync();
     }

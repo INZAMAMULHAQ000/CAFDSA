@@ -90,6 +90,7 @@ public class CafmDbContext : DbContext
     public DbSet<IssueDescription> IssueDescriptions { get; set; }
     public DbSet<WorkOrderMaterial> WorkOrderMaterials { get; set; }
     public DbSet<SLAPriorityConfig> SLAPriorityConfigs { get; set; }
+    public DbSet<WorkOrderActionImage> WorkOrderActionImages { get; set; }
 
 
 
@@ -282,6 +283,27 @@ public class CafmDbContext : DbContext
             .HasForeignKey(m => m.AssignedToUserId)
             .OnDelete(DeleteBehavior.SetNull);
 
+        modelBuilder.Entity<WorkOrderActionImage>().ToTable("work_order_action_images")
+            .HasOne(i => i.WorkOrder)
+            .WithMany(w => w.ActionImages)
+            .HasForeignKey(i => i.WorkOrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<WorkOrderActionImage>()
+            .HasOne(i => i.Action)
+            .WithMany()
+            .HasForeignKey(i => i.ActionId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        modelBuilder.Entity<WorkOrderActionImage>()
+            .HasOne(i => i.UploadedByUser)
+            .WithMany()
+            .HasForeignKey(i => i.UploadedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<WorkOrderActionImage>()
+            .HasIndex(i => i.WorkOrderId)
+            .HasDatabaseName("IX_action_images_WorkOrderId");
 
         // Configure Manager relationship (self-referencing via Employment)
         modelBuilder.Entity<ReporterProfileEmployment>()

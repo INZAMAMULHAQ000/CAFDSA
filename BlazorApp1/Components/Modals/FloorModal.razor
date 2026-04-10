@@ -11,23 +11,23 @@
                 <div class="modal-header bg-primary text-white">
                     <h5 class="modal-title">
                         <i class="bi bi-building me-2"></i>
-                        @(Floor?.Id == 0 ? "Add New Floor" : "Edit Floor")
+                        @(floor?.Id == 0 ? "Add New Floor" : "Edit Floor")
                     </h5>
                     <button type="button" class="btn-close btn-close-white" @onclick="Cancel"></button>
                 </div>
                 <div class="modal-body">
-                    <EditForm Model="Floor" OnValidSubmit="HandleSave">
+                    <EditForm Model="floor" OnValidSubmit="HandleSave">
                         <DataAnnotationsValidator />
                         
                         <div class="mb-3">
                             <label class="form-label">Floor Name <span class="text-danger">*</span></label>
-                            <InputText @bind-Value="Floor.Name" class="form-control" placeholder="e.g., Ground Floor, First Floor" />
-                            <ValidationMessage For="@(() => Floor.Name)" />
+                            <InputText @bind-Value="floor.Name" class="form-control" placeholder="e.g., Ground Floor, First Floor" />
+                            <ValidationMessage For="@(() => floor.Name)" />
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Building <span class="text-danger">*</span></label>
-                            <select class="form-select" @bind="Floor.BuildingId" disabled="@(BuildingId.HasValue)">
+                            <select class="form-select" @bind="floor.BuildingId" disabled="@(BuildingId.HasValue)">
                                 <option value="0">-- Select Building --</option>
                                 @foreach (var building in buildings)
                                 {
@@ -59,19 +59,17 @@
     [Parameter] public EventCallback OnSaved { get; set; }
     [Parameter] public int? BuildingId { get; set; }
 
-    private Floor Floor { get; set; } = new();
+    private Floor floor = new();
     private List<Building> buildings = new();
     private bool isSaving = false;
 
     protected override async Task OnParametersSetAsync()
     {
-        if (IsVisible && Floor.Id == 0)
+        if (IsVisible && floor.Id == 0)
         {
-            Floor = new Floor();
+            floor = new Floor();
             if (BuildingId.HasValue)
-            {
-                Floor.BuildingId = BuildingId.Value;
-            }
+                floor.BuildingId = BuildingId.Value;
             await LoadBuildings();
         }
     }
@@ -87,27 +85,22 @@
 
     private async Task HandleSave()
     {
-        if (Floor.BuildingId == 0)
-        {
-            return;
-        }
+        if (floor.BuildingId == 0) return;
 
         isSaving = true;
         try
         {
             using var context = DbFactory.CreateDbContext();
-            
-            if (Floor.Id == 0)
+            if (floor.Id == 0)
             {
-                Floor.CreatedDate = DateTime.UtcNow;
-                context.Floors.Add(Floor);
+                floor.CreatedDate = DateTime.UtcNow;
+                context.Floors.Add(floor);
             }
             else
             {
-                Floor.ModifiedDate = DateTime.UtcNow;
-                context.Floors.Update(Floor);
+                floor.ModifiedDate = DateTime.UtcNow;
+                context.Floors.Update(floor);
             }
-            
             await context.SaveChangesAsync();
             await OnSaved.InvokeAsync();
             await Close();
@@ -118,15 +111,12 @@
         }
     }
 
-    private async Task Cancel()
-    {
-        await Close();
-    }
+    private async Task Cancel() => await Close();
 
     private async Task Close()
     {
         IsVisible = false;
         await IsVisibleChanged.InvokeAsync(false);
-        Floor = new();
+        floor = new();
     }
 }

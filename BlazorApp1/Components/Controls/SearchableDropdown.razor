@@ -51,10 +51,10 @@
 
 @code {
     [Parameter] public IEnumerable<TItem> Items { get; set; } = Enumerable.Empty<TItem>();
-    [Parameter] public TValue Value { get; set; }
+    [Parameter] public TValue Value { get; set; } = default!;
     [Parameter] public EventCallback<TValue> ValueChanged { get; set; }
-    [Parameter] public Func<TItem, string> TextSelector { get; set; }
-    [Parameter] public Func<TItem, TValue> ValueSelector { get; set; }
+    [Parameter] public Func<TItem, string> TextSelector { get; set; } = default!;
+    [Parameter] public Func<TItem, TValue> ValueSelector { get; set; } = default!;
     [Parameter] public string Placeholder { get; set; } = "Select...";
     [Parameter] public string InputClass { get; set; } = "";
     [Parameter] public bool ShowClearButton { get; set; } = true;
@@ -159,7 +159,7 @@
 
     private async Task ClearSelection()
     {
-        Value = default;
+        Value = default!;
         _lastValue = default;
         await ValueChanged.InvokeAsync(Value);
         SearchText = "";
