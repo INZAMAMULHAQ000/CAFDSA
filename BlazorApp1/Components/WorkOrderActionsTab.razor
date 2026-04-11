@@ -25,12 +25,13 @@
             <table class="table table-sm table-hover mb-0 align-middle">
                 <thead class="bg-light sticky-top">
                     <tr class="small text-uppercase fw-bold text-muted border-bottom">
-                        <th class="px-3" style="width:240px;">Action Name</th>
+                        <th class="px-3" style="width:220px;">Action Name</th>
+                        <th class="px-3" style="width:150px;">Assigned To</th>
                         <th class="px-3 text-center" style="width:90px;">Mandatory</th>
                         <th class="px-3" style="width:150px;">Status</th>
                         <th class="px-3">Remarks</th>
-                        <th class="px-3" style="width:140px;">Completed By</th>
-                        <th class="px-3 text-end" style="width:170px;">Completed Date</th>
+                        <th class="px-3" style="width:130px;">Completed By</th>
+                        <th class="px-3 text-end" style="width:160px;">Completed Date</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -38,14 +39,36 @@
                     {
                         @foreach (var action in actions)
                         {
-                            var isAssignedToMe = IsAssignedToCurrentUser(action);
-                            var canEdit = isAdmin || isAssignedToMe;
-                            <tr class="@(selectedActionId == action.Id ? "table-active" : "")">
+                            var isMyAction = IsMyAction(action);
+                            var canEdit = isAdmin || isMyAction;
+                            <tr>
                                 <td class="px-3">
                                     <div class="fw-bold">@action.Name</div>
                                     @if (!string.IsNullOrEmpty(action.Asset))
                                     {
                                         <div class="x-small text-muted">@action.Asset</div>
+                                    }
+                                </td>
+                                <td class="px-3">
+                                    @if (isAdmin)
+                                    {
+                                        <select class="form-select form-select-sm"
+                                                @onchange="(e) => UpdateActionAssignment(action, e.Value?.ToString())">
+                                            <option value="">— Unassigned —</option>
+                                            @foreach (var r in workOrderResources)
+                                            {
+                                                <option value="@r.UserId" selected="@(action.AssignedToUserId == r.UserId)">
+                                                    @r.UserAccount?.FullName
+                                                </option>
+                                            }
+                                        </select>
+                                    }
+                                    else
+                                    {
+                                        <span class="small @(isMyAction ? "fw-bold text-primary" : "text-muted")">
+                                            @(action.AssignedToUser?.FullName ?? "Unassigned")
+                                            @if (isMyAction) { <i class="bi bi-person-check ms-1"></i> }
+                                        </span>
                                     }
                                 </td>
                                 <td class="px-3 text-center">
@@ -63,20 +86,18 @@
                                     {
                                         <span class='badge @StatusBadgeClass(action.Status)'>@action.Status</span>
                                     }
-                                    else if (canEdit)
+                                    else if (isMyAction)
                                     {
                                         <select class='form-select form-select-sm @StatusSelectClass(action.Status)'
                                                 @onchange='(e) => UpdateActionStatus(action, e.Value?.ToString() ?? "Pending")'>
-                                            <option value="Pending" selected="@(action.Status == "Pending")">Pending</option>
+                                            <option value="Pending"   selected="@(action.Status == "Pending")">Pending</option>
                                             <option value="Completed" selected="@(action.Status == "Completed")">Completed ✔</option>
-                                            <option value="Failed" selected="@(action.Status == "Failed")">Failed ❌</option>
+                                            <option value="Failed"    selected="@(action.Status == "Failed")">Failed ❌</option>
                                         </select>
                                     }
                                     else
                                     {
-                                        <select class='form-select form-select-sm text-muted' disabled>
-                                            <option>@action.Status</option>
-                                        </select>
+                                        <span class='badge @StatusBadgeClass(action.Status)'>@action.Status</span>
                                     }
                                 </td>
                                 <td class="px-3">
@@ -84,7 +105,7 @@
                                     {
                                         <span class="text-muted small">@(string.IsNullOrEmpty(action.Remarks) ? "-" : action.Remarks)</span>
                                     }
-                                    else if (canEdit)
+                                    else if (isMyAction)
                                     {
                                         <input type="text"
                                                class='form-control form-control-sm @(action.Status == "Failed" && string.IsNullOrEmpty(action.Remarks) ? "border-danger bg-danger-subtle" : "")'
@@ -96,12 +117,12 @@
                                         <span class="text-muted small">@(string.IsNullOrEmpty(action.Remarks) ? "-" : action.Remarks)</span>
                                     }
                                 </td>
-                                <td class="px-3 small">@(action.CompletedByUser?.FullName ?? "-")</td>
+                                <td class="px-3 small text-muted">@(action.CompletedByUser?.FullName ?? "-")</td>
                                 <td class="px-3 text-end text-muted font-monospace small">
                                     @(action.CompletedDate?.ToLocalTime().ToString("yyyy-MM-dd h:mm tt") ?? "-")
                                     @if (isAdmin)
                                     {
-                                        <button class="btn btn-link btn-xs text-danger ms-2 p-0" @onclick="() => RemoveAction(action)" title="Remove Action">
+                                        <button class="btn btn-link btn-xs text-danger ms-2 p-0" @onclick="() => RemoveAction(action)" title="Remove">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     }
@@ -112,7 +133,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="6" class="text-center py-5 text-muted">
+                            <td colspan="7" class="text-center py-5 text-muted">
                                 <i class="bi bi-list-task fs-2 d-block mb-2 opacity-25"></i>
                                 No checklist actions defined for this task.
                             </td>
@@ -125,6 +146,15 @@
                         <tr class="align-middle">
                             <td class="px-3 py-2">
                                 <input type="text" class="form-control form-control-sm" @bind="newAction.Name" placeholder="New Action Name..." />
+                            </td>
+                            <td class="px-3 py-2">
+                                <select class="form-select form-select-sm" @bind="newAction.AssignedToUserId">
+                                    <option value="">— Assign To —</option>
+                                    @foreach (var r in workOrderResources)
+                                    {
+                                        <option value="@r.UserId">@r.UserAccount?.FullName</option>
+                                    }
+                                </select>
                             </td>
                             <td class="px-3 py-2 text-center">
                                 <input type="checkbox" @bind="newAction.IsMandatory" />
@@ -144,7 +174,7 @@
     @if (isAdmin)
     {
         <div class="alert alert-info py-2 small mb-4">
-            <i class="bi bi-shield-lock me-1"></i> Admins can define mandatory actions and override status. Required actions MUST be completed before task finishing.
+            <i class="bi bi-shield-lock me-1"></i> Admins define actions and assign them to resources. Resources can only update status on their own assigned actions.
         </div>
     }
 
@@ -162,7 +192,6 @@
                     </span>
                 </div>
                 <div class="card-body p-3">
-                    <!-- Thumbnails -->
                     @if (beforeImages.Any())
                     {
                         <div class="d-flex flex-wrap gap-2 mb-3">
@@ -184,24 +213,27 @@
                             }
                         </div>
                     }
-                    <!-- Upload row -->
-                    <div class="d-flex align-items-center gap-2">
-                        <label class="btn btn-sm btn-outline-warning mb-0" title="Capture or upload Before image">
-                            <i class="bi bi-camera me-1"></i> Add Photo
-                            <InputFile OnChange='(e) => OnImageSelected(e, "Before")' accept="image/*" capture="environment" class="d-none" multiple />
-                        </label>
-                        @if (beforePending.Any())
-                        {
-                            <span class="small text-muted">@beforePending.Count file(s) selected</span>
-                            <button class="btn btn-sm btn-warning fw-bold" @onclick="UploadBeforeImages" disabled="@isUploading">
-                                @if (isUploading && uploadingType == "Before")
-                                {
-                                    <span class="spinner-border spinner-border-sm me-1"></span>
-                                }
-                                Upload
-                            </button>
-                        }
-                    </div>
+                    else if (isAdmin)
+                    {
+                        <p class="text-muted small mb-0"><i class="bi bi-image me-1"></i>No before images uploaded.</p>
+                    }
+                    @if (!isAdmin)
+                    {
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="btn btn-sm btn-outline-warning mb-0">
+                                <i class="bi bi-camera me-1"></i> Add Photo
+                                <InputFile OnChange='(e) => OnImageSelected(e, "Before")' accept="image/*" capture="environment" class="d-none" multiple />
+                            </label>
+                            @if (beforePending.Any())
+                            {
+                                <span class="small text-muted">@beforePending.Count file(s)</span>
+                                <button class="btn btn-sm btn-warning fw-bold" @onclick="UploadBeforeImages" disabled="@isUploading">
+                                    @if (isUploading && uploadingType == "Before") { <span class="spinner-border spinner-border-sm me-1"></span> }
+                                    Upload
+                                </button>
+                            }
+                        </div>
+                    }
                 </div>
             </div>
         </div>
@@ -218,7 +250,6 @@
                     </span>
                 </div>
                 <div class="card-body p-3">
-                    <!-- Thumbnails -->
                     @if (afterImages.Any())
                     {
                         <div class="d-flex flex-wrap gap-2 mb-3">
@@ -240,24 +271,27 @@
                             }
                         </div>
                     }
-                    <!-- Upload row -->
-                    <div class="d-flex align-items-center gap-2">
-                        <label class="btn btn-sm btn-outline-success mb-0" title="Capture or upload After image">
-                            <i class="bi bi-camera me-1"></i> Add Photo
-                            <InputFile OnChange='(e) => OnImageSelected(e, "After")' accept="image/*" capture="environment" class="d-none" multiple />
-                        </label>
-                        @if (afterPending.Any())
-                        {
-                            <span class="small text-muted">@afterPending.Count file(s) selected</span>
-                            <button class="btn btn-sm btn-success fw-bold" @onclick="UploadAfterImages" disabled="@isUploading">
-                                @if (isUploading && uploadingType == "After")
-                                {
-                                    <span class="spinner-border spinner-border-sm me-1"></span>
-                                }
-                                Upload
-                            </button>
-                        }
-                    </div>
+                    else if (isAdmin)
+                    {
+                        <p class="text-muted small mb-0"><i class="bi bi-image me-1"></i>No after images uploaded.</p>
+                    }
+                    @if (!isAdmin)
+                    {
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="btn btn-sm btn-outline-success mb-0">
+                                <i class="bi bi-camera me-1"></i> Add Photo
+                                <InputFile OnChange='(e) => OnImageSelected(e, "After")' accept="image/*" capture="environment" class="d-none" multiple />
+                            </label>
+                            @if (afterPending.Any())
+                            {
+                                <span class="small text-muted">@afterPending.Count file(s)</span>
+                                <button class="btn btn-sm btn-success fw-bold" @onclick="UploadAfterImages" disabled="@isUploading">
+                                    @if (isUploading && uploadingType == "After") { <span class="spinner-border spinner-border-sm me-1"></span> }
+                                    Upload
+                                </button>
+                            }
+                        </div>
+                    }
                 </div>
             </div>
         </div>
@@ -282,18 +316,14 @@
 
     private List<WorkOrderActionImage> beforeImages = new();
     private List<WorkOrderActionImage> afterImages = new();
-
     private List<IBrowserFile> beforePending = new();
     private List<IBrowserFile> afterPending = new();
-
     private bool isUploading = false;
     private string uploadingType = "";
-    private int? selectedActionId = null;
 
-    private bool isAdmin => AuthService.IsAdmin;
+    private bool isAdmin    => AuthService.IsAdmin;
     private bool isResource => AuthService.IsResource;
 
-    // Resources assigned to this WO (used for per-resource status control)
     private List<WorkOrderResource> workOrderResources = new();
 
     protected override async Task OnParametersSetAsync()
@@ -304,9 +334,9 @@
 
     private async Task LoadAll()
     {
+        await LoadResources();
         await LoadActions();
         await LoadImages();
-        await LoadResources();
     }
 
     private async Task LoadActions()
@@ -314,6 +344,7 @@
         using var context = DbFactory.CreateDbContext();
         actions = await context.WorkOrderActions
             .Include(a => a.CompletedByUser)
+            .Include(a => a.AssignedToUser)
             .Include(a => a.Building)
             .Include(a => a.Location)
             .Where(a => a.WorkOrderId == WorkOrderId)
@@ -343,39 +374,35 @@
             .ToListAsync();
     }
 
-    // Returns true if the current user is assigned to this WO as a resource
-    private bool IsAssignedToCurrentUser(WorkOrderAction action)
+    // True if this action is assigned to the currently logged-in resource
+    private bool IsMyAction(WorkOrderAction action)
     {
         if (AuthService.CurrentUser == null) return false;
+        // If action has a specific assignment, check that
+        if (action.AssignedToUserId.HasValue)
+            return action.AssignedToUserId == AuthService.CurrentUser.UserID;
+        // If unassigned, any resource on this WO can update it
         return workOrderResources.Any(r => r.UserId == AuthService.CurrentUser.UserID);
     }
 
-    // ── Checklist actions ──────────────────────────────────────────────────
+    // ── Checklist CRUD ─────────────────────────────────────────────────────
 
     private async Task AddAction()
     {
-        if (WorkOrderId == 0)
-        {
-            NotificationService.ShowWarning("Please save the Work Order first.");
-            return;
-        }
-        if (string.IsNullOrWhiteSpace(newAction.Name))
-        {
-            NotificationService.ShowWarning("Action Name is required.");
-            return;
-        }
+        if (WorkOrderId == 0) { NotificationService.ShowWarning("Save the Work Order first."); return; }
+        if (string.IsNullOrWhiteSpace(newAction.Name)) { NotificationService.ShowWarning("Action Name is required."); return; }
 
         using var context = DbFactory.CreateDbContext();
         newAction.WorkOrderId = WorkOrderId;
-        newAction.Status = "Pending";
+        newAction.Status      = "Pending";
         newAction.CreatedDate = DateTime.UtcNow;
-        newAction.SortOrder = actions.Count + 1;
+        newAction.SortOrder   = actions.Count + 1;
         context.WorkOrderActions.Add(newAction);
         context.WorkOrderEvents.Add(new WorkOrderEvent
         {
             WorkOrderId = WorkOrderId,
-            EventType = "Action",
-            Description = $"New action added: {newAction.Name}",
+            EventType   = "Action",
+            Description = $"Action added: {newAction.Name}" + (newAction.AssignedToUserId.HasValue ? $" (assigned to user #{newAction.AssignedToUserId})" : ""),
             CreatedDate = DateTime.UtcNow
         });
         await context.SaveChangesAsync();
@@ -395,7 +422,7 @@
             context.WorkOrderEvents.Add(new WorkOrderEvent
             {
                 WorkOrderId = WorkOrderId,
-                EventType = "Action",
+                EventType   = "Action",
                 Description = $"Action removed: {action.Name}",
                 CreatedDate = DateTime.UtcNow
             });
@@ -421,9 +448,16 @@
             action.CompletedByUser   = null;
             action.CompletedDate     = null;
         }
-
         await SaveActionField(action);
         await OnHasUnsavedChanges.InvokeAsync(true);
+        StateHasChanged();
+    }
+
+    private async Task UpdateActionAssignment(WorkOrderAction action, string? userIdStr)
+    {
+        action.AssignedToUserId = string.IsNullOrEmpty(userIdStr) ? null : int.TryParse(userIdStr, out var uid) ? uid : null;
+        action.AssignedToUser   = workOrderResources.FirstOrDefault(r => r.UserId == action.AssignedToUserId)?.UserAccount;
+        await SaveActionField(action);
         StateHasChanged();
     }
 
@@ -439,6 +473,7 @@
             existing.CompletedByUserId = action.CompletedByUserId;
             existing.CompletedDate     = action.CompletedDate;
             existing.Actioned          = action.Actioned;
+            existing.AssignedToUserId  = action.AssignedToUserId;
             await context.SaveChangesAsync();
         }
     }
@@ -450,10 +485,8 @@
 
     private void OnImageSelected(InputFileChangeEventArgs e, string imageType)
     {
-        var files = e.GetMultipleFiles(20).ToList();
         var allowed = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
-
-        var valid = files.Where(f =>
+        var valid = e.GetMultipleFiles(20).Where(f =>
         {
             var ext = Path.GetExtension(f.Name).ToLower();
             if (!allowed.Contains(ext)) { NotificationService.ShowWarning($"Skipped {f.Name}: unsupported type."); return false; }
@@ -470,23 +503,18 @@
         var pending = imageType == "Before" ? beforePending : afterPending;
         if (!pending.Any()) return;
 
-        isUploading   = true;
-        uploadingType = imageType;
+        isUploading = true; uploadingType = imageType;
         StateHasChanged();
-
         try
         {
             var uploadsPath = Path.Combine(Environment.WebRootPath, "uploads", "workorders", "actions");
             if (!Directory.Exists(uploadsPath)) Directory.CreateDirectory(uploadsPath);
 
             using var context = DbFactory.CreateDbContext();
-
             foreach (var file in pending)
             {
                 var uniqueName = $"{Guid.NewGuid()}_{file.Name}";
-                var filePath   = Path.Combine(uploadsPath, uniqueName);
-
-                using var fs = new FileStream(filePath, FileMode.Create);
+                using var fs = new FileStream(Path.Combine(uploadsPath, uniqueName), FileMode.Create);
                 await file.OpenReadStream(10 * 1024 * 1024).CopyToAsync(fs);
 
                 context.WorkOrderActionImages.Add(new WorkOrderActionImage
@@ -499,50 +527,29 @@
                     UploadedDate     = DateTime.UtcNow
                 });
             }
-
             await context.SaveChangesAsync();
             NotificationService.ShowSuccess($"{pending.Count} {imageType} image(s) uploaded.");
-
-            if (imageType == "Before") beforePending.Clear();
-            else afterPending.Clear();
-
+            if (imageType == "Before") beforePending.Clear(); else afterPending.Clear();
             await LoadImages();
         }
-        catch (Exception ex)
-        {
-            NotificationService.ShowError($"Upload failed: {ex.Message}");
-        }
-        finally
-        {
-            isUploading = false;
-            StateHasChanged();
-        }
+        catch (Exception ex) { NotificationService.ShowError($"Upload failed: {ex.Message}"); }
+        finally { isUploading = false; StateHasChanged(); }
     }
 
     private async Task DeleteImage(WorkOrderActionImage img)
     {
-        if (!isAdmin)
-        {
-            NotificationService.ShowError("Only administrators can delete images.");
-            return;
-        }
-
+        if (!isAdmin) { NotificationService.ShowError("Only administrators can delete images."); return; }
         try
         {
             var fullPath = Path.Combine(Environment.WebRootPath, img.FilePath.TrimStart('/'));
             if (File.Exists(fullPath)) File.Delete(fullPath);
-
             using var context = DbFactory.CreateDbContext();
             context.WorkOrderActionImages.Remove(img);
             await context.SaveChangesAsync();
-
             await LoadImages();
             NotificationService.ShowSuccess("Image deleted.");
         }
-        catch (Exception ex)
-        {
-            NotificationService.ShowError($"Delete failed: {ex.Message}");
-        }
+        catch (Exception ex) { NotificationService.ShowError($"Delete failed: {ex.Message}"); }
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────
@@ -561,10 +568,6 @@
         _           => "text-muted"
     };
 
-    // Expose for parent (TaskDetail) to check mandatory completion
-    public bool HasIncompleteMandatory() =>
-        actions.Any(a => a.IsMandatory && a.Status != "Completed");
-
-    public bool HasFailedActions() =>
-        actions.Any(a => a.Status == "Failed");
+    public bool HasIncompleteMandatory() => actions.Any(a => a.IsMandatory && a.Status != "Completed");
+    public bool HasFailedActions()       => actions.Any(a => a.Status == "Failed");
 }

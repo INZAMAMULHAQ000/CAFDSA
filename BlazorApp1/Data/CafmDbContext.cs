@@ -166,6 +166,12 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<WorkOrderAction>().ToTable("work_order_actions")
             .HasIndex(a => a.WorkOrderId);
 
+        modelBuilder.Entity<WorkOrderAction>()
+            .HasOne(a => a.AssignedToUser)
+            .WithMany()
+            .HasForeignKey(a => a.AssignedToUserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         modelBuilder.Entity<WorkOrderTimeRecord>().ToTable("work_order_time_records")
             .HasOne(e => e.WorkOrder)
             .WithMany(w => w.TimeRecords)
