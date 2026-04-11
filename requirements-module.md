@@ -1,81 +1,220 @@
-Implement Requirements module for WorkOrders.
+OBJECTIVE:
+Implement WorkOrder Report Generation with preview + download (PDF format).
 
----------------------------------------
-OBJECTIVE
----------------------------------------
+====================================================
+STEP 1: CREATE REPORT ENDPOINT
+====================================================
 
-Allow defining what is required to complete a WorkOrder.
+Create API:
 
----------------------------------------
-PHASE 1: ENTITY
----------------------------------------
+GET /api/workorders/{id}/report
+
+This should return a fully structured Report DTO.
+
+----------------------------------------------------
+
+Include:
+
+- WorkOrder details
+- SLA timestamps
+- Resource data
+- Materials (if exists)
+- Notes & review
+
+====================================================
+STEP 2: REPORT DATA STRUCTURE
+====================================================
+
+Build a DTO:
+
+WorkOrderReportDto:
+
+------------------------------------
+
+Basic Info:
+- WorkOrderNumber
+- ReportedByName
+- CreatedByName
+- Priority
+
+------------------------------------
+
+SLA Timeline:
+- ReportedTime
+- CreatedTime
+- AssignedTime
+- RespondedTime
+- AttendedTime
+- ResolvedTime
+
+------------------------------------
+
+Descriptions:
+- IssueDescription
+- ProblemNotes
+- CustomerReview
+
+------------------------------------
+
+Resources:
+- LeadResourceName
+- SupportResources (List<string>)
+- AssignedByName and assigned time
+
+------------------------------------
+
+Materials:
+- MaterialName
+- Quantity
+- IssuedTime
+- UsedTime
+
+------------------------------------
+
+Closure:
+- ClosedDateTime
+- VerifiedBy
+
+====================================================
+STEP 3: CREATE REPORT UI PAGE
+====================================================
 
 Create:
 
-WorkOrderRequirement
+WorkOrderReport.razor
 
-Fields:
+Route:
 
-- Id (int, PK)
-- WorkOrderId (int, FK)
-- Description (string)
-- RequiredQuantity (decimal, optional)
-- Status (string: "Pending", "Ready", "Completed")
-- CreatedDate (DateTime)
+/workorder-report/{id}
 
----------------------------------------
-PHASE 2: RELATIONSHIP
----------------------------------------
+----------------------------------------------------
 
-- WorkOrder → Many Requirements
-- OnDelete: Cascade or Restrict (safe handling)
+Design layout like DOCUMENT:
 
----------------------------------------
-PHASE 3: UI (REQUIREMENTS TAB)
----------------------------------------
+HEADER:
+- Company Name
+- "Work Order Report"
 
-TABLE:
+------------------------------------
 
-Columns:
-- Description
-- Quantity
-- Status
-- Created Date
+SECTION 1: BASIC INFO
 
----------------------------------------
-PHASE 4: ADD REQUIREMENT
----------------------------------------
+- Work Order #
+- Reported By
+- Created By
+- Priority
 
-Button: "Add Requirement"
+------------------------------------
 
-Form:
-- Description (required)
-- Quantity (optional)
-- Status (default = "Pending")
+SECTION 2: SLA TIMELINE (TABLE)
 
----------------------------------------
-PHASE 5: FUNCTIONALITY
----------------------------------------
+| Event        | Date Time |
+|--------------|----------|
+| Reported     | xxx      |
+| Created      | xxx      |
+| Assigned     | xxx      |
+| Responded    | xxx      |
+| Attended     | xxx      |
+| Resolved     | xxx      |
 
-- Add requirement
-- Update status
-- Delete requirement
+------------------------------------
 
----------------------------------------
-PHASE 6: SECURITY
----------------------------------------
+SECTION 3: ISSUE DETAILS
 
-Admin:
-    Full control
+- Issue Description
+- Problem Notes
+- Customer Review
 
-Resource:
-    - View only
-    - (optional later: update status)
+------------------------------------
 
----------------------------------------
-EXPECTED RESULT
----------------------------------------
+SECTION 4: RESOURCE DETAILS
 
-- WorkOrder has structured requirements
-- Clear visibility of what is needed
-- Prepares system for inventory integration later
+- Lead Resource
+- Support Resources (list)
+- Assigned By
+
+------------------------------------
+
+SECTION 5: MATERIALS
+
+Table:
+
+| Material | Qty | Issued | Used |
+
+------------------------------------
+
+SECTION 6: CLOSURE
+
+- Closed Time
+- Verified By
+
+====================================================
+STEP 4: PDF GENERATION
+====================================================
+
+Use:
+
+- jsPDF OR
+- HTML → PDF library
+
+Button:
+
+[Download PDF]
+
+----------------------------------------------------
+
+When clicked:
+
+- Convert report page to PDF
+- Download file:
+
+WorkOrder_<Number>.pdf
+
+====================================================
+STEP 5: VIEW BUTTON (IMPORTANT)
+====================================================
+
+In TaskDetail page:
+
+Add button:
+
+[View Report]
+
+----------------------------------------------------
+
+On click:
+
+Open:
+
+/workorder-report/{id}
+
+(New tab)
+
+====================================================
+STEP 6: STYLING
+====================================================
+
+- Clean white background
+- Black text
+- Section headings bold
+- Tables with borders
+- Professional spacing
+
+NO dashboard style UI
+
+This is a DOCUMENT, not app UI
+
+====================================================
+STEP 7: VALIDATION
+====================================================
+
+- Handle null values → show "-"
+- Ensure no crash if materials empty
+- Ensure support resources list safe
+
+====================================================
+GOAL
+====================================================
+
+Generate a clean, client-ready Work Order Report
+with full lifecycle visibility and downloadable PDF.

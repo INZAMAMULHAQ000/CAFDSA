@@ -1,0 +1,792 @@
+@page "/workorder-report/{Id:int}"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@using BlazorApp1.Components.Layout
+@layout EmptyLayout
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject IJSRuntime JS
+@rendermode InteractiveServer
+
+<PageTitle>Work Order Report @(report?.WorkOrderNumber ?? "")</PageTitle>
+
+@if (isLoading)
+{
+    <div class="d-flex justify-content-center align-items-center" style="height:100vh;">
+        <div class="spinner-border text-secondary" role="status"></div>
+    </div>
+}
+else if (errorMessage != null)
+{
+    <div class="d-flex justify-content-center align-items-center" style="height:100vh;">
+        <div class="text-center">
+            <i class="bi bi-exclamation-triangle fs-1 text-warning"></i>
+            <p class="mt-3 text-muted">@errorMessage</p>
+        </div>
+    </div>
+}
+else if (report != null)
+{
+    <div class="report-toolbar d-print-none">
+        <span class="toolbar-title">Work Order Report &mdash; @report.WorkOrderNumber</span>
+        <div class="ms-auto d-flex gap-2">
+            <button class="btn btn-sm btn-outline-light" @onclick="PrintReport">
+                <i class="bi bi-printer me-1"></i> Print
+            </button>
+            <button class="btn btn-sm btn-light" @onclick="DownloadPdf">
+                <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF
+            </button>
+        </div>
+    </div>
+
+    <div class="report-document" id="report-content">
+
+        <!-- ── HEADER ── -->
+        <div class="report-header">
+            <div class="company-name">CAFM System</div>
+            <div class="report-title">Work Order Report</div>
+            <div class="report-meta">
+                <span>@report.WorkOrderNumber</span>
+                <span class="sep">|</span>
+                <span>Priority: @report.Priority</span>
+                <span class="sep">|</span>
+                <span>Status: Closed</span>
+                <span class="sep">|</span>
+                <span>Generated: @DateTime.Now.ToString("dd MMM yyyy, h:mm tt")</span>
+            </div>
+        </div>
+
+        <!-- ── SECTION 1: WORK ORDER DETAILS ── -->
+        <div class="report-section">
+            <div class="section-heading">1. Work Order Details</div>
+            <table class="info-table">
+                <tr>
+                    <td class="label">Work Order #</td>
+                    <td>@Val(report.WorkOrderNumber)</td>
+                    <td class="label">Priority</td>
+                    <td>@Val(report.Priority)</td>
+                </tr>
+                <tr>
+                    <td class="label">Service Type</td>
+                    <td><span class="service-type-badge">@Val(report.ServiceType)</span></td>
+                    <td class="label">Category</td>
+                    <td>@Val(report.Category)</td>
+                </tr>
+                <tr>
+                    <td class="label">Logged By</td>
+                    <td>@Val(report.LoggedByName)</td>
+                    <td class="label">Description</td>
+                    <td>@Val(report.Description)</td>
+                </tr>
+                <tr>
+                    <td class="label">Department</td>
+                    <td>@Val(report.Department)</td>
+                    <td class="label">Discipline</td>
+                    <td>@Val(report.Discipline)</td>
+                </tr>
+                <tr>
+                    <td class="label">Contract</td>
+                    <td colspan="3">
+                        @if (!string.IsNullOrWhiteSpace(report.ContractTitle))
+                        {
+                            @report.ContractTitle
+                            if (!string.IsNullOrWhiteSpace(report.ContractReference))
+                            {
+                                <span class="text-ref">&nbsp;(@report.ContractReference)</span>
+                            }
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- ── SECTION 2: REPORTER / RAISED BY ── -->
+        <div class="report-section">
+            <div class="section-heading">2. Reporter / Raised By</div>
+            <table class="info-table">
+                <tr>
+                    <td class="label">Name</td>
+                    <td>@Val(report.ReportedByName)</td>
+                    <td class="label">Job Title</td>
+                    <td>@Val(report.ReporterJobTitle)</td>
+                </tr>
+                <tr>
+                    <td class="label">Email</td>
+                    <td>@Val(report.ReporterEmail)</td>
+                    <td class="label">Phone</td>
+                    <td>@Val(report.ReporterPhone)</td>
+                </tr>
+                <tr>
+                    <td class="label">Company</td>
+                    <td colspan="3">@Val(report.ReporterCompany)</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- ── SECTION 3: LOCATION ── -->
+        <div class="report-section">
+            <div class="section-heading">3. Location</div>
+            <table class="info-table">
+                <tr>
+                    <td class="label">Building</td>
+                    <td>@Val(report.BuildingName)</td>
+                    <td class="label">Floor</td>
+                    <td>@Val(report.FloorName)</td>
+                </tr>
+                <tr>
+                    <td class="label">Room</td>
+                    <td>@Val(report.RoomName)</td>
+                    <td class="label">Asset</td>
+                    <td>@Val(report.AssetName)</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- ── SECTION 4: ISSUE DETAILS ── -->
+        <div class="report-section">
+            <div class="section-heading">4. Issue Details</div>
+            <table class="info-table">
+                <tr>
+                    <td class="label">Issue Description</td>
+                    <td colspan="3">@Val(report.IssueDescription)</td>
+                </tr>
+                <tr>
+                    <td class="label">Problem Notes</td>
+                    <td colspan="3">@Val(report.ProblemNotes)</td>
+                </tr>
+                <tr>
+                    <td class="label">Customer Review</td>
+                    <td colspan="3">@Val(report.CustomerReview)</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- ── SECTION 5: TIMELINE ── -->
+        <div class="report-section">
+            <div class="section-heading">5. Timeline</div>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Event</th><th>Date / Time</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Reported</td><td>@FmtDate(report.ReportedTime)</td></tr>
+                    <tr><td>Created</td><td>@FmtDate(report.CreatedTime)</td></tr>
+                    <tr><td>Assigned</td><td>@FmtDate(report.AssignedTime)</td></tr>
+                </tbody>
+            </table>
+
+            <div class="sla-chart-label">
+                SLA Chart &mdash; Priority: @report.Priority
+                @if (report.SlaRespondMinutes.HasValue)
+                {
+                    <span class="sla-badge sla-badge-respond">Respond: @FmtMinutes(report.SlaRespondMinutes.Value)</span>
+                }
+                @if (report.SlaAttendMinutes.HasValue)
+                {
+                    <span class="sla-badge sla-badge-attend">Attend: @FmtMinutes(report.SlaAttendMinutes.Value)</span>
+                }
+                @if (report.SlaResolveMinutes.HasValue)
+                {
+                    <span class="sla-badge sla-badge-resolve">Resolve: @FmtMinutes(report.SlaResolveMinutes.Value)</span>
+                }
+                else
+                {
+                    <span class="sla-badge sla-badge-resolve">Resolve: N/A</span>
+                }
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>SLA Due</th>
+                        <th>Actual</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Responded</td>
+                        <td>@FmtDate(report.RespondDueTime)</td>
+                        <td>@FmtDate(report.RespondedTime)</td>
+                        <td>@SlaStatusCell(report.RespondStatus, report.RespondedTime, report.RespondDueTime)</td>
+                    </tr>
+                    <tr>
+                        <td>Attended</td>
+                        <td>@FmtDate(report.AttendDueTime)</td>
+                        <td>@FmtDate(report.AttendedTime)</td>
+                        <td>@SlaStatusCell(report.AttendStatus, report.AttendedTime, report.AttendDueTime)</td>
+                    </tr>
+                    <tr>
+                        <td>Resolved</td>
+                        <td>@FmtDate(report.ResolveDueTime)</td>
+                        <td>@FmtDate(report.ResolvedTime)</td>
+                        <td>@SlaStatusCell(report.ResolveStatus, report.ResolvedTime, report.ResolveDueTime)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ── SECTION 6: RESOURCES ── -->
+        <div class="report-section">
+            <div class="section-heading">6. Resources</div>
+            @if (report.Resources.Count == 0)
+            {
+                <p class="no-data">No resources assigned.</p>
+            }
+            else
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Role</th>
+                            <th>Assigned Date / Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in report.Resources)
+                        {
+                            <tr>
+                                <td>@Val(r.Name)</td>
+                                <td>@Val(r.Role)</td>
+                                <td>@r.AssignedDate.ToString("dd/MM/yyyy h:mm tt")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <!-- ── SECTION 7: ACTIONS LOG ── -->
+        <div class="report-section">
+            <div class="section-heading">7. Actions Log</div>
+            @if (report.Actions.Count == 0)
+            {
+                <p class="no-data">No actions recorded.</p>
+            }
+            else
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>Actioned</th>
+                            <th>Status</th>
+                            <th>Completed By</th>
+                            <th>Completed Date / Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in report.Actions)
+                        {
+                            <tr>
+                                <td>
+                                    @Val(a.Name)
+                                    @if (!string.IsNullOrWhiteSpace(a.Comments))
+                                    {
+                                        <div class="action-comment">@a.Comments</div>
+                                    }
+                                </td>
+                                <td>@a.Actioned.ToString("dd/MM/yyyy h:mm tt")</td>
+                                <td>@ActionStatusCell(a.Status)</td>
+                                <td>@Val(a.CompletedBy)</td>
+                                <td>@FmtDate(a.CompletedDate)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <!-- ── SECTION 8: DOCUMENTS ── -->
+        <div class="report-section">
+            <div class="section-heading">8. Documents</div>
+            @if (report.Documents.Count == 0)
+            {
+                <p class="no-data">No documents attached.</p>
+            }
+            else
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>File Name</th>
+                            <th>Type</th>
+                            <th>Uploaded By</th>
+                            <th>Uploaded Date / Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in report.Documents)
+                        {
+                            <tr>
+                                <td>@Val(d.FileName)</td>
+                                <td>@Val(d.FileType)</td>
+                                <td>@Val(d.UploadedBy)</td>
+                                <td>@d.UploadedDate.ToString("dd/MM/yyyy h:mm tt")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <!-- ── SECTION 9: MATERIALS ── -->
+        <div class="report-section">
+            <div class="section-heading">9. Materials Used</div>
+            @if (report.Materials.Count == 0)
+            {
+                <p class="no-data">No materials recorded.</p>
+            }
+            else
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Material</th>
+                            <th>Qty</th>
+                            <th>Unit</th>
+                            <th>Used Date / Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in report.Materials)
+                        {
+                            <tr>
+                                <td>@Val(m.MaterialName)</td>
+                                <td>@m.Quantity</td>
+                                <td>@Val(m.Unit)</td>
+                                <td>@FmtDate(m.UsedTime)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <!-- ── SECTION 10: CLOSURE ── -->
+        <div class="report-section">
+            <div class="section-heading">10. Closure</div>
+            <table class="info-table">
+                <tr>
+                    <td class="label">Closed Date / Time</td>
+                    <td>@FmtDate(report.ClosedDateTime)</td>
+                    <td class="label">Verified By</td>
+                    <td>@Val(report.VerifiedBy)</td>
+                </tr>
+                <tr>
+                    <td class="label">Assigned By</td>
+                    <td>@Val(report.AssignedByName)</td>
+                    <td class="label">Assigned At</td>
+                    <td>@FmtDate(report.AssignedByTime)</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="report-footer">
+            This report was generated automatically by CAFM System on @DateTime.Now.ToString("dd MMMM yyyy") at @DateTime.Now.ToString("h:mm tt").
+            Work Order @report.WorkOrderNumber &mdash; Confidential
+        </div>
+    </div>
+}
+
+<style>
+    body { background: #e8e8e8; margin: 0; }
+
+    .report-toolbar {
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        z-index: 100;
+        background: #111827;
+        padding: 8px 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .toolbar-title {
+        color: #d1d5db;
+        font-size: 13px;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .report-document {
+        background: #fff;
+        width: 210mm;
+        min-height: 297mm;
+        margin: 56px auto 48px;
+        padding: 18mm 16mm 16mm;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 10.5pt;
+        color: #111;
+    }
+
+    /* ── Header ── */
+    .report-header {
+        text-align: center;
+        border-bottom: 2.5px solid #111;
+        padding-bottom: 14px;
+        margin-bottom: 20px;
+    }
+    .company-name {
+        font-size: 11pt;
+        font-weight: bold;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #555;
+    }
+    .report-title {
+        font-size: 20pt;
+        font-weight: bold;
+        margin: 4px 0 6px;
+        letter-spacing: 0.5px;
+    }
+    .report-meta {
+        font-size: 9pt;
+        color: #666;
+    }
+    .report-meta .sep { margin: 0 6px; color: #bbb; }
+
+    /* ── Sections ── */
+    .report-section { margin-bottom: 20px; }
+
+    .section-heading {
+        font-size: 10pt;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        background: #1f2937;
+        color: #fff;
+        padding: 5px 10px;
+        margin-bottom: 0;
+    }
+
+    /* ── Info table (key-value pairs) ── */
+    .info-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .info-table td {
+        padding: 5px 9px;
+        vertical-align: top;
+        border: 1px solid #d1d5db;
+        font-size: 10pt;
+    }
+    .info-table td.label {
+        font-weight: bold;
+        background: #f3f4f6;
+        width: 150px;
+        white-space: nowrap;
+        color: #374151;
+    }
+
+    /* ── Data table (rows of records) ── */
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .data-table th {
+        background: #374151;
+        color: #fff;
+        padding: 6px 10px;
+        text-align: left;
+        font-size: 9.5pt;
+        border: 1px solid #374151;
+        font-weight: 600;
+    }
+    .data-table td {
+        padding: 5px 10px;
+        border: 1px solid #d1d5db;
+        vertical-align: top;
+        font-size: 10pt;
+    }
+    .data-table tbody tr:nth-child(even) { background: #f9fafb; }
+
+    /* ── Service type badge ── */
+    .service-type-badge {
+        display: inline-block;
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fcd34d;
+        padding: 1px 8px;
+        border-radius: 3px;
+        font-weight: bold;
+        font-size: 9.5pt;
+    }
+
+    /* ── SLA chart ── */
+    .sla-chart-label {
+        font-size: 8.5pt;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #374151;
+        background: #e5e7eb;
+        border: 1px solid #d1d5db;
+        border-bottom: none;
+        padding: 4px 10px;
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .sla-badge {
+        display: inline-block;
+        padding: 1px 7px;
+        border-radius: 3px;
+        font-size: 8pt;
+        font-weight: bold;
+        border: 1px solid;
+    }
+    .sla-badge-respond { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+    .sla-badge-attend  { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+    .sla-badge-resolve { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .sla-within { color: #15803d; font-weight: bold; }
+    .sla-breached { color: #dc2626; font-weight: bold; }
+
+    /* ── Action status ── */
+    .status-completed { color: #15803d; font-weight: bold; }
+    .status-pending   { color: #b45309; font-weight: bold; }
+    .status-failed    { color: #dc2626; font-weight: bold; }
+
+    .action-comment {
+        font-size: 9pt;
+        color: #6b7280;
+        margin-top: 2px;
+        font-style: italic;
+    }
+
+    .no-data {
+        color: #9ca3af;
+        font-style: italic;
+        margin: 6px 0 0;
+        font-size: 9.5pt;
+        border: 1px solid #e5e7eb;
+        padding: 8px 10px;
+    }
+    .text-ref { color: #6b7280; font-size: 9pt; }
+
+    /* ── Footer ── */
+    .report-footer {
+        margin-top: 32px;
+        border-top: 1px solid #d1d5db;
+        padding-top: 8px;
+        font-size: 8.5pt;
+        color: #9ca3af;
+        text-align: center;
+    }
+
+    @@media print {
+        body { background: #fff; }
+        .report-toolbar { display: none !important; }
+        .report-document {
+            margin: 0;
+            box-shadow: none;
+            padding: 12mm 10mm;
+            width: 100%;
+        }
+    }
+</style>
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private WorkOrderReportDto? report;
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            using var db = DbFactory.CreateDbContext();
+
+            var wo = await db.WorkOrders
+                .Include(w => w.ReporterProfile)
+                .Include(w => w.AssignedUser)
+                .Include(w => w.Building)
+                .Include(w => w.Location)
+                .Include(w => w.Floor)
+                .Include(w => w.Room)
+                .Include(w => w.Asset)
+                .Include(w => w.Contract)
+                .Include(w => w.WorkOrderResources).ThenInclude(r => r.UserAccount)
+                .Include(w => w.Materials).ThenInclude(m => m.UsedByUser)
+                .Include(w => w.AssignmentHistories).ThenInclude(h => h.ChangedByUser)
+                .Include(w => w.Actions).ThenInclude(a => a.CompletedByUser)
+                .Include(w => w.Documents).ThenInclude(d => d.UploadedByUser)
+                .FirstOrDefaultAsync(w => w.Id == Id);
+
+            if (wo == null) { errorMessage = "Work order not found."; return; }
+            if (wo.Status != "Closed") { errorMessage = "Report is only available for closed work orders."; return; }
+
+            var slaConfig = await db.SLAPriorityConfigs
+                .FirstOrDefaultAsync(s => s.Priority == wo.Priority && s.IsActive);
+
+            var leadResource = wo.WorkOrderResources.FirstOrDefault(r => r.Role == "Lead");
+            var supportResources = wo.WorkOrderResources
+                .Where(r => r.Role != "Lead")
+                .Select(r => r.UserAccount?.FullName ?? "-")
+                .ToList();
+
+            var firstAssignment = wo.AssignmentHistories.OrderBy(h => h.ChangedDate).FirstOrDefault();
+
+            report = new WorkOrderReportDto
+            {
+                Id = wo.Id,
+                WorkOrderNumber = wo.TaskNumber,
+                ReportedByName = wo.ReporterProfile?.FullName ?? wo.Reporter,
+                LoggedByName = firstAssignment?.ChangedByUser?.FullName
+                               ?? wo.AssignedUser?.FullName
+                               ?? wo.ReporterProfile?.FullName
+                               ?? wo.Reporter,
+                Priority = wo.Priority,
+                ServiceType = wo.ServiceType,
+                Description = wo.Description,
+                Category = wo.Category,
+                Department = wo.Department,
+                Discipline = wo.Discipline,
+                ContractTitle = wo.Contract?.Title ?? string.Empty,
+                ContractReference = wo.Contract?.Reference ?? string.Empty,
+                Location = string.Join(" › ", new[] { wo.Building?.Name, wo.Location?.Name }.Where(s => !string.IsNullOrEmpty(s))),
+
+                // SLA config
+                SlaRespondMinutes = slaConfig?.RespondMinutes,
+                SlaAttendMinutes = slaConfig?.AttendMinutes,
+                SlaResolveMinutes = slaConfig?.ResolveMinutes,
+
+                // Reporter
+                ReporterEmail = wo.ReporterProfile?.Email1 ?? wo.Email,
+                ReporterPhone = wo.ReporterProfile?.Mobile ?? wo.ReporterProfile?.Office ?? wo.PhoneNo,
+                ReporterJobTitle = wo.ReporterProfile?.JobTitle ?? string.Empty,
+                ReporterCompany = wo.ReporterProfile?.Company ?? string.Empty,
+
+                // Location hierarchy
+                BuildingName = wo.Building?.Name ?? string.Empty,
+                FloorName = wo.Floor?.Name ?? string.Empty,
+                RoomName = wo.Room?.Name ?? string.Empty,
+                AssetName = wo.Asset != null ? $"{wo.Asset.AssetCode} – {wo.Asset.AssetName}" : string.Empty,
+
+                // Timeline
+                ReportedTime = wo.ReportedTime ?? wo.ReportedDate,
+                CreatedTime = wo.CreatedTime,
+                AssignedTime = wo.AssignedTime,
+                RespondedTime = wo.RespondActualTime,
+                AttendedTime = wo.AttendActualTime,
+                ResolvedTime = wo.ResolveActualTime ?? wo.FinishedDate,
+                RespondDueTime = wo.RespondDueTime,
+                AttendDueTime = wo.AttendDueTime,
+                ResolveDueTime = wo.ResolveDueTime,
+                RespondStatus = wo.RespondStatus,
+                AttendStatus = wo.AttendStatus,
+                ResolveStatus = wo.ResolveStatus,
+
+                // Issue
+                IssueDescription = wo.Description,
+                ProblemNotes = wo.Problem,
+                CustomerReview = wo.CustomerReview ?? string.Empty,
+
+                // Resources
+                LeadResourceName = leadResource?.UserAccount?.FullName ?? "-",
+                SupportResources = supportResources,
+                AssignedByName = firstAssignment?.ChangedByUser?.FullName ?? "-",
+                AssignedByTime = firstAssignment?.ChangedDate,
+                Resources = wo.WorkOrderResources
+                    .OrderBy(r => r.Role == "Lead" ? 0 : 1).ThenBy(r => r.AssignedDate)
+                    .Select(r => new WorkOrderReportResourceDto
+                    {
+                        Name = r.UserAccount?.FullName ?? "-",
+                        Role = r.Role ?? "Support",
+                        AssignedDate = r.AssignedDate
+                    }).ToList(),
+
+                // Actions
+                Actions = wo.Actions
+                    .OrderBy(a => a.Actioned)
+                    .Select(a => new WorkOrderReportActionDto
+                    {
+                        Name = a.Name,
+                        Status = a.Status,
+                        Actioned = a.Actioned,
+                        CompletedBy = a.CompletedByUser?.FullName,
+                        CompletedDate = a.CompletedDate,
+                        Comments = a.Comments
+                    }).ToList(),
+
+                // Documents
+                Documents = wo.Documents
+                    .OrderBy(d => d.UploadedDate)
+                    .Select(d => new WorkOrderReportDocumentDto
+                    {
+                        FileName = d.FileName,
+                        FileType = d.FileType,
+                        UploadedBy = d.UploadedByUser?.FullName ?? "-",
+                        UploadedDate = d.UploadedDate
+                    }).ToList(),
+
+                // Materials
+                Materials = wo.Materials
+                    .OrderBy(m => m.UsedDate)
+                    .Select(m => new WorkOrderReportMaterialDto
+                    {
+                        MaterialName = m.ItemName,
+                        Quantity = m.QuantityUsed,
+                        Unit = m.Unit ?? string.Empty,
+                        UsedTime = m.UsedDate
+                    }).ToList(),
+
+                // Closure
+                ClosedDateTime = wo.FinishedDate,
+                VerifiedBy = wo.AssignedUser?.FullName ?? "-"
+            };
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to load report: {ex.Message}";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private string Val(string? v) => string.IsNullOrWhiteSpace(v) ? "-" : v;
+    private string FmtDate(DateTime? dt) => dt.HasValue ? dt.Value.ToString("dd/MM/yyyy h:mm tt") : "-";
+    private string FmtMinutes(int mins) => mins >= 60
+        ? $"{mins / 60}h {mins % 60}m".Replace(" 0m", "")
+        : $"{mins}m";
+
+    private RenderFragment SlaStatusCell(string? status, DateTime? actual, DateTime? due) => __builder =>
+    {
+        var s = status?.ToUpper() ?? string.Empty;
+        if (string.IsNullOrEmpty(s) && actual.HasValue && due.HasValue)
+            s = actual.Value <= due.Value ? "OK" : "BREACHED";
+
+        if (s == "OK") { <span class="sla-within">&#10003; Within SLA</span>; }
+        else if (s == "BREACHED") { <span class="sla-breached">&#10007; Breached</span>; }
+        else { <span>-</span>; }
+    };
+
+    private RenderFragment ActionStatusCell(string status) => __builder =>
+    {
+        var css = status?.ToLower() switch
+        {
+            "completed" => "status-completed",
+            "failed"    => "status-failed",
+            _           => "status-pending"
+        };
+        <span class="@css">@(string.IsNullOrWhiteSpace(status) ? "-" : status)</span>;
+    };
+
+    private async Task DownloadPdf()
+        => await JS.InvokeVoidAsync("downloadReportAsPdf", $"WorkOrder_{report?.WorkOrderNumber ?? Id.ToString()}");
+
+    private async Task PrintReport()
+        => await JS.InvokeVoidAsync("eval", "window.print()");
+}

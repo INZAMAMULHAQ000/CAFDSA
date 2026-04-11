@@ -59,6 +59,9 @@
             else
             {
                 <span class="badge px-3 py-2 ms-auto" style="background-color: #4b5563; color:#fff; font-size:0.85rem;"><i class="bi bi-lock-fill me-1"></i> CLOSED</span>
+                <button class="btn btn-sm fw-bold" style="background-color: #059669; color: #fff; border-color: #059669;" @onclick="OpenReport">
+                    <i class="bi bi-file-earmark-text me-1"></i> View Report
+                </button>
             }
         }
         <div class="ms-3 d-flex align-items-center gap-3">
@@ -157,16 +160,26 @@
                 {
                     <EditForm EditContext="editContext" OnValidSubmit="@(async () => await HandleSave(false))">
                         <div class="p-2 border-bottom bg-light d-flex align-items-center justify-content-start gap-3">
-                            <div class="d-flex align-items-center gap-2">
-                                <label class="small fw-bold text-muted text-uppercase mb-0" style="font-size: 0.75rem; letter-spacing: 0.5px;">Service Type</label>
-                                <InputSelect TValue="string" Value="task.ServiceType" ValueExpression="@(() => task.ServiceType)" ValueChanged="OnServiceTypeChanged"
-                                           class='@($"form-select form-select-sm shadow-sm {(string.IsNullOrEmpty(task.ServiceType) ? "border-warning-subtle bg-white text-muted" : "border-secondary-subtle bg-white text-dark")}")' style="width: auto; min-width: 300px; font-weight: 500;">
-                                    <option value="" disabled selected>-- Select Service Type --</option>
-                                    @foreach (var st in allServiceTypes)
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <label class="small fw-bold text-muted text-uppercase mb-0" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                                    Service Type <span class="text-danger">*</span>
+                                </label>
+                                <div class="d-flex flex-column">
+                                    <InputSelect TValue="string" Value="task.ServiceType" ValueExpression="@(() => task.ServiceType)" ValueChanged="OnServiceTypeChanged"
+                                               class='@($"form-select form-select-sm shadow-sm {(showServiceTypeError ? "border-danger is-invalid" : string.IsNullOrEmpty(task.ServiceType) ? "border-warning bg-white text-muted" : "border-secondary-subtle bg-white text-dark")}")' style="width: auto; min-width: 300px; font-weight: 500;">
+                                        <option value="" disabled selected>-- Select Service Type --</option>
+                                        @foreach (var st in allServiceTypes)
+                                        {
+                                            <option value="@st.Key" class="text-dark bg-white">@st.Description (@st.Key)</option>
+                                        }
+                                    </InputSelect>
+                                    @if (showServiceTypeError)
                                     {
-                                        <option value="@st.Key" class="text-dark bg-white">@st.Description (@st.Key)</option>
+                                        <div class="invalid-feedback d-block mt-1" style="font-size: 0.78rem;">
+                                            <i class="bi bi-exclamation-circle me-1"></i>Service Type is required before saving.
+                                        </div>
                                     }
-                                </InputSelect>
+                                </div>
                             </div>
                         </div>                        <fieldset disabled="@(string.IsNullOrEmpty(task.ServiceType))">
                         <!-- Details & Notes -->
@@ -1192,6 +1205,7 @@
     private List<ServiceType> allServiceTypes = new();
     private List<ServiceType> serviceTypeSuggestions = new();
     private bool showServiceTypeSuggestions = false;
+    private bool showServiceTypeError = false;
     private bool showAssignDropdown = false;
 
     private List<IssueDescription> allIssues = new();
@@ -1206,6 +1220,8 @@
     private void OnServiceTypeChanged(string? newValue)
     {
         task.ServiceType = newValue ?? "";
+        if (!string.IsNullOrEmpty(task.ServiceType))
+            showServiceTypeError = false;
         // ServiceType is now purely informational - no side effects
         StateHasChanged();
     }
@@ -2395,9 +2411,13 @@
         }
     }
 
-    // Admin-only: Mark WO as Closed (final state, overrides LOC logic)
-    private async Task HandleMarkClosed()
+    private async Task OpenReport()
     {
+        await JS.InvokeVoidAsync("window.open", $"/workorder-report/{task.Id}", "WorkOrderReport", "width=1000,height=800");
+    }
+
+    // Admin-only: Mark WO as Closed (final state, overrides LOC logic)
+    private async Task HandleMarkClosed()    {
         if (isSaving) return;
         isSaving = true;
         StateHasChanged();
@@ -2479,10 +2499,13 @@
 
             if (string.IsNullOrWhiteSpace(task.ServiceType))
             {
+                showServiceTypeError = true;
                 NotificationService.ShowWarning("Service Type selection is required.");
                 isSaving = false;
+                StateHasChanged();
                 return;
             }
+            showServiceTypeError = false;
 
             if (task.ReporterProfileId == null)
             {

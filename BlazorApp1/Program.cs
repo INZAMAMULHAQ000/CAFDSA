@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using BlazorApp1.Data;
 using BlazorApp1.Components;
+using BlazorApp1.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +15,7 @@ builder.Services.AddDbContextFactory<CafmDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient();
 builder.Services.AddScoped<BlazorApp1.Services.NotificationService>();
 builder.Services.AddScoped<BlazorApp1.Services.NotificationDispatcher>();
 builder.Services.AddScoped<BlazorApp1.Services.AuthService>();
@@ -48,5 +50,80 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.MapHub<BlazorApp1.Hubs.NotificationHub>("/notificationHub");
+
+// Work Order Report API
+app.MapGet("/api/workorders/{id}/report", async (int id, IDbContextFactory<CafmDbContext> dbFactory) =>
+{
+    using var db = dbFactory.CreateDbContext();
+
+    var wo = await db.WorkOrders
+        .Include(w => w.ReporterProfile)
+        .Include(w => w.AssignedUser)
+        .Include(w => w.WorkOrderResources).ThenInclude(r => r.UserAccount)
+        .Include(w => w.Materials).ThenInclude(m => m.UsedByUser)
+        .Include(w => w.AssignmentHistories).ThenInclude(h => h.ChangedByUser)
+        .Include(w => w.Building)
+        .Include(w => w.Location)
+        .FirstOrDefaultAsync(w => w.Id == id);
+
+    if (wo == null) return Results.NotFound();
+    if (wo.Status != "Closed") return Results.BadRequest("Report only available for closed work orders.");
+
+    var leadResource = wo.WorkOrderResources.FirstOrDefault(r => r.Role == "Lead");
+    var supportResources = wo.WorkOrderResources
+        .Where(r => r.Role != "Lead")
+        .Select(r => r.UserAccount?.FullName ?? "-")
+        .ToList();
+
+    var firstAssignment = wo.AssignmentHistories.OrderBy(h => h.ChangedDate).FirstOrDefault();
+
+    var locationParts = new[] { wo.Building?.Name, wo.Location?.Name }
+        .Where(s => !string.IsNullOrEmpty(s));
+
+    var dto = new WorkOrderReportDto
+    {
+        Id = wo.Id,
+        WorkOrderNumber = wo.TaskNumber,
+        ReportedByName = wo.ReporterProfile != null
+            ? $"{wo.ReporterProfile.FirstName} {wo.ReporterProfile.Surname}".Trim()
+            : wo.Reporter,
+        LoggedByName = wo.LoggedBy,
+        Priority = wo.Priority,
+        Description = wo.Description,
+        Category = wo.Category,
+        Location = string.Join(", ", locationParts),
+        ReportedTime = wo.ReportedTime ?? wo.ReportedDate,
+        CreatedTime = wo.CreatedTime,
+        AssignedTime = wo.AssignedTime,
+        RespondedTime = wo.RespondActualTime,
+        AttendedTime = wo.AttendActualTime,
+        ResolvedTime = wo.ResolveActualTime ?? wo.FinishedDate,
+        RespondDueTime = wo.RespondDueTime,
+        AttendDueTime = wo.AttendDueTime,
+        ResolveDueTime = wo.ResolveDueTime,
+        RespondStatus = wo.RespondStatus,
+        AttendStatus = wo.AttendStatus,
+        ResolveStatus = wo.ResolveStatus,
+        IssueDescription = wo.Description,
+        ProblemNotes = wo.Problem,
+        CustomerReview = wo.CustomerReview ?? string.Empty,
+        LeadResourceName = leadResource?.UserAccount?.FullName ?? "-",
+        SupportResources = supportResources,
+        AssignedByName = firstAssignment?.ChangedByUser?.FullName ?? "-",
+        AssignedByTime = firstAssignment?.ChangedDate,
+        ClosedDateTime = wo.FinishedDate,
+        VerifiedBy = wo.AssignedUser?.FullName ?? "-",
+        Materials = wo.Materials.Select(m => new WorkOrderReportMaterialDto
+        {
+            MaterialName = m.ItemName,
+            Quantity = m.QuantityUsed,
+            Unit = m.Unit ?? string.Empty,
+            IssuedTime = null,
+            UsedTime = m.UsedDate
+        }).ToList()
+    };
+
+    return Results.Ok(dto);
+});
 
 app.Run();

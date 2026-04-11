@@ -223,7 +223,18 @@
             { "Email", new ColumnDef { Key = "Email", Label = "Email", Width = "200px", CellRenderer = t => __builder => { <td>@t.Email</td>; } } },
             { "PhoneNo", new ColumnDef { Key = "PhoneNo", Label = "Phone", Width = "140px", CellRenderer = t => __builder => { <td>@t.PhoneNo</td>; } } },
             { "TaskType", new ColumnDef { Key = "TaskType", Label = "Type", Width = "140px", CellRenderer = t => __builder => { <td>@t.TaskType</td>; } } },
-            { "Status", new ColumnDef { Key = "Status", Label = "Status", Width = "130px", CellRenderer = t => __builder => { <td><span class="badge bg-secondary">@t.Status</span></td>; } } },
+            { "Status", new ColumnDef { Key = "Status", Label = "Status", Width = "130px", CellRenderer = t => __builder => {
+                <td>
+                    <span class="badge bg-secondary">@t.Status</span>
+                    @if (t.Status == "Closed")
+                    {
+                        <button class="btn btn-link p-0 ms-1 border-0" title="View Report" @onclick:stopPropagation="true"
+                                @onclick="@(async () => await JS.InvokeVoidAsync("window.open", $"/workorder-report/{t.Id}", "WorkOrderReport", "width=1000,height=800"))">
+                            <i class="bi bi-file-earmark-text text-success" style="font-size:1rem;"></i>
+                        </button>
+                    }
+                </td>;
+            } } },
             { "Priority", new ColumnDef { Key = "Priority", Label = "Priority", Width = "130px", CellRenderer = t => __builder => { <td><span class="badge @(GetPriorityClass(t.Priority))">@t.Priority</span></td>; } } },
             { "RespondBy", new ColumnDef { Key = "RespondBy", Label = "SLA Respond", Width = "140px", CellRenderer = t => __builder => {
                 <td>
