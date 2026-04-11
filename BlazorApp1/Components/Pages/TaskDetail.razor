@@ -1387,10 +1387,12 @@
 
     private async Task SelectAssignee(int? userId)
     {
+        if (task.Id == 0) return; // Must be a saved work order
+
         var previousUserId = task.AssignedUserId;
         task.AssignedUserId = userId;
-        
-        // Update navigation object for UI labels
+
+        // Update navigation property for immediate UI label update
         if (userId.HasValue)
         {
             var user = resourceUsers.FirstOrDefault(u => u.UserID == userId);
@@ -1400,31 +1402,111 @@
         {
             task.AssignedUser = null;
         }
-        
-        // Initialize SLA on first assignment
-        if (!previousUserId.HasValue && userId.HasValue && task.Id != 0 && !string.IsNullOrEmpty(task.Priority))
+
+        showAssignDropdown = false;
+        StateHasChanged(); // Show the name in the button immediately
+
+        // --- PERSIST ASSIGNMENT TO DB IMMEDIATELY ---
+        using var context = DbFactory.CreateDbContext();
+        var existing = await context.WorkOrders.FindAsync(task.Id);
+        if (existing == null) return;
+
+        existing.AssignedUserId = userId;
+
+        // Record assignment event
+        var oldName = resourceUsers.FirstOrDefault(x => x.UserID == previousUserId)?.FullName ?? "Unassigned";
+        var newName = resourceUsers.FirstOrDefault(x => x.UserID == userId)?.FullName ?? "Unassigned";
+        context.WorkOrderEvents.Add(new WorkOrderEvent
         {
-            var success = await SlaService.InitializeSLAOnAssignment(task.Id, task.Priority);
-            
-            if (success)
+            WorkOrderId = task.Id,
+            EventType = "Assignment",
+            Description = $"Assignment changed from '{oldName}' to '{newName}'",
+            CreatedDate = DateTime.UtcNow
+        });
+
+        // Track assignment history
+        context.WorkOrderAssignmentHistories.Add(new WorkOrderAssignmentHistory
+        {
+            WorkOrderId = task.Id,
+            FromUserId = previousUserId,
+            ToUserId = userId,
+            ChangedByUserId = AuthService.CurrentUser?.UserID ?? 0,
+            ChangedDate = DateTime.Now
+        });
+
+        await context.SaveChangesAsync();
+
+        // Sync Lead resource row + auto-start timer
+        await SyncLeaderWithResources(context, task);
+        await context.SaveChangesAsync();
+
+        // Reload resources list so Resources tab and Materials dropdown are current
+        await LoadWorkOrderResources();
+
+        // --- SLA: Initialize on first assignment only ---
+        if (!previousUserId.HasValue && userId.HasValue && !string.IsNullOrEmpty(task.Priority))
+        {
+            var slaInitialized = await SlaService.InitializeSLAOnAssignment(task.Id, task.Priority);
+
+            if (slaInitialized)
             {
-                // Reload task to get updated SLA fields
-                using var context = DbFactory.CreateDbContext();
-                task = await context.WorkOrders
-                    .Include(w => w.AssignedUser)
-                    .FirstOrDefaultAsync(w => w.Id == task.Id) ?? task;
-                
-                // Load SLA config
+                // Patch SLA fields onto in-memory task (DB already updated by SlaService)
+                var slaFields = await context.WorkOrders
+                    .Where(w => w.Id == task.Id)
+                    .Select(w => new {
+                        w.AssignedTime,
+                        w.RespondDueTime,
+                        w.AttendDueTime,
+                        w.ResolveDueTime,
+                        w.RespondStatus,
+                        w.AttendStatus,
+                        w.ResolveStatus,
+                        w.SLAStatus
+                    })
+                    .FirstOrDefaultAsync();
+
+                if (slaFields != null)
+                {
+                    task.AssignedTime   = slaFields.AssignedTime;
+                    task.RespondDueTime = slaFields.RespondDueTime;
+                    task.AttendDueTime  = slaFields.AttendDueTime;
+                    task.ResolveDueTime = slaFields.ResolveDueTime;
+                    task.RespondStatus  = slaFields.RespondStatus;
+                    task.AttendStatus   = slaFields.AttendStatus;
+                    task.ResolveStatus  = slaFields.ResolveStatus;
+                    task.SLAStatus      = slaFields.SLAStatus;
+                }
+
+                context.WorkOrderEvents.Add(new WorkOrderEvent
+                {
+                    WorkOrderId = task.Id,
+                    EventType = "SLA Event",
+                    Description = $"SLA tracking started. Assigned at {task.AssignedTime:dd/MM/yyyy HH:mm:ss}",
+                    CreatedDate = DateTime.UtcNow
+                });
+                await context.SaveChangesAsync();
+
                 currentSLAConfig = await SlaService.GetSLAConfig(task.Priority);
-                
-                // Start SLA monitor timer
                 StartSlaTimer();
-                
+
                 NotificationService.ShowSuccess("Resource assigned and SLA tracking started!");
             }
         }
-        
-        showAssignDropdown = false;
+        else if (userId.HasValue)
+        {
+            NotificationService.ShowSuccess($"Assigned to {newName}");
+        }
+
+        // Notify the assigned user
+        if (userId.HasValue)
+        {
+            await Dispatcher.NotifyAssignment(userId.Value, task.TaskNumber, task.Id);
+        }
+        if (previousUserId.HasValue && previousUserId != userId)
+        {
+            await Dispatcher.NotifyUnassigned(previousUserId.Value, task.TaskNumber, task.Id);
+        }
+
         StateHasChanged();
     }
 
@@ -2752,6 +2834,9 @@
                     
                     // Load SLA config for UI
                     currentSLAConfig = await SlaService.GetSLAConfig(task.Priority);
+                    
+                    // Start the real-time SLA countdown timer
+                    StartSlaTimer();
                 }
             }
             else if (existing.AssignedUserId.HasValue && !task.AssignedUserId.HasValue)
@@ -2854,7 +2939,22 @@
         await context.SaveChangesAsync();
         hasUnsavedChanges = false;
         NotificationService.ShowSuccess("Task saved successfully");
-        
+
+        // Reload task and resources so the UI (button label, Resources tab, Time Records, Materials) 
+        // reflects the persisted state immediately — no second click needed.
+        var reloaded = await context.WorkOrders
+            .Include(w => w.AssignedUser)
+            .Include(w => w.WorkOrderResources)
+                .ThenInclude(r => r.UserAccount)
+            .Include(w => w.Materials)
+            .FirstOrDefaultAsync(w => w.Id == task.Id);
+        if (reloaded != null)
+        {
+            task = reloaded;
+            materials = task.Materials.ToList();
+        }
+        await LoadWorkOrderResources();
+
         if (activeMainTab == "Task Events") await LoadTaskEvents();
         }
         finally
