@@ -53,11 +53,12 @@
                                     @if (isAdmin)
                                     {
                                         <select class="form-select form-select-sm"
+                                                value="@(action.AssignedToUserId?.ToString() ?? "")"
                                                 @onchange="(e) => UpdateActionAssignment(action, e.Value?.ToString())">
                                             <option value="">— Unassigned —</option>
                                             @foreach (var r in workOrderResources)
                                             {
-                                                <option value="@r.UserId" selected="@(action.AssignedToUserId == r.UserId)">
+                                                <option value="@r.UserId">
                                                     @r.UserAccount?.FullName
                                                 </option>
                                             }
@@ -455,7 +456,7 @@
 
     private async Task UpdateActionAssignment(WorkOrderAction action, string? userIdStr)
     {
-        action.AssignedToUserId = string.IsNullOrEmpty(userIdStr) ? null : int.TryParse(userIdStr, out var uid) ? uid : null;
+        action.AssignedToUserId = string.IsNullOrEmpty(userIdStr) ? null : int.TryParse(userIdStr, out var uid) ? uid : (int?)null;
         action.AssignedToUser   = workOrderResources.FirstOrDefault(r => r.UserId == action.AssignedToUserId)?.UserAccount;
         await SaveActionField(action);
         StateHasChanged();
@@ -463,6 +464,7 @@
 
     private async Task SaveActionField(WorkOrderAction action)
     {
+        if (action.Id == 0) return;
         using var context = DbFactory.CreateDbContext();
         var existing = await context.WorkOrderActions.FindAsync(action.Id);
         if (existing != null)
