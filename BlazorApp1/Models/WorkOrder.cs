@@ -131,6 +131,9 @@ public class WorkOrder
     [ForeignKey("AssignedUserId")]
     public UserAccount? AssignedUser { get; set; }
 
+    // Customer Review (optional, visible to all including resources)
+    public string? CustomerReview { get; set; }
+
     public string TimeLeft => DueDate.HasValue ?
         (DueDate.Value > DateTime.Now ?
             $"{(int)(DueDate.Value - DateTime.Now).TotalDays}d {(int)(DueDate.Value - DateTime.Now).Hours}h" :

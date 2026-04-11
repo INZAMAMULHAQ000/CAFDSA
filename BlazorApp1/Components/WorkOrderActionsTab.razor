@@ -111,6 +111,7 @@
                                         <input type="text"
                                                class='form-control form-control-sm @(action.Status == "Failed" && string.IsNullOrEmpty(action.Remarks) ? "border-danger bg-danger-subtle" : "")'
                                                @bind="action.Remarks"
+                                               @bind:after="() => SaveActionField(action)"
                                                placeholder="@(action.Status == "Failed" ? "Required for failure..." : "Optional remarks...")" />
                                     }
                                     else

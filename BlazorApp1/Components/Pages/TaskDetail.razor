@@ -137,11 +137,13 @@
                 </ul>
 
                 <!-- SUPPORT -->
+                @if (isAdmin)
+                {
                 <div class="sidebar-group-label">SUPPORT</div>
                 <ul class="nav flex-column p-0 mb-3">
-
                     <li class="nav-item"><a class="nav-link @(activeMainTab == "Documents" ? "active" : "")" @onclick='() => activeMainTab = "Documents"' href="javascript:void(0)"><i class="bi bi-file-earmark-text"></i> Documents</a></li>
                 </ul>
+                }
             </div>
         </div>
         
@@ -418,7 +420,11 @@
                                     </div>
                                 </div>
                                 <div class="mb-3">
-                                    <InputTextArea @bind-Value="task.Description" class="form-control form-control-sm" rows="5" placeholder="Broken window in Classroom" />
+                                    <InputTextArea @bind-Value="task.Description" class="form-control form-control-sm notes-textarea" rows="5" placeholder="NOTES" />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="small fw-semibold text-muted mb-1 d-block">Customer Review <span class="text-muted fw-normal">(optional)</span></label>
+                                    <InputTextArea @bind-Value="task.CustomerReview" class="form-control form-control-sm" rows="3" placeholder="Write additional info" />
                                 </div>
 
                                     <div class="row g-2 border-top pt-2" style="display: none;">
@@ -565,7 +571,12 @@
                                     </div>
                                     <div class="border-top pt-2">
                                         <label class="small text-muted mb-1 d-block">Issue Description</label><div class="p-2 bg-light rounded small mb-2">@task.Problem</div>
-                                        <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small">@task.Description</div>
+                                        <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small mb-2">@task.Description</div>
+                                        @if (!string.IsNullOrWhiteSpace(task.CustomerReview))
+                                        {
+                                            <label class="small text-muted mb-1 d-block">Customer Review</label>
+                                            <div class="p-2 bg-light rounded small">@task.CustomerReview</div>
+                                        }
                                     </div>
                                     <div class="mt-4 d-flex justify-content-end gap-2">
                                         @if (task.AssignedUserId == AuthService.CurrentUser?.UserID && !task.RespondActualTime.HasValue && task.Id != 0)
@@ -951,6 +962,11 @@
 <AssetModal @bind-IsVisible="showAssetModal" RoomId="@task.RoomId" OnSaved="HandleAssetAdded" />
 
 <style>
+    .notes-textarea::placeholder {
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
     .task-form-window {
         height: 100%;
         width: 100%;
