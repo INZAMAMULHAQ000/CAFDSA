@@ -50,6 +50,8 @@
                                         };
                                     }
                                     <div class="status-dropdown-wrapper" id="dropdown-@r.Id">
+                                        @if (!IsReadOnly)
+                                        {
                                         <button class="status-btn" type="button" @onclick="() => ToggleStatusDropdown(r.Id)" @onclick:stopPropagation="true">
                                             <i class="bi @statusIcon"></i> @r.Status <i class="bi bi-chevron-down ms-1"></i>
                                         </button>
@@ -64,15 +66,23 @@
                                             </div>
                                             <div class="dropdown-backdrop" @onclick="() => openStatusDropdownId = null"></div>
                                         }
+                                        }
+                                        else
+                                        {
+                                            <span class="status-btn" style="cursor:default;opacity:0.8;"><i class="bi @statusIcon"></i> @r.Status</span>
+                                        }
                                     </div>
                                 </td>
                                 <td>@r.CreatedDate.ToString("yyyy-MM-dd HH:mm")</td>
                                 @if (isAdmin)
                                 {
                                     <td>
-                                        <button class="delete-btn" @onclick="() => DeleteRequirement(r.Id)" title="Delete">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
+                                        @if (!IsReadOnly)
+                                        {
+                                            <button class="delete-btn" @onclick="() => DeleteRequirement(r.Id)" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        }
                                     </td>
                                 }
                             </tr>
@@ -92,8 +102,8 @@
         </div>
     </div>
 
-    <!-- Add Requirement Form (Admin Only) -->
-    @if (isAdmin)
+    <!-- Add Requirement Form (Admin Only, hidden when closed) -->
+    @if (isAdmin && !IsReadOnly)
     {
         <div class="add-form">
             <div class="form-header">
@@ -367,6 +377,7 @@
 @code {
     [Parameter] public int WorkOrderId { get; set; }
     [Parameter] public string TaskNumber { get; set; } = "";
+    [Parameter] public bool IsReadOnly { get; set; } = false;
     private List<WorkOrderRequirement> requirements = new();
     
     private string newDescription = string.Empty;

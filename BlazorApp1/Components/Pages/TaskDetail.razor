@@ -20,6 +20,8 @@
     <div class="toolbar d-flex align-items-center gap-2 p-2 bg-light border-bottom">
         @if (isAdmin)
         {
+            @if (task.Status != "Closed")
+            {
             <div class="dropdown position-relative">
                 <button class="btn btn-sm dropdown-toggle text-truncate fw-bold" type="button" @onclick="() => showAssignDropdown = !showAssignDropdown" style="max-width: 250px; background-color: #2563eb; color: #fff; border-color: #2563eb;">
                     @if (task.AssignedUser != null)
@@ -45,6 +47,11 @@
                     <div class="dropdown-backdrop" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1040;" @onclick="() => showAssignDropdown = false"></div>
                 }
             </div>
+            }
+            else
+            {
+                <span class="fw-semibold px-2 py-1 rounded" style="background-color: #e0e7ff; color: #3730a3;"><i class="bi bi-person-check me-1"></i>@(task.AssignedUser != null ? $"Assigned to: {task.AssignedUser.FullName}" : "Unassigned")</span>
+            }
         }
         else
         {
@@ -115,6 +122,14 @@
         </div>
     </div>
 
+    @if (task.Status == "Closed")
+    {
+        <div class="alert alert-secondary m-0 rounded-0 border-0 border-bottom py-2 px-3 d-flex align-items-center gap-2" style="background:#f3f4f6;">
+            <i class="bi bi-lock-fill text-secondary"></i>
+            <span class="small fw-bold text-secondary">This ticket is closed. All content is read-only. You can view all tabs and open the report.</span>
+        </div>
+    }
+
     <div class="d-flex flex-grow-1 overflow-hidden">
         <!-- Inner Sidebar -->
         <div class="inner-sidebar bg-light border-end" id="task-inner-sidebar">
@@ -156,7 +171,7 @@
         <div class="flex-grow-1 overflow-auto p-0 bg-white">
             @if (activeMainTab == "General")
             {
-                if (isAdmin)
+                if (isAdmin && task.Status != "Closed")
                 {
                     <EditForm EditContext="editContext" OnValidSubmit="@(async () => await HandleSave(false))">
                         <div class="p-2 border-bottom bg-light d-flex align-items-center justify-content-start gap-3">
@@ -529,6 +544,37 @@
                     </fieldset>
                     </EditForm>
                 }
+                else if (isAdmin && task.Status == "Closed")
+                {
+                    <!-- Read-only view for admins on closed tickets -->
+                    <div class="p-3 flex-grow-1 overflow-auto">
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6 border-end pe-3">
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Reporter</label><div class="col-8 small fw-bold">@task.Reporter</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Email</label><div class="col-8 small">@(string.IsNullOrEmpty(task.Email) ? "—" : task.Email)</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Phone</label><div class="col-8 small">@(string.IsNullOrEmpty(task.PhoneNo) ? "—" : task.PhoneNo)</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Building</label><div class="col-8 small">@buildings.FirstOrDefault(b => b.Id == task.BuildingId)?.Name</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Location</label><div class="col-8 small">@locations.FirstOrDefault(l => l.Id == task.LocationId)?.Name</div></div>
+                            </div>
+                            <div class="col-md-6 ps-3">
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Department</label><div class="col-8 small">@task.Department</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Discipline</label><div class="col-8 small">@task.Category</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Priority</label><div class="col-8 small fw-bold">@task.Priority</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Service Type</label><div class="col-8 small">@task.ServiceType</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Progress</label><div class="col-8 small">@task.LevelOfCompletion</div></div>
+                            </div>
+                        </div>
+                        <div class="border-top pt-2">
+                            <label class="small text-muted mb-1 d-block">Issue Description</label><div class="p-2 bg-light rounded small mb-2">@task.Problem</div>
+                            <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small mb-2">@task.Description</div>
+                            @if (!string.IsNullOrWhiteSpace(task.CustomerReview))
+                            {
+                                <label class="small text-muted mb-1 d-block">Customer Review</label>
+                                <div class="p-2 bg-light rounded small">@task.CustomerReview</div>
+                            }
+                        </div>
+                    </div>
+                }
                 else if (isResource)
                 {
                     @* Details & Notes *@
@@ -571,6 +617,12 @@
                                             <div class="row mb-2 align-items-center border-top pt-2">
                                                 <label class="col-4 small text-primary fw-bold">Update LoC</label>
                                                 <div class="col-8">
+                                                    @if (task.Status == "Closed")
+                                                    {
+                                                        <div class="p-2 border rounded bg-light text-muted fw-bold" style="font-size: 0.75rem;">@task.LevelOfCompletion</div>
+                                                    }
+                                                    else
+                                                    {
                                                     <select @bind="task.LevelOfCompletion" @bind:after="OnLocChanged" class="form-select form-select-sm border-primary">
                                                         <option value="Assigned">Assigned</option>
                                                         <option value="In Route">In Route</option>
@@ -578,6 +630,7 @@
                                                         <option value="Work Started">Work Started</option>
                                                         <option value="Work Completed">Work Completed</option>
                                                     </select>
+                                                    }
                                                 </div>
                                             </div>
                                         </div>
@@ -592,6 +645,8 @@
                                         }
                                     </div>
                                     <div class="mt-4 d-flex justify-content-end gap-2">
+                                        @if (task.Status != "Closed")
+                                        {
                                         @if (task.AssignedUserId == AuthService.CurrentUser?.UserID && !task.RespondActualTime.HasValue && task.Id != 0)
                                         {
                                             <button type="button" class="btn btn-success shadow-sm" @onclick="HandleAccept">
@@ -601,6 +656,7 @@
                                         <button class="btn btn-primary shadow-sm" @onclick="() => HandleSave()">
                                             <i class="bi bi-check-circle me-1"></i> Update Level of Completion
                                         </button>
+                                        }
                                     </div>
                                 }
                                 else if (activeSubTab == "Notes")
@@ -725,7 +781,7 @@
             }
             else if (activeMainTab == "Resources" && task.Id != 0)
             {
-                <WorkOrderResources WorkOrderId="@task.Id" TaskNumber="@task.TaskNumber" />
+                <WorkOrderResources WorkOrderId="@task.Id" TaskNumber="@task.TaskNumber" IsReadOnly="@(task.Status == "Closed")" />
             }
             else if (activeMainTab == "Time Records" && task.Id != 0)
             {
@@ -733,11 +789,11 @@
             }
             else if (activeMainTab == "Requirements" && task.Id != 0)
             {
-                <WorkOrderRequirements WorkOrderId="@task.Id" TaskNumber="@task.TaskNumber" />
+                <WorkOrderRequirements WorkOrderId="@task.Id" TaskNumber="@task.TaskNumber" IsReadOnly="@(task.Status == "Closed")" />
             }
             else if (activeMainTab == "Documents" && task.Id != 0)
             {
-                <WorkOrderDocuments WorkOrderId="@task.Id" TaskNumber="@task.TaskNumber" />
+                <WorkOrderDocuments WorkOrderId="@task.Id" TaskNumber="@task.TaskNumber" IsReadOnly="@(task.Status == "Closed")" />
             }
             else if (activeMainTab == "Materials Used" && task.Id != 0)
             {
@@ -793,7 +849,10 @@
                                                 @if (isAdmin)
                                                 {
                                                     <td class="text-center">
-                                                        <button class="btn btn-sm btn-link text-danger p-0" title="Delete record" @onclick="() => DeleteMaterial(m.Id)"><i class="bi bi-trash"></i></button>
+                                                        @if (task.Status != "Closed")
+                                                        {
+                                                            <button class="btn btn-sm btn-link text-danger p-0" title="Delete record" @onclick="() => DeleteMaterial(m.Id)"><i class="bi bi-trash"></i></button>
+                                                        }
                                                     </td>
                                                 }
                                             </tr>
@@ -815,6 +874,8 @@
                     </div>
 
                     <!-- Add Material Form -->
+                    @if (task.Status != "Closed")
+                    {
                     <div class="card border-0 shadow-sm" style="background: #f8fafc; border: 1px solid #e2e8f0 !important;">
                         <div class="card-header bg-white border-bottom py-2">
                              <span class="small fw-bold text-primary"><i class="bi bi-plus-circle me-1"></i> LOG ACTUAL MATERIAL USAGE</span>
@@ -862,6 +923,7 @@
                             </div>
                         </div>
                     </div>
+                    }
                 </div>
             }
             else if (activeMainTab == "Actions" && task.Id != 0)
@@ -869,6 +931,7 @@
                 <WorkOrderActionsTab @ref="actionsTabRef"
                     WorkOrderId="@task.Id"
                     TaskNumber="@task.TaskNumber"
+                    IsReadOnly="@(task.Status == "Closed")"
                     OnHasUnsavedChanges="@((v) => { hasUnsavedChanges = v; StateHasChanged(); })" />
             }
             @* else if (activeMainTab == "Assignment History")
@@ -947,10 +1010,12 @@
             </div>
             <div class="d-flex align-items-center gap-2">
                 <button class="btn btn-sm btn-outline-secondary" @onclick="CloseWindow"><i class="bi bi-x-lg me-1"></i>Close</button>
-                @if (isAdmin)
+                @if (isAdmin && task.Status != "Closed")
                 {
                     <button class="btn btn-sm btn-outline-secondary" @onclick="() => HandleSave(true)"><i class="bi bi-check-circle me-1"></i>Mark Complete</button>
                 }
+                @if (task.Status != "Closed")
+                {
                 <button class="btn btn-save-primary px-4 py-2 shadow-sm" @onclick="(() => HandleSave())" disabled="@isSaving">
                     @if (isSaving)
                     {
@@ -962,6 +1027,7 @@
                     }
                     Save Task
                 </button>
+                }
             </div>
         </div>
     </div>
@@ -1192,7 +1258,7 @@
     private bool showCostCentreSuggestions = false;
     private bool isAdmin => AuthService.IsAdmin;
     private bool isResource => AuthService.IsResource;
-    private bool IsReadOnly => isResource;
+    private bool IsReadOnly => task.Status == "Closed" || isResource;
 
     private List<CostCode> allCostCodes = new();
     private List<CostCode> costCodeSuggestions = new();
@@ -2419,6 +2485,7 @@
     // Admin-only: Mark WO as Closed (final state, overrides LOC logic)
     private async Task HandleMarkClosed()    {
         if (isSaving) return;
+        if (task.Status == "Closed") return; // already closed
         isSaving = true;
         StateHasChanged();
         try
@@ -2474,6 +2541,7 @@
     private async Task HandleSave(bool markComplete = false)
     {
         if (isSaving) return;
+        if (task.Status == "Closed") return; // closed tickets are read-only
         isSaving = true;
         StateHasChanged();
 

@@ -54,7 +54,8 @@
                                     {
                                         <select class="form-select form-select-sm"
                                                 value="@(action.AssignedToUserId?.ToString() ?? "")"
-                                                @onchange="(e) => UpdateActionAssignment(action, e.Value?.ToString())">
+                                                @onchange="(e) => UpdateActionAssignment(action, e.Value?.ToString())"
+                                                disabled="@IsReadOnly">
                                             <option value="">— Unassigned —</option>
                                             @foreach (var r in workOrderResources)
                                             {
@@ -75,7 +76,7 @@
                                 <td class="px-3 text-center">
                                     @if (isAdmin)
                                     {
-                                        <input type="checkbox" @bind="action.IsMandatory" @bind:after="() => SaveActionField(action)" />
+                                        <input type="checkbox" @bind="action.IsMandatory" @bind:after="() => SaveActionField(action)" disabled="@IsReadOnly" />
                                     }
                                     else
                                     {
@@ -87,7 +88,7 @@
                                     {
                                         <span class='badge @StatusBadgeClass(action.Status)'>@action.Status</span>
                                     }
-                                    else if (isMyAction)
+                                    else if (isMyAction && !IsReadOnly)
                                     {
                                         <select class='form-select form-select-sm @StatusSelectClass(action.Status)'
                                                 @onchange='(e) => UpdateActionStatus(action, e.Value?.ToString() ?? "Pending")'>
@@ -106,7 +107,7 @@
                                     {
                                         <span class="text-muted small">@(string.IsNullOrEmpty(action.Remarks) ? "-" : action.Remarks)</span>
                                     }
-                                    else if (isMyAction)
+                                    else if (isMyAction && !IsReadOnly)
                                     {
                                         <input type="text"
                                                class='form-control form-control-sm @(action.Status == "Failed" && string.IsNullOrEmpty(action.Remarks) ? "border-danger bg-danger-subtle" : "")'
@@ -122,7 +123,7 @@
                                 <td class="px-3 small text-muted">@(action.CompletedByUser?.FullName ?? "-")</td>
                                 <td class="px-3 text-end text-muted font-monospace small">
                                     @(action.CompletedDate?.ToLocalTime().ToString("yyyy-MM-dd h:mm tt") ?? "-")
-                                    @if (isAdmin)
+                                    @if (isAdmin && !IsReadOnly)
                                     {
                                         <button class="btn btn-link btn-xs text-danger ms-2 p-0" @onclick="() => RemoveAction(action)" title="Remove">
                                             <i class="bi bi-trash"></i>
@@ -142,7 +143,7 @@
                         </tr>
                     }
                 </tbody>
-                @if (isAdmin)
+                @if (isAdmin && !IsReadOnly)
                 {
                     <tfoot class="bg-light-subtle border-top">
                         <tr class="align-middle">
@@ -203,7 +204,7 @@
                                     <a href="@img.FilePath" target="_blank">
                                         <img src="@img.FilePath" class="img-thumbnail rounded" style="width:80px;height:80px;object-fit:cover;" alt="Before" />
                                     </a>
-                                    @if (isAdmin)
+                                    @if (isAdmin && !IsReadOnly)
                                     {
                                         <button class="btn btn-danger btn-xs position-absolute top-0 end-0 p-0 rounded-circle lh-1"
                                                 style="width:18px;height:18px;font-size:10px;"
@@ -219,7 +220,7 @@
                     {
                         <p class="text-muted small mb-0"><i class="bi bi-image me-1"></i>No before images uploaded.</p>
                     }
-                    @if (!isAdmin)
+                    @if (!isAdmin && !IsReadOnly)
                     {
                         <div class="d-flex align-items-center gap-2">
                             <label class="btn btn-sm btn-outline-warning mb-0">
@@ -261,7 +262,7 @@
                                     <a href="@img.FilePath" target="_blank">
                                         <img src="@img.FilePath" class="img-thumbnail rounded" style="width:80px;height:80px;object-fit:cover;" alt="After" />
                                     </a>
-                                    @if (isAdmin)
+                                    @if (isAdmin && !IsReadOnly)
                                     {
                                         <button class="btn btn-danger btn-xs position-absolute top-0 end-0 p-0 rounded-circle lh-1"
                                                 style="width:18px;height:18px;font-size:10px;"
@@ -277,7 +278,7 @@
                     {
                         <p class="text-muted small mb-0"><i class="bi bi-image me-1"></i>No after images uploaded.</p>
                     }
-                    @if (!isAdmin)
+                    @if (!isAdmin && !IsReadOnly)
                     {
                         <div class="d-flex align-items-center gap-2">
                             <label class="btn btn-sm btn-outline-success mb-0">
@@ -311,6 +312,7 @@
 @code {
     [Parameter] public int WorkOrderId { get; set; }
     [Parameter] public string TaskNumber { get; set; } = "";
+    [Parameter] public bool IsReadOnly { get; set; } = false;
     [Parameter] public EventCallback<bool> OnHasUnsavedChanges { get; set; }
 
     private List<WorkOrderAction> actions = new();

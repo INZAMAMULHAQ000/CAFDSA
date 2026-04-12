@@ -54,9 +54,12 @@
                                 @if (isAdmin)
                                 {
                                     <td class="px-4 py-3 text-end">
-                                        <button class="btn btn-sm btn-outline-danger border-0 rounded-circle p-1" @onclick="() => RemoveResource(r.Id)" title="Remove Resource">
-                                            <i class="bi bi-person-x fs-5"></i>
-                                        </button>
+                                        @if (!IsReadOnly)
+                                        {
+                                            <button class="btn btn-sm btn-outline-danger border-0 rounded-circle p-1" @onclick="() => RemoveResource(r.Id)" title="Remove Resource">
+                                                <i class="bi bi-person-x fs-5"></i>
+                                            </button>
+                                        }
                                     </td>
                                 }
                             </tr>
@@ -76,8 +79,8 @@
         </div>
     </div>
 
-    <!-- Add Resource Form (Admin Only) -->
-    @if (isAdmin)
+    <!-- Add Resource Form (Admin Only, hidden when closed) -->
+    @if (isAdmin && !IsReadOnly)
     {
         <div class="card border-0 shadow-sm rounded-3">
             <div class="card-header bg-white border-bottom py-3">
@@ -150,6 +153,7 @@
 @code {
     [Parameter] public int WorkOrderId { get; set; }
     [Parameter] public string TaskNumber { get; set; } = "";
+    [Parameter] public bool IsReadOnly { get; set; } = false;
     private List<WorkOrderResource> assignedResources = new();
     private List<UserAccount> availableUsers = new();
     
