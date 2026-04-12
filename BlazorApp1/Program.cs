@@ -91,7 +91,7 @@ app.MapGet("/api/workorders/{id}/report", async (int id, IDbContextFactory<CafmD
         Priority = wo.Priority,
         Description = wo.Description,
         Category = wo.Category,
-        Location = string.Join(", ", locationParts),
+        Location = wo.Location?.Name ?? string.Empty,
         ReportedTime = wo.ReportedTime ?? wo.ReportedDate,
         CreatedTime = wo.CreatedTime,
         AssignedTime = wo.AssignedTime,

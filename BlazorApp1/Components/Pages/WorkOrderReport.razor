@@ -33,7 +33,7 @@ else if (report != null)
             <button class="btn btn-sm btn-outline-light" @onclick="PrintReport">
                 <i class="bi bi-printer me-1"></i> Print
             </button>
-            <button class="btn btn-sm btn-light" @onclick="DownloadPdf">
+            <button class="btn btn-sm btn-light fw-bold" @onclick="PrintReport">
                 <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF
             </button>
         </div>
@@ -111,25 +111,19 @@ else if (report != null)
                 <tr>
                     <td class="label">Name</td>
                     <td>@Val(report.ReportedByName)</td>
-                    <td class="label">Job Title</td>
-                    <td>@Val(report.ReporterJobTitle)</td>
-                </tr>
-                <tr>
-                    <td class="label">Email</td>
-                    <td>@Val(report.ReporterEmail)</td>
                     <td class="label">Phone</td>
                     <td>@Val(report.ReporterPhone)</td>
                 </tr>
                 <tr>
-                    <td class="label">Company</td>
-                    <td colspan="3">@Val(report.ReporterCompany)</td>
+                    <td class="label">Email</td>
+                    <td colspan="3">@Val(report.ReporterEmail)</td>
                 </tr>
             </table>
         </div>
 
         <!-- ── SECTION 3: LOCATION ── -->
         <div class="report-section">
-            <div class="section-heading">3. Location</div>
+            <div class="section-heading">3. Location &mdash; @Val(report.Location)</div>
             <table class="info-table">
                 <tr>
                     <td class="label">Building</td>
@@ -395,202 +389,294 @@ else if (report != null)
 }
 
 <style>
-    body { background: #e8e8e8; margin: 0; }
+    /* ── Google Font import ── */
+    @@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
+    * { box-sizing: border-box; }
+
+    body {
+        background: #d1d5db;
+        margin: 0;
+        font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    }
+
+    /* ── Toolbar ── */
     .report-toolbar {
         position: fixed;
         top: 0; left: 0; right: 0;
         z-index: 100;
-        background: #111827;
-        padding: 8px 24px;
+        background: #0f172a;
+        padding: 9px 28px;
         display: flex;
         align-items: center;
         gap: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.4);
     }
-
     .toolbar-title {
-        color: #d1d5db;
-        font-size: 13px;
-        font-family: 'Segoe UI', sans-serif;
+        color: #94a3b8;
+        font-size: 12.5px;
+        font-family: 'Inter', sans-serif;
+        font-weight: 500;
     }
 
+    /* ── Document shell ── */
     .report-document {
-        background: #fff;
+        background: #ffffff;
         width: 210mm;
         min-height: 297mm;
-        margin: 56px auto 48px;
-        padding: 18mm 16mm 16mm;
-        box-shadow: 0 4px 24px rgba(0,0,0,0.18);
-        font-family: 'Segoe UI', Arial, sans-serif;
-        font-size: 10.5pt;
-        color: #111;
+        margin: 60px auto 56px;
+        padding: 16mm 15mm 14mm;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+        font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+        font-size: 9.5pt;
+        color: #1a1a1a;
+        line-height: 1.45;
     }
 
     /* ── Header ── */
     .report-header {
         text-align: center;
-        border-bottom: 2.5px solid #111;
-        padding-bottom: 14px;
-        margin-bottom: 20px;
+        padding-bottom: 12px;
+        margin-bottom: 18px;
+        border-bottom: 2px solid #1e293b;
     }
     .company-name {
-        font-size: 11pt;
-        font-weight: bold;
-        letter-spacing: 2px;
+        font-size: 8pt;
+        font-weight: 700;
+        letter-spacing: 3px;
         text-transform: uppercase;
-        color: #555;
+        color: #64748b;
+        margin-bottom: 4px;
     }
     .report-title {
-        font-size: 20pt;
-        font-weight: bold;
-        margin: 4px 0 6px;
-        letter-spacing: 0.5px;
+        font-size: 22pt;
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: -0.5px;
+        margin: 0 0 5px;
     }
     .report-meta {
-        font-size: 9pt;
-        color: #666;
+        font-size: 8pt;
+        color: #64748b;
+        font-weight: 500;
     }
-    .report-meta .sep { margin: 0 6px; color: #bbb; }
+    .report-meta .sep { margin: 0 7px; color: #cbd5e1; }
 
     /* ── Sections ── */
-    .report-section { margin-bottom: 20px; }
+    .report-section { margin-bottom: 18px; page-break-inside: avoid; }
 
     .section-heading {
-        font-size: 10pt;
-        font-weight: bold;
+        font-size: 8pt;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.6px;
-        background: #1f2937;
-        color: #fff;
+        letter-spacing: 1px;
+        background: #1e293b;
+        color: #f8fafc;
         padding: 5px 10px;
         margin-bottom: 0;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
     }
 
-    /* ── Info table (key-value pairs) ── */
-    .info-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
+    /* ── Info table ── */
+    .info-table { width: 100%; border-collapse: collapse; }
     .info-table td {
         padding: 5px 9px;
         vertical-align: top;
-        border: 1px solid #d1d5db;
-        font-size: 10pt;
+        border: 1px solid #e2e8f0;
+        font-size: 9pt;
+        color: #1e293b;
     }
     .info-table td.label {
-        font-weight: bold;
-        background: #f3f4f6;
-        width: 150px;
+        font-weight: 600;
+        background: #f8fafc;
+        width: 145px;
         white-space: nowrap;
-        color: #374151;
+        color: #334155;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
     }
 
-    /* ── Data table (rows of records) ── */
-    .data-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
+    /* ── Data table ── */
+    .data-table { width: 100%; border-collapse: collapse; }
     .data-table th {
-        background: #374151;
-        color: #fff;
+        background: #1e293b;
+        color: #f8fafc;
         padding: 6px 10px;
         text-align: left;
-        font-size: 9.5pt;
-        border: 1px solid #374151;
+        font-size: 8.5pt;
         font-weight: 600;
+        border: 1px solid #1e293b;
+        letter-spacing: 0.3px;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
     }
     .data-table td {
         padding: 5px 10px;
-        border: 1px solid #d1d5db;
+        border: 1px solid #e2e8f0;
         vertical-align: top;
-        font-size: 10pt;
+        font-size: 9pt;
+        color: #1e293b;
     }
-    .data-table tbody tr:nth-child(even) { background: #f9fafb; }
+    .data-table tbody tr:nth-child(even) {
+        background: #f8fafc;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
 
     /* ── Service type badge ── */
     .service-type-badge {
         display: inline-block;
         background: #fef3c7;
-        color: #92400e;
-        border: 1px solid #fcd34d;
+        color: #78350f;
+        border: 1px solid #fbbf24;
         padding: 1px 8px;
         border-radius: 3px;
-        font-weight: bold;
-        font-size: 9.5pt;
+        font-weight: 700;
+        font-size: 8.5pt;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
     }
 
-    /* ── SLA chart ── */
+    /* ── SLA chart bar ── */
     .sla-chart-label {
-        font-size: 8.5pt;
-        font-weight: bold;
+        font-size: 8pt;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: #374151;
-        background: #e5e7eb;
-        border: 1px solid #d1d5db;
+        letter-spacing: 0.8px;
+        color: #334155;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
         border-bottom: none;
-        padding: 4px 10px;
-        margin-top: 8px;
+        padding: 5px 10px;
+        margin-top: 10px;
         display: flex;
         align-items: center;
         gap: 6px;
         flex-wrap: wrap;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
     }
     .sla-badge {
         display: inline-block;
         padding: 1px 7px;
         border-radius: 3px;
-        font-size: 8pt;
-        font-weight: bold;
+        font-size: 7.5pt;
+        font-weight: 700;
         border: 1px solid;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
     }
     .sla-badge-respond { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
     .sla-badge-attend  { background: #fef9c3; color: #854d0e; border-color: #fde047; }
     .sla-badge-resolve { background: #dcfce7; color: #166534; border-color: #86efac; }
-    .sla-within { color: #15803d; font-weight: bold; }
-    .sla-breached { color: #dc2626; font-weight: bold; }
+
+    /* ── SLA status ── */
+    .sla-within  { color: #15803d; font-weight: 700; }
+    .sla-breached { color: #dc2626; font-weight: 700; }
 
     /* ── Action status ── */
-    .status-completed { color: #15803d; font-weight: bold; }
-    .status-pending   { color: #b45309; font-weight: bold; }
-    .status-failed    { color: #dc2626; font-weight: bold; }
+    .status-completed { color: #15803d; font-weight: 700; }
+    .status-pending   { color: #b45309; font-weight: 700; }
+    .status-failed    { color: #dc2626; font-weight: 700; }
 
     .action-comment {
-        font-size: 9pt;
-        color: #6b7280;
+        font-size: 8.5pt;
+        color: #64748b;
         margin-top: 2px;
         font-style: italic;
     }
 
     .no-data {
-        color: #9ca3af;
+        color: #94a3b8;
         font-style: italic;
-        margin: 6px 0 0;
-        font-size: 9.5pt;
-        border: 1px solid #e5e7eb;
+        margin: 0;
+        font-size: 9pt;
+        border: 1px solid #e2e8f0;
         padding: 8px 10px;
     }
-    .text-ref { color: #6b7280; font-size: 9pt; }
+    .text-ref { color: #64748b; font-size: 8.5pt; }
 
     /* ── Footer ── */
     .report-footer {
-        margin-top: 32px;
-        border-top: 1px solid #d1d5db;
+        margin-top: 28px;
+        border-top: 1px solid #e2e8f0;
         padding-top: 8px;
-        font-size: 8.5pt;
-        color: #9ca3af;
+        font-size: 8pt;
+        color: #94a3b8;
         text-align: center;
+        font-weight: 500;
     }
 
+    /* ══════════════════════════════════════
+       PRINT / PDF  — browser native engine
+       ══════════════════════════════════════ */
     @@media print {
-        body { background: #fff; }
-        .report-toolbar { display: none !important; }
-        .report-document {
-            margin: 0;
-            box-shadow: none;
-            padding: 12mm 10mm;
-            width: 100%;
+        @@page {
+            size: A4 portrait;
+            margin: 12mm 10mm;
         }
+
+        * {
+            print-color-adjust: exact !important;
+            -webkit-print-color-adjust: exact !important;
+        }
+
+        body {
+            background: #fff !important;
+            margin: 0 !important;
+        }
+
+        .report-toolbar { display: none !important; }
+
+        .report-document {
+            margin: 0 !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+            width: 100% !important;
+            min-height: unset !important;
+            font-size: 9pt !important;
+        }
+
+        .report-section { page-break-inside: avoid; }
+
+        .section-heading {
+            background: #1e293b !important;
+            color: #f8fafc !important;
+        }
+
+        .info-table td.label {
+            background: #f8fafc !important;
+        }
+
+        .data-table th {
+            background: #1e293b !important;
+            color: #f8fafc !important;
+        }
+
+        .data-table tbody tr:nth-child(even) {
+            background: #f8fafc !important;
+        }
+
+        .service-type-badge {
+            background: #fef3c7 !important;
+            color: #78350f !important;
+            border-color: #fbbf24 !important;
+        }
+
+        .sla-chart-label {
+            background: #f1f5f9 !important;
+        }
+
+        .sla-badge-respond { background: #dbeafe !important; color: #1d4ed8 !important; }
+        .sla-badge-attend  { background: #fef9c3 !important; color: #854d0e !important; }
+        .sla-badge-resolve { background: #dcfce7 !important; color: #166534 !important; }
+
+        .sla-within   { color: #15803d !important; }
+        .sla-breached { color: #dc2626 !important; }
+        .status-completed { color: #15803d !important; }
+        .status-failed    { color: #dc2626 !important; }
+        .status-pending   { color: #b45309 !important; }
     }
 </style>
 
@@ -654,7 +740,7 @@ else if (report != null)
                 Discipline = wo.Discipline,
                 ContractTitle = wo.Contract?.Title ?? string.Empty,
                 ContractReference = wo.Contract?.Reference ?? string.Empty,
-                Location = string.Join(" › ", new[] { wo.Building?.Name, wo.Location?.Name }.Where(s => !string.IsNullOrEmpty(s))),
+                Location = wo.Location?.Name ?? string.Empty,
 
                 // SLA config
                 SlaRespondMinutes = slaConfig?.RespondMinutes,
@@ -783,9 +869,6 @@ else if (report != null)
         };
         <span class="@css">@(string.IsNullOrWhiteSpace(status) ? "-" : status)</span>;
     };
-
-    private async Task DownloadPdf()
-        => await JS.InvokeVoidAsync("downloadReportAsPdf", $"WorkOrder_{report?.WorkOrderNumber ?? Id.ToString()}");
 
     private async Task PrintReport()
         => await JS.InvokeVoidAsync("eval", "window.print()");
