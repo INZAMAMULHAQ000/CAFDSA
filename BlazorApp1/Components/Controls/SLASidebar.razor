@@ -3,185 +3,284 @@
 @inject SlaService SLAService
 @implements IAsyncDisposable
 
-<div class="sla-sidebar bg-light border-start p-3" style="width: 320px; overflow-y: auto;">
-    <!-- SECTION 1: TIMES -->
-    <div class="sla-section mb-4">
-        <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size: 0.75rem; letter-spacing: 0.5px;">
-            <i class="bi bi-clock-history me-1"></i> Timeline
-        </h6>
-        <div class="time-grid">
-            <div class="time-row mb-2">
-                <span class="time-label">Reported:</span>
-                <span class="time-value">@FormatTime(WorkOrder.ReportedTime)</span>
-            </div>
-            <div class="time-row mb-2">
-                <span class="time-label">Created:</span>
-                <span class="time-value">@FormatCreatedTime()</span>
-            </div>
-            <div class="time-row mb-2">
-                <span class="time-label">Assigned:</span>
-                <span class="time-value fw-bold text-primary">@FormatTime(WorkOrder.AssignedTime)</span>
-            </div>
-            <div class="time-row mb-2 border-top pt-2">
-                <span class="time-label">Current Time:</span>
-                <span class="time-value text-success fw-bold">@DateTime.Now.ToString("dd/MM/yyyy h:mm:ss tt")</span>
-            </div>
-        </div>
+<div class="sla-panel">
+
+    <!-- TIMELINE -->
+    <div class="sla-block">
+        <div class="sla-block-label"><i class="bi bi-clock-history"></i> Timeline</div>
+        <div class="sla-row"><span class="sla-key">Reported</span><span class="sla-val">@FormatTime(WorkOrder.ReportedTime)</span></div>
+        <div class="sla-row"><span class="sla-key">Created</span><span class="sla-val">@FormatCreatedTime()</span></div>
+        <div class="sla-row"><span class="sla-key">Assigned</span><span class="sla-val accent">@FormatTime(WorkOrder.AssignedTime)</span></div>
+        <div class="sla-row"><span class="sla-key">Now</span><span class="sla-val live">@DateTime.Now.ToString("dd/MM/yyyy h:mm:ss tt")</span></div>
     </div>
 
-    <!-- SECTION 2: SLA CONFIG -->
+    <!-- SLA CONFIG -->
     @if (!string.IsNullOrEmpty(WorkOrder.Priority) && SLAConfig != null)
     {
-        <div class="sla-section mb-4">
-            <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size: 0.75rem; letter-spacing: 0.5px;">
-                <i class="bi bi-gear me-1"></i> SLA Configuration (@WorkOrder.Priority)
-            </h6>
-            <div class="config-grid">
-                <div class="config-row mb-2 p-2 bg-white rounded border">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="text-muted small">Respond:</span>
-                        <span class="badge bg-info">@SLAConfig.RespondMinutes min</span>
-                    </div>
-                </div>
-                <div class="config-row mb-2 p-2 bg-white rounded border">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="text-muted small">Attend:</span>
-                        <span class="badge bg-info">@SLAConfig.AttendMinutes min</span>
-                    </div>
-                </div>
-                <div class="config-row mb-2 p-2 bg-white rounded border">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="text-muted small">Resolve:</span>
-                        <span class="badge bg-info">@(SLAConfig.ResolveMinutes?.ToString() ?? "As per LOC") @(SLAConfig.ResolveMinutes.HasValue ? "min" : "")</span>
-                    </div>
-                </div>
-            </div>
+        <div class="sla-block">
+            <div class="sla-block-label"><i class="bi bi-gear"></i> SLA Config — @WorkOrder.Priority</div>
+            <div class="sla-row"><span class="sla-key">Respond</span><span class="sla-chip info">@SLAConfig.RespondMinutes min</span></div>
+            <div class="sla-row"><span class="sla-key">Attend</span><span class="sla-chip info">@SLAConfig.AttendMinutes min</span></div>
+            <div class="sla-row"><span class="sla-key">Resolve</span><span class="sla-chip info">@(SLAConfig.ResolveMinutes?.ToString() ?? "LOC") @(SLAConfig.ResolveMinutes.HasValue ? "min" : "")</span></div>
         </div>
     }
 
-    <!-- SECTION 3: LIVE TIMERS -->
+    <!-- LIVE TIMERS -->
     @if (WorkOrder.AssignedTime.HasValue)
     {
-        <div class="sla-section mb-4">
-            <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size: 0.75rem; letter-spacing: 0.5px;">
-                <i class="bi bi-stopwatch me-1"></i> Live Timers
-            </h6>
-            
-            <!-- Respond Timer -->
-            <div class="timer-card mb-3 p-3 rounded border" style="background-color: @GetTimerBackgroundColor(WorkOrder.RespondDueTime);">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="fw-bold small">RESPOND</span>
-                    @if (WorkOrder.RespondActualTime.HasValue)
-                    {
-                        <span class="badge bg-secondary">COMPLETED</span>
-                    }
+        <div class="sla-block">
+            <div class="sla-block-label"><i class="bi bi-stopwatch"></i> Live Timers</div>
+
+            <!-- Respond -->
+            <div class="sla-timer-bar @GetTimerBarClass(WorkOrder.RespondDueTime, WorkOrder.RespondActualTime)">
+                <div class="stb-left">
+                    <span class="stb-name">RESPOND</span>
+                    <span class="stb-due">Due @FormatTimeShort(WorkOrder.RespondDueTime)</span>
                 </div>
-                <div class="timer-display text-center py-2">
-                    <div class="display-6 fw-bold" style="color: @GetTimerTextColor(WorkOrder.RespondDueTime); font-family: 'Courier New', monospace;">
-                        @FormatRemainingTime(WorkOrder.RespondDueTime, WorkOrder.RespondActualTime)
-                    </div>
-                    <div class="small text-muted mt-1">
-                        Due: @FormatTime(WorkOrder.RespondDueTime)
-                    </div>
+                <div class="stb-right">
+                    <span class="stb-time">@FormatRemainingTime(WorkOrder.RespondDueTime, WorkOrder.RespondActualTime)</span>
                     @if (WorkOrder.RespondActualTime.HasValue)
                     {
-                        <div class="small fw-bold text-success mt-2 border-top pt-2">
-                            <i class="bi bi-check-circle-fill me-1"></i>Responded: @FormatTime(WorkOrder.RespondActualTime)
-                        </div>
+                        <span class="stb-done">✓ @FormatTimeShort(WorkOrder.RespondActualTime)</span>
                     }
                 </div>
             </div>
 
-            <!-- Attend Timer -->
-            <div class="timer-card mb-3 p-3 rounded border" style="background-color: @GetTimerBackgroundColor(WorkOrder.AttendDueTime);">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="fw-bold small">ATTEND</span>
-                    @if (WorkOrder.AttendActualTime.HasValue)
-                    {
-                        <span class="badge bg-secondary">COMPLETED</span>
-                    }
+            <!-- Attend -->
+            <div class="sla-timer-bar @GetTimerBarClass(WorkOrder.AttendDueTime, WorkOrder.AttendActualTime)">
+                <div class="stb-left">
+                    <span class="stb-name">ATTEND</span>
+                    <span class="stb-due">Due @FormatTimeShort(WorkOrder.AttendDueTime)</span>
                 </div>
-                <div class="timer-display text-center py-2">
-                    <div class="display-6 fw-bold" style="color: @GetTimerTextColor(WorkOrder.AttendDueTime); font-family: 'Courier New', monospace;">
-                        @FormatRemainingTime(WorkOrder.AttendDueTime, WorkOrder.AttendActualTime)
-                    </div>
-                    <div class="small text-muted mt-1">
-                        Due: @FormatTime(WorkOrder.AttendDueTime)
-                    </div>
+                <div class="stb-right">
+                    <span class="stb-time">@FormatRemainingTime(WorkOrder.AttendDueTime, WorkOrder.AttendActualTime)</span>
                     @if (WorkOrder.AttendActualTime.HasValue)
                     {
-                        <div class="small fw-bold text-success mt-2 border-top pt-2">
-                            <i class="bi bi-check-circle-fill me-1"></i>Attended: @FormatTime(WorkOrder.AttendActualTime)
-                        </div>
+                        <span class="stb-done">✓ @FormatTimeShort(WorkOrder.AttendActualTime)</span>
                     }
                 </div>
             </div>
 
-            <!-- Resolve Timer -->
+            <!-- Resolve -->
             @if (WorkOrder.ResolveDueTime.HasValue)
             {
-                <div class="timer-card mb-3 p-3 rounded border" style="background-color: @GetTimerBackgroundColor(WorkOrder.ResolveDueTime);">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="fw-bold small">RESOLVE</span>
-                        @if (WorkOrder.ResolveActualTime.HasValue)
-                        {
-                            <span class="badge bg-secondary">COMPLETED</span>
-                        }
+                <div class="sla-timer-bar @GetTimerBarClass(WorkOrder.ResolveDueTime, WorkOrder.ResolveActualTime)">
+                    <div class="stb-left">
+                        <span class="stb-name">RESOLVE</span>
+                        <span class="stb-due">Due @FormatTimeShort(WorkOrder.ResolveDueTime)</span>
                     </div>
-                    <div class="timer-display text-center py-2">
-                        <div class="display-6 fw-bold" style="color: @GetTimerTextColor(WorkOrder.ResolveDueTime); font-family: 'Courier New', monospace;">
-                            @FormatRemainingTime(WorkOrder.ResolveDueTime, WorkOrder.ResolveActualTime)
-                        </div>
-                        <div class="small text-muted mt-1">
-                            Due: @FormatTime(WorkOrder.ResolveDueTime)
-                        </div>
+                    <div class="stb-right">
+                        <span class="stb-time">@FormatRemainingTime(WorkOrder.ResolveDueTime, WorkOrder.ResolveActualTime)</span>
                         @if (WorkOrder.ResolveActualTime.HasValue)
                         {
-                            <div class="small fw-bold text-success mt-2 border-top pt-2">
-                                <i class="bi bi-check-circle-fill me-1"></i>Resolved: @FormatTime(WorkOrder.ResolveActualTime)
-                            </div>
+                            <span class="stb-done">✓ @FormatTimeShort(WorkOrder.ResolveActualTime)</span>
                         }
                     </div>
                 </div>
             }
         </div>
-    }
 
-    <!-- SECTION 4: STATUS -->
-    @if (WorkOrder.AssignedTime.HasValue)
-    {
-        <div class="sla-section">
-            <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size: 0.75rem; letter-spacing: 0.5px;">
-                <i class="bi bi-check-circle me-1"></i> SLA Status
-            </h6>
-            <div class="status-grid">
-                <div class="status-row mb-2 p-2 rounded border d-flex justify-content-between align-items-center" style="background-color: @GetStatusBackgroundColor(WorkOrder.RespondStatus);">
-                    <span class="fw-bold small">Respond:</span>
-                    <span class="badge @GetStatusBadgeClass(WorkOrder.RespondStatus)">@(WorkOrder.RespondStatus ?? "PENDING")</span>
-                </div>
-                <div class="status-row mb-2 p-2 rounded border d-flex justify-content-between align-items-center" style="background-color: @GetStatusBackgroundColor(WorkOrder.AttendStatus);">
-                    <span class="fw-bold small">Attend:</span>
-                    <span class="badge @GetStatusBadgeClass(WorkOrder.AttendStatus)">@(WorkOrder.AttendStatus ?? "PENDING")</span>
-                </div>
-                @if (WorkOrder.ResolveDueTime.HasValue)
-                {
-                    <div class="status-row mb-2 p-2 rounded border d-flex justify-content-between align-items-center" style="background-color: @GetStatusBackgroundColor(WorkOrder.ResolveStatus);">
-                        <span class="fw-bold small">Resolve:</span>
-                        <span class="badge @GetStatusBadgeClass(WorkOrder.ResolveStatus)">@(WorkOrder.ResolveStatus ?? "PENDING")</span>
-                    </div>
-                }
-            </div>
+        <!-- SLA STATUS -->
+        <div class="sla-block">
+            <div class="sla-block-label"><i class="bi bi-check-circle"></i> SLA Status</div>
+            <div class="sla-row"><span class="sla-key">Respond</span><span class="sla-chip @GetStatusChipClass(WorkOrder.RespondStatus)">@(WorkOrder.RespondStatus ?? "PENDING")</span></div>
+            <div class="sla-row"><span class="sla-key">Attend</span><span class="sla-chip @GetStatusChipClass(WorkOrder.AttendStatus)">@(WorkOrder.AttendStatus ?? "PENDING")</span></div>
+            @if (WorkOrder.ResolveDueTime.HasValue)
+            {
+                <div class="sla-row"><span class="sla-key">Resolve</span><span class="sla-chip @GetStatusChipClass(WorkOrder.ResolveStatus)">@(WorkOrder.ResolveStatus ?? "PENDING")</span></div>
+            }
         </div>
     }
     else
     {
-        <div class="alert alert-info">
-            <i class="bi bi-info-circle me-2"></i>
-            <strong>SLA Not Started</strong>
-            <p class="mb-0 small mt-2">SLA tracking will begin when a resource is assigned to this work order.</p>
+        <div class="sla-not-started">
+            <i class="bi bi-info-circle"></i>
+            <div>
+                <strong>SLA Not Started</strong>
+                <p>SLA tracking will begin when a resource is assigned to this work order.</p>
+            </div>
         </div>
     }
 </div>
+
+<style>
+    .sla-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 8px 0;
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    .sla-block {
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border-color, #E2E8F0);
+    }
+
+    .sla-block:last-child {
+        border-bottom: none;
+    }
+
+    .sla-block-label {
+        font-size: 0.65rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted, #6B7280);
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .sla-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 3px 0;
+    }
+
+    .sla-key {
+        font-size: 0.75rem;
+        color: var(--text-muted, #6B7280);
+        font-weight: 500;
+    }
+
+    .sla-val {
+        font-size: 0.75rem;
+        color: var(--text-main, #111827);
+        font-weight: 500;
+    }
+
+    .sla-val.accent {
+        color: var(--primary, #5B6AF0);
+        font-weight: 600;
+    }
+
+    .sla-val.live {
+        color: var(--success, #00C48C);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Compact chip — sharp edges */
+    .sla-chip {
+        font-size: 0.65rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 2px 7px;
+        border-radius: 0;
+    }
+
+    .sla-chip.info    { background: #ECEFFE; color: #4452D8; }
+    .sla-chip.ok      { background: #00C48C; color: #fff; }
+    .sla-chip.breach  { background: #FF4D6D; color: #fff; }
+    .sla-chip.pending { background: #FFB020; color: #111; }
+    .sla-chip.muted   { background: #E5E7EB; color: #6B7280; }
+
+    /* Timer bar — the key redesign */
+    .sla-timer-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px 8px;
+        margin-bottom: 4px;
+        border-left: 3px solid transparent;
+    }
+
+    .sla-timer-bar.timer-ok      { background: #E6FBF5; border-left-color: #00C48C; }
+    .sla-timer-bar.timer-warn    { background: #FFF8EC; border-left-color: #FFB020; }
+    .sla-timer-bar.timer-breach  { background: #FFF0F3; border-left-color: #FF4D6D; }
+    .sla-timer-bar.timer-done    { background: #F0F4F8; border-left-color: #9CA3AF; }
+
+    .stb-left {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    .stb-name {
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-main, #111827);
+    }
+
+    .stb-due {
+        font-size: 0.65rem;
+        color: var(--text-muted, #6B7280);
+    }
+
+    .stb-right {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 1px;
+    }
+
+    .stb-time {
+        font-size: 0.82rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.02em;
+        color: inherit;
+    }
+
+    .timer-ok     .stb-time { color: #00A878; }
+    .timer-warn   .stb-time { color: #D97706; }
+    .timer-breach .stb-time { color: #FF4D6D; }
+    .timer-done   .stb-time { color: #6B7280; }
+
+    .stb-done {
+        font-size: 0.62rem;
+        color: #00A878;
+        font-weight: 600;
+    }
+
+    /* Not started notice */
+    .sla-not-started {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 10px 12px;
+        background: #ECEFFE;
+        border-left: 3px solid #5B6AF0;
+        margin: 8px 12px;
+        font-size: 0.78rem;
+    }
+
+    .sla-not-started i {
+        color: #5B6AF0;
+        font-size: 0.9rem;
+        margin-top: 1px;
+        flex-shrink: 0;
+    }
+
+    .sla-not-started strong {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--text-main, #111827);
+        margin-bottom: 2px;
+    }
+
+    .sla-not-started p {
+        margin: 0;
+        color: var(--text-muted, #6B7280);
+        font-size: 0.72rem;
+        line-height: 1.4;
+    }
+
+    /* Dark mode */
+    [data-theme="dark"] .sla-timer-bar.timer-ok     { background: #0D2B22; border-left-color: #00D9A0; }
+    [data-theme="dark"] .sla-timer-bar.timer-warn   { background: #2B1F0A; border-left-color: #FFC040; }
+    [data-theme="dark"] .sla-timer-bar.timer-breach { background: #2B0F16; border-left-color: #FF6B85; }
+    [data-theme="dark"] .sla-timer-bar.timer-done   { background: #181D2A; border-left-color: #374151; }
+    [data-theme="dark"] .sla-chip.info              { background: #1E2340; color: #7B8BFF; }
+    [data-theme="dark"] .sla-not-started            { background: #1E2340; border-left-color: #7B8BFF; }
+    [data-theme="dark"] .sla-not-started i          { color: #7B8BFF; }
+</style>
 
 @code {
     [Parameter] public WorkOrder WorkOrder { get; set; } = new();
@@ -189,15 +288,8 @@
 
     private System.Threading.Timer? _refreshTimer;
 
-    protected override void OnInitialized()
-    {
-        StartTimer();
-    }
-
-    protected override void OnParametersSet()
-    {
-        StartTimer();
-    }
+    protected override void OnInitialized() => StartTimer();
+    protected override void OnParametersSet() => StartTimer();
 
     private void StartTimer()
     {
@@ -213,94 +305,55 @@
     public async ValueTask DisposeAsync()
     {
         if (_refreshTimer != null)
-        {
             await _refreshTimer.DisposeAsync();
-        }
     }
 
-    private string FormatTime(DateTime? time)
-    {
-        return time?.ToString("dd/MM/yyyy h:mm:ss tt") ?? "N/A";
-    }
+    private string FormatTime(DateTime? time) =>
+        time?.ToString("dd/MM/yyyy h:mm:ss tt") ?? "N/A";
 
-    private string FormatCreatedTime()
-    {
-        // If CreatedTime is set (form was submitted), show that fixed time
-        if (WorkOrder.CreatedTime.HasValue)
-        {
-            return WorkOrder.CreatedTime.Value.ToString("dd/MM/yyyy h:mm:ss tt");
-        }
-        // Otherwise show live current time (form not yet submitted)
-        return DateTime.Now.ToString("dd/MM/yyyy h:mm:ss tt");
-    }
+    private string FormatTimeShort(DateTime? time) =>
+        time?.ToString("dd/MM h:mm tt") ?? "N/A";
+
+    private string FormatCreatedTime() =>
+        WorkOrder.CreatedTime.HasValue
+            ? WorkOrder.CreatedTime.Value.ToString("dd/MM/yyyy h:mm:ss tt")
+            : DateTime.Now.ToString("dd/MM/yyyy h:mm:ss tt");
 
     private string FormatRemainingTime(DateTime? dueTime, DateTime? actualTime)
     {
-        if (actualTime.HasValue) return "✓ DONE";
+        if (actualTime.HasValue) return "DONE";
         if (!dueTime.HasValue) return "N/A";
 
         var remaining = dueTime.Value - DateTime.Now;
         if (remaining.TotalSeconds <= 0)
         {
-            var overdue = TimeSpan.FromSeconds(Math.Abs(remaining.TotalSeconds));
-            return $"-{overdue.Hours:D2}:{overdue.Minutes:D2}:{overdue.Seconds:D2}";
+            var over = TimeSpan.FromSeconds(Math.Abs(remaining.TotalSeconds));
+            return $"-{over.Hours:D2}:{over.Minutes:D2}:{over.Seconds:D2}";
         }
-
         if (remaining.TotalHours >= 24)
-        {
             return $"{(int)remaining.TotalDays}d {remaining.Hours:D2}h";
-        }
 
         return $"{remaining.Hours:D2}:{remaining.Minutes:D2}:{remaining.Seconds:D2}";
     }
 
-    private string GetTimerBackgroundColor(DateTime? dueTime)
+    private string GetTimerBarClass(DateTime? dueTime, DateTime? actualTime)
     {
-        if (!dueTime.HasValue) return "#f8f9fa";
+        if (actualTime.HasValue) return "timer-done";
+        if (!dueTime.HasValue) return "timer-done";
 
         var remaining = dueTime.Value - DateTime.Now;
-        if (remaining.TotalSeconds <= 0) return "#fee2e2"; // Red background
+        if (remaining.TotalSeconds <= 0) return "timer-breach";
 
         var total = (dueTime.Value - (WorkOrder.AssignedTime ?? dueTime.Value)).TotalSeconds;
-        var percentRemaining = (remaining.TotalSeconds / total) * 100;
-
-        if (percentRemaining > 20) return "#d1fae5"; // Green background
-        return "#fed7aa"; // Orange background
+        var pct = total > 0 ? (remaining.TotalSeconds / total) * 100 : 100;
+        return pct > 20 ? "timer-ok" : "timer-warn";
     }
 
-    private string GetTimerTextColor(DateTime? dueTime)
+    private string GetStatusChipClass(string? status) => status switch
     {
-        if (!dueTime.HasValue) return "#6b7280";
-
-        var remaining = dueTime.Value - DateTime.Now;
-        if (remaining.TotalSeconds <= 0) return "#dc2626"; // Red
-
-        var total = (dueTime.Value - (WorkOrder.AssignedTime ?? dueTime.Value)).TotalSeconds;
-        var percentRemaining = (remaining.TotalSeconds / total) * 100;
-
-        if (percentRemaining > 20) return "#059669"; // Green
-        return "#ea580c"; // Orange
-    }
-
-    private string GetStatusBadgeClass(string? status)
-    {
-        return status switch
-        {
-            "OK" => "bg-success",
-            "BREACHED" => "bg-danger",
-            "PENDING" => "bg-warning text-dark",
-            _ => "bg-secondary"
-        };
-    }
-
-    private string GetStatusBackgroundColor(string? status)
-    {
-        return status switch
-        {
-            "OK" => "#d1fae5",
-            "BREACHED" => "#fee2e2",
-            "PENDING" => "#fef3c7",
-            _ => "#f3f4f6"
-        };
-    }
+        "OK"       => "ok",
+        "BREACHED" => "breach",
+        "PENDING"  => "pending",
+        _          => "muted"
+    };
 }
