@@ -100,6 +100,17 @@
             <table id="tasksGrid" class="table table-bordered enterprise-table mb-0">
                 <thead>
                     <tr class="header-row">
+                        <!-- Sticky action column header -->
+                        <th class="sticky-action-col sticky-action-header">
+                            <div class="header-cell-content">
+                                <div class="d-flex align-items-center justify-content-center px-2 py-2" style="height: 38px;">
+                                    <i class="bi bi-file-earmark-text text-muted opacity-50" style="font-size: 0.85rem;"></i>
+                                </div>
+                                <div class="filter-input-container px-2 pb-2">
+                                    <div style="height: 31px;"></div>
+                                </div>
+                            </div>
+                        </th>
                         @foreach (var col in visibleColumns)
                         {
                             @renderHeader(col.Key, col.Label, col.Width)
@@ -110,7 +121,7 @@
                     @if (filteredWorkOrders == null || !filteredWorkOrders.Any())
                     {
                         <tr>
-                            <td colspan="@visibleColumns.Count" class="text-center py-5 bg-white">
+                            <td colspan="@(visibleColumns.Count + 1)" class="text-center py-5 bg-white">
                                 <div class="text-muted">
                                     <i class="bi bi-inbox fs-1 d-block mb-3"></i>
                                     @(string.IsNullOrWhiteSpace(searchTerm) && !columnFilters.Any(f => !string.IsNullOrEmpty(f.Value)) 
@@ -125,6 +136,19 @@
                         @foreach (var task in filteredWorkOrders)
                         {
                             <tr @onclick="() => HandleRowClick(task)" @ondblclick="() => HandleRowDblClick(task)" style="cursor: pointer;" class="@(activeTabId == task.Id ? "table-active" : "")">
+                                <!-- Sticky action cell -->
+                                <td class="sticky-action-col sticky-action-cell" @onclick:stopPropagation="true">
+                                    <button class="action-report-btn @(task.Status == "Closed" ? "has-report" : "no-report")"
+                                            title="@(task.Status == "Closed" ? "View Report" : "Open Work Order")"
+                                            @onclick="@(async () => {
+                                                if (task.Status == "Closed")
+                                                    await JS.InvokeVoidAsync("window.open", $"/workorder-report/{task.Id}", "WorkOrderReport", "width=1000,height=800");
+                                                else
+                                                    OpenInTab(task);
+                                            })">
+                                        <i class="bi @(task.Status == "Closed" ? "bi-file-earmark-text" : "bi-file-earmark")"></i>
+                                    </button>
+                                </td>
                                 @foreach (var col in visibleColumns)
                                 {
                                     @RenderCell(task, col.Key)
@@ -214,16 +238,11 @@
     {
         allColumns = new Dictionary<string, ColumnDef>
         {
-            { "TaskNumber", new ColumnDef { Key = "TaskNumber", Label = "WO Number", Width = "150px", CellRenderer = t => __builder => { <td class="fw-bold text-primary">@t.TaskNumber</td>; } } },
-            { "TaskId", new ColumnDef { Key = "TaskId", Label = "Task ID", Width = "130px", CellRenderer = t => __builder => { <td>@t.TaskId</td>; } } },
-            { "ReqId", new ColumnDef { Key = "ReqId", Label = "Req. ID", Width = "130px", CellRenderer = t => __builder => { <td>@t.ReqId</td>; } } },
-            { "LoggedBy", new ColumnDef { Key = "LoggedBy", Label = "Logged By", Width = "160px", CellRenderer = t => __builder => { <td>@t.LoggedBy</td>; } } },
-            { "ReportedDate", new ColumnDef { Key = "ReportedDate", Label = "Reported Date", Width = "180px", CellRenderer = t => __builder => { <td>@(t.ReportedDate?.ToLocalTime().ToString("dd/MM/yyyy h:mm tt") ?? "N/A")</td>; } } },
-            { "Reporter", new ColumnDef { Key = "Reporter", Label = "Reporter", Width = "160px", CellRenderer = t => __builder => { <td class="fw-medium">@t.Reporter</td>; } } },
-            { "Email", new ColumnDef { Key = "Email", Label = "Email", Width = "200px", CellRenderer = t => __builder => { <td>@t.Email</td>; } } },
-            { "PhoneNo", new ColumnDef { Key = "PhoneNo", Label = "Phone", Width = "140px", CellRenderer = t => __builder => { <td>@t.PhoneNo</td>; } } },
-            { "TaskType", new ColumnDef { Key = "TaskType", Label = "Type", Width = "140px", CellRenderer = t => __builder => { <td>@t.TaskType</td>; } } },
-            { "Status", new ColumnDef { Key = "Status", Label = "Status", Width = "130px", CellRenderer = t => __builder => {
+            // --- Core identifiers ---
+            { "TaskNumber", new ColumnDef { Key = "TaskNumber", Label = "WO Number", Width = "150px", Visible = true, CellRenderer = t => __builder => { <td class="fw-bold text-primary">@t.TaskNumber</td>; } } },
+            { "ReportedDate", new ColumnDef { Key = "ReportedDate", Label = "Reported Date", Width = "170px", Visible = true, CellRenderer = t => __builder => { <td>@(t.ReportedDate?.ToLocalTime().ToString("dd/MM/yyyy h:mm tt") ?? "N/A")</td>; } } },
+            { "Reporter", new ColumnDef { Key = "Reporter", Label = "Reporter", Width = "160px", Visible = true, CellRenderer = t => __builder => { <td class="fw-medium">@t.Reporter</td>; } } },
+            { "Status", new ColumnDef { Key = "Status", Label = "Status", Width = "130px", Visible = true, CellRenderer = t => __builder => {
                 <td>
                     <span class="badge bg-secondary">@t.Status</span>
                     @if (t.Status == "Closed")
@@ -235,49 +254,64 @@
                     }
                 </td>;
             } } },
-            { "Priority", new ColumnDef { Key = "Priority", Label = "Priority", Width = "130px", CellRenderer = t => __builder => { <td><span class="badge @(GetPriorityClass(t.Priority))">@t.Priority</span></td>; } } },
-            { "RespondBy", new ColumnDef { Key = "RespondBy", Label = "SLA Respond", Width = "140px", CellRenderer = t => __builder => {
+            { "Priority", new ColumnDef { Key = "Priority", Label = "Priority", Width = "120px", Visible = true, CellRenderer = t => __builder => { <td><span class="badge @(GetPriorityClass(t.Priority))">@t.Priority</span></td>; } } },
+            { "Building.Name", new ColumnDef { Key = "Building.Name", Label = "Building", Width = "180px", Visible = true, CellRenderer = t => __builder => { <td>@(t.Building?.Name ?? "—")</td>; } } },
+            { "Location.Name", new ColumnDef { Key = "Location.Name", Label = "Location", Width = "180px", Visible = true, CellRenderer = t => __builder => { <td>@(t.Location?.Name ?? "—")</td>; } } },
+            { "Department", new ColumnDef { Key = "Department", Label = "Department", Width = "160px", Visible = true, CellRenderer = t => __builder => { <td>@(t.Department ?? "—")</td>; } } },
+            { "Category", new ColumnDef { Key = "Category", Label = "Discipline", Width = "160px", Visible = true, CellRenderer = t => __builder => { <td>@(t.Category ?? "—")</td>; } } },
+            { "Discipline", new ColumnDef { Key = "Discipline", Label = "Resource", Width = "160px", Visible = true, CellRenderer = t => __builder => { <td>@(t.Discipline ?? "—")</td>; } } },
+            { "Contract.Title", new ColumnDef { Key = "Contract.Title", Label = "Contract", Width = "180px", Visible = true, CellRenderer = t => __builder => { <td>@(t.Contract?.Title ?? "—")</td>; } } },
+            { "Description", new ColumnDef { Key = "Description", Label = "Description", Width = "300px", Visible = true, CellRenderer = t => __builder => { <td class="text-truncate-cell" title="@t.Description">@t.Description</td>; } } },
+            // --- SLA columns ---
+            { "SlaRespond", new ColumnDef { Key = "SlaRespond", Label = "SLA - Respond", Width = "140px", Visible = true, CellRenderer = t => __builder => {
                 <td>
-                    @if (t.IsResponseBreached) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle w-100"><i class="bi bi-x-circle me-1"></i>Breached</span> }
-                    else if (t.RespondDate != null) { <span class="badge bg-success-subtle text-success border border-success-subtle w-100"><i class="bi bi-check-circle me-1"></i>On Time</span> }
-                    else { 
-                        var diff = t.ResponseDueDate - DateTime.UtcNow;
-                        if (diff.HasValue && diff.Value.TotalMinutes < 15 && diff.Value.TotalSeconds > 0) { <span class="badge bg-warning-subtle text-warning border border-warning-subtle w-100">Near Breach</span> }
-                        else if (diff.HasValue && diff.Value.TotalSeconds <= 0) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle w-100">Breached</span> }
+                    @{ var rs = t.RespondStatus; var rDue = t.RespondDueTime; }
+                    @if (rs == "BREACHED" || (rDue.HasValue && DateTime.UtcNow > rDue.Value && rs != "OK")) {
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle w-100"><i class="bi bi-x-circle me-1"></i>Breached</span>
+                    } else if (rs == "OK") {
+                        <span class="badge bg-success-subtle text-success border border-success-subtle w-100"><i class="bi bi-check-circle me-1"></i>Met</span>
+                    } else if (rDue.HasValue) {
+                        var diff = rDue.Value - DateTime.UtcNow;
+                        if (diff.TotalMinutes < 15) { <span class="badge bg-warning-subtle text-warning border border-warning-subtle w-100">Near Breach</span> }
                         else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75 w-100">In SLA</span> }
-                    }
+                    } else { <span class="text-muted small">—</span> }
                 </td>;
             } } },
-            { "ResolveBy", new ColumnDef { Key = "ResolveBy", Label = "SLA Resolution", Width = "140px", CellRenderer = t => __builder => {
+            { "SlaAttend", new ColumnDef { Key = "SlaAttend", Label = "SLA - Attend", Width = "140px", Visible = true, CellRenderer = t => __builder => {
                 <td>
-                    @if (t.IsResolutionBreached) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle w-100"><i class="bi bi-x-circle me-1"></i>Breached</span> }
-                    else if (t.FinishedDate != null) { <span class="badge bg-success-subtle text-success border border-success-subtle w-100"><i class="bi bi-check-circle me-1"></i>On Time</span> }
-                    else { 
-                        var diff = t.ResolutionDueDate - DateTime.UtcNow;
-                        if (diff.HasValue && diff.Value.TotalMinutes < 30 && diff.Value.TotalSeconds > 0) { <span class="badge bg-warning-subtle text-warning border border-warning-subtle w-100">Near Breach</span> }
-                        else if (diff.HasValue && diff.Value.TotalSeconds <= 0) { <span class="badge bg-danger-subtle text-danger border border-danger-subtle w-100">Breached</span> }
+                    @{ var as2 = t.AttendStatus; var aDue = t.AttendDueTime; }
+                    @if (as2 == "BREACHED" || (aDue.HasValue && DateTime.UtcNow > aDue.Value && as2 != "OK")) {
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle w-100"><i class="bi bi-x-circle me-1"></i>Breached</span>
+                    } else if (as2 == "OK") {
+                        <span class="badge bg-success-subtle text-success border border-success-subtle w-100"><i class="bi bi-check-circle me-1"></i>Met</span>
+                    } else if (aDue.HasValue) {
+                        var diff = aDue.Value - DateTime.UtcNow;
+                        if (diff.TotalMinutes < 15) { <span class="badge bg-warning-subtle text-warning border border-warning-subtle w-100">Near Breach</span> }
                         else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75 w-100">In SLA</span> }
-                    }
+                    } else { <span class="text-muted small">—</span> }
                 </td>;
             } } },
-            { "LevelOfCompletion", new ColumnDef { Key = "LevelOfCompletion", Label = "LoC", Width = "180px", CellRenderer = t => __builder => { <td>@t.LevelOfCompletion</td>; } } },
-            { "Building.Name", new ColumnDef { Key = "Building.Name", Label = "Building", Width = "180px", CellRenderer = t => __builder => { <td>@(t.Building?.Name ?? "N/A")</td>; } } },
-            { "Location.Name", new ColumnDef { Key = "Location.Name", Label = "Location", Width = "180px", CellRenderer = t => __builder => { <td>@(t.Location?.Name ?? "N/A")</td>; } } },
-            { "Contract.Title", new ColumnDef { Key = "Contract.Title", Label = "Contract", Width = "180px", CellRenderer = t => __builder => { <td>@(t.Contract?.Title ?? "N/A")</td>; } } },
-            { "Department", new ColumnDef { Key = "Department", Label = "Dept", Width = "160px", CellRenderer = t => __builder => { <td>@t.Department</td>; } } },
-            { "Category", new ColumnDef { Key = "Category", Label = "Category", Width = "180px", CellRenderer = t => __builder => { <td>@t.Category</td>; } } },
-            { "Discipline", new ColumnDef { Key = "Discipline", Label = "Discipline", Width = "180px", CellRenderer = t => __builder => { <td>@t.Discipline</td>; } } },
-            { "Item", new ColumnDef { Key = "Item", Label = "Item", Width = "160px", CellRenderer = t => __builder => { <td>@t.Item</td>; } } },
-            { "UserDefined", new ColumnDef { Key = "UserDefined", Label = "User Defined", Width = "160px", CellRenderer = t => __builder => { <td>@t.UserDefined</td>; } } },
-            { "CostCentre", new ColumnDef { Key = "CostCentre", Label = "Cost Centre", Width = "160px", CellRenderer = t => __builder => { <td>@t.CostCentre</td>; } } },
-            { "CostCode", new ColumnDef { Key = "CostCode", Label = "Cost Code", Width = "160px", CellRenderer = t => __builder => { <td>@t.CostCode</td>; } } },
-            { "FaultCode", new ColumnDef { Key = "FaultCode", Label = "Fault Code", Width = "160px", CellRenderer = t => __builder => { <td>@t.FaultCode</td>; } } },
-            { "AssetCode", new ColumnDef { Key = "AssetCode", Label = "Asset Code", Width = "160px", CellRenderer = t => __builder => { <td>@t.AssetCode</td>; } } },
-            { "AssetName", new ColumnDef { Key = "AssetName", Label = "Asset Name", Width = "160px", CellRenderer = t => __builder => { <td>@t.AssetName</td>; } } },
-            { "DueDate", new ColumnDef { Key = "DueDate", Label = "Due Date", Width = "160px", CellRenderer = t => __builder => { <td>@(t.DueDate?.ToLocalTime().ToString("dd/MM/yyyy h:mm tt") ?? "N/A")</td>; } } },
-            { "TimeLeft", new ColumnDef { Key = "TimeLeft", Label = "Time Left", Width = "140px", CellRenderer = t => __builder => { <td class="fw-bold @(t.TimeLeft == "Overdue" ? "text-danger" : "text-success")">@t.TimeLeft</td>; } } },
-            { "Problem", new ColumnDef { Key = "Problem", Label = "Problem", Width = "250px", CellRenderer = t => __builder => { <td class="text-truncate-cell" title="@t.Problem">@t.Problem</td>; } } },
-            { "Description", new ColumnDef { Key = "Description", Label = "Description", Width = "350px", CellRenderer = t => __builder => { <td class="text-truncate-cell" title="@t.Description">@t.Description</td>; } } },
+            { "SlaResolve", new ColumnDef { Key = "SlaResolve", Label = "SLA - Resolve", Width = "140px", Visible = true, CellRenderer = t => __builder => {
+                <td>
+                    @{ var rvs = t.ResolveStatus; var rvDue = t.ResolveDueTime; }
+                    @if (rvs == "BREACHED" || (rvDue.HasValue && DateTime.UtcNow > rvDue.Value && rvs != "OK")) {
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle w-100"><i class="bi bi-x-circle me-1"></i>Breached</span>
+                    } else if (rvs == "OK") {
+                        <span class="badge bg-success-subtle text-success border border-success-subtle w-100"><i class="bi bi-check-circle me-1"></i>Met</span>
+                    } else if (rvDue.HasValue) {
+                        var diff = rvDue.Value - DateTime.UtcNow;
+                        if (diff.TotalMinutes < 30) { <span class="badge bg-warning-subtle text-warning border border-warning-subtle w-100">Near Breach</span> }
+                        else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75 w-100">In SLA</span> }
+                    } else { <span class="text-muted small">—</span> }
+                </td>;
+            } } },
+            // --- Hidden by default (available via Columns picker) ---
+            { "Email", new ColumnDef { Key = "Email", Label = "Email", Width = "200px", Visible = false, CellRenderer = t => __builder => { <td>@t.Email</td>; } } },
+            { "PhoneNo", new ColumnDef { Key = "PhoneNo", Label = "Phone", Width = "140px", Visible = false, CellRenderer = t => __builder => { <td>@t.PhoneNo</td>; } } },
+            { "AssetCode", new ColumnDef { Key = "AssetCode", Label = "Asset Code", Width = "160px", Visible = false, CellRenderer = t => __builder => { <td>@t.AssetCode</td>; } } },
+            { "AssetName", new ColumnDef { Key = "AssetName", Label = "Asset Name", Width = "160px", Visible = false, CellRenderer = t => __builder => { <td>@t.AssetName</td>; } } },
+            { "Problem", new ColumnDef { Key = "Problem", Label = "Problem", Width = "250px", Visible = false, CellRenderer = t => __builder => { <td class="text-truncate-cell" title="@t.Problem">@t.Problem</td>; } } },
+            { "DueDate", new ColumnDef { Key = "DueDate", Label = "Due Date", Width = "160px", Visible = false, CellRenderer = t => __builder => { <td>@(t.DueDate?.ToLocalTime().ToString("dd/MM/yyyy h:mm tt") ?? "N/A")</td>; } } },
         };
 
         columnOrder = allColumns.Keys.ToList();
@@ -889,6 +923,62 @@
     .enterprise-table {
         border-collapse: separate;
         border-spacing: 0;
+    }
+    /* Sticky action column */
+    .sticky-action-col {
+        position: sticky;
+        left: 0;
+        z-index: 5;
+        width: 48px;
+        min-width: 48px;
+        max-width: 48px;
+    }
+    .sticky-action-header {
+        background: #f8fafc !important;
+        z-index: 15 !important;
+        border-right: 2px solid #e2e8f0 !important;
+    }
+    .sticky-action-cell {
+        background: #fff;
+        border-right: 2px solid #e2e8f0 !important;
+        padding: 0 !important;
+        text-align: center;
+        vertical-align: middle;
+    }
+    .enterprise-table tbody tr:hover .sticky-action-cell {
+        background: #f1f5f9;
+    }
+    .enterprise-table tbody tr.table-active .sticky-action-cell {
+        background: #dbeafe;
+    }
+    .action-report-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        font-size: 1rem;
+    }
+    .action-report-btn.has-report {
+        color: #059669;
+    }
+    .action-report-btn.has-report:hover {
+        background: #d1fae5;
+        color: #047857;
+        transform: scale(1.15);
+    }
+    .action-report-btn.no-report {
+        color: #94a3b8;
+    }
+    .action-report-btn.no-report:hover {
+        background: #e0f2fe;
+        color: #0284c7;
+        transform: scale(1.15);
     }
     .enterprise-table th {
         background: #f8fafc;
