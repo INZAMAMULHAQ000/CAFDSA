@@ -1,0 +1,42 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace BlazorApp1.Models;
+
+public class PpmPlan
+{
+    public int Id { get; set; }
+
+    [Required]
+    [StringLength(200)]
+    public string Title { get; set; } = string.Empty;
+
+    public string? Description { get; set; }
+
+    // Navigation properties for context
+    public int? LocationId { get; set; }
+    public Location? Location { get; set; }
+
+    public int? AssetId { get; set; }
+    public Asset? Asset { get; set; }
+
+    // Frequency System Fields
+    [Required]
+    public string FrequencyType { get; set; } = "Daily"; // Daily, Weekly, Monthly
+
+    [Range(1, int.MaxValue, ErrorMessage = "Interval must be > 0")]
+    public int FrequencyInterval { get; set; } = 1;
+
+    public string? DayOfWeek { get; set; } // Monday, Tuesday, etc.
+    public int? DayOfMonth { get; set; } // 1-31
+
+    [Required]
+    public DateTime StartDate { get; set; } = DateTime.Today;
+
+    public DateTime? EndDate { get; set; }
+
+    public DateTime? LastRunDate { get; set; }
+
+    [Required]
+    public DateTime NextRunDate { get; set; } = DateTime.Today;
+}

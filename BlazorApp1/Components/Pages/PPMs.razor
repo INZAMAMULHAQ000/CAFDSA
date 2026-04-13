@@ -1,3 +1,614 @@
 @page "/ppms"
-<h3>Planned Preventive Maintenance (PPM)</h3>
-<p>This module is under development.</p>
+@using BlazorApp1.Models
+@using BlazorApp1.Services
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject PpmService PpmService
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<div class="ppm-page-container">
+    <header class="ppm-page-header">
+        <div class="ppm-title-block">
+            <h1>PPM Management</h1>
+            <p>Schedule and track preventive maintenance activities</p>
+        </div>
+        <div class="ppm-header-actions">
+            <button class="ppm-btn-primary" @onclick="CreateNewPlan">
+                <i class="fas fa-plus"></i> <span>New Schedule</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="ppm-stats-row">
+        <div class="ppm-stat-item">
+            <div class="ppm-stat-icon ppm-icon-blue"><i class="fas fa-calendar-day"></i></div>
+            <div class="ppm-stat-content">
+                <span class="ppm-stat-label">Daily</span>
+                <span class="ppm-stat-value">@(plans?.Count(p => p.FrequencyType == "Daily") ?? 0)</span>
+            </div>
+        </div>
+        <div class="ppm-stat-item">
+            <div class="ppm-stat-icon ppm-icon-purple"><i class="fas fa-calendar-week"></i></div>
+            <div class="ppm-stat-content">
+                <span class="ppm-stat-label">Weekly</span>
+                <span class="ppm-stat-value">@(plans?.Count(p => p.FrequencyType == "Weekly") ?? 0)</span>
+            </div>
+        </div>
+        <div class="ppm-stat-item">
+            <div class="ppm-stat-icon ppm-icon-green"><i class="fas fa-calendar-alt"></i></div>
+            <div class="ppm-stat-content">
+                <span class="ppm-stat-label">Monthly</span>
+                <span class="ppm-stat-value">@(plans?.Count(p => p.FrequencyType == "Monthly") ?? 0)</span>
+            </div>
+        </div>
+        <div class="ppm-stat-item">
+            <div class="ppm-stat-icon ppm-icon-yellow"><i class="fas fa-bell"></i></div>
+            <div class="ppm-stat-content">
+                <span class="ppm-stat-label">Due Soon</span>
+                <span class="ppm-stat-value">@(plans?.Count(p => p.NextRunDate <= DateTime.Today.AddDays(7)) ?? 0)</span>
+            </div>
+        </div>
+    </div>
+
+    @if (plans == null)
+    {
+        <div class="ppm-loading">
+            <div class="ppm-spinner"></div>
+            <p>Gathering maintenance plans...</p>
+        </div>
+    }
+    else
+    {
+        <div class="ppm-content-layout @(editingPlan != null ? "ppm-split-view" : "")">
+            <div class="ppm-list-pane">
+                <div class="ppm-card ppm-table-wrapper">
+                    <table class="ppm-modern-table">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Frequency</th>
+                                <th>Recurrence</th>
+                                <th>Next Due</th>
+                                <th class="ppm-text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var plan in plans)
+                            {
+                                <tr class="@(selectedPlan?.Id == plan.Id ? "ppm-row-active" : "")" @onclick="() => SelectPlan(plan)">
+                                    <td>
+                                        <div class="ppm-title-cell">
+                                            <span class="ppm-main-text">@plan.Title</span>
+                                            <span class="ppm-sub-text">@(plan.Asset?.AssetName ?? "Facility Maintenance")</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="ppm-badge ppm-badge-@plan.FrequencyType.ToLower()">@plan.FrequencyType</span>
+                                    </td>
+                                    <td class="ppm-text-muted">
+                                        Every @plan.FrequencyInterval @(plan.FrequencyType == "Daily" ? "Days" : plan.FrequencyType == "Weekly" ? "Weeks" : "Months")
+                                    </td>
+                                    <td>
+                                        <div class="ppm-date-badge @(plan.NextRunDate < DateTime.Today ? "ppm-date-overdue" : "")">
+                                            <i class="far @(plan.NextRunDate < DateTime.Today ? "fa-exclamation-circle" : "fa-calendar-check")"></i>
+                                            @plan.NextRunDate.ToString("MMM dd, yyyy")
+                                        </div>
+                                    </td>
+                                    <td class="ppm-text-right">
+                                        <button class="ppm-btn-icon" @onclick:stopPropagation="true" @onclick="() => SelectPlan(plan)">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            @if (editingPlan != null)
+            {
+                <aside class="ppm-editor-pane">
+                    <EditForm Model="editingPlan" OnValidSubmit="HandleValidSubmit" class="ppm-form">
+                        <DataAnnotationsValidator />
+                        
+                        <div class="ppm-editor-head">
+                            <h3>@(editingPlan.Id == 0 ? "New PPM Schedule" : "Edit Schedule")</h3>
+                            <button type="button" class="ppm-btn-close" @onclick="CancelEdit"><i class="fas fa-times"></i></button>
+                        </div>
+
+                        <div class="ppm-editor-scroll">
+                            @if (!string.IsNullOrEmpty(validationError))
+                            {
+                                <div class="ppm-alert ppm-alert-danger">
+                                    <i class="fas fa-info-circle"></i> @validationError
+                                </div>
+                            }
+
+                            <div class="ppm-form-group">
+                                <label>Schedule Title</label>
+                                <InputText @bind-Value="editingPlan.Title" class="ppm-input" placeholder="Enter plan title..." />
+                                <ValidationMessage For="@(() => editingPlan.Title)" />
+                            </div>
+
+                            <div class="ppm-form-row">
+                                <div class="ppm-form-group">
+                                    <label>Frequency</label>
+                                    <InputSelect @bind-Value="editingPlan.FrequencyType" class="ppm-input">
+                                        <option value="Daily">Daily</option>
+                                        <option value="Weekly">Weekly</option>
+                                        <option value="Monthly">Monthly</option>
+                                    </InputSelect>
+                                </div>
+                                <div class="ppm-form-group">
+                                    <label>Interval</label>
+                                    <InputNumber @bind-Value="editingPlan.FrequencyInterval" class="ppm-input" min="1" />
+                                </div>
+                            </div>
+
+                            @if (editingPlan.FrequencyType == "Weekly")
+                            {
+                                <div class="ppm-form-group ppm-animate-in">
+                                    <label>Day of Week</label>
+                                    <InputSelect @bind-Value="editingPlan.DayOfWeek" class="ppm-input">
+                                        <option value="">Select Day...</option>
+                                        @foreach (var day in Enum.GetValues<DayOfWeek>())
+                                        {
+                                            <option value="@day.ToString()">@day.ToString()</option>
+                                        }
+                                    </InputSelect>
+                                </div>
+                            }
+
+                            @if (editingPlan.FrequencyType == "Monthly")
+                            {
+                                <div class="ppm-form-group ppm-animate-in">
+                                    <label>Day of Month (1-31)</label>
+                                    <InputNumber @bind-Value="editingPlan.DayOfMonth" class="ppm-input" min="1" max="31" />
+                                </div>
+                            }
+
+                            <div class="ppm-form-row">
+                                <div class="ppm-form-group">
+                                    <label>Start Date</label>
+                                    <InputDate @bind-Value="editingPlan.StartDate" class="ppm-input" />
+                                </div>
+                                <div class="ppm-form-group">
+                                    <label>End Date</label>
+                                    <InputDate @bind-Value="editingPlan.EndDate" class="ppm-input" />
+                                </div>
+                            </div>
+
+                            <div class="ppm-next-run-card">
+                                <div class="ppm-next-run-label">Projected Execution:</div>
+                                <div class="ppm-next-run-value">
+                                    <i class="fas fa-magic"></i>
+                                    @PpmService.CalculateNextRunDate(editingPlan).ToString("D")
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ppm-editor-foot">
+                            <button type="submit" class="ppm-btn-save">Save Changes</button>
+                            <button type="button" class="ppm-btn-cancel" @onclick="CancelEdit">Cancel</button>
+                        </div>
+                    </EditForm>
+                </aside>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .ppm-page-container {
+        padding: 1.5rem 2rem;
+        max-width: 1600px;
+        margin: 0 auto;
+        animation: ppmFadeIn 0.4s ease-out;
+    }
+
+    /* Header */
+    .ppm-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 2rem;
+    }
+
+    .ppm-title-block h1 {
+        font-size: 1.75rem;
+        margin: 0 0 0.25rem 0;
+        color: var(--text-main);
+    }
+
+    .ppm-title-block p {
+        color: var(--text-muted);
+        margin: 0;
+        font-size: 0.9rem;
+    }
+
+    /* Stats Row */
+    .ppm-stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+
+    .ppm-stat-item {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .ppm-stat-item:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .ppm-stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+    }
+
+    .ppm-icon-blue { background: rgba(91, 106, 240, 0.1); color: var(--primary); }
+    .ppm-icon-purple { background: rgba(163, 113, 247, 0.1); color: #a371f7; }
+    .ppm-icon-green { background: rgba(0, 196, 140, 0.1); color: var(--success); }
+    .ppm-icon-yellow { background: rgba(255, 176, 32, 0.1); color: var(--warning); }
+
+    .ppm-stat-label { font-size: 0.75rem; color: var(--text-muted); display: block; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+    .ppm-stat-value { font-size: 1.5rem; font-weight: 700; color: var(--text-main); }
+
+    /* Content Layout */
+    .ppm-content-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        transition: all 0.3s ease;
+    }
+
+    .ppm-split-view {
+        grid-template-columns: 1fr 420px;
+    }
+
+    /* Table & Cards */
+    .ppm-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+    }
+
+    .ppm-modern-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .ppm-modern-table th {
+        background: var(--table-header-bg);
+        padding: 0.875rem 1.25rem;
+        text-align: left;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--text-muted);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .ppm-modern-table td {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border-color);
+        vertical-align: middle;
+    }
+
+    .ppm-modern-table tr { cursor: pointer; transition: background 0.15s; }
+    .ppm-modern-table tr:hover { background: var(--table-row-hover); }
+    .ppm-modern-table tr.ppm-row-active { background: var(--primary-soft); border-left: 3px solid var(--primary); }
+
+    .ppm-title-cell .ppm-main-text { display: block; font-weight: 600; color: var(--text-main); margin-bottom: 0.15rem; }
+    .ppm-title-cell .ppm-sub-text { display: block; font-size: 0.75rem; color: var(--text-muted); }
+
+    .ppm-badge {
+        padding: 0.2rem 0.6rem;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+    }
+
+    .ppm-badge-daily { background: rgba(91, 106, 240, 0.1); color: var(--primary); }
+    .ppm-badge-weekly { background: rgba(163, 113, 247, 0.1); color: #a371f7; }
+    .ppm-badge-monthly { background: rgba(0, 196, 140, 0.1); color: var(--success); }
+
+    .ppm-date-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 6px;
+        background: var(--surface-muted);
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .ppm-date-overdue { background: rgba(255, 77, 109, 0.1); color: var(--danger); }
+
+    /* Editor Pane */
+    .ppm-editor-pane {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - 200px);
+        position: sticky;
+        top: 1.5rem;
+        animation: ppmSlideIn 0.3s cubic-bezier(0, 0, 0.2, 1);
+    }
+
+    .ppm-editor-head {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .ppm-editor-head h3 { font-size: 1.1rem; margin: 0; font-weight: 700; }
+
+    .ppm-editor-scroll {
+        padding: 1.5rem;
+        overflow-y: auto;
+        flex: 1;
+    }
+
+    .ppm-form-group { margin-bottom: 1.25rem; }
+    .ppm-form-group label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.02em; }
+
+    .ppm-input {
+        width: 100%;
+        padding: 0.65rem 0.875rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+
+    .ppm-input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(91, 106, 240, 0.1);
+        outline: none;
+    }
+
+    .ppm-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    .ppm-next-run-card {
+        margin-top: 1.5rem;
+        padding: 1.25rem;
+        background: var(--primary-soft);
+        border-radius: 8px;
+        border: 1px dashed var(--primary);
+    }
+
+    .ppm-next-run-label { font-size: 0.75rem; color: var(--primary); font-weight: 700; text-transform: uppercase; margin-bottom: 0.4rem; }
+    .ppm-next-run-value { font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 0.6rem; font-size: 0.95rem; }
+    .ppm-next-run-value i { font-size: 0.8rem; opacity: 0.7; }
+
+    .ppm-editor-foot {
+        padding: 1.25rem 1.5rem;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    /* Buttons */
+    .ppm-btn-primary {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 0.7rem 1.25rem;
+        border-radius: 6px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.9rem;
+    }
+
+    .ppm-btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+    .ppm-btn-save {
+        flex: 1.5;
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 0.75rem;
+        border-radius: 6px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .ppm-btn-save:hover { background: var(--primary-dark); }
+
+    .ppm-btn-cancel {
+        flex: 1;
+        background: transparent;
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+        padding: 0.75rem;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .ppm-btn-cancel:hover { background: var(--surface-muted); }
+
+    .ppm-btn-icon {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        padding: 0.5rem;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+    .ppm-btn-icon:hover { background: var(--primary-soft); color: var(--primary); }
+
+    .ppm-btn-close {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        font-size: 1.1rem;
+        transition: color 0.2s;
+    }
+
+    .ppm-btn-close:hover { color: var(--danger); }
+
+    .ppm-alert-danger {
+        background: rgba(255, 77, 109, 0.08);
+        border: 1px solid rgba(255, 77, 109, 0.2);
+        color: var(--danger);
+        padding: 0.75rem 1rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    /* Base Elements */
+    .ppm-text-muted { color: var(--text-muted); }
+    .ppm-text-right { text-align: right; }
+
+    .ppm-spinner {
+        width: 32px;
+        height: 32px;
+        border: 3px solid var(--primary-soft);
+        border-top: 3px solid var(--primary);
+        border-radius: 50%;
+        animation: ppmSpin 0.8s linear infinite;
+        margin-bottom: 1rem;
+    }
+
+    @@keyframes ppmFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @@keyframes ppmSlideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+    @@keyframes ppmSpin { to { transform: rotate(360deg); } }
+    .ppm-animate-in { animation: ppmFadeIn 0.3s ease-out; }
+
+    .ppm-loading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem;
+        color: var(--text-muted);
+    }
+</style>
+
+@code {
+    private List<PpmPlan>? plans;
+    private PpmPlan? editingPlan;
+    private PpmPlan? selectedPlan;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPlans();
+    }
+
+    private async Task LoadPlans()
+    {
+        using var context = await DbFactory.CreateDbContextAsync();
+        plans = await context.PpmPlans
+            .Include(p => p.Asset)
+            .Include(p => p.Location)
+            .OrderBy(p => p.NextRunDate)
+            .ToListAsync();
+    }
+
+    private void CreateNewPlan()
+    {
+        editingPlan = new PpmPlan 
+        { 
+            FrequencyType = "Daily",
+            FrequencyInterval = 1,
+            StartDate = DateTime.Today 
+        };
+        selectedPlan = null;
+    }
+
+    private void SelectPlan(PpmPlan plan)
+    {
+        selectedPlan = plan;
+        editingPlan = new PpmPlan
+        {
+            Id = plan.Id,
+            Title = plan.Title,
+            Description = plan.Description,
+            FrequencyType = plan.FrequencyType,
+            FrequencyInterval = plan.FrequencyInterval,
+            DayOfWeek = plan.DayOfWeek,
+            DayOfMonth = plan.DayOfMonth,
+            StartDate = plan.StartDate,
+            EndDate = plan.EndDate,
+            AssetId = plan.AssetId,
+            LocationId = plan.LocationId
+        };
+    }
+
+    private string? validationError;
+
+    private async Task HandleValidSubmit()
+    {
+        if (editingPlan == null) return;
+        validationError = null;
+
+        if (editingPlan.FrequencyType == "Weekly" && string.IsNullOrEmpty(editingPlan.DayOfWeek))
+        {
+            validationError = "Please select a day of the week for weekly recurrence.";
+            return; 
+        }
+
+        if (editingPlan.FrequencyType == "Monthly" && !editingPlan.DayOfMonth.HasValue)
+        {
+            validationError = "Please specify a day of the month for monthly recurrence.";
+            return;
+        }
+
+        try 
+        {
+            await PpmService.SavePlanAsync(editingPlan);
+            editingPlan = null;
+            selectedPlan = null;
+            await LoadPlans();
+        }
+        catch (Exception ex)
+        {
+            validationError = $"Failed to save plan: {ex.Message}";
+        }
+    }
+
+    private void CancelEdit()
+    {
+        editingPlan = null;
+        selectedPlan = null;
+    }
+}

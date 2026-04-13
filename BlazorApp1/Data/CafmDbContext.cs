@@ -91,6 +91,8 @@ public class CafmDbContext : DbContext
     public DbSet<WorkOrderMaterial> WorkOrderMaterials { get; set; }
     public DbSet<SLAPriorityConfig> SLAPriorityConfigs { get; set; }
     public DbSet<WorkOrderActionImage> WorkOrderActionImages { get; set; }
+    public DbSet<PpmPlan> PpmPlans { get; set; }
+
 
 
 
