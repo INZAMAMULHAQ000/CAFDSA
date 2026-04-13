@@ -64,6 +64,8 @@ app.MapGet("/api/workorders/{id}/report", async (int id, IDbContextFactory<CafmD
         .Include(w => w.AssignmentHistories).ThenInclude(h => h.ChangedByUser)
         .Include(w => w.Building)
         .Include(w => w.Location)
+        .Include(w => w.ActionImages).ThenInclude(i => i.Action)
+        .Include(w => w.ActionImages).ThenInclude(i => i.UploadedByUser)
         .FirstOrDefaultAsync(w => w.Id == id);
 
     if (wo == null) return Results.NotFound();
@@ -120,6 +122,15 @@ app.MapGet("/api/workorders/{id}/report", async (int id, IDbContextFactory<CafmD
             Unit = m.Unit ?? string.Empty,
             IssuedTime = null,
             UsedTime = m.UsedDate
+        }).ToList(),
+        ActionImages = wo.ActionImages.Select(i => new WorkOrderReportActionImageDto
+        {
+            ActionName = i.Action?.Name ?? "General",
+            ImageType = i.ImageType,
+            FileName = i.FileName,
+            FilePath = i.FilePath,
+            UploadedBy = i.UploadedByUser?.FullName ?? "-",
+            UploadedDate = i.UploadedDate
         }).ToList()
     };
 

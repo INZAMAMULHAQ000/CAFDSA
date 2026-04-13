@@ -381,6 +381,38 @@ else if (report != null)
             </table>
         </div>
 
+        <!-- ── SECTION 11: ACTION IMAGES (BEFORE & AFTER) ── -->
+        @if (report.ActionImages.Any())
+        {
+            <div class="report-section images-page" style="page-break-before: always;">
+                <div class="section-heading">11. Action Proof (Before & After Images)</div>
+                
+                <div class="image-gallery">
+                    @foreach (var group in report.ActionImages.GroupBy(i => i.ImageType))
+                    {
+                        <div class="image-group">
+                            <h3 class="image-group-title @(group.Key.ToLower())">@group.Key Images</h3>
+                            <div class="image-grid">
+                                @foreach (var img in group)
+                                {
+                                    <div class="image-card">
+                                        <div class="image-box">
+                                            <img src="@img.FilePath" alt="@img.ImageType" />
+                                        </div>
+                                        <div class="image-meta">
+                                            <div class="img-action">@img.ActionName</div>
+                                            <div class="img-user">By: @img.UploadedBy</div>
+                                            <div class="img-date">@img.UploadedDate.ToString("dd/MM/yyyy h:mm tt")</div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
         <div class="report-footer">
             This report was generated automatically by CAFM System on @DateTime.Now.ToString("dd MMMM yyyy") at @DateTime.Now.ToString("h:mm tt").
             Work Order @report.WorkOrderNumber &mdash; Confidential
@@ -597,6 +629,55 @@ else if (report != null)
     }
     .text-ref { color: #64748b; font-size: 8.5pt; }
 
+    /* ── Images Gallery ── */
+    .images-page { margin-top: 30px; }
+    .image-group { margin-bottom: 25px; }
+    .image-group-title {
+        font-size: 11pt;
+        font-weight: 700;
+        padding-bottom: 5px;
+        margin-bottom: 12px;
+        border-bottom: 1.5px solid #e2e8f0;
+        text-transform: uppercase;
+    }
+    .image-group-title.before { color: #b45309; border-color: #fed7aa; }
+    .image-group-title.after { color: #15803d; border-color: #bbf7d0; }
+
+    .image-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+    .image-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 4px;
+        overflow: hidden;
+        background: #f8fafc;
+        page-break-inside: avoid;
+    }
+    .image-box {
+        width: 100%;
+        height: 180px;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    .image-box img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+    .image-meta {
+        padding: 6px 10px;
+        font-size: 8pt;
+        line-height: 1.3;
+    }
+    .img-action { font-weight: 700; color: #1e293b; margin-bottom: 2px; }
+    .img-user { color: #64748b; }
+    .img-date { color: #94a3b8; }
+
     /* ── Footer ── */
     .report-footer {
         margin-top: 28px;
@@ -677,6 +758,14 @@ else if (report != null)
         .status-completed { color: #15803d !important; }
         .status-failed    { color: #dc2626 !important; }
         .status-pending   { color: #b45309 !important; }
+
+        .image-card {
+            border: 1px solid #ddd !important;
+            background: #fff !important;
+        }
+        .image-box {
+            background: #eee !important;
+        }
     }
 </style>
 
@@ -707,6 +796,8 @@ else if (report != null)
                 .Include(w => w.AssignmentHistories).ThenInclude(h => h.ChangedByUser)
                 .Include(w => w.Actions).ThenInclude(a => a.CompletedByUser)
                 .Include(w => w.Documents).ThenInclude(d => d.UploadedByUser)
+                .Include(w => w.ActionImages).ThenInclude(i => i.Action)
+                .Include(w => w.ActionImages).ThenInclude(i => i.UploadedByUser)
                 .FirstOrDefaultAsync(w => w.Id == Id);
 
             if (wo == null) { errorMessage = "Work order not found."; return; }
@@ -825,6 +916,19 @@ else if (report != null)
                         Quantity = m.QuantityUsed,
                         Unit = m.Unit ?? string.Empty,
                         UsedTime = m.UsedDate
+                    }).ToList(),
+
+                // Action Images
+                ActionImages = wo.ActionImages
+                    .OrderBy(i => i.ImageType == "Before" ? 0 : 1).ThenBy(i => i.UploadedDate)
+                    .Select(i => new WorkOrderReportActionImageDto
+                    {
+                        ActionName = i.Action?.Name ?? "Work Order General",
+                        ImageType = i.ImageType,
+                        FileName = i.FileName,
+                        FilePath = i.FilePath,
+                        UploadedBy = i.UploadedByUser?.FullName ?? "Unknown",
+                        UploadedDate = i.UploadedDate
                     }).ToList(),
 
                 // Closure

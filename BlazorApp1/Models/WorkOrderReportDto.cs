@@ -65,6 +65,9 @@ public class WorkOrderReportDto
     // Actions
     public List<WorkOrderReportActionDto> Actions { get; set; } = new();
 
+    // Action Images
+    public List<WorkOrderReportActionImageDto> ActionImages { get; set; } = new();
+
     // Documents
     public List<WorkOrderReportDocumentDto> Documents { get; set; } = new();
 
@@ -108,4 +111,14 @@ public class WorkOrderReportMaterialDto
     public string Unit { get; set; } = string.Empty;
     public DateTime? IssuedTime { get; set; }
     public DateTime? UsedTime { get; set; }
+}
+
+public class WorkOrderReportActionImageDto
+{
+    public string ActionName { get; set; } = string.Empty;
+    public string ImageType { get; set; } = "Before"; // Before/After
+    public string FileName { get; set; } = string.Empty;
+    public string FilePath { get; set; } = string.Empty;
+    public string UploadedBy { get; set; } = string.Empty;
+    public DateTime UploadedDate { get; set; }
 }
