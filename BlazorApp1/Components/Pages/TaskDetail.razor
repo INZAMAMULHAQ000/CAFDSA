@@ -451,7 +451,7 @@
                                     <InputTextArea @bind-Value="task.Description" class="form-control form-control-sm notes-textarea" rows="5" placeholder="NOTES" />
                                 </div>
                                 <div class="mb-3">
-                                    <label class="small fw-semibold text-muted mb-1 d-block">Customer Review <span class="text-muted fw-normal">(optional)</span></label>
+                                    <label class="small fw-semibold text-muted mb-1 d-block">Customer Special Request <span class="text-muted fw-normal">(optional)</span></label>
                                     <InputTextArea @bind-Value="task.CustomerReview" class="form-control form-control-sm" rows="3" placeholder="Write additional info" />
                                 </div>
 
@@ -569,7 +569,7 @@
                             <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small mb-2">@task.Description</div>
                             @if (!string.IsNullOrWhiteSpace(task.CustomerReview))
                             {
-                                <label class="small text-muted mb-1 d-block">Customer Review</label>
+                                <label class="small text-muted mb-1 d-block">Customer Special Request</label>
                                 <div class="p-2 bg-light rounded small">@task.CustomerReview</div>
                             }
                         </div>
@@ -640,7 +640,7 @@
                                         <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small mb-2">@task.Description</div>
                                         @if (!string.IsNullOrWhiteSpace(task.CustomerReview))
                                         {
-                                            <label class="small text-muted mb-1 d-block">Customer Review</label>
+                                            <label class="small text-muted mb-1 d-block">Customer Special Request</label>
                                             <div class="p-2 bg-light rounded small">@task.CustomerReview</div>
                                         }
                                     </div>

@@ -43,17 +43,23 @@ else if (report != null)
 
         <!-- ── HEADER ── -->
         <div class="report-header">
-            <div class="company-name">CAFM System</div>
-            <div class="report-title">Work Order Report</div>
-            <div class="report-meta">
-                <span>@report.WorkOrderNumber</span>
-                <span class="sep">|</span>
-                <span>Priority: @report.Priority</span>
-                <span class="sep">|</span>
-                <span>Status: Closed</span>
-                <span class="sep">|</span>
-                <span>Generated: @DateTime.Now.ToString("dd MMM yyyy, h:mm tt")</span>
+            <div class="header-logo-container">
+                <img src="/logo.png" alt="Logo" class="header-logo" onerror="this.style.display='none'" />
             </div>
+            <div class="header-text-container">
+                <div class="company-name">CAFM System</div>
+                <div class="report-title">Work Order Report</div>
+                <div class="report-meta">
+                    <span>@report.WorkOrderNumber</span>
+                    <span class="sep">|</span>
+                    <span>Priority: @report.Priority</span>
+                    <span class="sep">|</span>
+                    <span>Status: Closed</span>
+                    <span class="sep">|</span>
+                    <span>Generated: @DateTime.Now.ToString("dd MMM yyyy, h:mm tt")</span>
+                </div>
+            </div>
+            <div class="header-logo-spacer"></div>
         </div>
 
         <!-- ── SECTION 1: WORK ORDER DETAILS ── -->
@@ -153,7 +159,7 @@ else if (report != null)
                     <td colspan="3">@Val(report.ProblemNotes)</td>
                 </tr>
                 <tr>
-                    <td class="label">Customer Review</td>
+                    <td class="label">Customer Special Request</td>
                     <td colspan="3">@Val(report.CustomerReview)</td>
                 </tr>
             </table>
@@ -471,10 +477,28 @@ else if (report != null)
 
     /* ── Header ── */
     .report-header {
-        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         padding-bottom: 12px;
         margin-bottom: 18px;
         border-bottom: 2px solid #1e293b;
+    }
+    .header-logo-container {
+        flex: 0 0 120px;
+        text-align: left;
+    }
+    .header-logo {
+        max-height: 55px;
+        width: auto;
+        display: block;
+    }
+    .header-text-container {
+        flex: 1;
+        text-align: center;
+    }
+    .header-logo-spacer {
+        flex: 0 0 120px;
     }
     .company-name {
         font-size: 8pt;
