@@ -721,7 +721,7 @@
                                                     </span>
                                                 </td>
                                                 <td class="px-3 text-wrap">@ev.Description</td>
-                                                <td class="px-3 text-end text-muted font-monospace small">@ev.CreatedDate.ToLocalTime().ToString("yyyy-MM-dd h:mm:ss tt")</td>
+                                                <td class="px-3 text-end text-muted font-monospace small">@ev.CreatedDate.ToString("yyyy-MM-dd h:mm:ss tt")</td>
                                             </tr>
                                         }
                                     }
@@ -3200,7 +3200,7 @@
         {
             action.CompletedByUserId = AuthService.CurrentUser?.UserID;
             action.CompletedByUser = AuthService.CurrentUser;
-            action.CompletedDate = DateTime.UtcNow;
+            action.CompletedDate = DateTime.Now;
             action.Actioned = DateTime.Now;
         }
         else

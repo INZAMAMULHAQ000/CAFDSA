@@ -47,5 +47,5 @@ public class WorkOrderAction
     [ForeignKey("AssignedToUserId")]
     public virtual UserAccount? AssignedToUser { get; set; }
 
-    public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedDate { get; set; } = DateTime.Now;
 }

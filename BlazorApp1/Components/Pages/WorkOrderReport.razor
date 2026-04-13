@@ -284,6 +284,10 @@ else if (report != null)
                                     {
                                         <div class="action-comment">@a.Comments</div>
                                     }
+                                    @if (!string.IsNullOrWhiteSpace(a.Remarks))
+                                    {
+                                        <div class="action-remarks"><i class="bi bi-chat-left-text me-1"></i> @a.Remarks</div>
+                                    }
                                 </td>
                                 <td>@a.Actioned.ToString("dd/MM/yyyy h:mm tt")</td>
                                 <td>@ActionStatusCell(a.Status)</td>
@@ -618,6 +622,12 @@ else if (report != null)
         margin-top: 2px;
         font-style: italic;
     }
+    .action-remarks {
+        font-size: 8.5pt;
+        color: #0f172a;
+        margin-top: 2px;
+        font-weight: 500;
+    }
 
     .no-data {
         color: #94a3b8;
@@ -893,7 +903,8 @@ else if (report != null)
                         Actioned = a.Actioned,
                         CompletedBy = a.CompletedByUser?.FullName,
                         CompletedDate = a.CompletedDate,
-                        Comments = a.Comments
+                        Comments = a.Comments,
+                        Remarks = a.Remarks
                     }).ToList(),
 
                 // Documents

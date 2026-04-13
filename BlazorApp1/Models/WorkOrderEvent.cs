@@ -19,5 +19,5 @@ public class WorkOrderEvent
 
     public string Description { get; set; } = string.Empty;
 
-    public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedDate { get; set; } = DateTime.Now;
 }

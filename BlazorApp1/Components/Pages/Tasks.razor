@@ -240,7 +240,7 @@
         {
             // --- Core identifiers ---
             { "TaskNumber", new ColumnDef { Key = "TaskNumber", Label = "WO Number", Width = "150px", Visible = true, CellRenderer = t => __builder => { <td class="fw-bold text-primary">@t.TaskNumber</td>; } } },
-            { "ReportedDate", new ColumnDef { Key = "ReportedDate", Label = "Reported Date", Width = "170px", Visible = true, CellRenderer = t => __builder => { <td>@(t.ReportedDate?.ToLocalTime().ToString("dd/MM/yyyy h:mm tt") ?? "N/A")</td>; } } },
+            { "ReportedDate", new ColumnDef { Key = "ReportedDate", Label = "Reported Date", Width = "170px", Visible = true, CellRenderer = t => __builder => { <td>@(t.ReportedDate?.ToString("dd/MM/yyyy h:mm tt") ?? "N/A")</td>; } } },
             { "Reporter", new ColumnDef { Key = "Reporter", Label = "Reporter", Width = "160px", Visible = true, CellRenderer = t => __builder => { <td class="fw-medium">@t.Reporter</td>; } } },
             { "Status", new ColumnDef { Key = "Status", Label = "Status", Width = "130px", Visible = true, CellRenderer = t => __builder => {
                 <td>
@@ -266,12 +266,12 @@
             { "SlaRespond", new ColumnDef { Key = "SlaRespond", Label = "SLA - Respond", Width = "140px", Visible = true, CellRenderer = t => __builder => {
                 <td>
                     @{ var rs = t.RespondStatus; var rDue = t.RespondDueTime; }
-                    @if (rs == "BREACHED" || (rDue.HasValue && DateTime.UtcNow > rDue.Value && rs != "OK")) {
+                    @if (rs == "BREACHED" || (rDue.HasValue && DateTime.Now > rDue.Value && rs != "OK")) {
                         <span class="badge bg-danger-subtle text-danger border border-danger-subtle w-100"><i class="bi bi-x-circle me-1"></i>Breached</span>
                     } else if (rs == "OK") {
                         <span class="badge bg-success-subtle text-success border border-success-subtle w-100"><i class="bi bi-check-circle me-1"></i>Met</span>
                     } else if (rDue.HasValue) {
-                        var diff = rDue.Value - DateTime.UtcNow;
+                        var diff = rDue.Value - DateTime.Now;
                         if (diff.TotalMinutes < 15) { <span class="badge bg-warning-subtle text-warning border border-warning-subtle w-100">Near Breach</span> }
                         else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75 w-100">In SLA</span> }
                     } else { <span class="text-muted small">—</span> }
@@ -280,12 +280,12 @@
             { "SlaAttend", new ColumnDef { Key = "SlaAttend", Label = "SLA - Attend", Width = "140px", Visible = true, CellRenderer = t => __builder => {
                 <td>
                     @{ var as2 = t.AttendStatus; var aDue = t.AttendDueTime; }
-                    @if (as2 == "BREACHED" || (aDue.HasValue && DateTime.UtcNow > aDue.Value && as2 != "OK")) {
+                    @if (as2 == "BREACHED" || (aDue.HasValue && DateTime.Now > aDue.Value && as2 != "OK")) {
                         <span class="badge bg-danger-subtle text-danger border border-danger-subtle w-100"><i class="bi bi-x-circle me-1"></i>Breached</span>
                     } else if (as2 == "OK") {
                         <span class="badge bg-success-subtle text-success border border-success-subtle w-100"><i class="bi bi-check-circle me-1"></i>Met</span>
                     } else if (aDue.HasValue) {
-                        var diff = aDue.Value - DateTime.UtcNow;
+                        var diff = aDue.Value - DateTime.Now;
                         if (diff.TotalMinutes < 15) { <span class="badge bg-warning-subtle text-warning border border-warning-subtle w-100">Near Breach</span> }
                         else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75 w-100">In SLA</span> }
                     } else { <span class="text-muted small">—</span> }
@@ -294,12 +294,12 @@
             { "SlaResolve", new ColumnDef { Key = "SlaResolve", Label = "SLA - Resolve", Width = "140px", Visible = true, CellRenderer = t => __builder => {
                 <td>
                     @{ var rvs = t.ResolveStatus; var rvDue = t.ResolveDueTime; }
-                    @if (rvs == "BREACHED" || (rvDue.HasValue && DateTime.UtcNow > rvDue.Value && rvs != "OK")) {
+                    @if (rvs == "BREACHED" || (rvDue.HasValue && DateTime.Now > rvDue.Value && rvs != "OK")) {
                         <span class="badge bg-danger-subtle text-danger border border-danger-subtle w-100"><i class="bi bi-x-circle me-1"></i>Breached</span>
                     } else if (rvs == "OK") {
                         <span class="badge bg-success-subtle text-success border border-success-subtle w-100"><i class="bi bi-check-circle me-1"></i>Met</span>
                     } else if (rvDue.HasValue) {
-                        var diff = rvDue.Value - DateTime.UtcNow;
+                        var diff = rvDue.Value - DateTime.Now;
                         if (diff.TotalMinutes < 30) { <span class="badge bg-warning-subtle text-warning border border-warning-subtle w-100">Near Breach</span> }
                         else { <span class="badge bg-light text-muted border border-secondary-subtle small opacity-75 w-100">In SLA</span> }
                     } else { <span class="text-muted small">—</span> }
@@ -311,7 +311,7 @@
             { "AssetCode", new ColumnDef { Key = "AssetCode", Label = "Asset Code", Width = "160px", Visible = false, CellRenderer = t => __builder => { <td>@t.AssetCode</td>; } } },
             { "AssetName", new ColumnDef { Key = "AssetName", Label = "Asset Name", Width = "160px", Visible = false, CellRenderer = t => __builder => { <td>@t.AssetName</td>; } } },
             { "Problem", new ColumnDef { Key = "Problem", Label = "Problem", Width = "250px", Visible = false, CellRenderer = t => __builder => { <td class="text-truncate-cell" title="@t.Problem">@t.Problem</td>; } } },
-            { "DueDate", new ColumnDef { Key = "DueDate", Label = "Due Date", Width = "160px", Visible = false, CellRenderer = t => __builder => { <td>@(t.DueDate?.ToLocalTime().ToString("dd/MM/yyyy h:mm tt") ?? "N/A")</td>; } } },
+            { "DueDate", new ColumnDef { Key = "DueDate", Label = "Due Date", Width = "160px", Visible = false, CellRenderer = t => __builder => { <td>@(t.DueDate?.ToString("dd/MM/yyyy h:mm tt") ?? "N/A")</td>; } } },
         };
 
         columnOrder = allColumns.Keys.ToList();

@@ -94,6 +94,7 @@ public class WorkOrderReportActionDto
     public string? CompletedBy { get; set; }
     public DateTime? CompletedDate { get; set; }
     public string? Comments { get; set; }
+    public string? Remarks { get; set; }
 }
 
 public class WorkOrderReportDocumentDto

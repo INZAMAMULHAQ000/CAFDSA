@@ -36,5 +36,5 @@ public class WorkOrderActionImage
     [ForeignKey("UploadedByUserId")]
     public virtual UserAccount? UploadedByUser { get; set; }
 
-    public DateTime UploadedDate { get; set; } = DateTime.UtcNow;
+    public DateTime UploadedDate { get; set; } = DateTime.Now;
 }

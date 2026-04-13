@@ -115,6 +115,16 @@ app.MapGet("/api/workorders/{id}/report", async (int id, IDbContextFactory<CafmD
         AssignedByTime = firstAssignment?.ChangedDate,
         ClosedDateTime = wo.FinishedDate,
         VerifiedBy = wo.AssignedUser?.FullName ?? "-",
+        Actions = wo.Actions.Select(a => new WorkOrderReportActionDto
+        {
+            Name = a.Name,
+            Status = a.Status,
+            Actioned = a.Actioned,
+            CompletedBy = a.CompletedByUser?.FullName,
+            CompletedDate = a.CompletedDate,
+            Comments = a.Comments,
+            Remarks = a.Remarks
+        }).ToList(),
         Materials = wo.Materials.Select(m => new WorkOrderReportMaterialDto
         {
             MaterialName = m.ItemName,
