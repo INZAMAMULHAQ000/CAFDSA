@@ -3,6 +3,7 @@
 @using BlazorApp1.Services
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
+@using BlazorApp1.Components.Controls
 @inject PpmService PpmService
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject NavigationManager NavigationManager
@@ -60,7 +61,7 @@
     }
     else
     {
-        <div class="ppm-content-layout @(editingPlan != null ? "ppm-split-view" : "")">
+        <div class="ppm-content-layout @(editingPlan != null || visualizingPlan != null ? "ppm-split-view" : "")">
             <div class="ppm-list-pane">
                 <div class="ppm-card ppm-table-wrapper">
                     <table class="ppm-modern-table">
@@ -80,7 +81,10 @@
                                     <td>
                                         <div class="ppm-title-cell">
                                             <span class="ppm-main-text">@plan.Title</span>
-                                            <span class="ppm-sub-text">@(plan.Asset?.AssetName ?? "Facility Maintenance")</span>
+                                            <div class="ppm-asset-info">
+                                                <span class="ppm-sub-text fw-bold text-primary"><i class="fas fa-microchip"></i> @(plan.Asset?.AssetName ?? "No Asset")</span>
+                                                <span class="ppm-sub-text"><i class="fas fa-map-marker-alt"></i> @(plan.Asset?.Room?.Name ?? plan.Location?.Name ?? "General")</span>
+                                            </div>
                                         </div>
                                     </td>
                                     <td>
@@ -96,9 +100,14 @@
                                         </div>
                                     </td>
                                     <td class="ppm-text-right">
-                                        <button class="ppm-btn-icon" @onclick:stopPropagation="true" @onclick="() => SelectPlan(plan)">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
+                                        <div class="ppm-row-actions">
+                                            <button class="ppm-btn-icon" title="View Schedule" @onclick:stopPropagation="true" @onclick="() => ViewSchedule(plan)">
+                                                <i class="fas fa-calendar-alt"></i>
+                                            </button>
+                                            <button class="ppm-btn-icon" title="Edit" @onclick:stopPropagation="true" @onclick="() => SelectPlan(plan)">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             }
@@ -126,11 +135,24 @@
                                 </div>
                             }
 
-                            <div class="ppm-form-group">
+                             <div class="ppm-form-group">
                                 <label>Schedule Title</label>
                                 <InputText @bind-Value="editingPlan.Title" class="ppm-input" placeholder="Enter plan title..." />
                                 <ValidationMessage For="@(() => editingPlan.Title)" />
-                            </div>
+                             </div>
+
+                             <div class="ppm-hierarchy-section mb-4 p-3 rounded" style="background: var(--surface-muted); border: 1px solid var(--border-color);">
+                                <label class="fw-bold small text-muted text-uppercase mb-3 d-block" style="letter-spacing: 0.5px;">Asset Selection Hierarchy</label>
+                                <CascadingLocationSelector 
+                                    @bind-SelectedLocationId="editingPlan.LocationId"
+                                    @bind-SelectedBuildingId="editingPlan.BuildingId"
+                                    @bind-SelectedFloorId="editingPlan.FloorId"
+                                    @bind-SelectedRoomId="editingPlan.RoomId"
+                                    SelectedAssetId="editingPlan.AssetId == 0 ? null : (int?)editingPlan.AssetId"
+                                    SelectedAssetIdChanged="@((int? val) => editingPlan.AssetId = val ?? 0)"
+                                    ShowAddButtons="false" />
+                                <ValidationMessage For="@(() => editingPlan.AssetId)" />
+                             </div>
 
                             <div class="ppm-form-row">
                                 <div class="ppm-form-group">
@@ -194,6 +216,134 @@
                             <button type="button" class="ppm-btn-cancel" @onclick="CancelEdit">Cancel</button>
                         </div>
                     </EditForm>
+                </aside>
+            }
+            
+            @if (visualizingPlan != null)
+            {
+                <aside class="ppm-visualizer-pane">
+                    <div class="ppm-editor-head">
+                        <div class="ppm-viz-title">
+                            <h3>PPM Visualizer</h3>
+                            <span class="ppm-sub-text">@visualizingPlan.Title</span>
+                        </div>
+                        <button type="button" class="ppm-btn-close" @onclick="CloseVisualizer"><i class="fas fa-times"></i></button>
+                    </div>
+
+                    <div class="ppm-viz-scroll">
+                        <!-- Summary Section -->
+                        <div class="ppm-viz-summary">
+                            <div class="ppm-summary-item">
+                                <label>Asset</label>
+                                <span>@(visualizingPlan.Asset?.AssetName ?? "N/A")</span>
+                            </div>
+                            <div class="ppm-summary-row">
+                                <div class="ppm-summary-item">
+                                    <label>Frequency</label>
+                                    <span>@visualizingPlan.FrequencyType</span>
+                                </div>
+                                <div class="ppm-summary-item">
+                                    <label>Interval</label>
+                                    <span>Every @visualizingPlan.FrequencyInterval @(visualizingPlan.FrequencyType == "Daily" ? "Days" : visualizingPlan.FrequencyType == "Weekly" ? "Weeks" : "Months")</span>
+                                </div>
+                            </div>
+                            <div class="ppm-summary-row">
+                                <div class="ppm-summary-item">
+                                    <label>Start Date</label>
+                                    <span>@visualizingPlan.StartDate.ToString("dd MMM yyyy")</span>
+                                </div>
+                                <div class="ppm-summary-item">
+                                    <label>End Date</label>
+                                    <span>@(visualizingPlan.EndDate?.ToString("dd MMM yyyy") ?? "Continuous")</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Calendar Section -->
+                        <div class="ppm-calendar-container">
+                            <div class="ppm-calendar-header">
+                                <button class="calendar-nav-btn" @onclick="PrevMonth"><i class="fas fa-chevron-left"></i></button>
+                                <div class="calendar-month-year">
+                                    @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(currentMonth) @currentYear
+                                </div>
+                                <button class="calendar-nav-btn" @onclick="NextMonth"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+
+                            <div class="ppm-calendar-grid">
+                                <div class="calendar-weekday">Sun</div>
+                                <div class="calendar-weekday">Mon</div>
+                                <div class="calendar-weekday">Tue</div>
+                                <div class="calendar-weekday">Wed</div>
+                                <div class="calendar-weekday">Thu</div>
+                                <div class="calendar-weekday">Fri</div>
+                                <div class="calendar-weekday">Sat</div>
+
+                                @foreach (var day in GetCalendarDays())
+                                {
+                                    var scheduleItem = scheduleItems?.FirstOrDefault(s => s.Date.Date == day.Date);
+                                    <div class="calendar-day @(day.Month != currentMonth ? "not-current-month" : "") @(day.Date == DateTime.Today ? "today" : "") @(scheduleItem != null ? "scheduled" : "")"
+                                         @onclick="() => OnDayClick(scheduleItem)">
+                                        <span class="day-number">@day.Day</span>
+                                        @if (scheduleItem != null)
+                                        {
+                                            <div class="schedule-indicator @scheduleItem.Status.ToLower()"></div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                            
+                            <div class="calendar-legend">
+                                <div class="legend-item"><span class="dot upcoming"></span> Upcoming</div>
+                                <div class="legend-item"><span class="dot completed"></span> Completed</div>
+                                <div class="legend-item"><span class="dot missed"></span> Missed</div>
+                                <div class="legend-item"><span class="dot scheduled"></span> In Progress</div>
+                            </div>
+                        </div>
+
+                        @if (selectedScheduleItem != null)
+                        {
+                            <div class="ppm-day-detail ppm-animate-in">
+                                <div class="detail-header">
+                                    <h4>Schedule Details</h4>
+                                    <span class="detail-date">@selectedScheduleItem.Date.ToString("dddd, MMM dd")</span>
+                                </div>
+                                <div class="detail-content">
+                                    @if (selectedScheduleItem.WorkOrderId.HasValue)
+                                    {
+                                        <div class="detail-item">
+                                            <label>Work Order</label>
+                                            <span class="wo-link" @onclick="ViewWorkOrder">#@selectedScheduleItem.WorkOrderNumber</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <label>Status</label>
+                                            <span class="status-badge @selectedScheduleItem.Status.ToLower()">@selectedScheduleItem.Status</span>
+                                        </div>
+                                        <button class="ppm-btn-primary full-width" @onclick="ViewWorkOrder">
+                                            <i class="fas fa-external-link-alt"></i> View Work Order
+                                        </button>
+                                    }
+                                    else if (selectedScheduleItem.Date < DateTime.Today)
+                                    {
+                                        <div class="detail-empty">
+                                            <i class="fas fa-calendar-times"></i>
+                                            <p>No work order found for this missed schedule.</p>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="detail-empty">
+                                            <i class="fas fa-calendar-plus"></i>
+                                            <p>Planned maintenance date.</p>
+                                        </div>
+                                        <div class="detail-actions-placeholder">
+                                            <button class="ppm-btn-icon-text" disabled><i class="fas fa-clock"></i> Reschedule</button>
+                                            <button class="ppm-btn-icon-text" disabled><i class="fas fa-forward"></i> Skip</button>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
                 </aside>
             }
         </div>
@@ -509,10 +659,145 @@
         margin-bottom: 1rem;
     }
 
+    /* Visualizer Styling */
+    .ppm-visualizer-pane {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - 200px);
+        position: sticky;
+        top: 1.5rem;
+        animation: ppmSlideIn 0.3s cubic-bezier(0, 0, 0.2, 1);
+    }
+
+    .ppm-viz-title h3 { font-size: 1.1rem; margin: 0; font-weight: 700; color: var(--text-main); }
+    .ppm-viz-scroll { padding: 1.25rem; overflow-y: auto; flex: 1; }
+
+    .ppm-viz-summary {
+        background: var(--surface-muted);
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        border: 1px solid var(--border-color);
+    }
+
+    .ppm-summary-item { margin-bottom: 0.75rem; }
+    .ppm-summary-item:last-child { margin-bottom: 0; }
+    .ppm-summary-item label { display: block; font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 0.15rem; }
+    .ppm-summary-item span { font-weight: 600; color: var(--text-main); font-size: 0.9rem; }
+    .ppm-summary-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.75rem; }
+
+    /* Calendar Grid */
+    .ppm-calendar-container { margin-bottom: 1.5rem; }
+    .ppm-calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .calendar-month-year { font-weight: 700; color: var(--text-main); font-size: 1rem; }
+    .calendar-nav-btn { background: transparent; border: 1px solid var(--border-color); width: 32px; height: 32px; border-radius: 6px; cursor: pointer; color: var(--text-muted); transition: all 0.2s; }
+    .calendar-nav-btn:hover { background: var(--surface-muted); color: var(--primary); border-color: var(--primary); }
+
+    .ppm-calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+        background: var(--border-color);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .calendar-weekday { background: var(--surface-muted); padding: 0.5rem; text-align: center; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .calendar-day { background: var(--card-bg); height: 50px; padding: 0.4rem; cursor: pointer; position: relative; transition: all 0.2s; }
+    .calendar-day:hover { background: var(--table-row-hover); }
+    .calendar-day.not-current-month { background: var(--surface-muted); opacity: 0.5; }
+    .calendar-day.today .day-number { background: var(--primary); color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
+
+    .day-number { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+    
+    .schedule-indicator {
+        position: absolute;
+        bottom: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        box-shadow: 0 0 4px rgba(0,0,0,0.1);
+    }
+    .schedule-indicator.upcoming { background: var(--warning); box-shadow: 0 0 8px var(--warning-soft); }
+    .schedule-indicator.completed { background: var(--success); box-shadow: 0 0 8px var(--success-soft); }
+    .schedule-indicator.missed { background: var(--danger); box-shadow: 0 0 8px var(--danger-soft); }
+    .schedule-indicator.scheduled { background: var(--primary); box-shadow: 0 0 8px var(--primary-soft); }
+
+    .calendar-legend { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1rem; }
+    .legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.7rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot.upcoming { background: var(--warning); }
+    .dot.completed { background: var(--success); }
+    .dot.missed { background: var(--danger); }
+    .dot.scheduled { background: var(--primary); }
+
+    /* Day Detail */
+    .ppm-day-detail {
+        margin-top: 1.5rem;
+        border-top: 1px solid var(--border-color);
+        padding-top: 1.25rem;
+    }
+    .detail-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1rem; }
+    .detail-header h4 { margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--text-main); }
+    .detail-date { font-size: 0.75rem; color: var(--text-muted); }
+    
+    .detail-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .detail-item label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+    .detail-item span { font-weight: 700; color: var(--text-main); font-size: 0.9rem; }
+    
+    .wo-link { color: var(--primary); cursor: pointer; text-decoration: underline; }
+    .wo-link:hover { color: var(--primary-dark); }
+    
+    .status-badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.7rem; text-transform: uppercase; font-weight: 700; }
+    .status-badge.completed { background: var(--success-soft); color: var(--success); }
+    .status-badge.scheduled { background: var(--primary-soft); color: var(--primary); }
+    .status-badge.missed { background: var(--danger-soft); color: var(--danger); }
+
+    .full-width { width: 100%; justify-content: center; margin-top: 0.5rem; }
+    
+    .detail-empty { text-align: center; padding: 2rem 1rem; color: var(--text-muted); }
+    .detail-empty i { font-size: 2rem; opacity: 0.2; margin-bottom: 1rem; display: block; }
+    .detail-empty p { font-size: 0.85rem; margin: 0; }
+
+    .ppm-row-actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
+    
+    .detail-actions-placeholder { display: flex; gap: 0.5rem; margin-top: 1rem; }
+    .ppm-btn-icon-text { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem; border: 1px solid var(--border-color); background: transparent; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); cursor: not-allowed; opacity: 0.6; }
+
     @@keyframes ppmFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     @@keyframes ppmSlideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
     @@keyframes ppmSpin { to { transform: rotate(360deg); } }
     .ppm-animate-in { animation: ppmFadeIn 0.3s ease-out; }
+
+    .ppm-asset-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        margin-top: 0.25rem;
+    }
+
+    .ppm-asset-info .ppm-sub-text {
+        font-size: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .ppm-asset-info i {
+        width: 14px;
+        opacity: 0.7;
+    }
+
+    .ppm-hierarchy-section label {
+        color: var(--primary) !important;
+    }
 
     .ppm-loading {
         display: flex;
@@ -528,6 +813,11 @@
     private List<PpmPlan>? plans;
     private PpmPlan? editingPlan;
     private PpmPlan? selectedPlan;
+    private PpmPlan? visualizingPlan;
+    private List<PpmScheduleItem>? scheduleItems;
+    private PpmScheduleItem? selectedScheduleItem;
+    private int currentMonth = DateTime.Today.Month;
+    private int currentYear = DateTime.Today.Year;
 
     protected override async Task OnInitializedAsync()
     {
@@ -539,6 +829,7 @@
         using var context = await DbFactory.CreateDbContextAsync();
         plans = await context.PpmPlans
             .Include(p => p.Asset)
+                .ThenInclude(a => a.Room)
             .Include(p => p.Location)
             .OrderBy(p => p.NextRunDate)
             .ToListAsync();
@@ -553,11 +844,13 @@
             StartDate = DateTime.Today 
         };
         selectedPlan = null;
+        visualizingPlan = null;
     }
 
     private void SelectPlan(PpmPlan plan)
     {
         selectedPlan = plan;
+        visualizingPlan = null;
         editingPlan = new PpmPlan
         {
             Id = plan.Id,
@@ -570,8 +863,73 @@
             StartDate = plan.StartDate,
             EndDate = plan.EndDate,
             AssetId = plan.AssetId,
-            LocationId = plan.LocationId
+            LocationId = plan.LocationId,
+            BuildingId = plan.BuildingId,
+            FloorId = plan.FloorId,
+            RoomId = plan.RoomId
         };
+    }
+
+    private async Task ViewSchedule(PpmPlan plan)
+    {
+        selectedPlan = plan;
+        visualizingPlan = plan;
+        editingPlan = null;
+        selectedScheduleItem = null;
+        currentMonth = DateTime.Today.Month;
+        currentYear = DateTime.Today.Year;
+        await LoadSchedule();
+    }
+
+    private async Task LoadSchedule()
+    {
+        if (visualizingPlan == null) return;
+        scheduleItems = await PpmService.GetPpmScheduleAsync(visualizingPlan.Id, currentMonth, currentYear);
+    }
+
+    private void CloseVisualizer()
+    {
+        visualizingPlan = null;
+        selectedPlan = null;
+    }
+
+    private async Task PrevMonth()
+    {
+        if (currentMonth == 1) { currentMonth = 12; currentYear--; }
+        else { currentMonth--; }
+        await LoadSchedule();
+    }
+
+    private async Task NextMonth()
+    {
+        if (currentMonth == 12) { currentMonth = 1; currentYear++; }
+        else { currentMonth++; }
+        await LoadSchedule();
+    }
+
+    private IEnumerable<DateTime> GetCalendarDays()
+    {
+        var startOfMonth = new DateTime(currentYear, currentMonth, 1);
+        var dayOfWeek = (int)startOfMonth.DayOfWeek;
+        var startDate = startOfMonth.AddDays(-dayOfWeek);
+        
+        for (int i = 0; i < 42; i++)
+        {
+            yield return startDate.AddDays(i);
+        }
+    }
+
+    private void OnDayClick(PpmScheduleItem? item)
+    {
+        selectedScheduleItem = item;
+    }
+
+    private void ViewWorkOrder()
+    {
+        if (selectedScheduleItem?.WorkOrderId != null)
+        {
+            NavigationManager.NavigateTo($"/task/{selectedScheduleItem.WorkOrderId}");
+        }
     }
 
     private string? validationError;

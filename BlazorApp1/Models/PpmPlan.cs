@@ -14,10 +14,22 @@ public class PpmPlan
     public string? Description { get; set; }
 
     // Navigation properties for context
+    // Hierarchical Location Structure
     public int? LocationId { get; set; }
     public Location? Location { get; set; }
 
-    public int? AssetId { get; set; }
+    public int? BuildingId { get; set; }
+    public Building? Building { get; set; }
+
+    public int? FloorId { get; set; }
+    public Floor? Floor { get; set; }
+
+    public int? RoomId { get; set; }
+    public Room? Room { get; set; }
+
+    [Range(1, int.MaxValue, ErrorMessage = "Asset is required")]
+    public int AssetId { get; set; }
+    [ForeignKey("AssetId")]
     public Asset? Asset { get; set; }
 
     // Frequency System Fields

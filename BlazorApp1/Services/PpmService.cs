@@ -114,4 +114,87 @@ public class PpmService
 
         return nextDate;
     }
+
+    public async Task<List<PpmScheduleItem>> GetPpmScheduleAsync(int planId, int month, int year)
+    {
+        using var context = _dbFactory.CreateDbContext();
+        var plan = await context.PpmPlans
+            .Include(p => p.Asset)
+            .Include(p => p.Location)
+            .FirstOrDefaultAsync(p => p.Id == planId);
+
+        if (plan == null) return new List<PpmScheduleItem>();
+
+        var schedule = new List<PpmScheduleItem>();
+        DateTime monthStart = new DateTime(year, month, 1);
+        DateTime monthEnd = monthStart.AddMonths(1).AddDays(-1);
+
+        // Calculate occurrences starting from StartDate
+        DateTime current = plan.StartDate;
+        
+        // Safety check to avoid infinite loop
+        if (plan.FrequencyInterval <= 0) return schedule;
+
+        while (current <= monthEnd)
+        {
+            if (plan.EndDate != null && current > plan.EndDate) break;
+
+            if (current >= monthStart)
+            {
+                schedule.Add(new PpmScheduleItem
+                {
+                    Date = current,
+                    IsScheduled = true,
+                    Status = "Upcoming"
+                });
+            }
+
+            // Advance based on frequency
+            current = AdvanceDate(current, plan);
+        }
+
+        // Fetch Work Orders for this asset in this month
+        var workOrders = await context.WorkOrders
+            .Where(w => w.AssetId == plan.AssetId)
+            .Where(w => w.ReportedDate >= monthStart && w.ReportedDate <= monthEnd)
+            .ToListAsync();
+
+        foreach (var item in schedule)
+        {
+            var wo = workOrders.FirstOrDefault(w => w.ReportedDate?.Date == item.Date.Date);
+            if (wo != null)
+            {
+                item.WorkOrderId = wo.Id;
+                item.WorkOrderNumber = wo.TaskNumber;
+                item.Status = (wo.Status == "Closed" || wo.Status == "Completed") ? "Completed" : "Scheduled";
+            }
+            else if (item.Date < DateTime.Today)
+            {
+                item.Status = "Missed";
+            }
+            else
+            {
+                item.Status = "Upcoming";
+            }
+        }
+
+        return schedule;
+    }
+
+    private DateTime AdvanceDate(DateTime current, PpmPlan plan)
+    {
+        switch (plan.FrequencyType)
+        {
+            case "Daily":
+                return current.AddDays(plan.FrequencyInterval);
+            case "Weekly":
+                return current.AddDays(plan.FrequencyInterval * 7);
+            case "Monthly":
+                var next = current.AddMonths(plan.FrequencyInterval);
+                int day = plan.DayOfMonth ?? plan.StartDate.Day;
+                return new DateTime(next.Year, next.Month, Math.Min(day, DateTime.DaysInMonth(next.Year, next.Month)));
+            default:
+                return current.AddYears(100);
+        }
+    }
 }
