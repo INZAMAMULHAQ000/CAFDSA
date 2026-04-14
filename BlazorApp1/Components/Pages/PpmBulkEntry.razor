@@ -3,10 +3,30 @@
 @using BlazorApp1.Services
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
+@inject IJSRuntime JSRuntime
 @inject PpmBulkService PpmBulkService
 @inject NavigationManager NavigationManager
 
-<div class="ppm-page-container full-width-container animate-fade-in">
+<style>
+    .resizable-th { position: relative; user-select: none; }
+    .resizable-th .resize-handle {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 8px;
+        cursor: col-resize;
+        background: transparent;
+        z-index: 20;
+    }
+    .resizable-th .resize-handle:hover,
+    .resizable-th.resizing .resize-handle {
+        background: var(--ultra-primary);
+        opacity: 0.5;
+    }
+</style>
+
+<div class="ppm-page-container animate-fade-in" style="max-width:100%;padding:0;">
     <header class="ppm-page-header ultra-header">
         <div class="ppm-title-block">
             <div class="title-accent"></div>
@@ -92,42 +112,42 @@
                 </div>
             </div>
             
-            <div class="spreadsheet-wrapper">
+            <div class="spreadsheet-wrapper" @onmousemove="HandleMouseMove" @onmouseup="HandleMouseUp" @onmouseleave="HandleMouseUp">
                 <table class="ultra-table">
                     <thead>
                         <tr>
-                            <th class="col-idx">#</th>
-                            <th class="col-asset">Asset Information</th>
-                            <th class="col-id">Identifier</th>
-                            <th class="col-meta">Classification</th>
-                            <th class="col-freq">Cycle</th>
-                            <th class="col-validation">Validation Status</th>
+                            <th class="col-idx resizable-th" style="width:@columnWidths[0];min-width:@columnWidths[0];" @onmousedown="(e) => StartResize(e, 0)">#</th>
+                            <th class="col-asset resizable-th" style="width:@columnWidths[1];min-width:@columnWidths[1];" @onmousedown="(e) => StartResize(e, 1)">Asset Information</th>
+                            <th class="col-id resizable-th" style="width:@columnWidths[2];min-width:@columnWidths[2];" @onmousedown="(e) => StartResize(e, 2)">Identifier</th>
+                            <th class="col-meta resizable-th" style="width:@columnWidths[3];min-width:@columnWidths[3];" @onmousedown="(e) => StartResize(e, 3)">Classification</th>
+                            <th class="col-freq resizable-th" style="width:@columnWidths[4];min-width:@columnWidths[4];" @onmousedown="(e) => StartResize(e, 4)">Cycle</th>
+                            <th class="col-validation resizable-th" style="width:@columnWidths[5];min-width:@columnWidths[5];" @onmousedown="(e) => StartResize(e, 5)">Validation Status</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var item in parsedItems)
                         {
                             <tr class="@(item.HasErrors ? "row-has-error" : "row-valid")">
-                                <td class="cell-idx">@item.RowNumber</td>
-                                <td class="cell-asset">
+                                <td class="cell-idx" style="width:@columnWidths[0];min-width:@columnWidths[0];">@item.RowNumber</td>
+                                <td class="cell-asset" style="width:@columnWidths[1];min-width:@columnWidths[1];">
                                     <div class="asset-main">@item.AssetName</div>
                                     <div class="asset-sub">Maintenance Target</div>
                                 </td>
-                                <td class="cell-id">
+                                <td class="cell-id" style="width:@columnWidths[2];min-width:@columnWidths[2];">
                                     <span class="ultra-code">@item.AssetCode</span>
                                 </td>
-                                <td class="cell-meta">
+                                <td class="cell-meta" style="width:@columnWidths[3];min-width:@columnWidths[3];">
                                     <div class="meta-pills">
                                         <span class="pill-type">@item.AssetType</span>
                                         <span class="pill-tag">@item.AssetTag</span>
                                     </div>
                                 </td>
-                                <td class="cell-freq">
+                                <td class="cell-freq" style="width:@columnWidths[4];min-width:@columnWidths[4];">
                                     <span class="freq-indicator freq-@((item.Frequency?.ToLower() ?? "unknown").Replace(" ", "-"))">
                                         @item.Frequency
                                     </span>
                                 </td>
-                                <td class="cell-validation">
+                                <td class="cell-validation" style="width:@columnWidths[5];min-width:@columnWidths[5];">
                                     @if (item.HasErrors)
                                     {
                                         <div class="error-toast">
@@ -185,10 +205,17 @@
     }
 
     .ppm-page-container {
-        padding: 2rem;
-        max-width: 1600px;
-        margin: 0 auto;
+        padding: 1rem 1.5rem;
         font-family: 'DM Sans', sans-serif;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .full-width-container {
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
     }
 
     /* Animations */
@@ -203,8 +230,14 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 2.5rem;
+        margin-bottom: 1.5rem;
         position: relative;
+        padding: 1rem 1.5rem;
+        margin-left: -1.5rem;
+        margin-right: -1.5rem;
+        margin-top: -1rem;
+        background: var(--ultra-bg);
+        border-bottom: 1px solid var(--ultra-border);
     }
 
     .ppm-title-block { position: relative; padding-left: 1.5rem; }
@@ -241,6 +274,8 @@
         box-shadow: var(--ultra-shadow);
         overflow: hidden;
         transition: box-shadow 0.3s ease;
+        width: 100%;
+        max-width: 100%;
     }
 
     .ultra-card:hover {
@@ -254,6 +289,11 @@
         flex-direction: column;
         align-items: center;
         background: radial-gradient(circle at top right, rgba(91, 106, 240, 0.03), transparent);
+        width: 100%;
+        max-width: 100%;
+        margin-left: -1rem;
+        margin-right: -1rem;
+        border-radius: 0;
     }
 
     .upload-zone {
@@ -308,6 +348,10 @@
         display: flex;
         flex-direction: column;
         max-height: calc(100vh - 220px);
+        border-radius: 0;
+        margin-left: -1rem;
+        margin-right: -1rem;
+        width: calc(100% + 2rem);
     }
 
     .spreadsheet-toolbar {
@@ -355,12 +399,21 @@
         overflow: auto;
         flex: 1;
         background: var(--ultra-surface);
+        width: 100%;
+        min-width: 100%;
     }
 
     .ultra-table {
         width: 100%;
+        min-width: 100%;
         border-collapse: separate;
         border-spacing: 0;
+        table-layout: fixed;
+    }
+
+    .ultra-table th, .ultra-table td {
+        min-width: 120px;
+        width: auto;
     }
 
     .ultra-table th {
@@ -378,6 +431,31 @@
         border-bottom: 2px solid var(--ultra-border);
         white-space: nowrap;
         backdrop-filter: blur(10px);
+        user-select: none;
+        cursor: col-resize;
+        position: relative;
+    }
+
+    .ultra-table th::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        cursor: col-resize;
+        background: transparent;
+        transition: background 0.2s;
+    }
+
+    .ultra-table th:hover::after {
+        background: var(--ultra-primary);
+        opacity: 0.5;
+    }
+
+    .ultra-table th.resizing::after {
+        background: var(--ultra-primary);
+        opacity: 1;
     }
 
     .ultra-table td {
@@ -481,13 +559,122 @@
     .main-upload-btn { padding: 1rem 2rem; font-size: 1.1rem; border-radius: 12px; }
 
     .d-none { display: none !important; }
+
+    /* Resizable columns */
+    .resize-handle {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 6px;
+        cursor: col-resize;
+        background: transparent;
+        z-index: 20;
+    }
+
+    .resize-handle:hover,
+    .resize-handle.resizing {
+        background: var(--ultra-primary);
+        opacity: 0.5;
+    }
 </style>
+
+<script>
+    window.initColumnResize = function() {
+        document.querySelectorAll('.ultra-table th').forEach(function(th) {
+            var handle = document.createElement('div');
+            handle.className = 'resize-handle';
+            handle.style.cssText = 'position:absolute;right:0;top:0;bottom:0;width:6px;cursor:col-resize;background:transparent;z-index:20;';
+            
+            handle.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                var startX = e.pageX;
+                var startWidth = th.offsetWidth;
+                var table = th.closest('table');
+                var thIndex = Array.from(th.parentNode.children).indexOf(th);
+                
+                handle.classList.add('resizing');
+                th.classList.add('resizing');
+                
+                var onMouseMove = function(moveEvent) {
+                    var width = startWidth + (moveEvent.pageX - startX);
+                    if (width >= 80) {
+                        th.style.width = width + 'px';
+                        th.style.minWidth = width + 'px';
+                        
+                        var cells = table.querySelectorAll('td:nth-child(' + (thIndex + 1) + ')');
+                        cells.forEach(function(cell) {
+                            cell.style.width = width + 'px';
+                            cell.style.minWidth = width + 'px';
+                        });
+                    }
+                };
+                
+                var onMouseUp = function() {
+                    handle.classList.remove('resizing');
+                    th.classList.remove('resizing');
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                };
+                
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            });
+            
+            th.style.position = 'relative';
+            th.appendChild(handle);
+        });
+    };
+</script>
 
 
 @code {
     private IBrowserFile? selectedFile;
     private List<BulkPpmDto>? parsedItems;
     private bool isProcessing;
+
+    private int? resizingColumnIndex;
+    private double startResizeX;
+    private double startResizeWidth;
+    private string[] columnWidths = { "80px", "250px", "150px", "180px", "120px", "200px" };
+
+    private void StartResize(MouseEventArgs e, int colIndex)
+    {
+        resizingColumnIndex = colIndex;
+        startResizeX = e.ClientX;
+        if (int.TryParse(columnWidths[colIndex].Replace("px", ""), out int w))
+            startResizeWidth = w;
+    }
+
+    private void HandleMouseMove(MouseEventArgs e)
+    {
+        if (resizingColumnIndex.HasValue)
+        {
+            var delta = e.ClientX - startResizeX;
+            var newWidth = Math.Max(80, startResizeWidth + delta);
+            columnWidths[resizingColumnIndex.Value] = newWidth + "px";
+            StateHasChanged();
+        }
+    }
+
+    private void HandleMouseUp()
+    {
+        resizingColumnIndex = null;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && parsedItems != null)
+        {
+            await Task.Delay(100);
+            try {
+                await JSRuntime.InvokeVoidAsync("initColumnResize");
+            } catch {
+            }
+        }
+    }
 
     private void HandleFileSelected(InputFileChangeEventArgs e)
     {
@@ -508,10 +695,15 @@
             memoryStream.Position = 0;
 
             parsedItems = PpmBulkService.ParsePpmExcel(memoryStream);
+            
+            await Task.Delay(50);
+            try {
+                await JSRuntime.InvokeVoidAsync("initColumnResize");
+            } catch {
+            }
         }
         catch (Exception ex)
         {
-            // Simple error handling for now as per Phase-1
             parsedItems = new List<BulkPpmDto> 
             { 
                 new BulkPpmDto { Errors = new List<string> { $"Failed to read file: {ex.Message}" } } 
