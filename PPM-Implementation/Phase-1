@@ -1,0 +1,79 @@
+Implement Excel upload and parsing for Bulk PPM module.
+
+---------------------------------------
+OBJECTIVE
+---------------------------------------
+
+Allow user to upload Excel file and parse it into structured data.
+
+---------------------------------------
+UI
+---------------------------------------
+
+Create new screen:
+
+PPM → Bulk Entry
+
+Add:
+- File upload input (.xlsx only)
+- Button: "Upload & Preview"
+
+---------------------------------------
+BACKEND
+---------------------------------------
+
+Use Excel parser library (EPPlus or ClosedXML)
+
+Create DTO:
+
+BulkPpmDto:
+- AssetName
+- AssetCode
+- AssetType
+- AssetTag
+- Frequency
+- StartDate
+- RowNumber
+- Errors (List<string>)
+
+---------------------------------------
+LOGIC
+---------------------------------------
+
+On upload:
+
+1. Read Excel file
+2. Skip header row
+3. Map columns EXACTLY:
+
+Column Order:
+1. AssetName
+2. AssetCode
+3. AssetType
+4. AssetTag
+5. Frequency
+6. StartDate
+
+4. Convert each row → BulkPpmDto
+5. Store in memory (List)
+
+---------------------------------------
+VALIDATION (BASIC FOR NOW)
+---------------------------------------
+
+- If column missing → throw error
+- If empty row → skip
+
+---------------------------------------
+OUTPUT
+---------------------------------------
+
+Return parsed list to UI
+
+---------------------------------------
+EXPECTED RESULT
+---------------------------------------
+
+- Excel file successfully read
+- Data converted into list
+- Ready for preview

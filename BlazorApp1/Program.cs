@@ -21,6 +21,7 @@ builder.Services.AddScoped<BlazorApp1.Services.NotificationDispatcher>();
 builder.Services.AddScoped<BlazorApp1.Services.AuthService>();
 builder.Services.AddScoped<BlazorApp1.Services.SlaService>();
 builder.Services.AddScoped<BlazorApp1.Services.PpmService>();
+builder.Services.AddScoped<BlazorApp1.Services.PpmBulkService>();
 
 
 

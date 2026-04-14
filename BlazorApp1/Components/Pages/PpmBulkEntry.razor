@@ -1,0 +1,266 @@
+@page "/ppms/bulk"
+@using BlazorApp1.Models
+@using BlazorApp1.Services
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject PpmBulkService PpmBulkService
+@inject NavigationManager NavigationManager
+
+<div class="ppm-page-container full-width-container">
+    <header class="ppm-page-header">
+        <div class="ppm-title-block">
+            <h1>PPM Bulk Entry</h1>
+            <p>Upload Excel file to import multiple maintenance schedules</p>
+        </div>
+        <div class="ppm-header-actions">
+            <button class="ppm-btn-cancel" @onclick="GoBack">
+                <i class="fas fa-arrow-left"></i> <span>Back</span>
+            </button>
+        </div>
+    </header>
+
+    @if (parsedItems == null)
+    {
+        <div class="ppm-card bulk-upload-card">
+            <div class="upload-section">
+                <div class="upload-instruction">
+                    <i class="fas fa-file-excel excel-icon"></i>
+                    <h3>Upload Maintenance Excel</h3>
+                    <p>Select your Asset Register file to preview and import schedules.</p>
+                </div>
+                
+                <div class="upload-controls">
+                    <InputFile OnChange="HandleFileSelected" accept=".xlsx" id="bulk-ppm-upload" class="d-none" />
+                    <label for="bulk-ppm-upload" class="ppm-btn-primary">
+                        <i class="fas fa-search"></i> Select Excel File
+                    </label>
+                    
+                    @if (selectedFile != null)
+                    {
+                        <div class="selected-file-badge">
+                            <i class="fas fa-paperclip"></i> @selectedFile.Name
+                        </div>
+                        <button class="ppm-btn-save" @onclick="ProcessFile" disabled="@isProcessing">
+                            @if (isProcessing)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span> <span>Parsing...</span>
+                            }
+                            else
+                            {
+                                <i class="fas fa-upload"></i> <span>Upload & Preview</span>
+                            }
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="ppm-card ppm-table-wrapper ppm-animate-in">
+            <div class="preview-header">
+                <div class="header-info">
+                    <h3>Import Preview (@parsedItems.Count items)</h3>
+                    <span class="file-name text-muted">@selectedFile?.Name</span>
+                </div>
+                <div class="preview-actions">
+                    <button class="btn-reset me-3" @onclick="() => parsedItems = null">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                    <button class="ppm-btn-primary" disabled="@(parsedItems.Any(x => x.HasErrors))">
+                        <i class="fas fa-check-double"></i> Confirm Import
+                    </button>
+                </div>
+            </div>
+            
+            <div class="spreadsheet-view">
+                <table class="ppm-modern-table">
+                    <thead>
+                        <tr>
+                            <th class="col-row">Row</th>
+                            <th class="col-name">Title / Asset Name</th>
+                            <th class="col-code">Asset Code</th>
+                            <th class="col-type">Type</th>
+                            <th class="col-tag">Tag</th>
+                            <th class="col-freq">Frequency</th>
+                            <th class="col-status">Status / Validation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in parsedItems)
+                        {
+                            <tr class="@(item.HasErrors ? "row-error" : "")">
+                                <td class="text-muted small">#@item.RowNumber</td>
+                                <td class="fw-bold">@item.AssetName</td>
+                                <td><code class="asset-code">@item.AssetCode</code></td>
+                                <td><span class="type-pill">@item.AssetType</span></td>
+                                <td><span class="tag-pill">@item.AssetTag</span></td>
+                                <td>
+                                    <span class="ppm-badge ppm-badge-@(item.Frequency?.ToLower() ?? "unknown")">@item.Frequency</span>
+                                </td>
+                                <td>
+                                    @if (item.HasErrors)
+                                    {
+                                        <div class="error-list">
+                                            @foreach (var error in item.Errors)
+                                            {
+                                                <span class="text-danger small d-block"><i class="fas fa-times-circle"></i> @error</span>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success small"><i class="fas fa-check-circle"></i> Valid</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .full-width-container {
+        max-width: 100% !important;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    .bulk-upload-card {
+        padding: 4rem 2rem;
+        display: flex;
+        justify-content: center;
+        text-align: center;
+        margin-top: 1rem;
+    }
+
+    /* ... keep existing styles for upload ... */
+    .upload-section { max-width: 600px; }
+    .excel-icon { font-size: 4rem; color: #1D6F42; margin-bottom: 1.5rem; opacity: 0.8; }
+    .upload-instruction h3 { font-weight: 700; margin-bottom: 1rem; }
+    .upload-instruction p { color: var(--text-muted); line-height: 1.6; margin-bottom: 2rem; }
+    .upload-controls { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+    .selected-file-badge { background: var(--surface-muted); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; font-weight: 600; color: var(--primary); border: 1px solid var(--primary-soft); }
+
+    .spreadsheet-view {
+        overflow-x: auto;
+        max-height: calc(100vh - 250px);
+    }
+
+    .ppm-modern-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+    }
+
+    .ppm-modern-table th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: var(--surface-muted);
+        white-space: nowrap;
+    }
+
+    .preview-header {
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: white;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .header-info h3 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+    .file-name { font-size: 0.8rem; }
+
+    .asset-code {
+        padding: 0.15rem 0.4rem;
+        background: var(--surface-muted);
+        border-radius: 4px;
+        font-family: 'Cascadia Code', monospace;
+        font-size: 0.75rem;
+    }
+
+    .type-pill, .tag-pill {
+        display: inline-block;
+        padding: 0.1rem 0.5rem;
+        background: rgba(0,0,0,0.05);
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .row-error { background: rgba(255, 77, 109, 0.04) !important; }
+    .btn-reset {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 4px;
+    }
+    .btn-reset:hover { background: var(--surface-muted); color: var(--primary); }
+
+    .error-list { max-width: 250px; }
+
+    .d-none { display: none !important; }
+    
+    /* Additional formatting for column widths */
+    .col-row { width: 60px; }
+    .col-name { min-width: 250px; }
+    .col-code { min-width: 200px; }
+    .col-type { width: 100px; }
+    .col-tag { width: 100px; }
+    .col-freq { width: 100px; }
+    .col-status { width: 200px; }
+</style>
+
+@code {
+    private IBrowserFile? selectedFile;
+    private List<BulkPpmDto>? parsedItems;
+    private bool isProcessing;
+
+    private void HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        selectedFile = e.File;
+        parsedItems = null;
+    }
+
+    private async Task ProcessFile()
+    {
+        if (selectedFile == null) return;
+
+        isProcessing = true;
+        try
+        {
+            using var stream = selectedFile.OpenReadStream(maxAllowedSize: 1024 * 1024 * 5); // 5MB limit
+            using var memoryStream = new MemoryStream();
+            await stream.CopyToAsync(memoryStream);
+            memoryStream.Position = 0;
+
+            parsedItems = PpmBulkService.ParsePpmExcel(memoryStream);
+        }
+        catch (Exception ex)
+        {
+            // Simple error handling for now as per Phase-1
+            parsedItems = new List<BulkPpmDto> 
+            { 
+                new BulkPpmDto { Errors = new List<string> { $"Failed to read file: {ex.Message}" } } 
+            };
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private void GoBack()
+    {
+        NavigationManager.NavigateTo("/ppms");
+    }
+}
