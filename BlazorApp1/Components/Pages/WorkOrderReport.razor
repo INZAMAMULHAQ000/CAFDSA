@@ -138,6 +138,7 @@ else if (report != null)
                     <td colspan="3">@Val(report.ReportedByEmail)</td>
                 </tr>
 
+                @*
                 @if (!string.IsNullOrWhiteSpace(report.AffectedPersonName))
                 {
                     <tr class="table-sub-header"><td colspan="4" style="background:#f1f5f9; font-weight:700; font-size:8pt; padding:3px 10px; border-top:2px solid #e2e8f0;">AFFECTED PERSON (Impacted Individual)</td></tr>
@@ -152,6 +153,7 @@ else if (report != null)
                         <td colspan="3">@Val(report.AffectedPersonEmail)</td>
                     </tr>
                 }
+                *@
             </table>
         </div>
 
