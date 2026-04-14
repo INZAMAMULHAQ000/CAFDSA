@@ -379,7 +379,6 @@ textarea::placeholder {
     flex: 1;
     padding: 20px 24px;
     overflow: hidden;
-    /* Changed from auto to hidden to let children manage scroll */
     background-color: var(--body-bg);
     transition: background-color 0.3s;
     display: flex;
@@ -393,7 +392,28 @@ textarea::placeholder {
     display: flex;
     flex-direction: column;
     min-height: 0;
-    /* Important for flex children to shrink/grow correctly */
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) var(--body-bg);
+}
+
+.content-wrapper::-webkit-scrollbar {
+    width: 8px;
+}
+
+.content-wrapper::-webkit-scrollbar-track {
+    background: var(--body-bg);
+    border-radius: 4px;
+}
+
+.content-wrapper::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 4px;
+}
+
+.content-wrapper::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
 }
 
 /* Footer */
