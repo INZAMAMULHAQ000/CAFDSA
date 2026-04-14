@@ -1,0 +1,219 @@
+@page "/ppms"
+@inject NavigationManager NavigationManager
+
+<div class="ppm-selection-page">
+    <div class="ppm-selection-header">
+        <h1>PPM Management</h1>
+        <p>Select how you want to manage PPM schedules</p>
+    </div>
+
+    <div class="selection-cards">
+        <div class="selection-card single-entry" @onclick="GoToSingleEntry">
+            <div class="card-icon single-icon">
+                <i class="fas fa-edit"></i>
+            </div>
+            <h2>Single Entry</h2>
+            <p>Create and manage individual PPM schedules one at a time</p>
+            <div class="card-features">
+                <span><i class="fas fa-check"></i> Edit existing schedules</span>
+                <span><i class="fas fa-check"></i> View calendar visualization</span>
+                <span><i class="fas fa-check"></i> Track maintenance history</span>
+            </div>
+            <button class="card-btn">
+                <i class="fas fa-arrow-right"></i> Open Single Entry
+            </button>
+        </div>
+
+        <div class="selection-card bulk-entry" @onclick="GoToBulkEntry">
+            <div class="card-icon bulk-icon">
+                <i class="fas fa-file-import"></i>
+            </div>
+            <h2>Bulk Entry</h2>
+            <p>Import multiple PPM schedules from Excel spreadsheet</p>
+            <div class="card-features">
+                <span><i class="fas fa-check"></i> Import from Excel file</span>
+                <span><i class="fas fa-check"></i> Validate data before commit</span>
+                <span><i class="fas fa-check"></i> High-volume processing</span>
+            </div>
+            <button class="card-btn">
+                <i class="fas fa-arrow-right"></i> Open Bulk Entry
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .ppm-selection-page {
+        padding: 2rem 3rem;
+        max-width: 1200px;
+        margin: 0 auto;
+        animation: fadeIn 0.4s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ppm-selection-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .ppm-selection-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-main);
+        margin: 0 0 0.5rem 0;
+    }
+
+    .ppm-selection-header p {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    .selection-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 2rem;
+    }
+
+    .selection-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 2.5rem;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .selection-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .selection-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        border-color: var(--primary);
+    }
+
+    .selection-card:hover::before {
+        opacity: 1;
+    }
+
+    .card-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .single-icon {
+        background: linear-gradient(135deg, rgba(91, 106, 240, 0.1), rgba(91, 106, 240, 0.2));
+        color: var(--primary);
+    }
+
+    .bulk-icon {
+        background: linear-gradient(135deg, rgba(0, 217, 160, 0.1), rgba(0, 217, 160, 0.2));
+        color: var(--success);
+    }
+
+    .selection-card h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-main);
+        margin: 0 0 0.75rem 0;
+    }
+
+    .selection-card > p {
+        font-size: 1rem;
+        color: var(--text-muted);
+        margin: 0 0 1.5rem 0;
+        line-height: 1.5;
+    }
+
+    .card-features {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .card-features span {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        color: var(--text-main);
+        font-weight: 500;
+    }
+
+    .card-features i {
+        color: var(--success);
+        font-size: 0.8rem;
+    }
+
+    .card-btn {
+        width: 100%;
+        padding: 0.875rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .single-entry .card-btn {
+        background: var(--primary);
+        color: white;
+    }
+
+    .bulk-entry .card-btn {
+        background: var(--success);
+        color: white;
+    }
+
+    .card-btn:hover {
+        transform: translateX(5px);
+    }
+
+    .single-entry .card-btn:hover {
+        background: var(--primary-dark);
+    }
+
+    .bulk-entry .card-btn:hover {
+        background: #00C48C;
+    }
+</style>
+
+@code {
+    private void GoToSingleEntry()
+    {
+        NavigationManager.NavigateTo("/ppms/single");
+    }
+
+    private void GoToBulkEntry()
+    {
+        NavigationManager.NavigateTo("/ppms/bulk");
+    }
+}

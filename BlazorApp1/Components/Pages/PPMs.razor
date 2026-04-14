@@ -1,4 +1,4 @@
-@page "/ppms"
+@page "/ppms/single"
 @using BlazorApp1.Models
 @using BlazorApp1.Services
 @using BlazorApp1.Data
@@ -15,6 +15,9 @@
             <p>Schedule and track preventive maintenance activities</p>
         </div>
         <div class="ppm-header-actions">
+            <button class="ppm-btn-secondary" @onclick="BackToSelection">
+                <i class="fas fa-chevron-left"></i> <span>Back to Selection</span>
+            </button>
             <button class="ppm-btn-primary" @onclick="CreateNewPlan">
                 <i class="fas fa-plus"></i> <span>New Schedule</span>
             </button>
@@ -582,6 +585,24 @@
 
     .ppm-btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
 
+    .ppm-btn-secondary {
+        background: transparent;
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+        padding: 0.7rem 1.25rem;
+        border-radius: 6px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.9rem;
+        margin-right: 0.5rem;
+    }
+
+    .ppm-btn-secondary:hover { background: var(--surface-muted); border-color: var(--text-muted); }
+
     .ppm-btn-save {
         flex: 1.5;
         background: var(--primary);
@@ -968,5 +989,10 @@
     {
         editingPlan = null;
         selectedPlan = null;
+    }
+
+    private void BackToSelection()
+    {
+        NavigationManager.NavigateTo("/ppms");
     }
 }
