@@ -6,111 +6,142 @@
 @inject PpmBulkService PpmBulkService
 @inject NavigationManager NavigationManager
 
-<div class="ppm-page-container full-width-container">
-    <header class="ppm-page-header">
+<div class="ppm-page-container full-width-container animate-fade-in">
+    <header class="ppm-page-header ultra-header">
         <div class="ppm-title-block">
+            <div class="title-accent"></div>
             <h1>PPM Bulk Entry</h1>
-            <p>Upload Excel file to import multiple maintenance schedules</p>
+            <p>High-performance maintenance schedule importer</p>
         </div>
         <div class="ppm-header-actions">
-            <button class="ppm-btn-cancel" @onclick="GoBack">
-                <i class="fas fa-arrow-left"></i> <span>Back</span>
+            <button class="ultra-btn-secondary" @onclick="GoBack">
+                <i class="fas fa-chevron-left"></i> <span>Back to PPMs</span>
             </button>
         </div>
     </header>
 
     @if (parsedItems == null)
     {
-        <div class="ppm-card bulk-upload-card">
-            <div class="upload-section">
-                <div class="upload-instruction">
-                    <i class="fas fa-file-excel excel-icon"></i>
-                    <h3>Upload Maintenance Excel</h3>
-                    <p>Select your Asset Register file to preview and import schedules.</p>
-                </div>
-                
-                <div class="upload-controls">
-                    <InputFile OnChange="HandleFileSelected" accept=".xlsx" id="bulk-ppm-upload" class="d-none" />
-                    <label for="bulk-ppm-upload" class="ppm-btn-primary">
-                        <i class="fas fa-search"></i> Select Excel File
-                    </label>
+        <div class="ultra-card upload-hero">
+            <div class="upload-zone" @onclick='() => { /* Trigger hidden input if needed, but label handles it */ }'>
+                <div class="upload-content">
+                    <div class="excel-icon-wrapper">
+                        <i class="fas fa-file-excel"></i>
+                        <div class="icon-glow"></div>
+                    </div>
+                    <h2>Import Asset Register</h2>
+                    <p>Drag and drop your .xlsx file here or click to browse</p>
                     
+                    <div class="upload-actions">
+                        <InputFile OnChange="HandleFileSelected" accept=".xlsx" id="bulk-ppm-upload" class="d-none" />
+                        <label for="bulk-ppm-upload" class="ultra-btn-primary main-upload-btn">
+                            <i class="fas fa-search"></i> Select Excel File
+                        </label>
+                    </div>
+
                     @if (selectedFile != null)
                     {
-                        <div class="selected-file-badge">
-                            <i class="fas fa-paperclip"></i> @selectedFile.Name
+                        <div class="file-preview-strip animate-slide-up">
+                            <div class="file-info">
+                                <i class="fas fa-file-alt"></i>
+                                <span class="name">@selectedFile.Name</span>
+                                <span class="size">(@(Math.Round(selectedFile.Size / 1024.0, 1)) KB)</span>
+                            </div>
+                            <button class="ultra-btn-success" @onclick="ProcessFile" disabled="@isProcessing">
+                                @if (isProcessing)
+                                {
+                                    <span class="spinner-border spinner-border-sm"></span>
+                                }
+                                else
+                                {
+                                    <i class="fas fa-rocket"></i> <span>Process File</span>
+                                }
+                            </button>
                         </div>
-                        <button class="ppm-btn-save" @onclick="ProcessFile" disabled="@isProcessing">
-                            @if (isProcessing)
-                            {
-                                <span class="spinner-border spinner-border-sm me-2"></span> <span>Parsing...</span>
-                            }
-                            else
-                            {
-                                <i class="fas fa-upload"></i> <span>Upload & Preview</span>
-                            }
-                        </button>
                     }
+                </div>
+            </div>
+            
+            <div class="upload-footer">
+                <div class="format-tip">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Ensure columns match: Asset Name, Code, Type, Tag, and Frequency</span>
                 </div>
             </div>
         </div>
     }
     else
     {
-        <div class="ppm-card ppm-table-wrapper ppm-animate-in">
-            <div class="preview-header">
-                <div class="header-info">
-                    <h3>Import Preview (@parsedItems.Count items)</h3>
-                    <span class="file-name text-muted">@selectedFile?.Name</span>
+        <div class="ultra-card spreadsheet-container animate-slide-up">
+            <div class="spreadsheet-toolbar">
+                <div class="toolbar-left">
+                    <div class="status-badge @(parsedItems.Any(x => x.HasErrors) ? "status-warning" : "status-success")">
+                        <span class="pulse-dot"></span>
+                        <strong>@parsedItems.Count Items Found</strong>
+                        <span class="separator">|</span>
+                        <span class="file-tag"><i class="fas fa-file-csv"></i> @selectedFile?.Name</span>
+                    </div>
                 </div>
-                <div class="preview-actions">
-                    <button class="btn-reset me-3" @onclick="() => parsedItems = null">
-                        <i class="fas fa-redo"></i> Reset
+                <div class="toolbar-right">
+                    <button class="ultra-btn-ghost" @onclick="() => parsedItems = null">
+                        <i class="fas fa-trash-alt"></i> Reset
                     </button>
-                    <button class="ppm-btn-primary" disabled="@(parsedItems.Any(x => x.HasErrors))">
-                        <i class="fas fa-check-double"></i> Confirm Import
+                    <button class="ultra-btn-primary" disabled="@(parsedItems.Any(x => x.HasErrors))">
+                        <i class="fas fa-cloud-upload-alt"></i> Commit Import
                     </button>
                 </div>
             </div>
             
-            <div class="spreadsheet-view">
-                <table class="ppm-modern-table">
+            <div class="spreadsheet-wrapper">
+                <table class="ultra-table">
                     <thead>
                         <tr>
-                            <th class="col-row">Row</th>
-                            <th class="col-name">Title / Asset Name</th>
-                            <th class="col-code">Asset Code</th>
-                            <th class="col-type">Type</th>
-                            <th class="col-tag">Tag</th>
-                            <th class="col-freq">Frequency</th>
-                            <th class="col-status">Status / Validation</th>
+                            <th class="col-idx">#</th>
+                            <th class="col-asset">Asset Information</th>
+                            <th class="col-id">Identifier</th>
+                            <th class="col-meta">Classification</th>
+                            <th class="col-freq">Cycle</th>
+                            <th class="col-validation">Validation Status</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var item in parsedItems)
                         {
-                            <tr class="@(item.HasErrors ? "row-error" : "")">
-                                <td class="text-muted small">#@item.RowNumber</td>
-                                <td class="fw-bold">@item.AssetName</td>
-                                <td><code class="asset-code">@item.AssetCode</code></td>
-                                <td><span class="type-pill">@item.AssetType</span></td>
-                                <td><span class="tag-pill">@item.AssetTag</span></td>
-                                <td>
-                                    <span class="ppm-badge ppm-badge-@(item.Frequency?.ToLower() ?? "unknown")">@item.Frequency</span>
+                            <tr class="@(item.HasErrors ? "row-has-error" : "row-valid")">
+                                <td class="cell-idx">@item.RowNumber</td>
+                                <td class="cell-asset">
+                                    <div class="asset-main">@item.AssetName</div>
+                                    <div class="asset-sub">Maintenance Target</div>
                                 </td>
-                                <td>
+                                <td class="cell-id">
+                                    <span class="ultra-code">@item.AssetCode</span>
+                                </td>
+                                <td class="cell-meta">
+                                    <div class="meta-pills">
+                                        <span class="pill-type">@item.AssetType</span>
+                                        <span class="pill-tag">@item.AssetTag</span>
+                                    </div>
+                                </td>
+                                <td class="cell-freq">
+                                    <span class="freq-indicator freq-@((item.Frequency?.ToLower() ?? "unknown").Replace(" ", "-"))">
+                                        @item.Frequency
+                                    </span>
+                                </td>
+                                <td class="cell-validation">
                                     @if (item.HasErrors)
                                     {
-                                        <div class="error-list">
+                                        <div class="error-toast">
                                             @foreach (var error in item.Errors)
                                             {
-                                                <span class="text-danger small d-block"><i class="fas fa-times-circle"></i> @error</span>
+                                                <div class="error-msg"><i class="fas fa-exclamation-triangle"></i> @error</div>
                                             }
                                         </div>
                                     }
                                     else
                                     {
-                                        <span class="text-success small"><i class="fas fa-check-circle"></i> Valid</span>
+                                        <div class="success-check">
+                                            <i class="fas fa-check-circle"></i> Ready to Import
+                                        </div>
                                     }
                                 </td>
                             </tr>
@@ -118,107 +149,340 @@
                     </tbody>
                 </table>
             </div>
+            
+            <div class="spreadsheet-footer">
+                <div class="stats">
+                    <span>Valid: <strong>@parsedItems.Count(x => !x.HasErrors)</strong></span>
+                    <span>Errors: <strong class="text-danger">@parsedItems.Count(x => x.HasErrors)</strong></span>
+                </div>
+            </div>
         </div>
     }
 </div>
 
 <style>
-    .full-width-container {
-        max-width: 100% !important;
-        padding-left: 1rem !important;
-        padding-right: 1rem !important;
+    :root {
+        --ultra-primary: #5B6AF0;
+        --ultra-success: #00D9A0;
+        --ultra-danger: #FF4D6D;
+        --ultra-warning: #FFB020;
+        --ultra-bg: #FFFFFF;
+        --ultra-surface: #F8FAFC;
+        --ultra-border: #E2E8F0;
+        --ultra-text: #1E293B;
+        --ultra-text-muted: #64748B;
+        --ultra-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --ultra-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        --ultra-radius: 12px;
     }
 
-    .bulk-upload-card {
-        padding: 4rem 2rem;
-        display: flex;
-        justify-content: center;
-        text-align: center;
-        margin-top: 1rem;
+    [data-theme="dark"] :root {
+        --ultra-bg: #0F172A;
+        --ultra-surface: #1E293B;
+        --ultra-border: #334155;
+        --ultra-text: #F1F5F9;
+        --ultra-text-muted: #94A3B8;
     }
 
-    /* ... keep existing styles for upload ... */
-    .upload-section { max-width: 600px; }
-    .excel-icon { font-size: 4rem; color: #1D6F42; margin-bottom: 1.5rem; opacity: 0.8; }
-    .upload-instruction h3 { font-weight: 700; margin-bottom: 1rem; }
-    .upload-instruction p { color: var(--text-muted); line-height: 1.6; margin-bottom: 2rem; }
-    .upload-controls { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
-    .selected-file-badge { background: var(--surface-muted); padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; font-weight: 600; color: var(--primary); border: 1px solid var(--primary-soft); }
-
-    .spreadsheet-view {
-        overflow-x: auto;
-        max-height: calc(100vh - 250px);
+    .ppm-page-container {
+        padding: 2rem;
+        max-width: 1600px;
+        margin: 0 auto;
+        font-family: 'DM Sans', sans-serif;
     }
 
-    .ppm-modern-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.85rem;
-    }
+    /* Animations */
+    .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+    .animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
 
-    .ppm-modern-table th {
-        position: sticky;
-        top: 0;
-        z-index: 10;
-        background: var(--surface-muted);
-        white-space: nowrap;
-    }
+    @@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-    .preview-header {
-        padding: 1.25rem 1.5rem;
+    /* Header Styling */
+    .ultra-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: white;
-        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 2.5rem;
+        position: relative;
     }
 
-    .header-info h3 { margin: 0; font-size: 1.1rem; font-weight: 700; }
-    .file-name { font-size: 0.8rem; }
-
-    .asset-code {
-        padding: 0.15rem 0.4rem;
-        background: var(--surface-muted);
+    .ppm-title-block { position: relative; padding-left: 1.5rem; }
+    .title-accent {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(to bottom, var(--ultra-primary), #A78BFA);
         border-radius: 4px;
-        font-family: 'Cascadia Code', monospace;
-        font-size: 0.75rem;
+        box-shadow: 0 0 15px rgba(91, 106, 240, 0.4);
     }
 
-    .type-pill, .tag-pill {
+    .ppm-title-block h1 {
+        font-size: 1.875rem;
+        font-weight: 800;
+        color: var(--ultra-text);
+        margin: 0;
+        letter-spacing: -0.025em;
+    }
+
+    .ppm-title-block p {
+        color: var(--ultra-text-muted);
+        margin: 0.25rem 0 0 0;
+        font-size: 0.95rem;
+    }
+
+    /* Cards */
+    .ultra-card {
+        background: var(--ultra-bg);
+        border: 1px solid var(--ultra-border);
+        border-radius: var(--ultra-radius);
+        box-shadow: var(--ultra-shadow);
+        overflow: hidden;
+        transition: box-shadow 0.3s ease;
+    }
+
+    .ultra-card:hover {
+        box-shadow: var(--ultra-shadow-lg);
+    }
+
+    /* Upload Hero */
+    .upload-hero {
+        padding: 5rem 2rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background: radial-gradient(circle at top right, rgba(91, 106, 240, 0.03), transparent);
+    }
+
+    .upload-zone {
+        max-width: 500px;
+        width: 100%;
+        text-align: center;
+    }
+
+    .excel-icon-wrapper {
+        position: relative;
+        font-size: 4rem;
+        color: #10B981;
+        margin-bottom: 2rem;
         display: inline-block;
-        padding: 0.1rem 0.5rem;
-        background: rgba(0,0,0,0.05);
-        border-radius: 4px;
+    }
+
+    .icon-glow {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100px;
+        height: 100px;
+        background: #10B981;
+        filter: blur(40px);
+        opacity: 0.15;
+        z-index: -1;
+    }
+
+    .upload-content h2 { font-weight: 800; margin-bottom: 0.75rem; }
+    .upload-content p { color: var(--ultra-text-muted); margin-bottom: 2.5rem; }
+
+    .file-preview-strip {
+        margin-top: 2rem;
+        background: var(--ultra-surface);
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid var(--ultra-border);
+        width: 100%;
+    }
+
+    .file-info { display: flex; align-items: center; gap: 0.75rem; color: var(--ultra-text); }
+    .file-info i { color: var(--ultra-primary); font-size: 1.25rem; }
+    .file-info .name { font-weight: 600; }
+    .file-info .size { font-size: 0.8rem; color: var(--ultra-text-muted); }
+
+    /* Spreadsheet View */
+    .spreadsheet-container {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - 220px);
+    }
+
+    .spreadsheet-toolbar {
+        padding: 1.25rem 1.5rem;
+        background: var(--ultra-bg);
+        border-bottom: 1px solid var(--ultra-border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 20;
+    }
+
+    .status-badge {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: var(--ultra-surface);
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        border: 1px solid var(--ultra-border);
+        font-size: 0.9rem;
+    }
+
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--ultra-success);
+        box-shadow: 0 0 0 0 rgba(0, 217, 160, 0.4);
+        animation: pulse 2s infinite;
+    }
+
+    .status-warning .pulse-dot { background: var(--ultra-warning); }
+
+    @@keyframes pulse {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 217, 160, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(0, 217, 160, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 217, 160, 0); }
+    }
+
+    .file-tag { color: var(--ultra-text-muted); font-weight: 500; }
+    .separator { color: var(--ultra-border); }
+
+    .spreadsheet-wrapper {
+        overflow: auto;
+        flex: 1;
+        background: var(--ultra-surface);
+    }
+
+    .ultra-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .ultra-table th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: var(--ultra-bg);
+        padding: 1rem;
+        text-align: left;
         font-size: 0.75rem;
-        font-weight: 600;
-        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 700;
+        color: var(--ultra-text-muted);
+        border-bottom: 2px solid var(--ultra-border);
+        white-space: nowrap;
+        backdrop-filter: blur(10px);
     }
 
-    .row-error { background: rgba(255, 77, 109, 0.04) !important; }
-    .btn-reset {
-        background: none;
-        border: none;
-        color: var(--text-muted);
+    .ultra-table td {
+        padding: 1rem;
+        background: var(--ultra-bg);
+        border-bottom: 1px solid var(--ultra-border);
+        vertical-align: middle;
+        transition: background 0.2s ease;
+    }
+
+    .ultra-table tr:hover td {
+        background: var(--ultra-surface);
+    }
+
+    .cell-idx { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--ultra-text-muted); width: 60px; text-align: center; }
+    .asset-main { font-weight: 700; color: var(--ultra-text); font-size: 0.95rem; }
+    .asset-sub { font-size: 0.75rem; color: var(--ultra-text-muted); margin-top: 0.2rem; }
+
+    .ultra-code {
+        padding: 0.25rem 0.5rem;
+        background: var(--ultra-surface);
+        border: 1px solid var(--ultra-border);
+        border-radius: 6px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8rem;
+        color: var(--ultra-primary);
         font-weight: 600;
-        cursor: pointer;
-        padding: 0.5rem;
+    }
+
+    .meta-pills { display: flex; gap: 0.5rem; }
+    .pill-type, .pill-tag {
+        padding: 0.2rem 0.6rem;
         border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        background: var(--ultra-surface);
+        border: 1px solid var(--ultra-border);
+        color: var(--ultra-text-muted);
     }
-    .btn-reset:hover { background: var(--surface-muted); color: var(--primary); }
 
-    .error-list { max-width: 250px; }
+    .freq-indicator {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: rgba(91, 106, 240, 0.1);
+        color: var(--ultra-primary);
+    }
+
+    .freq-monthly { background: rgba(16, 185, 129, 0.1); color: #10B981; }
+    .freq-weekly { background: rgba(245, 158, 11, 0.1); color: #F59E0B; }
+
+    .error-toast { background: rgba(255, 77, 109, 0.05); padding: 0.5rem; border-radius: 8px; border-left: 3px solid var(--ultra-danger); }
+    .error-msg { font-size: 0.75rem; color: var(--ultra-danger); font-weight: 600; }
+    .success-check { color: var(--ultra-success); font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem; }
+
+    .row-has-error td { background: rgba(255, 77, 109, 0.02); }
+
+    .spreadsheet-footer {
+        padding: 0.75rem 1.5rem;
+        background: var(--ultra-bg);
+        border-top: 1px solid var(--ultra-border);
+        font-size: 0.85rem;
+        color: var(--ultra-text-muted);
+    }
+
+    .stats { display: flex; gap: 2rem; }
+
+    /* Buttons */
+    .ultra-btn-primary, .ultra-btn-secondary, .ultra-btn-success, .ultra-btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        padding: 0.6rem 1.25rem;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid transparent;
+        white-space: nowrap;
+    }
+
+    .ultra-btn-primary { background: var(--ultra-primary); color: white; box-shadow: 0 4px 14px 0 rgba(91, 106, 240, 0.39); }
+    .ultra-btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(91, 106, 240, 0.23); background: #4D5CD0; }
+    .ultra-btn-primary:active { transform: translateY(0); }
+    .ultra-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .ultra-btn-secondary { background: var(--ultra-bg); border: 1px solid var(--ultra-border); color: var(--ultra-text); }
+    .ultra-btn-secondary:hover { background: var(--ultra-surface); border-color: var(--ultra-text-muted); }
+
+    .ultra-btn-success { background: var(--ultra-success); color: white; box-shadow: 0 4px 14px 0 rgba(0, 217, 160, 0.3); }
+    .ultra-btn-success:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 217, 160, 0.2); }
+
+    .ultra-btn-ghost { background: transparent; color: var(--ultra-text-muted); }
+    .ultra-btn-ghost:hover { background: rgba(255, 77, 109, 0.1); color: var(--ultra-danger); }
+
+    .main-upload-btn { padding: 1rem 2rem; font-size: 1.1rem; border-radius: 12px; }
 
     .d-none { display: none !important; }
-    
-    /* Additional formatting for column widths */
-    .col-row { width: 60px; }
-    .col-name { min-width: 250px; }
-    .col-code { min-width: 200px; }
-    .col-type { width: 100px; }
-    .col-tag { width: 100px; }
-    .col-freq { width: 100px; }
-    .col-status { width: 200px; }
 </style>
+
 
 @code {
     private IBrowserFile? selectedFile;
