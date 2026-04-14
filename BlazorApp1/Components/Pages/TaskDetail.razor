@@ -226,8 +226,53 @@
                                                         </button>
                                                     </div>
                                                 </div>
+
+                                                <!-- Reported By Section -->
+                                                <div class="detail-section-premium mb-4 border-top pt-3 px-1">
+                                                    <div class="d-flex align-items-center gap-2 mb-3">
+                                                        <div class="icon-orb bg-primary-subtle shadow-sm">
+                                                            <i class="bi bi-info-circle text-primary"></i>
+                                                        </div>
+                                                        <div class="header-label-premium">REPORTED BY</div>
+                                                    </div>
+                                                    <div class="row g-2 mb-2 align-items-center">
+                                                        <label class="col-4 small text-muted">Name</label>
+                                                        <div class="col-8"><InputText @bind-Value="task.ReportedByName" class="form-control form-control-sm border-secondary-subtle" placeholder="Full Name" /></div>
+                                                    </div>
+                                                    <div class="row g-2 mb-2 align-items-center">
+                                                        <label class="col-4 small text-muted">Email</label>
+                                                        <div class="col-8"><InputText @bind-Value="task.ReportedByEmail" class="form-control form-control-sm border-secondary-subtle" placeholder="Email Address" /></div>
+                                                    </div>
+                                                    <div class="row g-2 align-items-center">
+                                                        <label class="col-4 small text-muted">Phone</label>
+                                                        <div class="col-8"><InputText @bind-Value="task.ReportedByPhone" class="form-control form-control-sm border-secondary-subtle" placeholder="Phone Number" /></div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Affected Person Section -->
+                                                <div class="detail-section-premium mb-4 border-top pt-3 px-1">
+                                                    <div class="d-flex align-items-center gap-2 mb-3">
+                                                        <div class="icon-orb bg-warning-subtle shadow-sm">
+                                                            <i class="bi bi-person-exclamation text-warning"></i>
+                                                        </div>
+                                                        <div class="header-label-premium">AFFECTED PERSON (OPTIONAL)</div>
+                                                    </div>
+                                                    <div class="row g-2 mb-2 align-items-center">
+                                                        <label class="col-4 small text-muted">Name</label>
+                                                        <div class="col-8"><InputText @bind-Value="task.AffectedPersonName" class="form-control form-control-sm border-secondary-subtle" placeholder="Full Name" /></div>
+                                                    </div>
+                                                    <div class="row g-2 mb-2 align-items-center">
+                                                        <label class="col-4 small text-muted">Email</label>
+                                                        <div class="col-8"><InputText @bind-Value="task.AffectedPersonEmail" class="form-control form-control-sm border-secondary-subtle" placeholder="Email Address" /></div>
+                                                    </div>
+                                                    <div class="row g-2 align-items-center">
+                                                        <label class="col-4 small text-muted">Phone</label>
+                                                        <div class="col-8"><InputText @bind-Value="task.AffectedPersonPhone" class="form-control form-control-sm border-secondary-subtle" placeholder="Phone Number" /></div>
+                                                    </div>
+                                                </div>
+
                                                 <!-- Hierarchical Location Selector -->
-                                                <div class="section-container mb-3">
+                                                <div class="section-container mb-3 border-top pt-3">
                                                     <div class="section-title border-bottom pb-1 mb-2 fw-bold text-dark small" style="display: none;">Location Hierarchy</div>
                                                     <CascadingLocationSelector 
                                                         @bind-SelectedLocationId="task.LocationId"
@@ -550,9 +595,12 @@
                     <div class="p-3 flex-grow-1 overflow-auto">
                         <div class="row g-2 mb-3">
                             <div class="col-md-6 border-end pe-3">
-                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Reporter</label><div class="col-8 small fw-bold">@task.Reporter</div></div>
+                                <div class="row mb-2 align-items-center border-top pt-2"><label class="col-4 small text-muted">Raised By</label><div class="col-8 small fw-bold">@task.Reporter</div></div>
                                 <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Email</label><div class="col-8 small">@(string.IsNullOrEmpty(task.Email) ? "—" : task.Email)</div></div>
                                 <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Phone</label><div class="col-8 small">@(string.IsNullOrEmpty(task.PhoneNo) ? "—" : task.PhoneNo)</div></div>
+                                
+                                <div class="row mb-2 align-items-center border-top pt-2"><label class="col-4 small text-muted text-primary fw-bold">Reported By</label><div class="col-8 small">@task.ReportedByName / @(task.ReportedByEmail ?? "—") / @(task.ReportedByPhone ?? "—")</div></div>
+                                <div class="row mb-2 align-items-center border-top pt-2"><label class="col-4 small text-muted text-warning fw-bold">Affected Person</label><div class="col-8 small">@task.AffectedPersonName / @(task.AffectedPersonEmail ?? "—") / @(task.AffectedPersonPhone ?? "—")</div></div>
                                 <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Building</label><div class="col-8 small">@buildings.FirstOrDefault(b => b.Id == task.BuildingId)?.Name</div></div>
                                 <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Location</label><div class="col-8 small">@locations.FirstOrDefault(l => l.Id == task.LocationId)?.Name</div></div>
                             </div>
@@ -588,7 +636,12 @@
                                 {
                                     <div class="row g-2 mb-3">
                                         <div class="col-md-6 border-end pe-3">
-                                            <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Reporter</label><div class="col-8 small fw-bold">@task.Reporter</div></div>
+                                           <div class="row mb-2 align-items-center border-top pt-2"><label class="col-4 small text-muted">Raised By</label><div class="col-8 small fw-bold">@task.Reporter</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Email</label><div class="col-8 small">@(string.IsNullOrEmpty(task.Email) ? "—" : task.Email)</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Phone</label><div class="col-8 small">@(string.IsNullOrEmpty(task.PhoneNo) ? "—" : task.PhoneNo)</div></div>
+                                
+                                <div class="row mb-2 align-items-center border-top pt-2"><label class="col-4 small text-muted text-primary fw-bold">Reported By</label><div class="col-8 small">@task.ReportedByName / @(task.ReportedByEmail ?? "—") / @(task.ReportedByPhone ?? "—")</div></div>
+                                <div class="row mb-2 align-items-center border-top pt-2"><label class="col-4 small text-muted text-warning fw-bold">Affected Person</label><div class="col-8 small">@task.AffectedPersonName / @(task.AffectedPersonEmail ?? "—") / @(task.AffectedPersonPhone ?? "—")</div></div>
                                             <div class="row mb-2 align-items-center">
                                                 <label class="col-4 small text-muted">Email</label>
                                                 <div class="col-8">
@@ -1044,6 +1097,30 @@
     .notes-textarea::placeholder {
         font-weight: bold;
         font-size: 1.1rem;
+    }
+
+    .detail-section-premium {
+        background: #fdfdfd;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    .detail-section-premium:hover {
+        background: #ffffff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .icon-orb {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .header-label-premium {
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: #444;
     }
 
     .task-form-window {

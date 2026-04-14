@@ -6,6 +6,13 @@ public class WorkOrderReportDto
     public int Id { get; set; }
     public string WorkOrderNumber { get; set; } = string.Empty;
     public string ReportedByName { get; set; } = string.Empty;
+    public string ReportedByEmail { get; set; } = string.Empty;
+    public string ReportedByPhone { get; set; } = string.Empty;
+
+    public string AffectedPersonName { get; set; } = string.Empty;
+    public string AffectedPersonEmail { get; set; } = string.Empty;
+    public string AffectedPersonPhone { get; set; } = string.Empty;
+
     public string LoggedByName { get; set; } = string.Empty;
     public string Priority { get; set; } = string.Empty;
     public string ServiceType { get; set; } = string.Empty;

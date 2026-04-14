@@ -13,13 +13,23 @@ public class WorkOrder
     public string LoggedBy { get; set; } = "System User";
     public DateTime? ReportedDate { get; set; } = DateTime.Now;
 
-    // Reporter Info
+    // Reporter Info (Raised By)
     public int? ReporterProfileId { get; set; }
     [ForeignKey("ReporterProfileId")]
     public ReporterProfile? ReporterProfile { get; set; }
     public string Reporter { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string PhoneNo { get; set; } = string.Empty;
+
+    // Reported By (Source)
+    public string ReportedByName { get; set; } = string.Empty;
+    public string ReportedByEmail { get; set; } = string.Empty;
+    public string ReportedByPhone { get; set; } = string.Empty;
+
+    // Affected Person (Impact)
+    public string AffectedPersonName { get; set; } = string.Empty;
+    public string AffectedPersonEmail { get; set; } = string.Empty;
+    public string AffectedPersonPhone { get; set; } = string.Empty;
 
     // Details
     public string TaskType { get; set; } = "Maintenance";

@@ -110,13 +110,14 @@ else if (report != null)
             </table>
         </div>
 
-        <!-- ── SECTION 2: REPORTER / RAISED BY ── -->
+        <!-- ── SECTION 2: REPORTER ROLES ── -->
         <div class="report-section">
-            <div class="section-heading">2. Reporter / Raised By</div>
+            <div class="section-heading">2. Reporter Roles</div>
             <table class="info-table">
+                <tr class="table-sub-header"><td colspan="4" style="background:#f1f5f9; font-weight:700; font-size:8pt; padding:3px 10px;">RAISED BY (System User)</td></tr>
                 <tr>
                     <td class="label">Name</td>
-                    <td>@Val(report.ReportedByName)</td>
+                    <td>@Val(report.LoggedByName)</td> <!-- Using LoggedByName for Raised By -->
                     <td class="label">Phone</td>
                     <td>@Val(report.ReporterPhone)</td>
                 </tr>
@@ -124,6 +125,33 @@ else if (report != null)
                     <td class="label">Email</td>
                     <td colspan="3">@Val(report.ReporterEmail)</td>
                 </tr>
+
+                <tr class="table-sub-header"><td colspan="4" style="background:#f1f5f9; font-weight:700; font-size:8pt; padding:3px 10px; border-top:2px solid #e2e8f0;">REPORTED BY (Source of Information)</td></tr>
+                <tr>
+                    <td class="label">Name</td>
+                    <td>@Val(report.ReportedByName)</td>
+                    <td class="label">Phone</td>
+                    <td>@Val(report.ReportedByPhone)</td>
+                </tr>
+                <tr>
+                    <td class="label">Email</td>
+                    <td colspan="3">@Val(report.ReportedByEmail)</td>
+                </tr>
+
+                @if (!string.IsNullOrWhiteSpace(report.AffectedPersonName))
+                {
+                    <tr class="table-sub-header"><td colspan="4" style="background:#f1f5f9; font-weight:700; font-size:8pt; padding:3px 10px; border-top:2px solid #e2e8f0;">AFFECTED PERSON (Impacted Individual)</td></tr>
+                    <tr>
+                        <td class="label">Name</td>
+                        <td>@Val(report.AffectedPersonName)</td>
+                        <td class="label">Phone</td>
+                        <td>@Val(report.AffectedPersonPhone)</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Email</td>
+                        <td colspan="3">@Val(report.AffectedPersonEmail)</td>
+                    </tr>
+                }
             </table>
         </div>
 
@@ -852,7 +880,12 @@ else if (report != null)
             {
                 Id = wo.Id,
                 WorkOrderNumber = wo.TaskNumber,
-                ReportedByName = wo.ReporterProfile?.FullName ?? wo.Reporter,
+                ReportedByName = wo.ReportedByName ?? string.Empty,
+                ReportedByEmail = wo.ReportedByEmail ?? string.Empty,
+                ReportedByPhone = wo.ReportedByPhone ?? string.Empty,
+                AffectedPersonName = wo.AffectedPersonName ?? string.Empty,
+                AffectedPersonEmail = wo.AffectedPersonEmail ?? string.Empty,
+                AffectedPersonPhone = wo.AffectedPersonPhone ?? string.Empty,
                 LoggedByName = firstAssignment?.ChangedByUser?.FullName
                                ?? wo.AssignedUser?.FullName
                                ?? wo.ReporterProfile?.FullName

@@ -167,7 +167,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 1,
                             Code = "MC01",
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 120, DateTimeKind.Local).AddTicks(4943),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 746, DateTimeKind.Local).AddTicks(8409),
                             IsActive = true,
                             Name = "Main Campus"
                         },
@@ -175,7 +175,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 2,
                             Code = "RL02",
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 120, DateTimeKind.Local).AddTicks(5525),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 746, DateTimeKind.Local).AddTicks(8926),
                             IsActive = true,
                             Name = "Research Lab"
                         },
@@ -183,56 +183,56 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 3,
                             Code = "AO03",
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 120, DateTimeKind.Local).AddTicks(5527),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 746, DateTimeKind.Local).AddTicks(8928),
                             IsActive = true,
                             Name = "Admin Office"
                         },
                         new
                         {
                             Id = 4,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 120, DateTimeKind.Local).AddTicks(5529),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 746, DateTimeKind.Local).AddTicks(8929),
                             IsActive = true,
                             Name = "Building 4"
                         },
                         new
                         {
                             Id = 5,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 120, DateTimeKind.Local).AddTicks(5530),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 746, DateTimeKind.Local).AddTicks(8930),
                             IsActive = true,
                             Name = "Building 5"
                         },
                         new
                         {
                             Id = 6,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 120, DateTimeKind.Local).AddTicks(5530),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 746, DateTimeKind.Local).AddTicks(8931),
                             IsActive = true,
                             Name = "Building 6"
                         },
                         new
                         {
                             Id = 7,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 120, DateTimeKind.Local).AddTicks(5531),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 746, DateTimeKind.Local).AddTicks(8931),
                             IsActive = true,
                             Name = "Building 7"
                         },
                         new
                         {
                             Id = 8,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 120, DateTimeKind.Local).AddTicks(5532),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 746, DateTimeKind.Local).AddTicks(8932),
                             IsActive = true,
                             Name = "Building 8"
                         },
                         new
                         {
                             Id = 9,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 120, DateTimeKind.Local).AddTicks(5533),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 746, DateTimeKind.Local).AddTicks(8933),
                             IsActive = true,
                             Name = "Building 9"
                         },
                         new
                         {
                             Id = 10,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 120, DateTimeKind.Local).AddTicks(5534),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 746, DateTimeKind.Local).AddTicks(8934),
                             IsActive = true,
                             Name = "Building 10"
                         });
@@ -1341,7 +1341,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 1,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 121, DateTimeKind.Local).AddTicks(8666),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 748, DateTimeKind.Local).AddTicks(2116),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1358,7 +1358,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 2,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 121, DateTimeKind.Local).AddTicks(8885),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 748, DateTimeKind.Local).AddTicks(2430),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1375,7 +1375,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 3,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 121, DateTimeKind.Local).AddTicks(8890),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 748, DateTimeKind.Local).AddTicks(2435),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1392,7 +1392,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 4,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 121, DateTimeKind.Local).AddTicks(8903),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 748, DateTimeKind.Local).AddTicks(2437),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1409,7 +1409,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 5,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 121, DateTimeKind.Local).AddTicks(8906),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 748, DateTimeKind.Local).AddTicks(2439),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1426,7 +1426,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 6,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 121, DateTimeKind.Local).AddTicks(8908),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 748, DateTimeKind.Local).AddTicks(2442),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1443,7 +1443,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 7,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 121, DateTimeKind.Local).AddTicks(8910),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 748, DateTimeKind.Local).AddTicks(2444),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1460,7 +1460,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 8,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 121, DateTimeKind.Local).AddTicks(8923),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 748, DateTimeKind.Local).AddTicks(2458),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1477,7 +1477,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 9,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 121, DateTimeKind.Local).AddTicks(8926),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 748, DateTimeKind.Local).AddTicks(2461),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1494,7 +1494,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 10,
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 121, DateTimeKind.Local).AddTicks(8932),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 748, DateTimeKind.Local).AddTicks(2467),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -2378,28 +2378,28 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 1,
                             BuildingId = 0,
-                            CreatedDate = new DateTime(2026, 4, 14, 4, 53, 10, 128, DateTimeKind.Utc).AddTicks(252),
+                            CreatedDate = new DateTime(2026, 4, 14, 7, 39, 1, 755, DateTimeKind.Utc).AddTicks(2596),
                             Name = "Basement"
                         },
                         new
                         {
                             Id = 2,
                             BuildingId = 0,
-                            CreatedDate = new DateTime(2026, 4, 14, 4, 53, 10, 128, DateTimeKind.Utc).AddTicks(639),
+                            CreatedDate = new DateTime(2026, 4, 14, 7, 39, 1, 755, DateTimeKind.Utc).AddTicks(3028),
                             Name = "Ground Floor"
                         },
                         new
                         {
                             Id = 3,
                             BuildingId = 0,
-                            CreatedDate = new DateTime(2026, 4, 14, 4, 53, 10, 128, DateTimeKind.Utc).AddTicks(640),
+                            CreatedDate = new DateTime(2026, 4, 14, 7, 39, 1, 755, DateTimeKind.Utc).AddTicks(3030),
                             Name = "First Floor"
                         },
                         new
                         {
                             Id = 4,
                             BuildingId = 0,
-                            CreatedDate = new DateTime(2026, 4, 14, 4, 53, 10, 128, DateTimeKind.Utc).AddTicks(641),
+                            CreatedDate = new DateTime(2026, 4, 14, 7, 39, 1, 755, DateTimeKind.Utc).AddTicks(3030),
                             Name = "Second Floor"
                         });
                 });
@@ -3576,7 +3576,7 @@ namespace BlazorApp1.Migrations
                             Id = 1,
                             Code = "P1",
                             CreatedBy = "System",
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 119, DateTimeKind.Local).AddTicks(245),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 745, DateTimeKind.Local).AddTicks(3356),
                             IsActive = true,
                             Name = "Critical",
                             SchedulingWeight = 100
@@ -3586,7 +3586,7 @@ namespace BlazorApp1.Migrations
                             Id = 2,
                             Code = "P2",
                             CreatedBy = "System",
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 119, DateTimeKind.Local).AddTicks(8447),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 746, DateTimeKind.Local).AddTicks(2297),
                             IsActive = true,
                             Name = "High",
                             SchedulingWeight = 80
@@ -3596,7 +3596,7 @@ namespace BlazorApp1.Migrations
                             Id = 3,
                             Code = "P3",
                             CreatedBy = "System",
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 119, DateTimeKind.Local).AddTicks(8457),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 746, DateTimeKind.Local).AddTicks(2308),
                             IsActive = true,
                             Name = "Medium",
                             SchedulingWeight = 50
@@ -3606,7 +3606,7 @@ namespace BlazorApp1.Migrations
                             Id = 4,
                             Code = "P4",
                             CreatedBy = "System",
-                            CreatedDate = new DateTime(2026, 4, 14, 8, 53, 10, 119, DateTimeKind.Local).AddTicks(8459),
+                            CreatedDate = new DateTime(2026, 4, 14, 11, 39, 1, 746, DateTimeKind.Local).AddTicks(2309),
                             IsActive = true,
                             Name = "Low",
                             SchedulingWeight = 20
@@ -4721,6 +4721,18 @@ namespace BlazorApp1.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AffectedPersonEmail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AffectedPersonName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AffectedPersonPhone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Appointment")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -4877,6 +4889,18 @@ namespace BlazorApp1.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Problem")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReportedByEmail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReportedByName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReportedByPhone")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
