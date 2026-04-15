@@ -9,7 +9,7 @@ public class BulkPpmDto
     public string? AssetType { get; set; }
     public string? AssetTag { get; set; }
     public string? Frequency { get; set; }
-    public string? StartDate { get; set; }
+    public DateTime? StartDate { get; set; }
     public int RowNumber { get; set; }
     public List<string> Errors { get; set; } = new();
     

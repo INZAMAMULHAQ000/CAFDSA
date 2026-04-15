@@ -116,12 +116,14 @@
                 <table class="ultra-table">
                     <thead>
                         <tr>
-                            <th class="col-idx resizable-th" style="width:@columnWidths[0];min-width:@columnWidths[0];" @onmousedown="(e) => StartResize(e, 0)">#</th>
-                            <th class="col-asset resizable-th" style="width:@columnWidths[1];min-width:@columnWidths[1];" @onmousedown="(e) => StartResize(e, 1)">Asset Information</th>
-                            <th class="col-id resizable-th" style="width:@columnWidths[2];min-width:@columnWidths[2];" @onmousedown="(e) => StartResize(e, 2)">Identifier</th>
-                            <th class="col-meta resizable-th" style="width:@columnWidths[3];min-width:@columnWidths[3];" @onmousedown="(e) => StartResize(e, 3)">Classification</th>
-                            <th class="col-freq resizable-th" style="width:@columnWidths[4];min-width:@columnWidths[4];" @onmousedown="(e) => StartResize(e, 4)">Cycle</th>
-                            <th class="col-validation resizable-th" style="width:@columnWidths[5];min-width:@columnWidths[5];" @onmousedown="(e) => StartResize(e, 5)">Validation Status</th>
+                            <th class="col-idx resizable-th" style="width:@columnWidths[0];min-width:@columnWidths[0];" @onmousedown="(e) => StartResize(e, 0)">Row</th>
+                            <th class="col-asset resizable-th" style="width:@columnWidths[1];min-width:@columnWidths[1];" @onmousedown="(e) => StartResize(e, 1)">Asset Name</th>
+                            <th class="col-id resizable-th" style="width:@columnWidths[2];min-width:@columnWidths[2];" @onmousedown="(e) => StartResize(e, 2)">Asset Code</th>
+                            <th class="col-type resizable-th" style="width:@columnWidths[3];min-width:@columnWidths[3];" @onmousedown="(e) => StartResize(e, 3)">Type</th>
+                            <th class="col-tag resizable-th" style="width:@columnWidths[4];min-width:@columnWidths[4];" @onmousedown="(e) => StartResize(e, 4)">Tag</th>
+                            <th class="col-freq resizable-th" style="width:@columnWidths[5];min-width:@columnWidths[5];" @onmousedown="(e) => StartResize(e, 5)">Frequency</th>
+                            <th class="col-date resizable-th" style="width:@columnWidths[6];min-width:@columnWidths[6];" @onmousedown="(e) => StartResize(e, 6)">Start Date</th>
+                            <th class="col-validation resizable-th" style="width:@columnWidths[7];min-width:@columnWidths[7];" @onmousedown="(e) => StartResize(e, 7)">Status</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -130,24 +132,36 @@
                             <tr class="@(item.HasErrors ? "row-has-error" : "row-valid")">
                                 <td class="cell-idx" style="width:@columnWidths[0];min-width:@columnWidths[0];">@item.RowNumber</td>
                                 <td class="cell-asset" style="width:@columnWidths[1];min-width:@columnWidths[1];">
-                                    <div class="asset-main">@item.AssetName</div>
-                                    <div class="asset-sub">Maintenance Target</div>
+                                    <div class="asset-main">@(string.IsNullOrEmpty(item.AssetName) ? "-" : item.AssetName)</div>
                                 </td>
                                 <td class="cell-id" style="width:@columnWidths[2];min-width:@columnWidths[2];">
-                                    <span class="ultra-code">@item.AssetCode</span>
+                                    <span class="ultra-code">@(string.IsNullOrEmpty(item.AssetCode) ? "-" : item.AssetCode)</span>
                                 </td>
-                                <td class="cell-meta" style="width:@columnWidths[3];min-width:@columnWidths[3];">
-                                    <div class="meta-pills">
-                                        <span class="pill-type">@item.AssetType</span>
-                                        <span class="pill-tag">@item.AssetTag</span>
+                                <td class="cell-type" style="width:@columnWidths[3];min-width:@columnWidths[3];">
+                                    <span class="pill-type">@(string.IsNullOrEmpty(item.AssetType) ? "-" : item.AssetType)</span>
+                                </td>
+                                <td class="cell-tag" style="width:@columnWidths[4];min-width:@columnWidths[4];">
+                                    <span class="pill-tag">@(string.IsNullOrEmpty(item.AssetTag) ? "-" : item.AssetTag)</span>
+                                </td>
+                                <td class="cell-freq" style="width:@columnWidths[5];min-width:@columnWidths[5];">
+                                    @if (!string.IsNullOrEmpty(item.Frequency))
+                                    {
+                                        <span class="freq-indicator freq-@((item.Frequency?.ToLower() ?? "unknown").Replace(" ", "-"))">
+                                            @item.Frequency
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>-</span>
+                                    }
+                                </td>
+                                <td class="cell-date" style="width:@columnWidths[6];min-width:@columnWidths[6];">
+                                    <div class="date-display">
+                                        <i class="far fa-calendar-alt" style="margin-right:0.4rem; opacity:0.6;"></i>
+                                        <span>@(item.StartDate?.ToString("dd-MMM-yyyy") ?? "-")</span>
                                     </div>
                                 </td>
-                                <td class="cell-freq" style="width:@columnWidths[4];min-width:@columnWidths[4];">
-                                    <span class="freq-indicator freq-@((item.Frequency?.ToLower() ?? "unknown").Replace(" ", "-"))">
-                                        @item.Frequency
-                                    </span>
-                                </td>
-                                <td class="cell-validation" style="width:@columnWidths[5];min-width:@columnWidths[5];">
+                                <td class="cell-validation" style="width:@columnWidths[7];min-width:@columnWidths[7];">
                                     @if (item.HasErrors)
                                     {
                                         <div class="error-toast">
@@ -486,29 +500,36 @@
     }
 
     .meta-pills { display: flex; gap: 0.5rem; }
-    .pill-type, .pill-tag {
-        padding: 0.2rem 0.6rem;
-        border-radius: 4px;
-        font-size: 0.7rem;
-        font-weight: 700;
-        background: var(--ultra-surface);
-        border: 1px solid var(--ultra-border);
-        color: var(--ultra-text-muted);
+    .pill-type { padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; background: rgba(91, 106, 240, 0.05); color: var(--ultra-primary); border: 1px solid rgba(91, 106, 240, 0.2); }
+    .pill-tag { padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.7rem; font-weight: 700; background: rgba(148, 163, 184, 0.05); color: var(--ultra-text-muted); border: 1px solid rgba(148, 163, 184, 0.2); }
+    
+    .date-display {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--ultra-text);
+        display: flex;
+        align-items: center;
     }
 
     .freq-indicator {
         display: inline-flex;
         align-items: center;
         padding: 0.25rem 0.75rem;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 600;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
         background: rgba(91, 106, 240, 0.1);
         color: var(--ultra-primary);
+        border: 1px solid rgba(91, 106, 240, 0.2);
     }
 
-    .freq-monthly { background: rgba(16, 185, 129, 0.1); color: #10B981; }
-    .freq-weekly { background: rgba(245, 158, 11, 0.1); color: #F59E0B; }
+    .freq-3m, .freq-monthly { background: rgba(16, 185, 129, 0.1); color: #10B981; border-color: rgba(16, 185, 129, 0.2); }
+    .freq-weekly { background: rgba(245, 158, 11, 0.1); color: #F59E0B; border-color: rgba(245, 158, 11, 0.2); }
+    .freq-6m { background: rgba(59, 130, 246, 0.1); color: #3B82F6; border-color: rgba(59, 130, 246, 0.2); }
+    .freq-12m { background: rgba(139, 92, 246, 0.1); color: #8B5CF6; border-color: rgba(139, 92, 246, 0.2); }
 
     .error-toast { background: rgba(255, 77, 109, 0.05); padding: 0.5rem; border-radius: 8px; border-left: 3px solid var(--ultra-danger); }
     .error-msg { font-size: 0.75rem; color: var(--ultra-danger); font-weight: 600; }
@@ -638,7 +659,7 @@
     private int? resizingColumnIndex;
     private double startResizeX;
     private double startResizeWidth;
-    private string[] columnWidths = { "80px", "250px", "150px", "180px", "120px", "200px" };
+    private string[] columnWidths = { "60px", "200px", "180px", "80px", "80px", "100px", "140px", "180px" };
 
     private void StartResize(MouseEventArgs e, int colIndex)
     {
