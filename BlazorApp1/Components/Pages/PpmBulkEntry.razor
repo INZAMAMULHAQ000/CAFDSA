@@ -95,7 +95,11 @@
         <div class="ultra-card spreadsheet-container animate-slide-up">
             <div class="spreadsheet-toolbar">
                 <div class="toolbar-left">
-                    <div class="status-badge @(parsedItems.Any(x => x.HasErrors) ? "status-warning" : "status-success")">
+                    <div class="summary-bar">
+                        <span class="summary-valid"><i class="fas fa-check-circle"></i> Valid: <strong>@validCount</strong></span>
+                        <span class="summary-invalid"><i class="fas fa-times-circle"></i> Invalid: <strong>@invalidCount</strong></span>
+                    </div>
+                    <div class="status-badge @(invalidCount > 0 ? "status-warning" : "status-success")">
                         <span class="pulse-dot"></span>
                         <strong>@parsedItems.Count Items Found</strong>
                         <span class="separator">|</span>
@@ -106,8 +110,8 @@
                     <button class="ultra-btn-ghost" @onclick="() => parsedItems = null">
                         <i class="fas fa-trash-alt"></i> Reset
                     </button>
-                    <button class="ultra-btn-primary" disabled="@(parsedItems.Any(x => x.HasErrors))">
-                        <i class="fas fa-cloud-upload-alt"></i> Commit Import
+                    <button class="ultra-btn-primary" disabled="@(validCount == 0)" @onclick="CreatePlanner">
+                        <i class="fas fa-cloud-upload-alt"></i> Create Planner
                     </button>
                 </div>
             </div>
@@ -129,13 +133,13 @@
                     <tbody>
                         @foreach (var item in parsedItems)
                         {
-                            <tr class="@(item.HasErrors ? "row-has-error" : "row-valid")">
+                            <tr class="@(item.IsValid ? "row-valid" : "row-has-error")">
                                 <td class="cell-idx" style="width:@columnWidths[0];min-width:@columnWidths[0];">@item.RowNumber</td>
                                 <td class="cell-asset" style="width:@columnWidths[1];min-width:@columnWidths[1];">
                                     <div class="asset-main">@(string.IsNullOrEmpty(item.AssetName) ? "-" : item.AssetName)</div>
                                 </td>
                                 <td class="cell-id" style="width:@columnWidths[2];min-width:@columnWidths[2];">
-                                    <span class="ultra-code">@(string.IsNullOrEmpty(item.AssetCode) ? "-" : item.AssetCode)</span>
+                                    <span class="ultra-code @(item.IsValid ? "" : "code-error")">@(string.IsNullOrEmpty(item.AssetCode) ? "-" : item.AssetCode)</span>
                                 </td>
                                 <td class="cell-type" style="width:@columnWidths[3];min-width:@columnWidths[3];">
                                     <span class="pill-type">@(string.IsNullOrEmpty(item.AssetType) ? "-" : item.AssetType)</span>
@@ -146,7 +150,7 @@
                                 <td class="cell-freq" style="width:@columnWidths[5];min-width:@columnWidths[5];">
                                     @if (!string.IsNullOrEmpty(item.Frequency))
                                     {
-                                        <span class="freq-indicator freq-@((item.Frequency?.ToLower() ?? "unknown").Replace(" ", "-"))">
+                                        <span class="freq-indicator freq-@((item.Frequency?.ToLower() ?? "unknown").Replace(" ", "-")) @(item.IsValid ? "" : "freq-error")">
                                             @item.Frequency
                                         </span>
                                     }
@@ -162,19 +166,22 @@
                                     </div>
                                 </td>
                                 <td class="cell-validation" style="width:@columnWidths[7];min-width:@columnWidths[7];">
-                                    @if (item.HasErrors)
+                                    @if (item.IsValid)
                                     {
-                                        <div class="error-toast">
-                                            @foreach (var error in item.Errors)
-                                            {
-                                                <div class="error-msg"><i class="fas fa-exclamation-triangle"></i> @error</div>
-                                            }
+                                        <div class="validation-status status-ready">
+                                            <i class="fas fa-check-circle"></i> Ready to Import
                                         </div>
                                     }
                                     else
                                     {
-                                        <div class="success-check">
-                                            <i class="fas fa-check-circle"></i> Ready to Import
+                                        <div class="validation-status status-error" title="@string.Join(", ", item.Errors)">
+                                            <i class="fas fa-times-circle"></i> Error
+                                            <div class="error-details">
+                                                @foreach (var error in item.Errors)
+                                                {
+                                                    <div class="error-msg"><i class="fas fa-exclamation-triangle"></i> @error</div>
+                                                }
+                                            </div>
                                         </div>
                                     }
                                 </td>
@@ -186,8 +193,8 @@
             
             <div class="spreadsheet-footer">
                 <div class="stats">
-                    <span>Valid: <strong>@parsedItems.Count(x => !x.HasErrors)</strong></span>
-                    <span>Errors: <strong class="text-danger">@parsedItems.Count(x => x.HasErrors)</strong></span>
+                    <span class="stat-valid"><i class="fas fa-check-circle"></i> Valid: <strong>@validCount</strong></span>
+                    <span class="stat-invalid"><i class="fas fa-times-circle"></i> Invalid: <strong>@invalidCount</strong></span>
                 </div>
             </div>
         </div>
@@ -531,11 +538,61 @@
     .freq-6m { background: rgba(59, 130, 246, 0.1); color: #3B82F6; border-color: rgba(59, 130, 246, 0.2); }
     .freq-12m { background: rgba(139, 92, 246, 0.1); color: #8B5CF6; border-color: rgba(139, 92, 246, 0.2); }
 
-    .error-toast { background: rgba(255, 77, 109, 0.05); padding: 0.5rem; border-radius: 8px; border-left: 3px solid var(--ultra-danger); }
-    .error-msg { font-size: 0.75rem; color: var(--ultra-danger); font-weight: 600; }
-    .success-check { color: var(--ultra-success); font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem; }
+    .validation-status {
+        font-weight: 600;
+        font-size: 0.85rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+    .status-ready { color: var(--ultra-success); }
+    .status-error { color: var(--ultra-danger); cursor: help; }
 
-    .row-has-error td { background: rgba(255, 77, 109, 0.02); }
+    .error-details {
+        background: rgba(255, 77, 109, 0.05);
+        padding: 0.5rem;
+        border-radius: 6px;
+        border-left: 2px solid var(--ultra-danger);
+        margin-top: 0.25rem;
+    }
+    .error-msg { font-size: 0.7rem; color: var(--ultra-danger); font-weight: 600; display: flex; align-items: center; gap: 0.3rem; }
+
+    .row-has-error td {
+        background: rgba(255, 77, 109, 0.04);
+        border-left: 3px solid var(--ultra-danger);
+    }
+    .row-valid td {
+        background: rgba(0, 217, 160, 0.02);
+        border-left: 3px solid var(--ultra-success);
+    }
+
+    .code-error {
+        background: rgba(255, 77, 109, 0.1) !important;
+        border-color: var(--ultra-danger) !important;
+        color: var(--ultra-danger) !important;
+    }
+
+    .freq-error {
+        background: rgba(255, 77, 109, 0.1) !important;
+        border-color: var(--ultra-danger) !important;
+        color: var(--ultra-danger) !important;
+    }
+
+    .summary-bar {
+        display: flex;
+        gap: 1.5rem;
+        padding: 0.5rem 1rem;
+        background: var(--ultra-surface);
+        border-radius: 8px;
+        margin-right: 1rem;
+        border: 1px solid var(--ultra-border);
+    }
+
+    .summary-valid { color: var(--ultra-success); font-weight: 600; }
+    .summary-invalid { color: var(--ultra-danger); font-weight: 600; }
+
+    .stat-valid { color: var(--ultra-success); font-weight: 600; }
+    .stat-invalid { color: var(--ultra-danger); font-weight: 600; }
 
     .spreadsheet-footer {
         padding: 0.75rem 1.5rem;
@@ -661,6 +718,9 @@
     private double startResizeWidth;
     private string[] columnWidths = { "60px", "200px", "180px", "80px", "80px", "100px", "140px", "180px" };
 
+    private int validCount => parsedItems?.Count(x => x.IsValid) ?? 0;
+    private int invalidCount => parsedItems?.Count(x => !x.IsValid) ?? 0;
+
     private void StartResize(MouseEventArgs e, int colIndex)
     {
         resizingColumnIndex = colIndex;
@@ -708,6 +768,8 @@
         if (selectedFile == null) return;
 
         isProcessing = true;
+        StateHasChanged();
+
         try
         {
             using var stream = selectedFile.OpenReadStream(maxAllowedSize: 1024 * 1024 * 5); // 5MB limit
@@ -715,8 +777,8 @@
             await stream.CopyToAsync(memoryStream);
             memoryStream.Position = 0;
 
-            parsedItems = PpmBulkService.ParsePpmExcel(memoryStream);
-            
+            parsedItems = await PpmBulkService.ParsePpmExcelAsync(memoryStream);
+
             await Task.Delay(50);
             try {
                 await JSRuntime.InvokeVoidAsync("initColumnResize");
@@ -725,15 +787,25 @@
         }
         catch (Exception ex)
         {
-            parsedItems = new List<BulkPpmDto> 
-            { 
-                new BulkPpmDto { Errors = new List<string> { $"Failed to read file: {ex.Message}" } } 
+            parsedItems = new List<BulkPpmDto>
+            {
+                new BulkPpmDto { RowNumber = 0, IsValid = false, Errors = new List<string> { $"Failed to read file: {ex.Message}" } }
             };
         }
         finally
         {
             isProcessing = false;
+            StateHasChanged();
         }
+    }
+
+    private async Task CreatePlanner()
+    {
+        if (validCount == 0) return;
+
+        // TODO: Implement planner creation logic for valid items only
+        // This should filter parsedItems.Where(x => x.IsValid) and create PPM plans
+        await Task.CompletedTask;
     }
 
     private void GoBack()

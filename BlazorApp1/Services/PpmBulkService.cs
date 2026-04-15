@@ -1,30 +1,39 @@
 using BlazorApp1.Models;
+using BlazorApp1.Data;
+using Microsoft.EntityFrameworkCore;
 using MiniExcelLibs;
 
 namespace BlazorApp1.Services;
 
 public class PpmBulkService
 {
-    public List<BulkPpmDto> ParsePpmExcel(Stream excelStream)
+    private readonly IDbContextFactory<CafmDbContext> _dbContextFactory;
+
+    public PpmBulkService(IDbContextFactory<CafmDbContext> dbContextFactory)
+    {
+        _dbContextFactory = dbContextFactory;
+    }
+
+    public async Task<List<BulkPpmDto>> ParsePpmExcelAsync(Stream excelStream)
     {
         var results = new List<BulkPpmDto>();
+
+        // Get all valid asset codes from database
+        using var dbContext = _dbContextFactory.CreateDbContext();
+        var validAssetCodes = await dbContext.Assets
+            .Select(a => a.AssetCode)
+            .ToHashSetAsync();
+
         try
         {
             var rows = excelStream.Query(useHeaderRow: true).ToList();
             if (rows.Count == 0 || !(rows[0] is IDictionary<string, object> firstRow))
             {
-                var errorDto = new BulkPpmDto { RowNumber = 0 };
+                var errorDto = new BulkPpmDto { RowNumber = 0, IsValid = false };
                 errorDto.Errors.Add("The Excel file seems to be empty or missing headers.");
                 results.Add(errorDto);
                 return results;
             }
-
-            // Validate mandatory headers
-            var headers = ((IDictionary<string, object>)rows[0]).Keys.Select(k => k.Replace(" ", "").ToLower()).ToList();
-            
-            // Minimal check: we need at least Asset Code and Frequency to identify what we are importing
-            if (!headers.Contains("assetcode") && !headers.Contains("asset code"))
-                throw new Exception("Missing mandatory column: 'Asset Code'");
 
             int rowNumber = 2; // Starting from 2 because Header is 1
 
@@ -36,7 +45,7 @@ public class PpmBulkService
                     foreach (var key in keys)
                     {
                         if (row.ContainsKey(key)) return row[key];
-                        
+
                         var normalizedKey = key.Replace(" ", "").ToLower();
                         foreach (var existingKey in row.Keys)
                         {
@@ -68,19 +77,18 @@ public class PpmBulkService
                     StartDate = ParseDate("StartDate", "Start Date")
                 };
 
-                // Basic validation as per Phase-1
-                if (string.IsNullOrWhiteSpace(dto.AssetName) && 
-                    string.IsNullOrWhiteSpace(dto.AssetCode) && 
-                    string.IsNullOrWhiteSpace(dto.Frequency))
+                // Skip completely empty rows
+                if (string.IsNullOrWhiteSpace(dto.AssetName) &&
+                    string.IsNullOrWhiteSpace(dto.AssetCode) &&
+                    string.IsNullOrWhiteSpace(dto.Frequency) &&
+                    dto.StartDate == null)
                 {
                     rowNumber++;
                     continue;
                 }
 
-                if (string.IsNullOrWhiteSpace(dto.AssetName)) dto.Errors.Add("Asset Name is required.");
-                if (string.IsNullOrWhiteSpace(dto.AssetCode)) dto.Errors.Add("Asset Code is required.");
-                if (string.IsNullOrWhiteSpace(dto.Frequency)) dto.Errors.Add("Frequency is required.");
-                if (dto.StartDate == null) dto.Errors.Add("Start Date is missing or invalid.");
+                // Perform validation
+                ValidateRow(dto, validAssetCodes);
 
                 results.Add(dto);
                 rowNumber++;
@@ -88,12 +96,52 @@ public class PpmBulkService
         }
         catch (Exception ex)
         {
-            var errorDto = new BulkPpmDto { RowNumber = 0 };
+            var errorDto = new BulkPpmDto { RowNumber = 0, IsValid = false };
             errorDto.Errors.Add(ex.Message);
-            results.Clear(); // Only return the error if it's a structural issue
+            results.Clear();
             results.Add(errorDto);
         }
 
         return results;
+    }
+
+    private void ValidateRow(BulkPpmDto dto, HashSet<string> validAssetCodes)
+    {
+        // 1. AssetCode Validation - Must NOT be empty and Must EXIST in Assets table
+        if (string.IsNullOrWhiteSpace(dto.AssetCode))
+        {
+            dto.Errors.Add("Asset Code is required");
+        }
+        else if (!validAssetCodes.Contains(dto.AssetCode))
+        {
+            dto.Errors.Add("Invalid Asset Code");
+        }
+
+        // 2. Frequency Validation - Allowed values ONLY: 1M, 3M, 6M, 12M
+        if (string.IsNullOrWhiteSpace(dto.Frequency))
+        {
+            dto.Errors.Add("Frequency is required");
+        }
+        else
+        {
+            var normalizedFreq = dto.Frequency.Trim().ToUpper();
+            var validFrequencies = new HashSet<string> { "1M", "3M", "6M", "12M" };
+
+            if (!validFrequencies.Contains(normalizedFreq))
+            {
+                dto.Errors.Add("Invalid Frequency");
+            }
+        }
+
+        // 3. Start Date Validation - Must be valid date, Must NOT be default/null
+        if (dto.StartDate == null || dto.StartDate == default)
+        {
+            dto.Errors.Add("Invalid Start Date");
+        }
+
+        // Optional fields - AssetName, AssetType, AssetTag are optional (do not fail)
+
+        // PHASE 3 - Set IsValid flag based on errors
+        dto.IsValid = dto.Errors.Count == 0;
     }
 }

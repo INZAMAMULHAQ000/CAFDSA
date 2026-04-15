@@ -1,0 +1,154 @@
+Implement validation engine for Bulk PPM upload.
+
+---------------------------------------
+OBJECTIVE
+---------------------------------------
+
+Validate each row before allowing PPM creation.
+Ensure only correct and safe data is processed.
+
+---------------------------------------
+PHASE 1 — DTO ENHANCEMENT
+---------------------------------------
+
+Update BulkPpmDto:
+
+- AssetName
+- AssetCode
+- AssetType
+- AssetTag
+- Frequency
+- StartDate
+- RowNumber
+
+Add:
+
+- IsValid (bool)
+- Errors (List<string>)
+
+---------------------------------------
+PHASE 2 — VALIDATION RULES
+---------------------------------------
+
+For EACH row:
+
+1. AssetCode Validation
+   - Must NOT be empty
+   - Must EXIST in Assets table
+
+   If not:
+   Errors.Add("Invalid Asset Code")
+
+---------------------------------------
+
+2. Frequency Validation
+
+Allowed values ONLY:
+- 1M
+- 3M
+- 6M
+- 12M
+
+If not:
+Errors.Add("Invalid Frequency")
+
+---------------------------------------
+
+3. Start Date Validation
+
+- Must be valid date
+- Must NOT be default/null
+- Must NOT be in the past (optional rule if needed)
+
+If invalid:
+Errors.Add("Invalid Start Date")
+
+---------------------------------------
+
+4. Optional Fields
+
+- AssetName → optional (do not fail)
+- AssetType → optional
+- AssetTag → optional
+
+---------------------------------------
+
+PHASE 3 — FINAL VALID FLAG
+---------------------------------------
+
+After validation:
+
+If Errors.Count == 0:
+    IsValid = true
+Else:
+    IsValid = false
+
+---------------------------------------
+
+PHASE 4 — UI UPDATE
+---------------------------------------
+
+In Grid:
+
+Add column:
+"Validation Status"
+
+If valid:
+    Show → "Ready to Import" (Green)
+
+If invalid:
+    Show → "Error" (Red)
+
+Also:
+- Highlight row (light red background)
+
+---------------------------------------
+
+PHASE 5 — ERROR DISPLAY
+---------------------------------------
+
+For invalid rows:
+
+- Show error messages (tooltip OR expandable row)
+
+Example:
+"Invalid Asset Code, Invalid Frequency"
+
+---------------------------------------
+
+PHASE 6 — SUMMARY BAR
+---------------------------------------
+
+Show at top:
+
+Valid: X
+Invalid: Y
+
+---------------------------------------
+
+PHASE 7 — BUTTON CONTROL
+---------------------------------------
+
+"Create Planner" button:
+
+- Enabled ONLY if Valid > 0
+- Optional:
+    Allow partial processing (recommended)
+
+---------------------------------------
+
+EXPECTED RESULT
+---------------------------------------
+
+- Each row validated independently
+- Errors clearly visible
+- User can trust preview
+- System safe for bulk processing
+
+---------------------------------------
+DO NOT
+---------------------------------------
+
+- Do NOT block entire file due to few errors
+- Do NOT auto-correct data silently
+- Do NOT skip validation
