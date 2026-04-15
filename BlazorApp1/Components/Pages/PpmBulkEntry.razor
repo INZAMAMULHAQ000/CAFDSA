@@ -125,15 +125,19 @@
                             <th class="col-id resizable-th" style="width:@columnWidths[2];min-width:@columnWidths[2];" @onmousedown="(e) => StartResize(e, 2)">Asset Code</th>
                             <th class="col-type resizable-th" style="width:@columnWidths[3];min-width:@columnWidths[3];" @onmousedown="(e) => StartResize(e, 3)">Type</th>
                             <th class="col-tag resizable-th" style="width:@columnWidths[4];min-width:@columnWidths[4];" @onmousedown="(e) => StartResize(e, 4)">Tag</th>
-                            <th class="col-freq resizable-th" style="width:@columnWidths[5];min-width:@columnWidths[5];" @onmousedown="(e) => StartResize(e, 5)">Frequency</th>
-                            <th class="col-date resizable-th" style="width:@columnWidths[6];min-width:@columnWidths[6];" @onmousedown="(e) => StartResize(e, 6)">Start Date</th>
-                            <th class="col-validation resizable-th" style="width:@columnWidths[7];min-width:@columnWidths[7];" @onmousedown="(e) => StartResize(e, 7)">Status</th>
+                            <th class="col-loc resizable-th" style="width:@columnWidths[5];min-width:@columnWidths[5];" @onmousedown="(e) => StartResize(e, 5)">Location</th>
+                            <th class="col-bld resizable-th" style="width:@columnWidths[6];min-width:@columnWidths[6];" @onmousedown="(e) => StartResize(e, 6)">Building</th>
+                            <th class="col-flr resizable-th" style="width:@columnWidths[7];min-width:@columnWidths[7];" @onmousedown="(e) => StartResize(e, 7)">Floor</th>
+                            <th class="col-room resizable-th" style="width:@columnWidths[8];min-width:@columnWidths[8];" @onmousedown="(e) => StartResize(e, 8)">Room</th>
+                            <th class="col-freq resizable-th" style="width:@columnWidths[9];min-width:@columnWidths[9];" @onmousedown="(e) => StartResize(e, 9)">Frequency</th>
+                            <th class="col-date resizable-th" style="width:@columnWidths[10];min-width:@columnWidths[10];" @onmousedown="(e) => StartResize(e, 10)">Start Date</th>
+                            <th class="col-validation resizable-th" style="width:@columnWidths[11];min-width:@columnWidths[11];" @onmousedown="(e) => StartResize(e, 11)">Status</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var item in parsedItems)
                         {
-                            <tr class="@(item.IsValid ? "row-valid" : "row-has-error")">
+                            <tr class="@(item.IsValid ? (item.WillCreateHierarchy ? "row-warning" : "row-valid") : "row-has-error")">
                                 <td class="cell-idx" style="width:@columnWidths[0];min-width:@columnWidths[0];">@item.RowNumber</td>
                                 <td class="cell-asset" style="width:@columnWidths[1];min-width:@columnWidths[1];">
                                     <div class="asset-main">@(string.IsNullOrEmpty(item.AssetName) ? "-" : item.AssetName)</div>
@@ -147,32 +151,47 @@
                                 <td class="cell-tag" style="width:@columnWidths[4];min-width:@columnWidths[4];">
                                     <span class="pill-tag">@(string.IsNullOrEmpty(item.AssetTag) ? "-" : item.AssetTag)</span>
                                 </td>
-                                <td class="cell-freq" style="width:@columnWidths[5];min-width:@columnWidths[5];">
+                                <td class="cell-loc" style="width:@columnWidths[5];min-width:@columnWidths[5];">
+                                    <div class="hierarchy-cell">
+                                        <span class="hierarchy-name">@(string.IsNullOrEmpty(item.LocationName) ? "-" : item.LocationName)</span>
+                                        @if (item.WillCreateLocation) { <span class="pill-create">Will Create</span> }
+                                    </div>
+                                </td>
+                                <td class="cell-bld" style="width:@columnWidths[6];min-width:@columnWidths[6];">
+                                    <div class="hierarchy-cell">
+                                        <span class="hierarchy-name">@(string.IsNullOrEmpty(item.BuildingName) ? "-" : item.BuildingName)</span>
+                                        @if (item.WillCreateBuilding) { <span class="pill-create">Will Create</span> }
+                                    </div>
+                                </td>
+                                <td class="cell-flr" style="width:@columnWidths[7];min-width:@columnWidths[7];">
+                                    <div class="hierarchy-cell">
+                                        <span class="hierarchy-name">@(string.IsNullOrEmpty(item.FloorName) ? "-" : item.FloorName)</span>
+                                        @if (item.WillCreateFloor) { <span class="pill-create">Will Create</span> }
+                                    </div>
+                                </td>
+                                <td class="cell-room" style="width:@columnWidths[8];min-width:@columnWidths[8];">
+                                    <div class="hierarchy-cell">
+                                        <span class="hierarchy-name">@(string.IsNullOrEmpty(item.RoomName) ? "-" : item.RoomName)</span>
+                                        @if (item.WillCreateRoom) { <span class="pill-create">Will Create</span> }
+                                    </div>
+                                </td>
+                                <td class="cell-freq" style="width:@columnWidths[9];min-width:@columnWidths[9];">
                                     @if (!string.IsNullOrEmpty(item.Frequency))
                                     {
                                         <span class="freq-indicator freq-@((item.Frequency?.ToLower() ?? "unknown").Replace(" ", "-")) @(item.IsValid ? "" : "freq-error")">
                                             @item.Frequency
                                         </span>
                                     }
-                                    else
-                                    {
-                                        <span>-</span>
-                                    }
+                                    else { <span>-</span> }
                                 </td>
-                                <td class="cell-date" style="width:@columnWidths[6];min-width:@columnWidths[6];">
+                                <td class="cell-date" style="width:@columnWidths[10];min-width:@columnWidths[10];">
                                     <div class="date-display">
                                         <i class="far fa-calendar-alt" style="margin-right:0.4rem; opacity:0.6;"></i>
                                         <span>@(item.StartDate?.ToString("dd-MMM-yyyy") ?? "-")</span>
                                     </div>
                                 </td>
-                                <td class="cell-validation" style="width:@columnWidths[7];min-width:@columnWidths[7];">
-                                    @if (item.IsValid)
-                                    {
-                                        <div class="validation-status status-ready">
-                                            <i class="fas fa-check-circle"></i> Ready to Import
-                                        </div>
-                                    }
-                                    else
+                                <td class="cell-validation" style="width:@columnWidths[11];min-width:@columnWidths[11];">
+                                    @if (!item.IsValid)
                                     {
                                         <div class="validation-status status-error" title="@string.Join(", ", item.Errors)">
                                             <i class="fas fa-times-circle"></i> Error
@@ -182,6 +201,18 @@
                                                     <div class="error-msg"><i class="fas fa-exclamation-triangle"></i> @error</div>
                                                 }
                                             </div>
+                                        </div>
+                                    }
+                                    else if (item.WillCreateHierarchy)
+                                    {
+                                        <div class="validation-status status-warning">
+                                            <i class="fas fa-layer-group"></i> Will Create Hierarchy
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="validation-status status-ready">
+                                            <i class="fas fa-check-circle"></i> Ready
                                         </div>
                                     }
                                 </td>
@@ -547,6 +578,7 @@
     }
     .status-ready { color: var(--ultra-success); }
     .status-error { color: var(--ultra-danger); cursor: help; }
+    .status-warning { color: var(--ultra-warning); }
 
     .error-details {
         background: rgba(255, 77, 109, 0.05);
@@ -564,6 +596,33 @@
     .row-valid td {
         background: rgba(0, 217, 160, 0.02);
         border-left: 3px solid var(--ultra-success);
+    }
+    .row-warning td {
+        background: rgba(255, 176, 32, 0.02);
+        border-left: 3px solid var(--ultra-warning);
+    }
+
+    .pill-create {
+        padding: 0.15rem 0.4rem;
+        border-radius: 4px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        margin-top: 0.2rem;
+        display: inline-block;
+        background: rgba(255, 176, 32, 0.1);
+        color: var(--ultra-warning);
+        border: 1px solid rgba(255, 176, 32, 0.3);
+    }
+
+    .hierarchy-cell {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .hierarchy-name {
+        font-size: 0.85rem;
+        font-weight: 600;
     }
 
     .code-error {
@@ -716,7 +775,7 @@
     private int? resizingColumnIndex;
     private double startResizeX;
     private double startResizeWidth;
-    private string[] columnWidths = { "60px", "200px", "180px", "80px", "80px", "100px", "140px", "180px" };
+    private string[] columnWidths = { "60px", "180px", "140px", "100px", "100px", "150px", "150px", "120px", "120px", "100px", "140px", "200px" };
 
     private int validCount => parsedItems?.Count(x => x.IsValid) ?? 0;
     private int invalidCount => parsedItems?.Count(x => !x.IsValid) ?? 0;

@@ -1,0 +1,137 @@
+Enhance Bulk PPM Validation to support hierarchy (Location → Building → Floor → Room).
+
+---------------------------------------
+OBJECTIVE
+---------------------------------------
+
+Process hierarchy data intelligently:
+- Validate existence
+- Mark for creation if missing
+- DO NOT fail rows due to missing hierarchy
+
+---------------------------------------
+PHASE 1 — DTO UPDATE
+---------------------------------------
+
+Extend BulkPpmDto:
+
+Add:
+- LocationName
+- BuildingName
+- FloorName
+- RoomName
+
+Also add:
+- WillCreateLocation (bool)
+- WillCreateBuilding (bool)
+- WillCreateFloor (bool)
+- WillCreateRoom (bool)
+
+---------------------------------------
+PHASE 2 — VALIDATION LOGIC UPDATE
+---------------------------------------
+
+For EACH row:
+
+---------------------------------------
+1. LOCATION
+---------------------------------------
+Check if exists in DB
+
+If exists:
+    → OK
+
+If NOT:
+    → WillCreateLocation = true
+
+---------------------------------------
+2. BUILDING
+---------------------------------------
+Check under Location
+
+If NOT exists:
+    → WillCreateBuilding = true
+
+---------------------------------------
+3. FLOOR
+---------------------------------------
+Check under Building
+
+If NOT exists:
+    → WillCreateFloor = true
+
+---------------------------------------
+4. ROOM
+---------------------------------------
+Check under Floor
+
+If NOT exists:
+    → WillCreateRoom = true
+
+---------------------------------------
+5. ASSET (STRICT RULE)
+---------------------------------------
+
+Check AssetCode in dbo.Assets
+
+If NOT exists:
+    Errors.Add("Invalid Asset Code")
+    IsValid = false
+
+---------------------------------------
+PHASE 3 — STATUS LOGIC UPDATE
+---------------------------------------
+
+If Errors exist:
+    Status = "Error"
+
+Else if any WillCreate* = true:
+    Status = "Will Create Hierarchy"
+
+Else:
+    Status = "Ready"
+
+---------------------------------------
+PHASE 4 — UI UPDATE
+---------------------------------------
+
+Add columns to grid:
+
+Location | Building | Floor | Room
+
+Update Status display:
+
+- Green → Ready
+- Yellow → Will Create Hierarchy
+- Red → Error
+
+---------------------------------------
+PHASE 5 — USER VISIBILITY (VERY IMPORTANT)
+---------------------------------------
+
+User must clearly see:
+
+- Which hierarchy exists
+- Which will be created
+
+Example:
+
+"Building will be created"
+"Room will be created"
+
+---------------------------------------
+EXPECTED RESULT
+---------------------------------------
+
+- Rows NOT failing due to missing hierarchy
+- Only Asset errors block row
+- Clear preview of system actions
+- Safe for bulk processing
+
+---------------------------------------
+DO NOT
+---------------------------------------
+
+- Do NOT create anything in DB yet
+- Do NOT skip Asset validation
+- Do NOT silently create hierarchy without user visibility

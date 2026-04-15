@@ -13,11 +13,33 @@ public class BulkPpmDto
     public DateTime? StartDate { get; set; }
     public int RowNumber { get; set; }
 
+    // Hierarchy Data (Phase 2.5)
+    public string? LocationName { get; set; }
+    public string? BuildingName { get; set; }
+    public string? FloorName { get; set; }
+    public string? RoomName { get; set; }
+
+    // Creation Flags (Phase 2.5)
+    public bool WillCreateLocation { get; set; }
+    public bool WillCreateBuilding { get; set; }
+    public bool WillCreateFloor { get; set; }
+    public bool WillCreateRoom { get; set; }
+
     // Validation fields
     public List<string> Errors { get; set; } = new();
     public bool IsValid { get; set; } = true;
 
     // Computed properties
     public bool HasErrors => !IsValid;
-    public string ValidationStatus => IsValid ? "Ready to Import" : "Error";
+    public bool WillCreateHierarchy => WillCreateLocation || WillCreateBuilding || WillCreateFloor || WillCreateRoom;
+    
+    public string ValidationStatus 
+    {
+        get
+        {
+            if (!IsValid) return "Error";
+            if (WillCreateHierarchy) return "Will Create Hierarchy";
+            return "Ready";
+        }
+    }
 }
