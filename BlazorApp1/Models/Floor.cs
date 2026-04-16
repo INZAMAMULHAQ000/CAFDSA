@@ -13,7 +13,7 @@ public class Floor
     public string Name { get; set; } = string.Empty;
 
     [Required]
-    [StringLength(50)]
+    [StringLength(300)]
     public string FloorCode { get; set; } = string.Empty;
 
     [Required]

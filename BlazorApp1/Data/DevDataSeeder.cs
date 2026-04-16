@@ -36,6 +36,12 @@ public static class DevDataSeeder
             var buildingName = $"Building {i:D2}";
             if (existingBuildingsByName.TryGetValue(buildingName, out var building))
             {
+                // Fix existing building code if it doesn't have Location prefix
+                if (!building.BuildingCode.StartsWith(mainLocation.LocationCode, StringComparison.OrdinalIgnoreCase))
+                {
+                    building.BuildingCode = $"{mainLocation.LocationCode}-{building.BuildingCode}";
+                    building.ModifiedDate = DateTime.Now;
+                }
                 building.LocationId = mainLocation.Id;
                 buildings.Add(building);
                 continue;
@@ -44,7 +50,7 @@ public static class DevDataSeeder
             building = new Building
             {
                 Name = buildingName,
-                BuildingCode = $"B{i:D2}",
+                BuildingCode = $"{mainLocation.LocationCode}-B{i:D2}", // Full hierarchical prefix
                 LocationId = mainLocation.Id,
                 IsActive = true,
                 CreatedDate = DateTime.Now
@@ -60,10 +66,10 @@ public static class DevDataSeeder
         {
             // Seed 2 Floors per building
             var floors = context.Floors.Where(f => f.BuildingId == building.Id).ToList();
-            // Seed Floors if missing
-            var f1Code = $"{building.BuildingCode}-G";
-            var f2Code = $"{building.BuildingCode}-01";
-            
+            // Seed Floors if missing - FloorCode inherits full BuildingCode prefix
+            var f1Code = $"{building.BuildingCode}-G";   // e.g., SITE01-B01-G
+            var f2Code = $"{building.BuildingCode}-01";  // e.g., SITE01-B01-01
+
             if (!context.Floors.Any(f => f.FloorCode == f1Code))
             {
                 context.Floors.Add(new Floor { Name = "Ground Floor", FloorCode = f1Code, BuildingId = building.Id });
@@ -75,12 +81,12 @@ public static class DevDataSeeder
             context.SaveChanges();
             floors = context.Floors.Where(f => f.BuildingId == building.Id).ToList();
 
-            // Seed 2 Rooms per Floor
+            // Seed 2 Rooms per Floor - RoomCode inherits full FloorCode prefix
             foreach (var floor in floors)
             {
                 var rooms = context.Rooms.Where(r => r.FloorId == floor.Id).ToList();
-                var r1Code = $"{floor.FloorCode}-R01";
-                var r2Code = $"{floor.FloorCode}-R02";
+                var r1Code = $"{floor.FloorCode}-R01";  // e.g., SITE01-B01-G-R01
+                var r2Code = $"{floor.FloorCode}-R02";  // e.g., SITE01-B01-G-R02
 
                 if (!context.Rooms.Any(r => r.RoomCode == r1Code))
                 {
@@ -93,15 +99,15 @@ public static class DevDataSeeder
                 context.SaveChanges();
                 rooms = context.Rooms.Where(r => r.FloorId == floor.Id).ToList();
 
-                // Seed 1 Asset per Room
+                // Seed 1 Asset per Room - AssetCode inherits full RoomCode prefix
                 foreach (var room in rooms)
                 {
                     if (!context.Assets.Any(a => a.RoomId == room.Id))
                     {
-                        context.Assets.Add(new Asset 
-                        { 
-                            AssetName = $"Asset {room.RoomCode}-A1", 
-                            AssetCode = $"{room.RoomCode}-AST1", 
+                        context.Assets.Add(new Asset
+                        {
+                            AssetName = $"Asset {room.RoomCode}-A1",
+                            AssetCode = $"{room.RoomCode}-AST1",  // Full hierarchy: LOC-BLD-FLR-RM-AST
                             RoomId = room.Id,
                             CreatedDate = DateTime.Now
                         });

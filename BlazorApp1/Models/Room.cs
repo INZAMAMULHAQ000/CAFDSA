@@ -13,7 +13,7 @@ public class Room
     public string Name { get; set; } = string.Empty;
 
     [Required]
-    [StringLength(50)]
+    [StringLength(400)]
     public string RoomCode { get; set; } = string.Empty;
 
     [Required]

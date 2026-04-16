@@ -341,16 +341,16 @@ public class CafmDbContext : DbContext
         );
 
         modelBuilder.Entity<Building>().HasData(
-            new Building { Id = 1, Name = "Main Campus", BuildingCode = "MC01", LocationId = 1 },
-            new Building { Id = 2, Name = "Research Lab", BuildingCode = "RL02", LocationId = 1 },
-            new Building { Id = 3, Name = "Admin Office", BuildingCode = "AO03", LocationId = 1 },
-            new Building { Id = 4, Name = "Building 4", BuildingCode = "B04", LocationId = 1 },
-            new Building { Id = 5, Name = "Building 5", BuildingCode = "B05", LocationId = 1 },
-            new Building { Id = 6, Name = "Building 6", BuildingCode = "B06", LocationId = 1 },
-            new Building { Id = 7, Name = "Building 7", BuildingCode = "B07", LocationId = 1 },
-            new Building { Id = 8, Name = "Building 8", BuildingCode = "B08", LocationId = 1 },
-            new Building { Id = 9, Name = "Building 9", BuildingCode = "B09", LocationId = 1 },
-            new Building { Id = 10, Name = "Building 10", BuildingCode = "B10", LocationId = 1 }
+            new Building { Id = 1, Name = "Main Campus", BuildingCode = "SITE01-MC01", LocationId = 1 },
+            new Building { Id = 2, Name = "Research Lab", BuildingCode = "SITE01-RL02", LocationId = 1 },
+            new Building { Id = 3, Name = "Admin Office", BuildingCode = "SITE01-AO03", LocationId = 1 },
+            new Building { Id = 4, Name = "Building 4", BuildingCode = "SITE01-B04", LocationId = 1 },
+            new Building { Id = 5, Name = "Building 5", BuildingCode = "SITE01-B05", LocationId = 1 },
+            new Building { Id = 6, Name = "Building 6", BuildingCode = "SITE01-B06", LocationId = 1 },
+            new Building { Id = 7, Name = "Building 7", BuildingCode = "SITE01-B07", LocationId = 1 },
+            new Building { Id = 8, Name = "Building 8", BuildingCode = "SITE01-B08", LocationId = 1 },
+            new Building { Id = 9, Name = "Building 9", BuildingCode = "SITE01-B09", LocationId = 1 },
+            new Building { Id = 10, Name = "Building 10", BuildingCode = "SITE01-B10", LocationId = 1 }
         );
 
         modelBuilder.Entity<Contract>().ToTable("contracts", "dbo");
@@ -450,7 +450,7 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<Building>()
             .Property(b => b.BuildingCode)
             .IsRequired()
-            .HasMaxLength(50);
+            .HasMaxLength(200);
 
         modelBuilder.Entity<Building>()
             .HasOne(b => b.Location)
@@ -773,12 +773,13 @@ public class CafmDbContext : DbContext
             new Skill { Id = 5, Name = "Carpentry" }
         );
 
-        // Seed data for Location lookups
+        // Seed data for Location lookups - using hierarchical codes
+        // Note: BuildingId=1 has BuildingCode="MC01" (from seed data), so FloorCode includes that prefix
         modelBuilder.Entity<Floor>().HasData(
-            new Floor { Id = 1, Name = "Basement", FloorCode = "F00", BuildingId = 1 },
-            new Floor { Id = 2, Name = "Ground Floor", FloorCode = "F01", BuildingId = 1 },
-            new Floor { Id = 3, Name = "First Floor", FloorCode = "F02", BuildingId = 1 },
-            new Floor { Id = 4, Name = "Second Floor", FloorCode = "F03", BuildingId = 1 }
+            new Floor { Id = 1, Name = "Basement", FloorCode = "SITE01-MC01-F00", BuildingId = 1 },
+            new Floor { Id = 2, Name = "Ground Floor", FloorCode = "SITE01-MC01-F01", BuildingId = 1 },
+            new Floor { Id = 3, Name = "First Floor", FloorCode = "SITE01-MC01-F02", BuildingId = 1 },
+            new Floor { Id = 4, Name = "Second Floor", FloorCode = "SITE01-MC01-F03", BuildingId = 1 }
         );
 
         modelBuilder.Entity<Area>().HasData(
@@ -941,7 +942,7 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<Floor>()
             .Property(f => f.FloorCode)
             .IsRequired()
-            .HasMaxLength(50);
+            .HasMaxLength(300);
 
         modelBuilder.Entity<Floor>()
             .HasIndex(f => f.BuildingId)
@@ -961,7 +962,7 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<Room>()
             .Property(r => r.RoomCode)
             .IsRequired()
-            .HasMaxLength(50);
+            .HasMaxLength(400);
 
         modelBuilder.Entity<Room>()
             .HasIndex(r => r.FloorId)
@@ -985,7 +986,7 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<Asset>()
             .Property(a => a.AssetCode)
             .IsRequired()
-            .HasMaxLength(50);
+            .HasMaxLength(500);
 
         // WorkOrder hierarchical location relationships
         modelBuilder.Entity<WorkOrder>()

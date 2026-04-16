@@ -9,7 +9,7 @@ public class Asset
     public int Id { get; set; }
 
     [Required]
-    [StringLength(100)]
+    [StringLength(500)]
     public string AssetCode { get; set; } = string.Empty;
 
     [Required]
