@@ -137,111 +137,143 @@
                 </div>
             </div>
             
-            <div class="spreadsheet-wrapper" @onmousemove="HandleMouseMove" @onmouseup="HandleMouseUp" @onmouseleave="HandleMouseUp">
-                <table class="ultra-table">
-                    <thead>
-                        <tr>
-                            <th class="col-idx resizable-th" style="width:@columnWidths[0];min-width:@columnWidths[0];" @onmousedown="(e) => StartResize(e, 0)">Row</th>
-                            <th class="col-asset resizable-th" style="width:@columnWidths[1];min-width:@columnWidths[1];" @onmousedown="(e) => StartResize(e, 1)">Asset Name</th>
-                            <th class="col-id resizable-th" style="width:@columnWidths[2];min-width:@columnWidths[2];" @onmousedown="(e) => StartResize(e, 2)">Asset Code</th>
-                            <th class="col-type resizable-th" style="width:@columnWidths[3];min-width:@columnWidths[3];" @onmousedown="(e) => StartResize(e, 3)">Type</th>
-                            <th class="col-tag resizable-th" style="width:@columnWidths[4];min-width:@columnWidths[4];" @onmousedown="(e) => StartResize(e, 4)">Tag</th>
-                            <th class="col-loc resizable-th" style="width:@columnWidths[5];min-width:@columnWidths[5];" @onmousedown="(e) => StartResize(e, 5)">Loc Code</th>
-                            <th class="col-bld resizable-th" style="width:@columnWidths[6];min-width:@columnWidths[6];" @onmousedown="(e) => StartResize(e, 6)">Bld Code</th>
-                            <th class="col-flr resizable-th" style="width:@columnWidths[7];min-width:@columnWidths[7];" @onmousedown="(e) => StartResize(e, 7)">Flr Code</th>
-                            <th class="col-room resizable-th" style="width:@columnWidths[8];min-width:@columnWidths[8];" @onmousedown="(e) => StartResize(e, 8)">Room Code</th>
-                            <th class="col-freq resizable-th" style="width:@columnWidths[9];min-width:@columnWidths[9];" @onmousedown="(e) => StartResize(e, 9)">Frequency</th>
-                            <th class="col-date resizable-th" style="width:@columnWidths[10];min-width:@columnWidths[10];" @onmousedown="(e) => StartResize(e, 10)">Start Date</th>
-                            <th class="col-validation resizable-th" style="width:@columnWidths[11];min-width:@columnWidths[11];" @onmousedown="(e) => StartResize(e, 11)">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in parsedItems)
-                        {
-                            <tr class="@(item.IsValid ? (item.WillCreateHierarchy ? "row-warning" : "row-valid") : "row-has-error")">
-                                <td class="cell-idx" style="width:@columnWidths[0];min-width:@columnWidths[0];">@item.RowNumber</td>
-                                <td class="cell-asset" style="width:@columnWidths[1];min-width:@columnWidths[1];">
-                                    <div class="asset-main">@(string.IsNullOrEmpty(item.AssetName) ? "-" : item.AssetName)</div>
-                                </td>
-                                <td class="cell-id" style="width:@columnWidths[2];min-width:@columnWidths[2];">
-                                    <span class="ultra-code @(item.IsValid ? "" : "code-error")">@(string.IsNullOrEmpty(item.AssetCode) ? "-" : item.AssetCode)</span>
-                                </td>
-                                <td class="cell-type" style="width:@columnWidths[3];min-width:@columnWidths[3];">
-                                    <span class="pill-type">@(string.IsNullOrEmpty(item.AssetType) ? "-" : item.AssetType)</span>
-                                </td>
-                                <td class="cell-tag" style="width:@columnWidths[4];min-width:@columnWidths[4];">
-                                    <span class="pill-tag">@(string.IsNullOrEmpty(item.AssetTag) ? "-" : item.AssetTag)</span>
-                                </td>
-                                <td class="cell-loc" style="width:@columnWidths[5];min-width:@columnWidths[5];">
-                                    <div class="hierarchy-cell">
-                                        <span class="ultra-code @(item.IsValid ? "" : "code-error")">@(string.IsNullOrEmpty(item.LocationCode) ? "-" : item.LocationCode)</span>
-                                        <span class="hierarchy-name" style="font-size: 0.7rem; opacity: 0.7;">@(string.IsNullOrEmpty(item.LocationName) ? "Site Reference" : item.LocationName)</span>
-                                    </div>
-                                </td>
-                                <td class="cell-bld" style="width:@columnWidths[6];min-width:@columnWidths[6];">
-                                    <div class="hierarchy-cell">
-                                        <span class="ultra-code @(item.IsValid ? "" : "code-error")">@(string.IsNullOrEmpty(item.BuildingCode) ? "-" : item.BuildingCode)</span>
-                                        <span class="hierarchy-name" style="font-size: 0.7rem; opacity: 0.7;">@(string.IsNullOrEmpty(item.BuildingName) ? "Bld Reference" : item.BuildingName)</span>
-                                    </div>
-                                </td>
-                                <td class="cell-flr" style="width:@columnWidths[7];min-width:@columnWidths[7];">
-                                    <div class="hierarchy-cell">
-                                        <span class="ultra-code @(item.IsValid ? "" : "code-error")">@(string.IsNullOrEmpty(item.FloorCode) ? "-" : item.FloorCode)</span>
-                                        <span class="hierarchy-name" style="font-size: 0.7rem; opacity: 0.7;">@(string.IsNullOrEmpty(item.FloorName) ? "Flr Reference" : item.FloorName)</span>
-                                    </div>
-                                </td>
-                                <td class="cell-room" style="width:@columnWidths[8];min-width:@columnWidths[8];">
-                                    <div class="hierarchy-cell">
-                                        <span class="ultra-code @(item.IsValid ? "" : "code-error")">@(string.IsNullOrEmpty(item.RoomCode) ? "-" : item.RoomCode)</span>
-                                        <span class="hierarchy-name" style="font-size: 0.7rem; opacity: 0.7;">@(string.IsNullOrEmpty(item.RoomName) ? "Room Reference" : item.RoomName)</span>
-                                    </div>
-                                </td>
-                                <td class="cell-freq" style="width:@columnWidths[9];min-width:@columnWidths[9];">
-                                    @if (!string.IsNullOrEmpty(item.Frequency))
-                                    {
-                                        <span class="freq-indicator freq-@((item.Frequency?.ToLower() ?? "unknown").Replace(" ", "-")) @(item.IsValid ? "" : "freq-error")">
-                                            @item.Frequency
-                                        </span>
-                                    }
-                                    else { <span>-</span> }
-                                </td>
-                                <td class="cell-date" style="width:@columnWidths[10];min-width:@columnWidths[10];">
-                                    <div class="date-display">
-                                        <i class="far fa-calendar-alt" style="margin-right:0.4rem; opacity:0.6;"></i>
-                                        <span>@(item.StartDate?.ToString("dd-MMM-yyyy") ?? "-")</span>
-                                    </div>
-                                </td>
-                                <td class="cell-validation" style="width:@columnWidths[11];min-width:@columnWidths[11];">
-                                    @if (!item.IsValid)
-                                    {
-                                        <div class="validation-status status-error" title="@string.Join(", ", item.Errors)">
-                                            <i class="fas fa-times-circle"></i> Error
-                                            <div class="error-details">
-                                                @foreach (var error in item.Errors)
-                                                {
-                                                    <div class="error-msg"><i class="fas fa-exclamation-triangle"></i> @error</div>
-                                                }
-                                            </div>
-                                        </div>
-                                    }
-                                    else if (item.WillCreateHierarchy)
-                                    {
-                                        <div class="validation-status status-warning">
-                                            <i class="fas fa-layer-group"></i> Will Create Hierarchy
-                                        </div>
-                                    }
-                                    else
-                                    {
-                                        <div class="validation-status status-ready">
-                                            <i class="fas fa-check-circle"></i> Ready
-                                        </div>
-                                    }
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+            <div class="spreadsheet-container animate-slide-up">
+            <div class="spreadsheet-toolbar">
+                <div class="toolbar-left">
+                    <div class="status-badge @(invalidCount > 0 ? "status-warning" : "status-success")">
+                        <span class="pulse-dot"></span>
+                        <strong>@parsedItems.Count Items</strong>
+                        <span class="separator">|</span>
+                        <span class="file-tag"><i class="fas fa-file-csv"></i> @selectedFile?.Name</span>
+                    </div>
+                    <div class="stats-mini">
+                        <span class="stat-valid"><i class="fas fa-check-circle"></i> @validCount Valid</span>
+                        <span class="stat-invalid"><i class="fas fa-times-circle"></i> @invalidCount Invalid</span>
+                    </div>
+                </div>
+                <div class="toolbar-right">
+                    <button class="toolbar-btn" title="Filter"><i class="fas fa-filter"></i></button>
+                </div>
             </div>
+            
+            <div class="excel-grid" id="excelGrid">
+                <div class="grid-header">
+                    <div class="header-cell resize-handle" style="width:50px;" @onmousedown="@(e => StartColResize(e, 0))">
+                        <span>#</span>
+                    </div>
+                    <div class="header-cell resize-handle" style="width:200px;" @onmousedown="@(e => StartColResize(e, 1))">
+                        <span>Asset Name</span>
+                        <input class="col-search" placeholder="Filter..." @bind="colFilters.AssetName" @onclick:stopPropagation />
+                    </div>
+                    <div class="header-cell resize-handle" style="width:160px;" @onmousedown="@(e => StartColResize(e, 2))">
+                        <span>Asset Code</span>
+                        <input class="col-search" placeholder="Filter..." @bind="colFilters.AssetCode" @onclick:stopPropagation />
+                    </div>
+                    <div class="header-cell resize-handle" style="width:110px;" @onmousedown="@(e => StartColResize(e, 3))">
+                        <span>Type</span>
+                        <input class="col-search" placeholder="Filter..." @bind="colFilters.AssetType" @onclick:stopPropagation />
+                    </div>
+                    <div class="header-cell resize-handle" style="width:110px;" @onmousedown="@(e => StartColResize(e, 4))">
+                        <span>Tag</span>
+                        <input class="col-search" placeholder="Filter..." @bind="colFilters.AssetTag" @onclick:stopPropagation />
+                    </div>
+                    <div class="header-cell resize-handle" style="width:140px;" @onmousedown="@(e => StartColResize(e, 5))">
+                        <span>Location</span>
+                        <input class="col-search" placeholder="Filter..." @bind="colFilters.LocationCode" @onclick:stopPropagation />
+                    </div>
+                    <div class="header-cell resize-handle" style="width:140px;" @onmousedown="@(e => StartColResize(e, 6))">
+                        <span>Building</span>
+                        <input class="col-search" placeholder="Filter..." @bind="colFilters.BuildingCode" @onclick:stopPropagation />
+                    </div>
+                    <div class="header-cell resize-handle" style="width:120px;" @onmousedown="@(e => StartColResize(e, 7))">
+                        <span>Floor</span>
+                        <input class="col-search" placeholder="Filter..." @bind="colFilters.FloorCode" @onclick:stopPropagation />
+                    </div>
+                    <div class="header-cell resize-handle" style="width:120px;" @onmousedown="@(e => StartColResize(e, 8))">
+                        <span>Room</span>
+                        <input class="col-search" placeholder="Filter..." @bind="colFilters.RoomCode" @onclick:stopPropagation />
+                    </div>
+                    <div class="header-cell resize-handle" style="width:110px;" @onmousedown="@(e => StartColResize(e, 9))">
+                        <span>Frequency</span>
+                        <input class="col-search" placeholder="Filter..." @bind="colFilters.Frequency" @onclick:stopPropagation />
+                    </div>
+                    <div class="header-cell resize-handle" style="width:130px;" @onmousedown="@(e => StartColResize(e, 10))">
+                        <span>Start Date</span>
+                        <input class="col-search" placeholder="Filter..." @bind="colFilters.StartDate" @onclick:stopPropagation />
+                    </div>
+                    <div class="header-cell resize-handle" style="width:180px;" @onmousedown="@(e => StartColResize(e, 11))">
+                        <span>Status</span>
+                    </div>
+                </div>
+                
+                <div class="grid-body" @onmousemove="HandleColResize" @onmouseup="EndColResize" @onmouseleave="EndColResize">
+                    @foreach (var item in FilteredItems)
+                    {
+                        <div class="grid-row @(item.IsValid ? (item.WillCreateHierarchy ? "row-warning" : "row-valid") : "row-error")">
+                            <div class="cell cell-idx" style="width:50px;">@item.RowNumber</div>
+                            <div class="cell cell-asset" style="width:200px;">
+                                <span class="asset-name">@(string.IsNullOrEmpty(item.AssetName) ? "-" : item.AssetName)</span>
+                            </div>
+                            <div class="cell cell-code" style="width:160px;">
+                                <code class="code-badge @(item.IsValid ? "" : "code-error")">@(string.IsNullOrEmpty(item.AssetCode) ? "-" : item.AssetCode)</code>
+                            </div>
+                            <div class="cell cell-type" style="width:110px;">
+                                <span class="pill pill-type">@(string.IsNullOrEmpty(item.AssetType) ? "-" : item.AssetType)</span>
+                            </div>
+                            <div class="cell cell-tag" style="width:110px;">
+                                <span class="pill pill-tag">@(string.IsNullOrEmpty(item.AssetTag) ? "-" : item.AssetTag)</span>
+                            </div>
+                            <div class="cell cell-loc" style="width:140px;">
+                                <code class="code-small">@(string.IsNullOrEmpty(item.LocationCode) ? "-" : item.LocationCode)</code>
+                            </div>
+                            <div class="cell cell-bld" style="width:140px;">
+                                <code class="code-small">@(string.IsNullOrEmpty(item.BuildingCode) ? "-" : item.BuildingCode)</code>
+                            </div>
+                            <div class="cell cell-flr" style="width:120px;">
+                                <code class="code-small">@(string.IsNullOrEmpty(item.FloorCode) ? "-" : item.FloorCode)</code>
+                            </div>
+                            <div class="cell cell-room" style="width:120px;">
+                                <code class="code-small">@(string.IsNullOrEmpty(item.RoomCode) ? "-" : item.RoomCode)</code>
+                            </div>
+                            <div class="cell cell-freq" style="width:110px;">
+                                @if (!string.IsNullOrEmpty(item.Frequency))
+                                {
+                                    <span class="freq-badge freq-@GetFreqClass(item.Frequency) @(item.IsValid ? "" : "freq-error")">@item.Frequency</span>
+                                }
+                                else { <span class="text-muted">-</span> }
+                            </div>
+                            <div class="cell cell-date" style="width:130px;">
+                                <span class="date-text">@(item.StartDate?.ToString("dd MMM yyyy") ?? "-")</span>
+                            </div>
+                            <div class="cell cell-status" style="width:180px;">
+                                @if (!item.IsValid)
+                                {
+                                    <div class="status-badge-error">
+                                        <i class="fas fa-exclamation-circle"></i> Error
+                                    </div>
+                                }
+                                else if (item.WillCreateHierarchy)
+                                {
+                                    <div class="status-badge-warning">
+                                        <i class="fas fa-layer-group"></i> Will Create
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="status-badge-success">
+                                        <i class="fas fa-check-circle"></i> Ready
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            
+            <div class="table-footer">
+                Showing @FilteredItems.Count of @parsedItems.Count entries
+            </div>
+        </div>
             
             <div class="spreadsheet-footer">
                 <div class="stats">
@@ -735,6 +767,416 @@
         background: var(--ultra-primary);
         opacity: 0.5;
     }
+
+    /* New Table Styles */
+    .toolbar-left { display: flex; align-items: center; gap: 1rem; }
+    .toolbar-right { display: flex; align-items: center; gap: 0.5rem; }
+    
+    .stats-mini {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    .stats-mini .stat-valid { color: var(--ultra-success); }
+    .stats-mini .stat-invalid { color: var(--ultra-danger); }
+    
+    .search-box {
+        display: flex;
+        align-items: center;
+        background: var(--ultra-surface);
+        border: 1px solid var(--ultra-border);
+        border-radius: 8px;
+        padding: 0.4rem 0.75rem;
+        gap: 0.5rem;
+    }
+    .search-box i { color: var(--ultra-text-muted); font-size: 0.85rem; }
+    .search-box input {
+        border: none;
+        background: transparent;
+        outline: none;
+        font-size: 0.85rem;
+        color: var(--ultra-text);
+        width: 160px;
+    }
+    .search-box input::placeholder { color: var(--ultra-text-muted); }
+    
+    .toolbar-btn {
+        background: var(--ultra-surface);
+        border: 1px solid var(--ultra-border);
+        border-radius: 8px;
+        padding: 0.5rem 0.75rem;
+        color: var(--ultra-text-muted);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .toolbar-btn:hover {
+        background: var(--ultra-bg);
+        color: var(--ultra-primary);
+        border-color: var(--ultra-primary);
+    }
+    
+    .table-header-row {
+        display: flex;
+        background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+        border-bottom: 2px solid var(--ultra-primary);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    .th-cell {
+        padding: 0.9rem 0.75rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #94A3B8;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    
+    .table-body {
+        overflow-y: auto;
+        max-height: calc(100vh - 280px);
+    }
+    
+    .table-row {
+        display: flex;
+        border-bottom: 1px solid var(--ultra-border);
+        transition: all 0.15s ease;
+        align-items: stretch;
+    }
+    .table-row:hover {
+        background: rgba(91, 106, 240, 0.04);
+    }
+    .table-row.row-error {
+        background: rgba(255, 77, 109, 0.03);
+        border-left: 4px solid var(--ultra-danger);
+    }
+    .table-row.row-valid {
+        border-left: 4px solid var(--ultra-success);
+    }
+    .table-row.row-warning {
+        border-left: 4px solid var(--ultra-warning);
+        background: rgba(255, 176, 32, 0.02);
+    }
+    
+    .td-cell {
+        padding: 0.75rem;
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        font-size: 0.85rem;
+    }
+    .cell-idx {
+        justify-content: center;
+        font-family: 'JetBrains Mono', monospace;
+        color: var(--ultra-text-muted);
+        font-size: 0.75rem;
+    }
+    .cell-asset { flex-direction: column; align-items: flex-start; gap: 0.15rem; }
+    .asset-name { font-weight: 600; color: var(--ultra-text); }
+    
+    .code-badge {
+        padding: 0.25rem 0.5rem;
+        background: var(--ultra-surface);
+        border: 1px solid var(--ultra-border);
+        border-radius: 6px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--ultra-primary);
+    }
+    .code-badge.code-error {
+        background: rgba(255, 77, 109, 0.1);
+        border-color: var(--ultra-danger);
+        color: var(--ultra-danger);
+    }
+    
+    .code-small {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--ultra-primary);
+    }
+    
+    .pill {
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+    .pill-type {
+        background: rgba(91, 106, 240, 0.1);
+        color: var(--ultra-primary);
+        border: 1px solid rgba(91, 106, 240, 0.2);
+    }
+    .pill-tag {
+        background: rgba(148, 163, 184, 0.1);
+        color: var(--ultra-text-muted);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    
+    .hierarchy-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+    }
+    .hierarchy-label {
+        font-size: 0.65rem;
+        color: var(--ultra-text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100px;
+    }
+    
+    .freq-badge {
+        padding: 0.25rem 0.6rem;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .freq-weekly { background: rgba(245, 158, 11, 0.15); color: #F59E0B; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .freq-monthly { background: rgba(16, 185, 129, 0.15); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .freq-quarterly { background: rgba(91, 106, 240, 0.15); color: var(--ultra-primary); border: 1px solid rgba(91, 106, 240, 0.3); }
+    .freq-biannual { background: rgba(59, 130, 246, 0.15); color: #3B82F6; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .freq-yearly { background: rgba(139, 92, 246, 0.15); color: #8B5CF6; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .freq-default { background: var(--ultra-surface); color: var(--ultra-text-muted); border: 1px solid var(--ultra-border); }
+    .freq-error { background: rgba(255, 77, 109, 0.15) !important; color: var(--ultra-danger) !important; border-color: var(--ultra-danger) !important; }
+    
+    .date-info {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8rem;
+        color: var(--ultra-text);
+    }
+    .date-info i { color: var(--ultra-text-muted); font-size: 0.75rem; }
+    
+    .status-badge-success, .status-badge-warning, .status-badge-error {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.35rem 0.65rem;
+        border-radius: 6px;
+        cursor: pointer;
+        position: relative;
+    }
+    .status-badge-success { color: var(--ultra-success); background: rgba(0, 217, 160, 0.1); }
+    .status-badge-warning { color: var(--ultra-warning); background: rgba(255, 176, 32, 0.1); }
+    .status-badge-error { color: var(--ultra-danger); background: rgba(255, 77, 109, 0.1); }
+    
+    .error-popup {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        background: var(--ultra-bg);
+        border: 1px solid var(--ultra-danger);
+        border-radius: 8px;
+        padding: 0.75rem;
+        min-width: 200px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        z-index: 100;
+        margin-top: 0.5rem;
+    }
+    .error-item {
+        font-size: 0.75rem;
+        color: var(--ultra-danger);
+        padding: 0.3rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    .error-item i { font-size: 0.6rem; }
+    
+    .table-footer {
+        padding: 0.75rem 1rem;
+        background: var(--ultra-bg);
+        border-top: 1px solid var(--ultra-border);
+        font-size: 0.8rem;
+        color: var(--ultra-text-muted);
+        display: flex;
+        justify-content: flex-end;
+    }
+    .text-muted { color: var(--ultra-text-muted); }
+    
+    /* Excel Grid - Clean Column View */
+    .excel-grid {
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        max-height: calc(100vh - 260px);
+        background: var(--ultra-bg);
+        border: 1px solid var(--ultra-border);
+        border-radius: 8px;
+    }
+    .grid-header {
+        display: flex;
+        background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        min-width: fit-content;
+    }
+    .header-cell {
+        display: flex;
+        flex-direction: column;
+        padding: 0.6rem 0.75rem;
+        min-width: 80px;
+        flex-shrink: 0;
+        border-right: 1px solid rgba(255,255,255,0.1);
+        position: relative;
+    }
+    .header-cell span {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #CBD5E1;
+        white-space: nowrap;
+    }
+    .header-cell .col-search {
+        margin-top: 0.4rem;
+        padding: 0.25rem 0.4rem;
+        font-size: 0.7rem;
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 4px;
+        background: rgba(255,255,255,0.05);
+        color: #CBD5E1;
+        outline: none;
+        width: 100%;
+    }
+    .header-cell .col-search::placeholder { color: #64748B; }
+    .header-cell .col-search:focus {
+        border-color: var(--ultra-primary);
+        background: rgba(91, 106, 240, 0.1);
+    }
+    .header-cell.resize-handle {
+        cursor: col-resize;
+    }
+    .header-cell.resize-handle:hover {
+        background: rgba(255,255,255,0.05);
+    }
+    .header-cell.resize-handle::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: transparent;
+        cursor: col-resize;
+    }
+    .header-cell.resize-handle:hover::after {
+        background: var(--ultra-primary);
+        opacity: 0.5;
+    }
+    
+    .grid-body {
+        display: flex;
+        flex-direction: column;
+        min-width: fit-content;
+    }
+    .grid-row {
+        display: flex;
+        border-bottom: 1px solid var(--ultra-border);
+        transition: background 0.15s;
+        min-height: 44px;
+    }
+    .grid-row:hover { background: rgba(91, 106, 240, 0.03); }
+    .grid-row.row-error { 
+        background: rgba(255, 77, 109, 0.04); 
+        border-left: 4px solid var(--ultra-danger);
+    }
+    .grid-row.row-valid { border-left: 4px solid var(--ultra-success); }
+    .grid-row.row-warning { 
+        border-left: 4px solid var(--ultra-warning);
+        background: rgba(255, 176, 32, 0.02);
+    }
+    
+    .cell {
+        padding: 0.5rem 0.75rem;
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        font-size: 0.8rem;
+        border-right: 1px solid var(--ultra-border);
+        overflow: hidden;
+    }
+    .cell:last-child { border-right: none; }
+    .cell-idx { 
+        justify-content: center; 
+        font-family: 'JetBrains Mono', monospace; 
+        color: var(--ultra-text-muted); 
+    }
+    .asset-name { 
+        font-weight: 600; 
+        color: var(--ultra-text); 
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .code-badge {
+        padding: 0.2rem 0.4rem;
+        background: var(--ultra-surface);
+        border: 1px solid var(--ultra-border);
+        border-radius: 4px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--ultra-primary);
+        white-space: nowrap;
+    }
+    .code-badge.code-error {
+        background: rgba(255, 77, 109, 0.1);
+        border-color: var(--ultra-danger);
+        color: var(--ultra-danger);
+    }
+    .code-small {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--ultra-primary);
+    }
+    .pill {
+        padding: 0.15rem 0.4rem;
+        border-radius: 4px;
+        font-size: 0.65rem;
+        font-weight: 700;
+    }
+    .pill-type { background: rgba(91,106,240,0.1); color: var(--ultra-primary); border: 1px solid rgba(91,106,240,0.2); }
+    .pill-tag { background: rgba(148,163,184,0.1); color: var(--ultra-text-muted); border: 1px solid rgba(148,163,184,0.2); }
+    .freq-badge {
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.65rem;
+        font-weight: 700;
+    }
+    .freq-weekly { background: rgba(245,158,11,0.15); color: #F59E0B; border: 1px solid rgba(245,158,11,0.3); }
+    .freq-monthly { background: rgba(16,185,129,0.15); color: #10B981; border: 1px solid rgba(16,185,129,0.3); }
+    .freq-quarterly { background: rgba(91,106,240,0.15); color: var(--ultra-primary); border: 1px solid rgba(91,106,240,0.3); }
+    .freq-biannual { background: rgba(59,130,246,0.15); color: #3B82F6; border: 1px solid rgba(59,130,246,0.3); }
+    .freq-yearly { background: rgba(139,92,246,0.15); color: #8B5CF6; border: 1px solid rgba(139,92,246,0.3); }
+    .freq-default { background: var(--ultra-surface); color: var(--ultra-text-muted); border: 1px solid var(--ultra-border); }
+    .freq-error { background: rgba(255,77,109,0.15)!important; color: var(--ultra-danger)!important; border-color: var(--ultra-danger)!important; }
+    .date-text { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--ultra-text); }
+    .status-badge-success, .status-badge-warning, .status-badge-error {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.3rem 0.5rem;
+        border-radius: 4px;
+    }
+    .status-badge-success { color: var(--ultra-success); background: rgba(0,217,160,0.1); }
+    .status-badge-warning { color: var(--ultra-warning); background: rgba(255,176,32,0.1); }
+    .status-badge-error { color: var(--ultra-danger); background: rgba(255,77,109,0.1); }
 </style>
 
 <script>
@@ -796,14 +1238,106 @@
     private bool isCreating;
     private string? resetMessage;
     private string? creationMessage;
+    private string searchFilter = "";
+    private BulkPpmDto? expandedError;
 
     private int? resizingColumnIndex;
     private double startResizeX;
     private double startResizeWidth;
-    private string[] columnWidths = { "60px", "180px", "140px", "100px", "100px", "150px", "150px", "120px", "120px", "100px", "140px", "200px" };
+    private Dictionary<int, string> columnWidths = new() {
+        { 0, "50px" }, { 1, "200px" }, { 2, "160px" }, { 3, "110px" }, { 4, "110px" },
+        { 5, "140px" }, { 6, "140px" }, { 7, "120px" }, { 8, "120px" }, { 9, "110px" },
+        { 10, "130px" }, { 11, "180px" }
+    };
+
+    private ColumnFilters colFilters = new();
+
+    private class ColumnFilters
+    {
+        public string AssetName { get; set; } = "";
+        public string AssetCode { get; set; } = "";
+        public string AssetType { get; set; } = "";
+        public string AssetTag { get; set; } = "";
+        public string LocationCode { get; set; } = "";
+        public string BuildingCode { get; set; } = "";
+        public string FloorCode { get; set; } = "";
+        public string RoomCode { get; set; } = "";
+        public string Frequency { get; set; } = "";
+        public string StartDate { get; set; } = "";
+    }
 
     private int validCount => parsedItems?.Count(x => x.IsValid) ?? 0;
     private int invalidCount => parsedItems?.Count(x => !x.IsValid) ?? 0;
+
+    private List<BulkPpmDto> FilteredItems
+    {
+        get
+        {
+            if (parsedItems == null) return new List<BulkPpmDto>();
+            
+            var query = parsedItems.AsEnumerable();
+            
+            if (!string.IsNullOrWhiteSpace(searchFilter))
+            {
+                query = query.Where(x =>
+                    (x.AssetName?.Contains(searchFilter, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (x.AssetCode?.Contains(searchFilter, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (x.LocationCode?.Contains(searchFilter, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (x.BuildingCode?.Contains(searchFilter, StringComparison.OrdinalIgnoreCase) ?? false));
+            }
+            
+            if (!string.IsNullOrWhiteSpace(colFilters.AssetName))
+                query = query.Where(x => x.AssetName?.Contains(colFilters.AssetName, StringComparison.OrdinalIgnoreCase) ?? false);
+            if (!string.IsNullOrWhiteSpace(colFilters.AssetCode))
+                query = query.Where(x => x.AssetCode?.Contains(colFilters.AssetCode, StringComparison.OrdinalIgnoreCase) ?? false);
+            if (!string.IsNullOrWhiteSpace(colFilters.AssetType))
+                query = query.Where(x => x.AssetType?.Contains(colFilters.AssetType, StringComparison.OrdinalIgnoreCase) ?? false);
+            if (!string.IsNullOrWhiteSpace(colFilters.AssetTag))
+                query = query.Where(x => x.AssetTag?.Contains(colFilters.AssetTag, StringComparison.OrdinalIgnoreCase) ?? false);
+            if (!string.IsNullOrWhiteSpace(colFilters.LocationCode))
+                query = query.Where(x => x.LocationCode?.Contains(colFilters.LocationCode, StringComparison.OrdinalIgnoreCase) ?? false);
+            if (!string.IsNullOrWhiteSpace(colFilters.BuildingCode))
+                query = query.Where(x => x.BuildingCode?.Contains(colFilters.BuildingCode, StringComparison.OrdinalIgnoreCase) ?? false);
+            if (!string.IsNullOrWhiteSpace(colFilters.FloorCode))
+                query = query.Where(x => x.FloorCode?.Contains(colFilters.FloorCode, StringComparison.OrdinalIgnoreCase) ?? false);
+            if (!string.IsNullOrWhiteSpace(colFilters.RoomCode))
+                query = query.Where(x => x.RoomCode?.Contains(colFilters.RoomCode, StringComparison.OrdinalIgnoreCase) ?? false);
+            if (!string.IsNullOrWhiteSpace(colFilters.Frequency))
+                query = query.Where(x => x.Frequency?.Contains(colFilters.Frequency, StringComparison.OrdinalIgnoreCase) ?? false);
+            if (!string.IsNullOrWhiteSpace(colFilters.StartDate))
+                query = query.Where(x => x.StartDate?.ToString("ddMMyyyy").Contains(colFilters.StartDate, StringComparison.OrdinalIgnoreCase) ?? false);
+            
+            return query.ToList();
+        }
+    }
+
+    private void FilterSearch(ChangeEventArgs e) => searchFilter = e.Value?.ToString() ?? "";
+    private void ToggleError(BulkPpmDto item) => expandedError = expandedError == item ? null : item;
+    private string GetFreqClass(string freq) => freq?.ToLower() switch {
+        "weekly" => "weekly", "monthly" or "1m" => "monthly", "3m" or "quarterly" => "quarterly",
+        "6m" => "biannual", "12m" or "yearly" => "yearly", _ => "default"
+    };
+
+    private void StartColResize(MouseEventArgs e, int colIndex)
+    {
+        resizingColumnIndex = colIndex;
+        startResizeX = e.ClientX;
+        if (int.TryParse(columnWidths[colIndex].Replace("px", ""), out int w))
+            startResizeWidth = w;
+    }
+
+    private void HandleColResize(MouseEventArgs e)
+    {
+        if (resizingColumnIndex.HasValue)
+        {
+            var delta = e.ClientX - startResizeX;
+            var newWidth = Math.Max(40, startResizeWidth + delta);
+            columnWidths[resizingColumnIndex.Value] = newWidth + "px";
+            StateHasChanged();
+        }
+    }
+
+    private void EndColResize() => resizingColumnIndex = null;
 
     private void StartResize(MouseEventArgs e, int colIndex)
     {
