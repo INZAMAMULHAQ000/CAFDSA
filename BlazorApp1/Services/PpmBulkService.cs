@@ -11,10 +11,13 @@ public class PpmBulkService
 
     private class HierarchyCache
     {
-        public HashSet<string> LocationNames { get; set; } = new(StringComparer.OrdinalIgnoreCase);
-        public HashSet<string> BuildingLinks { get; set; } = new(StringComparer.OrdinalIgnoreCase); // "LocName|BldName"
-        public HashSet<string> FloorLinks { get; set; } = new(StringComparer.OrdinalIgnoreCase);    // "LocName|BldName|FloorName"
-        public HashSet<string> RoomLinks { get; set; } = new(StringComparer.OrdinalIgnoreCase);     // "LocName|BldName|FloorName|RoomName"
+        public HashSet<string> LocationCodes { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, HashSet<string>> BuildingByLocation { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, HashSet<string>> FloorByBuilding { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, HashSet<string>> RoomByFloor { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, HashSet<string>> AssetByRoom { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+        public HashSet<int> ExistingPpmAssetIds { get; set; } = new();
+        public Dictionary<string, int> AssetCodeToId { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     }
 
     public PpmBulkService(IDbContextFactory<CafmDbContext> dbContextFactory)
@@ -26,39 +29,56 @@ public class PpmBulkService
     {
         var results = new List<BulkPpmDto>();
 
-        // Get all valid asset codes from database
         using var dbContext = _dbContextFactory.CreateDbContext();
-        var validAssetCodes = await dbContext.Assets
-            .Select(a => a.AssetCode)
-            .ToHashSetAsync();
-
-        // Get hierarchy data for efficient validation
-        var locationList = await dbContext.Locations
+        
+        // Fetch full hierarchy for fast in-memory validation
+        var locations = await dbContext.Locations
             .Include(l => l.Buildings)
                 .ThenInclude(b => b.Floors)
                     .ThenInclude(f => f.Rooms)
+                        .ThenInclude(r => r.Assets)
             .ToListAsync();
 
-        var hierarchy = new HierarchyCache();
-        foreach (var l in locationList)
+        var cache = new HierarchyCache();
+        cache.ExistingPpmAssetIds = await dbContext.PpmPlans.Select(p => p.AssetId).ToHashSetAsync();
+
+        foreach (var l in locations)
         {
-            if (string.IsNullOrEmpty(l.Name)) continue;
-            hierarchy.LocationNames.Add(l.Name);
+            if (string.IsNullOrEmpty(l.LocationCode)) continue;
+            cache.LocationCodes.Add(l.LocationCode);
+            
+            var buildings = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var b in l.Buildings)
             {
-                if (string.IsNullOrEmpty(b.Name)) continue;
-                hierarchy.BuildingLinks.Add($"{l.Name}|{b.Name}");
+                if (string.IsNullOrEmpty(b.BuildingCode)) continue;
+                buildings.Add(b.BuildingCode);
+                
+                var floors = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var f in b.Floors)
                 {
-                    if (string.IsNullOrEmpty(f.Name)) continue;
-                    hierarchy.FloorLinks.Add($"{l.Name}|{b.Name}|{f.Name}");
+                    if (string.IsNullOrEmpty(f.FloorCode)) continue;
+                    floors.Add(f.FloorCode);
+                    
+                    var rooms = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                     foreach (var r in f.Rooms)
                     {
-                        if (string.IsNullOrEmpty(r.Name)) continue;
-                        hierarchy.RoomLinks.Add($"{l.Name}|{b.Name}|{f.Name}|{r.Name}");
+                        if (string.IsNullOrEmpty(r.RoomCode)) continue;
+                        rooms.Add(r.RoomCode);
+                        
+                        var assets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                        foreach (var a in r.Assets)
+                        {
+                            if (string.IsNullOrEmpty(a.AssetCode)) continue;
+                            assets.Add(a.AssetCode);
+                            cache.AssetCodeToId[a.AssetCode] = a.Id;
+                        }
+                        cache.AssetByRoom[r.RoomCode] = assets;
                     }
+                    cache.RoomByFloor[f.FloorCode] = rooms;
                 }
+                cache.FloorByBuilding[b.BuildingCode] = floors;
             }
+            cache.BuildingByLocation[l.LocationCode] = buildings;
         }
 
         try
@@ -72,17 +92,15 @@ public class PpmBulkService
                 return results;
             }
 
-            int rowNumber = 2; // Starting from 2 because Header is 1
+            int rowNumber = 2;
 
             foreach (IDictionary<string, object> row in rows)
             {
-                // Helper to get value with casing/space flexibility
                 object? GetRawValue(params string[] keys)
                 {
                     foreach (var key in keys)
                     {
                         if (row.ContainsKey(key)) return row[key];
-
                         var normalizedKey = key.Replace(" ", "").ToLower();
                         foreach (var existingKey in row.Keys)
                         {
@@ -93,7 +111,7 @@ public class PpmBulkService
                     return null;
                 }
 
-                string? GetValue(params string[] keys) => GetRawValue(keys)?.ToString();
+                string? GetValue(params string[] keys) => GetRawValue(keys)?.ToString()?.Trim();
 
                 DateTime? ParseDate(params string[] keys)
                 {
@@ -106,31 +124,30 @@ public class PpmBulkService
                 var dto = new BulkPpmDto
                 {
                     RowNumber = rowNumber,
-                    AssetName = GetValue("AssetName", "Title", "Asset Name"),
+                    AssetName = GetValue("AssetName", "Asset Name"),
                     AssetCode = GetValue("AssetCode", "Asset Code"),
                     AssetType = GetValue("AssetType", "Asset Type"),
                     AssetTag = GetValue("AssetTag", "Asset Tag"),
                     Frequency = GetValue("Frequency"),
                     StartDate = ParseDate("StartDate", "Start Date"),
-                    LocationName = GetValue("Location", "Site", "Location Name"),
-                    BuildingName = GetValue("Building", "Building Name"),
-                    FloorName = GetValue("Floor", "Floor Name"),
-                    RoomName = GetValue("Room", "Room Name")
+                    LocationCode = GetValue("LocationCode", "Location Code", "Site Code"),
+                    BuildingCode = GetValue("BuildingCode", "Building Code"),
+                    FloorCode = GetValue("FloorCode", "Floor Code"),
+                    RoomCode = GetValue("RoomCode", "Room Code"),
+                    // Also capture names if present for UI
+                    LocationName = GetValue("LocationName", "Location", "Site"),
+                    BuildingName = GetValue("BuildingName", "Building"),
+                    FloorName = GetValue("FloorName", "Floor"),
+                    RoomName = GetValue("RoomName", "Room")
                 };
 
-                // Skip completely empty rows
-                if (string.IsNullOrWhiteSpace(dto.AssetName) &&
-                    string.IsNullOrWhiteSpace(dto.AssetCode) &&
-                    string.IsNullOrWhiteSpace(dto.Frequency) &&
-                    dto.StartDate == null)
+                if (string.IsNullOrWhiteSpace(dto.AssetCode) && string.IsNullOrWhiteSpace(dto.AssetName))
                 {
                     rowNumber++;
                     continue;
                 }
 
-                // Perform validation
-                ValidateRow(dto, validAssetCodes, hierarchy);
-
+                ValidateRow(dto, cache);
                 results.Add(dto);
                 rowNumber++;
             }
@@ -146,76 +163,182 @@ public class PpmBulkService
         return results;
     }
 
-    private void ValidateRow(BulkPpmDto dto, HashSet<string> validAssetCodes, HierarchyCache hierarchy)
+    private void ValidateRow(BulkPpmDto dto, HierarchyCache cache)
     {
-        // 1. AssetCode Validation - Must NOT be empty and Must EXIST in Assets table
-        if (string.IsNullOrWhiteSpace(dto.AssetCode))
+        // 1. Mandatory Fields
+        if (string.IsNullOrWhiteSpace(dto.Frequency)) dto.Errors.Add("Frequency is required");
+        if (dto.StartDate == null) dto.Errors.Add("Start Date is required");
+
+        // 2. Frequency Set
+        if (!string.IsNullOrWhiteSpace(dto.Frequency))
         {
-            dto.Errors.Add("Asset Code is required");
-        }
-        else if (!validAssetCodes.Contains(dto.AssetCode))
-        {
-            dto.Errors.Add("Invalid Asset Code");
+            var validFreqs = new HashSet<string> { "1M", "3M", "6M", "12M" };
+            if (!validFreqs.Contains(dto.Frequency.ToUpper())) dto.Errors.Add($"Invalid Frequency: {dto.Frequency}");
         }
 
-        // 2. Frequency Validation - Allowed values ONLY: 1M, 3M, 6M, 12M
-        if (string.IsNullOrWhiteSpace(dto.Frequency))
+        // 3. Strict Hierarchy Matching (Phase 4 Logic)
+        
+        // A. Location
+        if (string.IsNullOrWhiteSpace(dto.LocationCode))
         {
-            dto.Errors.Add("Frequency is required");
+            dto.Errors.Add("Location Code is required");
+        }
+        else if (!cache.LocationCodes.Contains(dto.LocationCode))
+        {
+            dto.Errors.Add($"Location Code '{dto.LocationCode}' not found");
         }
         else
         {
-            var normalizedFreq = dto.Frequency.Trim().ToUpper();
-            var validFrequencies = new HashSet<string> { "1M", "3M", "6M", "12M" };
-
-            if (!validFrequencies.Contains(normalizedFreq))
+            // B. Building (dependent on Location)
+            if (string.IsNullOrWhiteSpace(dto.BuildingCode))
             {
-                dto.Errors.Add("Invalid Frequency");
+                dto.Errors.Add("Building Code is required");
             }
-        }
-
-        // 3. Start Date Validation - Must be valid date, Must NOT be default/null
-        if (dto.StartDate == null || dto.StartDate == default)
-        {
-            dto.Errors.Add("Invalid Start Date");
-        }
-
-        // Hierarchy validation (Phase 2.5)
-        if (!string.IsNullOrWhiteSpace(dto.LocationName))
-        {
-            if (!hierarchy.LocationNames.Contains(dto.LocationName))
+            else if (!cache.BuildingByLocation.TryGetValue(dto.LocationCode, out var buildings) || !buildings.Contains(dto.BuildingCode))
             {
-                dto.WillCreateLocation = true;
+                dto.Errors.Add($"Building '{dto.BuildingCode}' does not exist in Location '{dto.LocationCode}'");
             }
-
-            if (!string.IsNullOrWhiteSpace(dto.BuildingName))
+            else
             {
-                if (dto.WillCreateLocation || !hierarchy.BuildingLinks.Contains($"{dto.LocationName}|{dto.BuildingName}"))
+                // C. Floor (dependent on Building)
+                if (string.IsNullOrWhiteSpace(dto.FloorCode))
                 {
-                    dto.WillCreateBuilding = true;
+                    dto.Errors.Add("Floor Code is required");
                 }
-
-                if (!string.IsNullOrWhiteSpace(dto.FloorName))
+                else if (!cache.FloorByBuilding.TryGetValue(dto.BuildingCode, out var floors) || !floors.Contains(dto.FloorCode))
                 {
-                    if (dto.WillCreateBuilding || !hierarchy.FloorLinks.Contains($"{dto.LocationName}|{dto.BuildingName}|{dto.FloorName}"))
+                    dto.Errors.Add($"Floor '{dto.FloorCode}' does not exist in Building '{dto.BuildingCode}'");
+                }
+                else
+                {
+                    // D. Room (dependent on Floor)
+                    if (string.IsNullOrWhiteSpace(dto.RoomCode))
                     {
-                        dto.WillCreateFloor = true;
+                        dto.Errors.Add("Room Code is required");
                     }
-
-                    if (!string.IsNullOrWhiteSpace(dto.RoomName))
+                    else if (!cache.RoomByFloor.TryGetValue(dto.FloorCode, out var rooms) || !rooms.Contains(dto.RoomCode))
                     {
-                        if (dto.WillCreateFloor || !hierarchy.RoomLinks.Contains($"{dto.LocationName}|{dto.BuildingName}|{dto.FloorName}|{dto.RoomName}"))
+                        dto.Errors.Add($"Room '{dto.RoomCode}' does not exist in Floor '{dto.FloorCode}'");
+                    }
+                    else
+                    {
+                        // E. Asset (dependent on Room)
+                        if (string.IsNullOrWhiteSpace(dto.AssetCode))
                         {
-                            dto.WillCreateRoom = true;
+                            dto.Errors.Add("Asset Code is required");
+                        }
+                        else if (!cache.AssetByRoom.TryGetValue(dto.RoomCode, out var assets) || !assets.Contains(dto.AssetCode))
+                        {
+                            dto.Errors.Add($"Asset '{dto.AssetCode}' does not exist in Room '{dto.RoomCode}'");
+                        }
+                        else
+                        {
+                            // Safety Check: Duplicate PPM detection
+                            if (cache.AssetCodeToId.TryGetValue(dto.AssetCode, out int assetId))
+                            {
+                                if (cache.ExistingPpmAssetIds.Contains(assetId))
+                                {
+                                    dto.Errors.Add($"Asset '{dto.AssetCode}' already has an active PPM plan");
+                                }
+                            }
                         }
                     }
                 }
             }
         }
 
-        // Optional fields - AssetName, AssetType, AssetTag are optional (do not fail)
-
-        // PHASE 3 - Set IsValid flag based on errors
         dto.IsValid = dto.Errors.Count == 0;
+    }
+
+    public async Task<(int successCount, List<string> errors)> CommitBulkPpmAsync(List<BulkPpmDto> items)
+    {
+        var validItems = items.Where(i => i.IsValid).ToList();
+        if (validItems.Count == 0) return (0, new List<string> { "No valid items to commit." });
+
+        using var dbContext = _dbContextFactory.CreateDbContext();
+        using var transaction = await dbContext.Database.BeginTransactionAsync();
+
+        var errors = new List<string>();
+        int successCount = 0;
+
+        try
+        {
+            // Prepare lookups for final ID matching
+            var locations = await dbContext.Locations.ToDictionaryAsync(l => l.LocationCode, l => l.Id, StringComparer.OrdinalIgnoreCase);
+            var assets = await dbContext.Assets.ToDictionaryAsync(a => a.AssetCode, a => a.Id, StringComparer.OrdinalIgnoreCase);
+            
+            // Safety Check: Avoid creating duplicate PPMs for the same Asset
+            var existingPpmAssetIds = await dbContext.PpmPlans.Select(p => p.AssetId).ToHashSetAsync();
+
+            foreach (var item in validItems)
+            {
+                try
+                {
+                    if (string.IsNullOrEmpty(item.LocationCode) || !locations.TryGetValue(item.LocationCode, out int locId))
+                    {
+                        errors.Add($"Row {item.RowNumber}: Location Code '{item.LocationCode}' not found in final commit phase.");
+                        continue;
+                    }
+
+                    if (string.IsNullOrEmpty(item.AssetCode) || !assets.TryGetValue(item.AssetCode, out int assetId))
+                    {
+                        errors.Add($"Row {item.RowNumber}: Asset Code '{item.AssetCode}' not found in final commit phase.");
+                        continue;
+                    }
+
+                    if (existingPpmAssetIds.Contains(assetId))
+                    {
+                        errors.Add($"Row {item.RowNumber}: Asset '{item.AssetCode}' already has an active PPM plan.");
+                        continue;
+                    }
+
+                    // Map Frequency (1M, 3M, 6M, 12M) to Plan fields
+                    string freqType = "Monthly";
+                    int freqInterval = 1;
+                    
+                    var normFreq = item.Frequency?.ToUpper().Trim();
+                    if (normFreq == "3M") freqInterval = 3;
+                    else if (normFreq == "6M") freqInterval = 6;
+                    else if (normFreq == "12M") freqInterval = 12;
+
+                    var plan = new PpmPlan
+                    {
+                        Title = $"PPM - {item.AssetName ?? item.AssetCode}",
+                        AssetId = assetId,
+                        LocationId = locId,
+                        StartDate = item.StartDate ?? DateTime.Today,
+                        FrequencyType = freqType,
+                        FrequencyInterval = freqInterval,
+                        NextRunDate = item.StartDate ?? DateTime.Today,
+                        Description = $"Automated Bulk Import - {DateTime.Now:yyyy-MM-dd}"
+                    };
+
+                    dbContext.PpmPlans.Add(plan);
+                    successCount++;
+                }
+                catch (Exception ex)
+                {
+                    errors.Add($"Row {item.RowNumber}: Unexpected error - {ex.Message}");
+                }
+            }
+
+            if (errors.Count == 0)
+            {
+                await dbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+            }
+            else
+            {
+                await transaction.RollbackAsync();
+                return (0, errors);
+            }
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+            return (0, new List<string> { $"Database commit failed: {ex.Message}" });
+        }
+
+        return (successCount, errors);
     }
 }

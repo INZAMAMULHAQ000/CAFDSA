@@ -133,11 +133,26 @@
                     </div>
                 </div>
                 <div class="toolbar-right">
-                    <button class="ultra-btn-ghost" @onclick="() => parsedItems = null">
+                    @if (!string.IsNullOrEmpty(creationMessage))
+                    {
+                        <div class="creation-feedback animate-fade-in" style="margin-right: 1rem; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.85rem; @(creationMessage.StartsWith("SUCCESS") ? "background:rgba(0, 217, 160, 0.1); color:var(--ultra-success);" : "background:rgba(255, 77, 109, 0.1); color:var(--ultra-danger);")">
+                            <strong>@creationMessage</strong>
+                        </div>
+                    }
+
+                    <button class="ultra-btn-ghost" @onclick="() => parsedItems = null" disabled="@isCreating">
                         <i class="fas fa-trash-alt"></i> Reset
                     </button>
-                    <button class="ultra-btn-primary" disabled="@(validCount == 0)" @onclick="CreatePlanner">
-                        <i class="fas fa-cloud-upload-alt"></i> Create Planner
+                    <button class="ultra-btn-primary" disabled="@(invalidCount > 0 || parsedItems.Count == 0 || isCreating)" @onclick="CreatePlanner">
+                        @if (isCreating)
+                        {
+                            <span class="spinner-border spinner-border-sm"></span>
+                            <span>Creating...</span>
+                        }
+                        else
+                        {
+                            <i class="fas fa-cloud-upload-alt"></i> <span>Create Planner</span>
+                        }
                     </button>
                 </div>
             </div>
@@ -151,10 +166,10 @@
                             <th class="col-id resizable-th" style="width:@columnWidths[2];min-width:@columnWidths[2];" @onmousedown="(e) => StartResize(e, 2)">Asset Code</th>
                             <th class="col-type resizable-th" style="width:@columnWidths[3];min-width:@columnWidths[3];" @onmousedown="(e) => StartResize(e, 3)">Type</th>
                             <th class="col-tag resizable-th" style="width:@columnWidths[4];min-width:@columnWidths[4];" @onmousedown="(e) => StartResize(e, 4)">Tag</th>
-                            <th class="col-loc resizable-th" style="width:@columnWidths[5];min-width:@columnWidths[5];" @onmousedown="(e) => StartResize(e, 5)">Location</th>
-                            <th class="col-bld resizable-th" style="width:@columnWidths[6];min-width:@columnWidths[6];" @onmousedown="(e) => StartResize(e, 6)">Building</th>
-                            <th class="col-flr resizable-th" style="width:@columnWidths[7];min-width:@columnWidths[7];" @onmousedown="(e) => StartResize(e, 7)">Floor</th>
-                            <th class="col-room resizable-th" style="width:@columnWidths[8];min-width:@columnWidths[8];" @onmousedown="(e) => StartResize(e, 8)">Room</th>
+                            <th class="col-loc resizable-th" style="width:@columnWidths[5];min-width:@columnWidths[5];" @onmousedown="(e) => StartResize(e, 5)">Loc Code</th>
+                            <th class="col-bld resizable-th" style="width:@columnWidths[6];min-width:@columnWidths[6];" @onmousedown="(e) => StartResize(e, 6)">Bld Code</th>
+                            <th class="col-flr resizable-th" style="width:@columnWidths[7];min-width:@columnWidths[7];" @onmousedown="(e) => StartResize(e, 7)">Flr Code</th>
+                            <th class="col-room resizable-th" style="width:@columnWidths[8];min-width:@columnWidths[8];" @onmousedown="(e) => StartResize(e, 8)">Room Code</th>
                             <th class="col-freq resizable-th" style="width:@columnWidths[9];min-width:@columnWidths[9];" @onmousedown="(e) => StartResize(e, 9)">Frequency</th>
                             <th class="col-date resizable-th" style="width:@columnWidths[10];min-width:@columnWidths[10];" @onmousedown="(e) => StartResize(e, 10)">Start Date</th>
                             <th class="col-validation resizable-th" style="width:@columnWidths[11];min-width:@columnWidths[11];" @onmousedown="(e) => StartResize(e, 11)">Status</th>
@@ -179,26 +194,26 @@
                                 </td>
                                 <td class="cell-loc" style="width:@columnWidths[5];min-width:@columnWidths[5];">
                                     <div class="hierarchy-cell">
-                                        <span class="hierarchy-name">@(string.IsNullOrEmpty(item.LocationName) ? "-" : item.LocationName)</span>
-                                        @if (item.WillCreateLocation) { <span class="pill-create">Will Create</span> }
+                                        <span class="ultra-code @(item.IsValid ? "" : "code-error")">@(string.IsNullOrEmpty(item.LocationCode) ? "-" : item.LocationCode)</span>
+                                        <span class="hierarchy-name" style="font-size: 0.7rem; opacity: 0.7;">@(string.IsNullOrEmpty(item.LocationName) ? "Site Reference" : item.LocationName)</span>
                                     </div>
                                 </td>
                                 <td class="cell-bld" style="width:@columnWidths[6];min-width:@columnWidths[6];">
                                     <div class="hierarchy-cell">
-                                        <span class="hierarchy-name">@(string.IsNullOrEmpty(item.BuildingName) ? "-" : item.BuildingName)</span>
-                                        @if (item.WillCreateBuilding) { <span class="pill-create">Will Create</span> }
+                                        <span class="ultra-code @(item.IsValid ? "" : "code-error")">@(string.IsNullOrEmpty(item.BuildingCode) ? "-" : item.BuildingCode)</span>
+                                        <span class="hierarchy-name" style="font-size: 0.7rem; opacity: 0.7;">@(string.IsNullOrEmpty(item.BuildingName) ? "Bld Reference" : item.BuildingName)</span>
                                     </div>
                                 </td>
                                 <td class="cell-flr" style="width:@columnWidths[7];min-width:@columnWidths[7];">
                                     <div class="hierarchy-cell">
-                                        <span class="hierarchy-name">@(string.IsNullOrEmpty(item.FloorName) ? "-" : item.FloorName)</span>
-                                        @if (item.WillCreateFloor) { <span class="pill-create">Will Create</span> }
+                                        <span class="ultra-code @(item.IsValid ? "" : "code-error")">@(string.IsNullOrEmpty(item.FloorCode) ? "-" : item.FloorCode)</span>
+                                        <span class="hierarchy-name" style="font-size: 0.7rem; opacity: 0.7;">@(string.IsNullOrEmpty(item.FloorName) ? "Flr Reference" : item.FloorName)</span>
                                     </div>
                                 </td>
                                 <td class="cell-room" style="width:@columnWidths[8];min-width:@columnWidths[8];">
                                     <div class="hierarchy-cell">
-                                        <span class="hierarchy-name">@(string.IsNullOrEmpty(item.RoomName) ? "-" : item.RoomName)</span>
-                                        @if (item.WillCreateRoom) { <span class="pill-create">Will Create</span> }
+                                        <span class="ultra-code @(item.IsValid ? "" : "code-error")">@(string.IsNullOrEmpty(item.RoomCode) ? "-" : item.RoomCode)</span>
+                                        <span class="hierarchy-name" style="font-size: 0.7rem; opacity: 0.7;">@(string.IsNullOrEmpty(item.RoomName) ? "Room Reference" : item.RoomName)</span>
                                     </div>
                                 </td>
                                 <td class="cell-freq" style="width:@columnWidths[9];min-width:@columnWidths[9];">
@@ -798,7 +813,9 @@
     private List<BulkPpmDto>? parsedItems;
     private bool isProcessing;
     private bool isResetting;
+    private bool isCreating;
     private string? resetMessage;
+    private string? creationMessage;
 
     private int? resizingColumnIndex;
     private double startResizeX;
@@ -888,11 +905,35 @@
 
     private async Task CreatePlanner()
     {
-        if (validCount == 0) return;
+        if (parsedItems == null || invalidCount > 0) return;
 
-        // TODO: Implement planner creation logic for valid items only
-        // This should filter parsedItems.Where(x => x.IsValid) and create PPM plans
-        await Task.CompletedTask;
+        isCreating = true;
+        creationMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            var result = await PpmBulkService.CommitBulkPpmAsync(parsedItems);
+            if (result.errors.Count == 0)
+            {
+                creationMessage = $"SUCCESS: {result.successCount} PPM plans created successfully!";
+                await Task.Delay(2000);
+                NavigationManager.NavigateTo("/ppms");
+            }
+            else
+            {
+                creationMessage = $"ERROR: {string.Join(" | ", result.errors)}";
+            }
+        }
+        catch (Exception ex)
+        {
+            creationMessage = $"FATAL ERROR: {ex.Message}";
+        }
+        finally
+        {
+            isCreating = false;
+            StateHasChanged();
+        }
     }
 
     private void GoBack()

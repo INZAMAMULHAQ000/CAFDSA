@@ -13,13 +13,18 @@ public class BulkPpmDto
     public DateTime? StartDate { get; set; }
     public int RowNumber { get; set; }
 
-    // Hierarchy Data (Phase 2.5)
+    // Hierarchy Data (Phase 2.5/4)
     public string? LocationName { get; set; }
     public string? BuildingName { get; set; }
     public string? FloorName { get; set; }
     public string? RoomName { get; set; }
 
-    // Creation Flags (Phase 2.5)
+    public string? LocationCode { get; set; }
+    public string? BuildingCode { get; set; }
+    public string? FloorCode { get; set; }
+    public string? RoomCode { get; set; }
+
+    // Creation Flags (Phase 2.5 - Still kept if needed, but Phase 4 prefers strict matching)
     public bool WillCreateLocation { get; set; }
     public bool WillCreateBuilding { get; set; }
     public bool WillCreateFloor { get; set; }
