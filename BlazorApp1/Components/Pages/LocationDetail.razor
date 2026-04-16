@@ -60,6 +60,8 @@
             <!-- Tabs Navigation -->
             <div class="tabs-nav border-bottom px-3 d-flex bg-white sticky-top">
                 <button class="tab-btn @(activeTab == "Details" ? "active" : "")" @onclick='() => activeTab = "Details"'>Basic Info</button>
+                <button class="tab-btn @(activeTab == "Buildings" ? "active" : "") @(location.Id == 0 ? "disabled" : "")" 
+                        @onclick='() => SetTab("Buildings")' disabled="@(location.Id == 0)">Buildings</button>
                 <button class="tab-btn @(activeTab == "General" ? "active" : "") @(location.Id == 0 ? "disabled" : "")" 
                         @onclick='() => SetTab("General")' disabled="@(location.Id == 0)">General</button>
                 <button class="tab-btn @(activeTab == "Other" ? "active" : "") @(location.Id == 0 ? "disabled" : "")" 
@@ -90,25 +92,6 @@
                                 </div>
                             </div>
                             <div class="row mb-2 align-items-center">
-                                <label class="col-md-3 small text-muted">Building (Master)</label>
-                                <div class="col-md-9">
-                                    <SearchableDropdown TItem="Building" TValue="int?"
-                                        Items="@buildings"
-                                        Value="@((int?)location.BuildingId)"
-                                        ValueChanged="@((val) => location.BuildingId = val ?? 0)"
-                                        TextSelector="@(i => i.Name)"
-                                        ValueSelector="@(i => i.Id)"
-                                        Placeholder="No selection" 
-                                        InputClass="bg-white" />
-                                </div>
-                            </div>
-                             <div class="row mb-2 align-items-center">
-                                <label class="col-md-3 small text-muted">Floor (String)</label>
-                                <div class="col-md-9">
-                                    <InputText @bind-Value="location.Floor" class="form-control form-control-sm" />
-                                </div>
-                            </div>
-                            <div class="row mb-2 align-items-center">
                                 <label class="col-md-3 small text-muted">Description (Master)</label>
                                 <div class="col-md-9">
                                     <InputText @bind-Value="location.Description" class="form-control form-control-sm" />
@@ -127,19 +110,6 @@
                                 <div class="section-title border-bottom pb-1 mb-3 fw-bold text-dark">Details</div>
                                 <div class="row mb-2">
                                     <div class="col-md-6">
-                                        <div class="row mb-2 align-items-center">
-                                            <label class="col-4 small text-muted">Building</label>
-                                            <div class="col-8">
-                                                <SearchableDropdown TItem="Building" TValue="int?"
-                                                    Items="@buildings"
-                                                    Value="@location.General!.BuildingId"
-                                                    ValueChanged="@((val) => location.General!.BuildingId = val)"
-                                                    TextSelector="@(i => i.Name)"
-                                                    ValueSelector="@(i => i.Id)"
-                                                    Placeholder="No selection" 
-                                                    InputClass="bg-white" />
-                                            </div>
-                                        </div>
                                         <div class="row mb-2 align-items-center">
                                             <label class="col-4 small text-muted">Description</label>
                                             <div class="col-8">
@@ -517,6 +487,49 @@
                             </div>
                         </div>
                     }
+                    else if (activeTab == "Buildings")
+                    {
+                        <div class="buildings-tab p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold m-0"><i class="bi bi-building me-2"></i>Hierarchy: Associated Buildings</h6>
+                                <button type="button" class="btn btn-sm btn-outline-primary" @onclick='() => NavManager.NavigateTo($"/building/new?locationId={location.Id}")'>
+                                    <i class="bi bi-plus-lg me-1"></i> Add Building
+                                </button>
+                            </div>
+                            <div class="table-responsive border rounded bg-white">
+                                <table class="table table-sm table-hover m-0">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th class="small py-2 px-3">Code</th>
+                                            <th class="small py-2 px-3">Name</th>
+                                            <th class="small py-2 px-3 text-end">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (buildings.Any(b => b.LocationId == location.Id))
+                                        {
+                                            @foreach (var b in buildings.Where(b => b.LocationId == location.Id))
+                                            {
+                                                <tr>
+                                                    <td class="py-2 px-3 align-middle">@b.BuildingCode</td>
+                                                    <td class="py-2 px-3 align-middle">@b.Name</td>
+                                                    <td class="py-2 px-3 text-end">
+                                                        <button type="button" class="btn btn-sm btn-link py-0" @onclick='() => NavManager.NavigateTo($"/building/{b.Id}")'>View</button>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <tr>
+                                                <td colspan="3" class="text-center py-4 text-muted">No buildings found for this location.</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
                     else if (activeTab == "Notes" && location.Notes != null)
                     {
                         <div class="notes-tab">
@@ -565,8 +578,6 @@
     private DotNetObjectReference<LocationDetail>? dotNetObjRef;
 
     // Display names for IDs
-    private string masterBuildingName = "No selection";
-    private string generalBuildingName = "No selection";
     private string floorName = "No selection";
     private string areaName = "No selection";
     private string calendarName = "No selection";
@@ -644,7 +655,6 @@
             .Include(l => l.General)
             .Include(l => l.Other)
             .Include(l => l.Notes)
-            .Include(l => l.Building)
             .FirstOrDefaultAsync(l => l.Id == LocationId.Value) ?? new Location();
 
         if (location.General == null)
@@ -663,13 +673,10 @@
         }
         
         // Resolve names
-        masterBuildingName = location.Building?.Name ?? "No selection";
         
         if (location.General.Id != 0)
         {
             var gen = location.General;
-            if (gen.BuildingId.HasValue) 
-                generalBuildingName = (await context.Buildings.FindAsync(gen.BuildingId))?.Name ?? "No selection";
             if (gen.FloorId.HasValue)
                 floorName = (await context.Floors.FindAsync(gen.FloorId))?.Name ?? "No selection";
             if (gen.AreaId.HasValue)
@@ -850,12 +857,10 @@
         switch (target)
         {
             case "MasterBuilding":
-                location.BuildingId = id;
-                masterBuildingName = name;
+                // No longer applicable as Location is the parent
                 break;
             case "GeneralBuilding":
-                location.General!.BuildingId = id;
-                generalBuildingName = name;
+                // location.General!.BuildingId = id; // Deprecated
                 break;
             case "Floor":
                 location.General!.FloorId = id;

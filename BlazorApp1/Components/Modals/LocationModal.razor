@@ -80,13 +80,6 @@
         {
             using var context = DbFactory.CreateDbContext();
             
-            // In this schema, Location needs a BuildingId. 
-            // Since user says Location is grandparent and Building is child, 
-            // but DB says Location is child of Building, we have a schema mismatch.
-            // To allow saving, we'll assign to BuildingId 1 (Main Campus) as a placeholder 
-            // if it's a new location, or let it be handled by existing data.
-            // Note: Ideally the schema should be fixed to match user's intent.
-            if (location.BuildingId == 0) location.BuildingId = 1; 
 
             location.LocationNo = location.Name;
 

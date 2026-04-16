@@ -336,17 +336,21 @@ public class CafmDbContext : DbContext
         );
 
         // Seed data for initial dropdowns
+        modelBuilder.Entity<Location>().HasData(
+            new Location { Id = 1, Name = "Main Site", LocationCode = "SITE01" }
+        );
+
         modelBuilder.Entity<Building>().HasData(
-            new Building { Id = 1, Name = "Main Campus", BuildingCode = "MC01" },
-            new Building { Id = 2, Name = "Research Lab", BuildingCode = "RL02" },
-            new Building { Id = 3, Name = "Admin Office", BuildingCode = "AO03" },
-            new Building { Id = 4, Name = "Building 4" },
-            new Building { Id = 5, Name = "Building 5" },
-            new Building { Id = 6, Name = "Building 6" },
-            new Building { Id = 7, Name = "Building 7" },
-            new Building { Id = 8, Name = "Building 8" },
-            new Building { Id = 9, Name = "Building 9" },
-            new Building { Id = 10, Name = "Building 10" }
+            new Building { Id = 1, Name = "Main Campus", BuildingCode = "MC01", LocationId = 1 },
+            new Building { Id = 2, Name = "Research Lab", BuildingCode = "RL02", LocationId = 1 },
+            new Building { Id = 3, Name = "Admin Office", BuildingCode = "AO03", LocationId = 1 },
+            new Building { Id = 4, Name = "Building 4", BuildingCode = "B04", LocationId = 1 },
+            new Building { Id = 5, Name = "Building 5", BuildingCode = "B05", LocationId = 1 },
+            new Building { Id = 6, Name = "Building 6", BuildingCode = "B06", LocationId = 1 },
+            new Building { Id = 7, Name = "Building 7", BuildingCode = "B07", LocationId = 1 },
+            new Building { Id = 8, Name = "Building 8", BuildingCode = "B08", LocationId = 1 },
+            new Building { Id = 9, Name = "Building 9", BuildingCode = "B09", LocationId = 1 },
+            new Building { Id = 10, Name = "Building 10", BuildingCode = "B10", LocationId = 1 }
         );
 
         modelBuilder.Entity<Contract>().ToTable("contracts", "dbo");
@@ -393,15 +397,18 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<ContractPaymentMechanism>().ToTable("contract_payment_mechanism");
 
         // Location General configuration
-        modelBuilder.Entity<Location>().ToTable("Locations")
-            .HasOne(l => l.Building)
-            .WithMany()
-            .HasForeignKey(l => l.BuildingId)
-            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Location>().ToTable("Locations");
 
         modelBuilder.Entity<Location>()
-            .HasIndex(l => l.BuildingId)
-            .HasDatabaseName("IX_Locations_BuildingId");
+            .HasIndex(l => l.LocationCode)
+            .IsUnique()
+            .HasDatabaseName("UX_Locations_LocationCode");
+
+        modelBuilder.Entity<Location>()
+            .Property(l => l.LocationCode)
+            .IsRequired()
+            .HasMaxLength(50);
+
 
         modelBuilder.Entity<Location>().ToTable("Locations")
             .HasOne(l => l.General)
@@ -433,6 +440,23 @@ public class CafmDbContext : DbContext
             .HasForeignKey<LocationNote>(n => n.LocationId);
 
         modelBuilder.Entity<LocationNote>().ToTable("location_notes");
+
+        // Building configuration
+        modelBuilder.Entity<Building>()
+            .HasIndex(b => b.BuildingCode)
+            .IsUnique()
+            .HasDatabaseName("UX_Buildings_BuildingCode");
+
+        modelBuilder.Entity<Building>()
+            .Property(b => b.BuildingCode)
+            .IsRequired()
+            .HasMaxLength(50);
+
+        modelBuilder.Entity<Building>()
+            .HasOne(b => b.Location)
+            .WithMany(l => l.Buildings)
+            .HasForeignKey(b => b.LocationId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         // Building configuration — strict 1:1 with unique index on BuildingId
         modelBuilder.Entity<Building>().ToTable("Buildings")
@@ -751,10 +775,10 @@ public class CafmDbContext : DbContext
 
         // Seed data for Location lookups
         modelBuilder.Entity<Floor>().HasData(
-            new Floor { Id = 1, Name = "Basement" },
-            new Floor { Id = 2, Name = "Ground Floor" },
-            new Floor { Id = 3, Name = "First Floor" },
-            new Floor { Id = 4, Name = "Second Floor" }
+            new Floor { Id = 1, Name = "Basement", FloorCode = "F00", BuildingId = 1 },
+            new Floor { Id = 2, Name = "Ground Floor", FloorCode = "F01", BuildingId = 1 },
+            new Floor { Id = 3, Name = "First Floor", FloorCode = "F02", BuildingId = 1 },
+            new Floor { Id = 4, Name = "Second Floor", FloorCode = "F03", BuildingId = 1 }
         );
 
         modelBuilder.Entity<Area>().HasData(
@@ -910,6 +934,16 @@ public class CafmDbContext : DbContext
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Floor>()
+            .HasIndex(f => f.FloorCode)
+            .IsUnique()
+            .HasDatabaseName("UX_Floors_FloorCode");
+
+        modelBuilder.Entity<Floor>()
+            .Property(f => f.FloorCode)
+            .IsRequired()
+            .HasMaxLength(50);
+
+        modelBuilder.Entity<Floor>()
             .HasIndex(f => f.BuildingId)
             .HasDatabaseName("IX_Floors_BuildingId");
 
@@ -918,6 +952,16 @@ public class CafmDbContext : DbContext
             .WithMany(f => f.Rooms)
             .HasForeignKey(r => r.FloorId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Room>()
+            .HasIndex(r => r.RoomCode)
+            .IsUnique()
+            .HasDatabaseName("UX_Rooms_RoomCode");
+
+        modelBuilder.Entity<Room>()
+            .Property(r => r.RoomCode)
+            .IsRequired()
+            .HasMaxLength(50);
 
         modelBuilder.Entity<Room>()
             .HasIndex(r => r.FloorId)
@@ -935,7 +979,13 @@ public class CafmDbContext : DbContext
 
         modelBuilder.Entity<Asset>()
             .HasIndex(a => a.AssetCode)
-            .HasDatabaseName("IX_Assets_AssetCode");
+            .IsUnique()
+            .HasDatabaseName("UX_Assets_AssetCode");
+
+        modelBuilder.Entity<Asset>()
+            .Property(a => a.AssetCode)
+            .IsRequired()
+            .HasMaxLength(50);
 
         // WorkOrder hierarchical location relationships
         modelBuilder.Entity<WorkOrder>()

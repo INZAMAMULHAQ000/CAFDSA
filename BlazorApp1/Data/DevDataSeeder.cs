@@ -11,68 +11,107 @@ public static class DevDataSeeder
 {
     public static void Seed(CafmDbContext context)
     {
-        // Development seed data should be additive and idempotent.
-        // Avoid deleting seeded buildings/locations because users may have created
-        // work orders against them and those records must survive app restarts.
+        // 1. Ensure Global Location (Top Parent) exists
+        var mainLocation = context.Locations.FirstOrDefault(l => l.LocationCode == "SITE01");
+        if (mainLocation == null)
+        {
+            mainLocation = new Location 
+            { 
+                Name = "Main Site", 
+                LocationCode = "SITE01" 
+            };
+            context.Locations.Add(mainLocation);
+            context.SaveChanges();
+        }
+
+        // 2. Ensure 20 Buildings exist for this Location
         var dummyBuildingNames = Enumerable.Range(1, 20).Select(i => $"Building {i:D2}").ToList();
         var existingBuildingsByName = context.Buildings
             .Where(b => dummyBuildingNames.Contains(b.Name))
             .ToDictionary(b => b.Name, b => b);
 
-        // 1. Ensure 20 Buildings exist
         var buildings = new List<Building>();
         for (int i = 1; i <= 20; i++)
         {
             var buildingName = $"Building {i:D2}";
-            if (existingBuildingsByName.TryGetValue(buildingName, out var existingBuilding))
+            if (existingBuildingsByName.TryGetValue(buildingName, out var building))
             {
-                buildings.Add(existingBuilding);
+                building.LocationId = mainLocation.Id;
+                buildings.Add(building);
                 continue;
             }
 
-            var building = new Building
+            building = new Building
             {
                 Name = buildingName,
                 BuildingCode = $"B{i:D2}",
+                LocationId = mainLocation.Id,
                 IsActive = true,
                 CreatedDate = DateTime.Now
             };
             buildings.Add(building);
             context.Buildings.Add(building);
         }
-
-        context.SaveChanges(); // Persist new buildings to generate IDs if needed
-
-        // 2. Ensure 30 Locations per seeded Building
-        foreach (var building in buildings)
-        {
-            var buildingNum = building.Name.Split(' ').Last();
-            var existingLocationNames = context.Locations
-                .Where(l => l.BuildingId == building.Id)
-                .Select(l => l.Name)
-                .ToHashSet();
-
-            for (int j = 1; j <= 30; j++)
-            {
-                var locationName = $"Location {buildingNum}-{j:D2}";
-                if (existingLocationNames.Contains(locationName))
-                {
-                    continue;
-                }
-
-                context.Locations.Add(new Location
-                {
-                    BuildingId = building.Id,
-                    Name = locationName,
-                    LocationNo = $"{building.BuildingCode}-L{j:D2}",
-                    Description = $"Development seed location {j} for {building.Name}"
-                });
-            }
-        }
-
         context.SaveChanges();
 
-        // 3. Seed User Accounts
+        // 3. Ensure Floors, Rooms, and Assets follow
+        // For development, we'll seed a few levels per building to verify UI hierarchy
+        foreach (var building in buildings)
+        {
+            // Seed 2 Floors per building
+            var floors = context.Floors.Where(f => f.BuildingId == building.Id).ToList();
+            // Seed Floors if missing
+            var f1Code = $"{building.BuildingCode}-G";
+            var f2Code = $"{building.BuildingCode}-01";
+            
+            if (!context.Floors.Any(f => f.FloorCode == f1Code))
+            {
+                context.Floors.Add(new Floor { Name = "Ground Floor", FloorCode = f1Code, BuildingId = building.Id });
+            }
+            if (!context.Floors.Any(f => f.FloorCode == f2Code))
+            {
+                context.Floors.Add(new Floor { Name = "First Floor", FloorCode = f2Code, BuildingId = building.Id });
+            }
+            context.SaveChanges();
+            floors = context.Floors.Where(f => f.BuildingId == building.Id).ToList();
+
+            // Seed 2 Rooms per Floor
+            foreach (var floor in floors)
+            {
+                var rooms = context.Rooms.Where(r => r.FloorId == floor.Id).ToList();
+                var r1Code = $"{floor.FloorCode}-R01";
+                var r2Code = $"{floor.FloorCode}-R02";
+
+                if (!context.Rooms.Any(r => r.RoomCode == r1Code))
+                {
+                    context.Rooms.Add(new Room { Name = $"Room {floor.FloorCode}-01", RoomCode = r1Code, FloorId = floor.Id });
+                }
+                if (!context.Rooms.Any(r => r.RoomCode == r2Code))
+                {
+                    context.Rooms.Add(new Room { Name = $"Room {floor.FloorCode}-02", RoomCode = r2Code, FloorId = floor.Id });
+                }
+                context.SaveChanges();
+                rooms = context.Rooms.Where(r => r.FloorId == floor.Id).ToList();
+
+                // Seed 1 Asset per Room
+                foreach (var room in rooms)
+                {
+                    if (!context.Assets.Any(a => a.RoomId == room.Id))
+                    {
+                        context.Assets.Add(new Asset 
+                        { 
+                            AssetName = $"Asset {room.RoomCode}-A1", 
+                            AssetCode = $"{room.RoomCode}-AST1", 
+                            RoomId = room.Id,
+                            CreatedDate = DateTime.Now
+                        });
+                    }
+                }
+            }
+        }
+        context.SaveChanges();
+
+        // 4. Seed User Accounts
         var adminUser = context.UserAccounts.FirstOrDefault(u => u.LoginName == "admin");
         if (adminUser == null)
         {
@@ -105,7 +144,7 @@ public static class DevDataSeeder
 
         context.SaveChanges();
 
-        // 4. Seed SLA Priority Configurations
+        // 5. Seed SLA Priority Configurations
         SeedSLAConfigurations(context);
     }
 
@@ -138,7 +177,6 @@ public static class DevDataSeeder
             }
             else
             {
-                // Update existing config
                 existing.RespondMinutes = config.RespondMinutes;
                 existing.AttendMinutes = config.AttendMinutes;
                 existing.ResolveMinutes = config.ResolveMinutes;
@@ -146,7 +184,6 @@ public static class DevDataSeeder
                 existing.ModifiedDate = DateTime.Now;
             }
         }
-
         context.SaveChanges();
     }
 
@@ -182,5 +219,3 @@ public static class DevDataSeeder
         user.ModifiedDate = DateTime.Now;
     }
 }
-
-

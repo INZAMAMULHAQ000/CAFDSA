@@ -63,10 +63,8 @@
             <table id="locationsGrid" class="table table-bordered enterprise-table mb-0">
                 <thead>
                     <tr class="header-row">
-                        @renderHeader("LocationNo", "Code", "150px")
-                        @renderHeader("Name", "Location Name", "300px")
-                        @renderHeader("Building.Name", "Building", "250px")
-                        @renderHeader("Floor", "Floor", "120px")
+                        @renderHeader("LocationNo", "Code", "200px")
+                        @renderHeader("Name", "Location Name", "500px")
                         <th class="text-end" style="width: 100px; position: relative;">
                             <div class="header-cell-content h-100">
                                 <div class="px-4 py-2 d-flex justify-content-end align-items-center" style="min-height: 40px;">
@@ -98,8 +96,6 @@
                             <tr @onclick="() => HandleRowClick(loc)" @ondblclick="() => HandleRowDblClick(loc)" class="cursor-pointer">
                                 <td class="px-4 py-3 fw-bold text-primary">@loc.LocationNo</td>
                                 <td class="px-4 py-3">@loc.Name</td>
-                                <td class="px-4 py-3">@loc.Building?.Name</td>
-                                <td class="px-4 py-3 text-muted">@loc.Floor</td>
                                 <td class="text-end px-4 py-3">
                                     <button class="btn btn-sm btn-outline-secondary border-0" @onclick:stopPropagation="true" @onclick="() => HandleRowDblClick(loc)">
                                         <i class="bi bi-pencil-square"></i>
@@ -301,7 +297,6 @@
     {
         using var context = DbFactory.CreateDbContext();
         allLocations = await context.Locations
-            .Include(l => l.Building)
             .ToListAsync();
         FilterAndSort();
     }
@@ -316,9 +311,7 @@
             var term = _searchTerm.ToLower();
             query = query.Where(l => 
                 (l.Name?.ToLower().Contains(term) ?? false) || 
-                (l.LocationNo?.ToLower().Contains(term) ?? false) ||
-                (l.Building?.Name?.ToLower().Contains(term) ?? false) ||
-                (l.Floor?.ToLower().Contains(term) ?? false)
+                (l.LocationNo?.ToLower().Contains(term) ?? false)
             );
         }
 
@@ -440,10 +433,10 @@
     private async Task ExportToCsv()
     {
         var sb = new StringBuilder();
-        sb.AppendLine("Code,Location Name,Building,Floor");
+        sb.AppendLine("Code,Location Name");
         foreach (var loc in filteredLocations)
         {
-            sb.AppendLine($"\"{loc.LocationNo}\",\"{loc.Name}\",\"{loc.Building?.Name}\",\"{loc.Floor}\"");
+            sb.AppendLine($"\"{loc.LocationNo}\",\"{loc.Name}\"");
         }
         var bytes = Encoding.UTF8.GetBytes(sb.ToString());
         var base64 = Convert.ToBase64String(bytes);

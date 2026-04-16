@@ -72,6 +72,18 @@
                                                 </div>
                                             </div>
                                             <div class="row mb-3 align-items-center">
+                                                <label class="col-md-4 small text-muted">Business Location (Parent)</label>
+                                                <div class="col-md-8">
+                                                    <SearchableDropdown TItem="Location" TValue="int"
+                                                        Items="@locations"
+                                                        Value="@building.LocationId"
+                                                        ValueChanged="@(val => building.LocationId = val)"
+                                                        TextSelector="@(i => i.Name)"
+                                                        ValueSelector="@(i => i.Id)"
+                                                        Placeholder="Required selection" />
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3 align-items-center">
                                                 <label class="col-md-4 small text-muted">Complex / Site</label>
                                                 <div class="col-md-8">
                                                     <SearchableDropdown TItem="BuildingComplex" TValue="int?"
@@ -938,6 +950,7 @@
     private List<BuildingBranch> branches = new();
     private List<UniversalLookup> conditions = new();
     private List<Contract> contracts = new();
+    private List<Location> locations = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -1040,6 +1053,10 @@
         contracts = await context.Contracts
             .Where(c => c.IsActive)
             .OrderBy(c => c.Reference)
+            .ToListAsync();
+        
+        locations = await context.Locations
+            .OrderBy(l => l.Name)
             .ToListAsync();
     }
 

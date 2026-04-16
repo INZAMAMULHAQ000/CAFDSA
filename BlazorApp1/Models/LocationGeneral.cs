@@ -16,9 +16,6 @@ public class LocationGeneral
     public Location? Location { get; set; }
 
     // DETAILS SECTION
-    public int? BuildingId { get; set; }
-    [ForeignKey("BuildingId")]
-    public Building? Building { get; set; }
 
     public int? FloorId { get; set; }
     [ForeignKey("FloorId")]

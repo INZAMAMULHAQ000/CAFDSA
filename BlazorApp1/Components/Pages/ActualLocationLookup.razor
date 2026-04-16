@@ -28,7 +28,6 @@
                 <tr>
                     <th class="border-end">Loc. No</th>
                     <th>Description</th>
-                    <th>Building</th>
                 </tr>
             </thead>
             <tbody>
@@ -37,7 +36,6 @@
                     <tr @onclick="() => SelectLocation(l)" class="cursor-pointer">
                         <td class="border-end">@l.LocationNo</td>
                         <td>@l.Description</td>
-                        <td>@(l.Building?.Name ?? "N/A")</td>
                     </tr>
                 }
             </tbody>
@@ -68,7 +66,7 @@
     protected override async Task OnInitializedAsync()
     {
         using var context = DbFactory.CreateDbContext();
-        locations = await context.Locations.Include(l => l.Building).OrderBy(l => l.LocationNo).ToListAsync();
+        locations = await context.Locations.OrderBy(l => l.LocationNo).ToListAsync();
     }
 
     private async Task SelectLocation(Location l)

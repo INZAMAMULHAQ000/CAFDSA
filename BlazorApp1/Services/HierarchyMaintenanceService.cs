@@ -67,9 +67,7 @@ public class HierarchyMaintenanceService
             await dbContext.LocationsOther.ExecuteDeleteAsync();
             await dbContext.LocationsNotes.ExecuteDeleteAsync();
 
-            // Break any circular links just in case before final root delete
-            await dbContext.Locations.ExecuteUpdateAsync(s => s.SetProperty(l => l.BuildingId, (int?)null));
-            await dbContext.Buildings.ExecuteUpdateAsync(s => s.SetProperty(b => b.LocationId, (int?)null));
+            // Strict hierarchy: delete order ensures no constraint violations
 
             await dbContext.Buildings.ExecuteDeleteAsync();
             await dbContext.Locations.ExecuteDeleteAsync();
@@ -105,5 +103,52 @@ public class HierarchyMaintenanceService
             await transaction.RollbackAsync();
             return $"FATAL ERROR: {ex.Message}";
         }
+    }
+
+    /// <summary>
+    /// Phase 3: Integrity Validation.
+    /// Checks for NULL or Duplicate 'Code' fields across the hierarchy.
+    /// Returns a report of any violations.
+    /// </summary>
+    public async Task<string> ValidateHierarchyIntegrityAsync()
+    {
+        using var dbContext = await _dbContextFactory.CreateDbContextAsync();
+        var report = new System.Text.StringBuilder();
+        report.AppendLine("=== Hierarchy Integrity Report ===");
+
+        // Check Locations
+        var locNulls = await dbContext.Locations.CountAsync(l => string.IsNullOrEmpty(l.LocationCode));
+        var locDupes = await dbContext.Locations.GroupBy(l => l.LocationCode).Where(g => g.Count() > 1).CountAsync();
+        if (locNulls > 0) report.AppendLine($"- Locations: {locNulls} NULL codes found.");
+        if (locDupes > 0) report.AppendLine($"- Locations: {locDupes} duplicate codes found.");
+
+        // Check Buildings
+        var bldNulls = await dbContext.Buildings.CountAsync(b => string.IsNullOrEmpty(b.BuildingCode));
+        var bldDupes = await dbContext.Buildings.GroupBy(b => b.BuildingCode).Where(g => g.Count() > 1).CountAsync();
+        if (bldNulls > 0) report.AppendLine($"- Buildings: {bldNulls} NULL codes found.");
+        if (bldDupes > 0) report.AppendLine($"- Buildings: {bldDupes} duplicate codes found.");
+
+        // Check Floors
+        var flrNulls = await dbContext.Floors.CountAsync(f => string.IsNullOrEmpty(f.FloorCode));
+        var flrDupes = await dbContext.Floors.GroupBy(f => f.FloorCode).Where(g => g.Count() > 1).CountAsync();
+        if (flrNulls > 0) report.AppendLine($"- Floors: {flrNulls} NULL codes found.");
+        if (flrDupes > 0) report.AppendLine($"- Floors: {flrDupes} duplicate codes found.");
+
+        // Check Rooms
+        var rmNulls = await dbContext.Rooms.CountAsync(r => string.IsNullOrEmpty(r.RoomCode));
+        var rmDupes = await dbContext.Rooms.GroupBy(r => r.RoomCode).Where(g => g.Count() > 1).CountAsync();
+        if (rmNulls > 0) report.AppendLine($"- Rooms: {rmNulls} NULL codes found.");
+        if (rmDupes > 0) report.AppendLine($"- Rooms: {rmDupes} duplicate codes found.");
+
+        // Check Assets
+        var astNulls = await dbContext.Assets.CountAsync(a => string.IsNullOrEmpty(a.AssetCode));
+        var astDupes = await dbContext.Assets.GroupBy(a => a.AssetCode).Where(g => g.Count() > 1).CountAsync();
+        if (astNulls > 0) report.AppendLine($"- Assets: {astNulls} NULL codes found.");
+        if (astDupes > 0) report.AppendLine($"- Assets: {astDupes} duplicate codes found.");
+
+        if (report.Length <= "=== Hierarchy Integrity Report ===\r\n".Length + 2)
+            return "SUCCESS: No integrity violations found. Database is ready for Phase 3 constraints.";
+
+        return report.ToString();
     }
 }
