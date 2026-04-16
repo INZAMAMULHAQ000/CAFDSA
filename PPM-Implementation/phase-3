@@ -1,0 +1,97 @@
+Implement Bulk PPM Execution Engine to create PPM Plans from validated rows.
+
+---------------------------------------
+OBJECTIVE
+---------------------------------------
+
+Create PPM plans for each valid row and store scheduling data for future automation.
+
+---------------------------------------
+STEP 1 — EXECUTION TRIGGER
+---------------------------------------
+
+On "Create PPM" button click:
+
+- Ensure ALL rows are valid
+- If not → BLOCK execution
+
+---------------------------------------
+STEP 2 — PROCESS EACH ROW
+---------------------------------------
+
+For each validated row:
+
+1. Resolve hierarchy again (safe lookup):
+   - Location
+   - Building
+   - Floor
+   - Room
+   - Asset
+
+---------------------------------------
+STEP 3 — CREATE PPM PLAN
+---------------------------------------
+
+Insert into PpmPlans:
+
+Fields:
+
+- AssetId
+- FrequencyType (Monthly / Weekly / etc.)
+- FrequencyInterval (parsed from Excel like 1M, 3M)
+- StartDate
+- LastRunDate = NULL
+- NextRunDate = CALCULATED
+- IsActive = true
+
+---------------------------------------
+STEP 4 — FREQUENCY PARSING
+---------------------------------------
+
+From Excel:
+
+1M → Monthly, Interval = 1  
+3M → Monthly, Interval = 3  
+6M → Monthly, Interval = 6  
+12M → Yearly, Interval = 12  
+
+---------------------------------------
+STEP 5 — NEXT RUN DATE CALCULATION
+---------------------------------------
+
+Use your existing logic:
+
+NextRunDate = StartDate + FrequencyInterval
+
+Ensure:
+- Always future date
+- No past scheduling
+
+---------------------------------------
+STEP 6 — SAVE TRANSACTION (IMPORTANT)
+---------------------------------------
+
+Wrap entire operation in TRANSACTION:
+
+IF any insert fails:
+    ROLLBACK everything
+
+ELSE:
+    COMMIT
+
+---------------------------------------
+STEP 7 — RESULT RESPONSE
+---------------------------------------
+
+Return:
+
+- Total Plans Created
+- Success message
+
+---------------------------------------
+EXPECTED RESULT
+---------------------------------------
+
+- All valid rows converted to PPM Plans
+- Each asset now has schedule
+- System ready for automation layer

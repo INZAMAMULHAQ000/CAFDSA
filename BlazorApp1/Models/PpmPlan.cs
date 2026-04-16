@@ -51,4 +51,6 @@ public class PpmPlan
 
     [Required]
     public DateTime NextRunDate { get; set; } = DateTime.Today;
+
+    public bool IsActive { get; set; } = true;
 }

@@ -263,8 +263,11 @@ public class PpmBulkService
 
         try
         {
-            // Prepare lookups for final ID matching
+            // Prepare lookups for final ID matching - Safe hierarchy resolution
             var locations = await dbContext.Locations.ToDictionaryAsync(l => l.LocationCode, l => l.Id, StringComparer.OrdinalIgnoreCase);
+            var buildings = await dbContext.Buildings.ToDictionaryAsync(b => b.BuildingCode, b => b.Id, StringComparer.OrdinalIgnoreCase);
+            var floors = await dbContext.Floors.ToDictionaryAsync(f => f.FloorCode, f => f.Id, StringComparer.OrdinalIgnoreCase);
+            var rooms = await dbContext.Rooms.ToDictionaryAsync(r => r.RoomCode, r => r.Id, StringComparer.OrdinalIgnoreCase);
             var assets = await dbContext.Assets.ToDictionaryAsync(a => a.AssetCode, a => a.Id, StringComparer.OrdinalIgnoreCase);
             
             // Safety Check: Avoid creating duplicate PPMs for the same Asset
@@ -274,15 +277,30 @@ public class PpmBulkService
             {
                 try
                 {
+                    // Resolve Hierarchy IDs
                     if (string.IsNullOrEmpty(item.LocationCode) || !locations.TryGetValue(item.LocationCode, out int locId))
                     {
-                        errors.Add($"Row {item.RowNumber}: Location Code '{item.LocationCode}' not found in final commit phase.");
+                        errors.Add($"Row {item.RowNumber}: Location Code '{item.LocationCode}' not found.");
                         continue;
                     }
-
+                    if (string.IsNullOrEmpty(item.BuildingCode) || !buildings.TryGetValue(item.BuildingCode, out int bldId))
+                    {
+                        errors.Add($"Row {item.RowNumber}: Building Code '{item.BuildingCode}' not found.");
+                        continue;
+                    }
+                    if (string.IsNullOrEmpty(item.FloorCode) || !floors.TryGetValue(item.FloorCode, out int floorId))
+                    {
+                        errors.Add($"Row {item.RowNumber}: Floor Code '{item.FloorCode}' not found.");
+                        continue;
+                    }
+                    if (string.IsNullOrEmpty(item.RoomCode) || !rooms.TryGetValue(item.RoomCode, out int roomId))
+                    {
+                        errors.Add($"Row {item.RowNumber}: Room Code '{item.RoomCode}' not found.");
+                        continue;
+                    }
                     if (string.IsNullOrEmpty(item.AssetCode) || !assets.TryGetValue(item.AssetCode, out int assetId))
                     {
-                        errors.Add($"Row {item.RowNumber}: Asset Code '{item.AssetCode}' not found in final commit phase.");
+                        errors.Add($"Row {item.RowNumber}: Asset Code '{item.AssetCode}' not found.");
                         continue;
                     }
 
@@ -292,29 +310,65 @@ public class PpmBulkService
                         continue;
                     }
 
-                    // Map Frequency (1M, 3M, 6M, 12M) to Plan fields
+                    // Step 4: Frequency Parsing
+                    // 1M -> Monthly, 1
+                    // 3M -> Monthly, 3
+                    // 6M -> Monthly, 6
+                    // 12M -> Yearly, 12 (Prompt says Yearly, Interval 12)
                     string freqType = "Monthly";
                     int freqInterval = 1;
                     
                     var normFreq = item.Frequency?.ToUpper().Trim();
                     if (normFreq == "3M") freqInterval = 3;
                     else if (normFreq == "6M") freqInterval = 6;
-                    else if (normFreq == "12M") freqInterval = 12;
+                    else if (normFreq == "12M") 
+                    {
+                        freqType = "Yearly";
+                        freqInterval = 12;
+                    }
+
+                    // Step 5: Next Run Date Calculation
+                    // NextRunDate = StartDate + FrequencyInterval
+                    DateTime startDate = item.StartDate ?? DateTime.Today;
+                    DateTime nextRunDate;
+
+                    if (freqType == "Yearly")
+                    {
+                        nextRunDate = startDate.AddMonths(freqInterval);
+                    }
+                    else // Monthly
+                    {
+                        nextRunDate = startDate.AddMonths(freqInterval);
+                    }
+
+                    // Ensure future date (if NextRunDate is in the past, keep adding interval until it's future)
+                    // But usually for initial setup, StartDate is when it begins.
+                    // The prompt says "Always future date. No past scheduling."
+                    while (nextRunDate < DateTime.Today)
+                    {
+                        nextRunDate = nextRunDate.AddMonths(freqInterval);
+                    }
 
                     var plan = new PpmPlan
                     {
                         Title = $"PPM - {item.AssetName ?? item.AssetCode}",
                         AssetId = assetId,
                         LocationId = locId,
-                        StartDate = item.StartDate ?? DateTime.Today,
+                        BuildingId = bldId,
+                        FloorId = floorId,
+                        RoomId = roomId,
+                        StartDate = startDate,
                         FrequencyType = freqType,
                         FrequencyInterval = freqInterval,
-                        NextRunDate = item.StartDate ?? DateTime.Today,
-                        Description = $"Automated Bulk Import - {DateTime.Now:yyyy-MM-dd}"
+                        NextRunDate = nextRunDate,
+                        LastRunDate = null,
+                        Description = $"Automated Bulk Import - {DateTime.Now:yyyy-MM-dd}",
+                        IsActive = true // Correct field name as per instructions? PpmPlan.cs doesn't have IsActive? Let's check.
                     };
 
                     dbContext.PpmPlans.Add(plan);
                     successCount++;
+                    existingPpmAssetIds.Add(assetId); // Avoid duplicates in same batch
                 }
                 catch (Exception ex)
                 {
@@ -335,7 +389,7 @@ public class PpmBulkService
         }
         catch (Exception ex)
         {
-            await transaction.RollbackAsync();
+            if (transaction != null) await transaction.RollbackAsync();
             return (0, new List<string> { $"Database commit failed: {ex.Message}" });
         }
 
