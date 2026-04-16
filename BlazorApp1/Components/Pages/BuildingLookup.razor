@@ -35,7 +35,7 @@
                 @foreach (var b in filteredBuildings)
                 {
                     <tr @onclick="() => SelectBuilding(b)" class="cursor-pointer">
-                        <td class="border-end">@b.Code</td>
+                        <td class="border-end">@b.BuildingCode</td>
                         <td>@b.Name</td>
                         <td>@b.General?.Country</td>
                     </tr>
@@ -62,7 +62,7 @@
     private List<Building> filteredBuildings => buildings
         .Where(b => string.IsNullOrEmpty(searchTerm) || 
                    (b.Name?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) || 
-                   (b.Code?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                   (b.BuildingCode?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
                    (b.General?.Country?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false))
         .ToList();
 

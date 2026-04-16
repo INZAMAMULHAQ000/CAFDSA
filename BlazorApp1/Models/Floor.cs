@@ -12,6 +12,8 @@ public class Floor
     [StringLength(200)]
     public string Name { get; set; } = string.Empty;
 
+    public string? FloorCode { get; set; }
+
     [Required]
     public int BuildingId { get; set; }
 

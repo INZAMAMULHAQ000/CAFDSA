@@ -68,7 +68,7 @@
                                             <div class="row mb-3 align-items-center">
                                                 <label class="col-md-4 small text-muted">Code</label>
                                                 <div class="col-md-8">
-                                                    <InputText @bind-Value="building.Code" class="form-control form-control-sm bg-highlight" />
+                                                    <InputText @bind-Value="building.BuildingCode" class="form-control form-control-sm bg-highlight" />
                                                 </div>
                                             </div>
                                             <div class="row mb-3 align-items-center">
@@ -944,7 +944,7 @@
         if (Id == "new")
         {
             using var context = DbFactory.CreateDbContext();
-            building = new Building { Name = "New Building", Code = "NEW" };
+            building = new Building { Name = "New Building", BuildingCode = "NEW" };
             context.Buildings.Add(building);
             await context.SaveChangesAsync();
             

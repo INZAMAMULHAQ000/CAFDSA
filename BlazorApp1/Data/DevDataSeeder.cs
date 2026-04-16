@@ -33,7 +33,7 @@ public static class DevDataSeeder
             var building = new Building
             {
                 Name = buildingName,
-                Code = $"B{i:D2}",
+                BuildingCode = $"B{i:D2}",
                 IsActive = true,
                 CreatedDate = DateTime.Now
             };
@@ -64,7 +64,7 @@ public static class DevDataSeeder
                 {
                     BuildingId = building.Id,
                     Name = locationName,
-                    LocationNo = $"{building.Code}-L{j:D2}",
+                    LocationNo = $"{building.BuildingCode}-L{j:D2}",
                     Description = $"Development seed location {j} for {building.Name}"
                 });
             }

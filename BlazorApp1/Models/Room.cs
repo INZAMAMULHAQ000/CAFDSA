@@ -12,6 +12,8 @@ public class Room
     [StringLength(200)]
     public string Name { get; set; } = string.Empty;
 
+    public string? RoomCode { get; set; }
+
     [Required]
     public int FloorId { get; set; }
 

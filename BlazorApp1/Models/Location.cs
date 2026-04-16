@@ -9,6 +9,7 @@ public class Location
     public string? Description { get; set; }
     public string Name { get; set; } = string.Empty; // Mapping "Location No" to "Name" or adding LocationNo
     public string? LocationNo { get; set; }
+    public string? LocationCode { get; set; }
     public LocationGeneral? General { get; set; }
     public LocationOther? Other { get; set; }
     public LocationNote? Notes { get; set; }

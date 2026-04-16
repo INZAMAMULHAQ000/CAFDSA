@@ -96,7 +96,7 @@
                         @foreach (var b in filteredBuildings)
                         {
                             <tr @onclick="() => HandleRowClick(b)" @ondblclick="() => HandleRowDblClick(b)" class="cursor-pointer">
-                                <td class="px-4 py-3 fw-bold text-primary">@b.Code</td>
+                                <td class="px-4 py-3 fw-bold text-primary">@b.BuildingCode</td>
                                 <td class="px-4 py-3">@b.Name</td>
                                 <td class="px-4 py-3">
                                     <span class="badge @(b.IsActive ? "bg-success" : "bg-danger")">
@@ -322,7 +322,7 @@
             var term = _searchTerm.ToLower();
             query = query.Where(b => 
                 (b.Name?.ToLower().Contains(term) ?? false) || 
-                (b.Code?.ToLower().Contains(term) ?? false)
+                (b.BuildingCode?.ToLower().Contains(term) ?? false)
             );
         }
 
@@ -437,7 +437,7 @@
         sb.AppendLine("Code,Building Name,Status,Created Date");
         foreach (var b in filteredBuildings)
         {
-            sb.AppendLine($"\"{b.Code}\",\"{b.Name}\",\"{(b.IsActive ? "Active" : "Inactive")}\",\"{b.CreatedDate:yyyy-MM-dd}\"");
+            sb.AppendLine($"\"{b.BuildingCode}\",\"{b.Name}\",\"{(b.IsActive ? "Active" : "Inactive")}\",\"{b.CreatedDate:yyyy-MM-dd}\"");
         }
         var bytes = Encoding.UTF8.GetBytes(sb.ToString());
         var base64 = Convert.ToBase64String(bytes);

@@ -337,9 +337,9 @@ public class CafmDbContext : DbContext
 
         // Seed data for initial dropdowns
         modelBuilder.Entity<Building>().HasData(
-            new Building { Id = 1, Name = "Main Campus", Code = "MC01" },
-            new Building { Id = 2, Name = "Research Lab", Code = "RL02" },
-            new Building { Id = 3, Name = "Admin Office", Code = "AO03" },
+            new Building { Id = 1, Name = "Main Campus", BuildingCode = "MC01" },
+            new Building { Id = 2, Name = "Research Lab", BuildingCode = "RL02" },
+            new Building { Id = 3, Name = "Admin Office", BuildingCode = "AO03" },
             new Building { Id = 4, Name = "Building 4" },
             new Building { Id = 5, Name = "Building 5" },
             new Building { Id = 6, Name = "Building 6" },
