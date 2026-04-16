@@ -6,6 +6,7 @@
 @inject IJSRuntime JSRuntime
 @inject PpmBulkService PpmBulkService
 @inject NavigationManager NavigationManager
+@inject HierarchyMaintenanceService HierarchyMaintenanceService
 
 <style>
     .resizable-th { position: relative; user-select: none; }
@@ -87,6 +88,31 @@
                     <i class="fas fa-info-circle"></i>
                     <span>Ensure columns match: Asset Name, Code, Type, Tag, and Frequency</span>
                 </div>
+            </div>
+
+            <!-- Phase 2: Maintenance Tools -->
+            <div class="maintenance-section" style="margin-top: 2rem; padding: 2rem; border-top: 1px dashed var(--ultra-border); text-align: center;">
+                <button class="ultra-btn-secondary" style="border-color: var(--ultra-warning); color: var(--ultra-warning);" @onclick="ResetHierarchy" disabled="@isResetting">
+                    @if (isResetting)
+                    {
+                        <span class="spinner-border spinner-border-sm"></span>
+                        <span> Resetting...</span>
+                    }
+                    else
+                    {
+                        <i class="fas fa-exclamation-triangle"></i> <span>Phase 2: Reset & Seed Hierarchy</span>
+                    }
+                </button>
+                <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--ultra-text-muted);">
+                    <p>Clean all inconsistent Location/Building/Floor/Room/Asset data and seed new structure.</p>
+                </div>
+                
+                @if (!string.IsNullOrEmpty(resetMessage))
+                {
+                    <div class="animate-slide-up" style="margin-top: 1rem; padding: 1rem; border-radius: 8px; @(resetMessage.StartsWith("SUCCESS") ? "background:rgba(0, 217, 160, 0.1); color:var(--ultra-success);" : "background:rgba(255, 77, 109, 0.1); color:var(--ultra-danger);")">
+                        <strong>@resetMessage</strong>
+                    </div>
+                }
             </div>
         </div>
     }
@@ -771,6 +797,8 @@
     private IBrowserFile? selectedFile;
     private List<BulkPpmDto>? parsedItems;
     private bool isProcessing;
+    private bool isResetting;
+    private string? resetMessage;
 
     private int? resizingColumnIndex;
     private double startResizeX;
@@ -870,5 +898,30 @@
     private void GoBack()
     {
         NavigationManager.NavigateTo("/ppms");
+    }
+
+    private async Task ResetHierarchy()
+    {
+        bool confirmed = await JSRuntime.InvokeAsync<bool>("confirm", "CRITICAL ACTION: This will delete ALL existing Locations, Buildings, Floors, Rooms, and Assets, and reset them to a clean state. References in Work Orders will be set to NULL. Are you absolutely sure?");
+        
+        if (!confirmed) return;
+
+        isResetting = true;
+        resetMessage = null;
+        StateHasChanged();
+
+        try
+        {
+            resetMessage = await HierarchyMaintenanceService.ResetHierarchyAsync();
+        }
+        catch (Exception ex)
+        {
+            resetMessage = $"FATAL ERROR: {ex.Message}";
+        }
+        finally
+        {
+            isResetting = false;
+            StateHasChanged();
+        }
     }
 }
