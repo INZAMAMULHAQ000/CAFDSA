@@ -1,3 +1,24 @@
 @page "/reports"
+@inject Services.AssetExportService AssetExportService
+@inject IJSRuntime JS
+
 <h3>Reports</h3>
-<p>This module is under development.</p>
+
+<div class="mb-3">
+    <button class="btn btn-primary" @onclick="ExportAssets">
+        <i class="bi bi-download"></i> Export Assets to Excel
+    </button>
+</div>
+
+@code {
+    private async Task ExportAssets()
+    {
+        var assets = await AssetExportService.GetAllAssetsWithHierarchyAsync();
+        var excelData = await AssetExportService.ExportToExcelAsync(assets);
+        
+        var base64 = Convert.ToBase64String(excelData);
+        var fileName = $"Assets_Export_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
+        
+        await JS.InvokeVoidAsync("eval", $"const link = document.createElement('a'); link.href = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + '{base64}'; link.download = '{fileName}'; link.click();");
+    }
+}
