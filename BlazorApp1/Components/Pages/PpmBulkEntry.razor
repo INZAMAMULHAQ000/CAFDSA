@@ -92,27 +92,7 @@
 
             <!-- Phase 2: Maintenance Tools -->
             <div class="maintenance-section" style="margin-top: 2rem; padding: 2rem; border-top: 1px dashed var(--ultra-border); text-align: center;">
-                <button class="ultra-btn-secondary" style="border-color: var(--ultra-warning); color: var(--ultra-warning);" @onclick="ResetHierarchy" disabled="@isResetting">
-                    @if (isResetting)
-                    {
-                        <span class="spinner-border spinner-border-sm"></span>
-                        <span> Resetting...</span>
-                    }
-                    else
-                    {
-                        <i class="fas fa-exclamation-triangle"></i> <span>Phase 2: Reset & Seed Hierarchy</span>
-                    }
-                </button>
-                <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--ultra-text-muted);">
-                    <p>Clean all inconsistent Location/Building/Floor/Room/Asset data and seed new structure.</p>
-                </div>
-                
-                @if (!string.IsNullOrEmpty(resetMessage))
-                {
-                    <div class="animate-slide-up" style="margin-top: 1rem; padding: 1rem; border-radius: 8px; @(resetMessage.StartsWith("SUCCESS") ? "background:rgba(0, 217, 160, 0.1); color:var(--ultra-success);" : "background:rgba(255, 77, 109, 0.1); color:var(--ultra-danger);")">
-                        <strong>@resetMessage</strong>
-                    </div>
-                }
+                @* Button and description hidden - dangerous operation *@
             </div>
         </div>
     }
