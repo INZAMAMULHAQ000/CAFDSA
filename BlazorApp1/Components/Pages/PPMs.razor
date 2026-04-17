@@ -75,16 +75,32 @@
                     <div class="ppm-table-title">
                         <h2>All Schedules</h2>
                         <span class="ppm-count-badge">@plans.Count total</span>
+                        @if (selectedPlanIds.Count > 0)
+                        {
+                            <span class="ppm-selected-badge">@selectedPlanIds.Count selected</span>
+                        }
                     </div>
-                    <div class="ppm-table-search">
-                        <i class="fas fa-search"></i>
-                        <input type="text" placeholder="Search schedules..." @bind="searchTerm" @bind:event="oninput" />
+                    <div class="ppm-table-actions">
+                        @if (selectedPlanIds.Count > 0)
+                        {
+                            <button class="ppm-bulk-delete-btn" @onclick="ConfirmBulkDelete">
+                                <i class="fas fa-trash"></i>
+                                <span>Delete Selected (@selectedPlanIds.Count)</span>
+                            </button>
+                        }
+                        <div class="ppm-table-search">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Search schedules..." @bind="searchTerm" @bind:event="oninput" />
+                        </div>
                     </div>
                 </div>
                 <div class="ppm-table-scroll">
                     <table class="ppm-table">
                         <thead>
                             <tr>
+                                <th class="col-select">
+                                    <input type="checkbox" @onchange="SelectAll" checked="@allSelected" />
+                                </th>
                                 <th class="col-title">Schedule</th>
                                 <th class="col-asset">Asset</th>
                                 <th class="col-location">Location</th>
@@ -99,7 +115,10 @@
                             {
                                 var isOverdue = plan.NextRunDate < DateTime.Today;
                                 var isDueSoon = !isOverdue && plan.NextRunDate <= DateTime.Today.AddDays(7);
-                                <tr class="@(selectedPlan?.Id == plan.Id ? "row-selected" : "") @(isOverdue ? "row-overdue" : "")" @onclick="() => SelectPlan(plan)">
+                                <tr class="@(selectedPlan?.Id == plan.Id ? "row-selected" : "") @(isOverdue ? "row-overdue" : "") @(selectedPlanIds.Contains(plan.Id) ? "row-checked" : "")" @onclick="() => SelectPlan(plan)">
+                                    <td class="col-select" @onclick:stopPropagation="true">
+                                        <input type="checkbox" @onchange="(e) => TogglePlanSelection(plan.Id, e.Value)" checked="@selectedPlanIds.Contains(plan.Id)" />
+                                    </td>
                                     <td class="col-title">
                                         <div class="cell-title">@plan.Title</div>
                                     </td>
@@ -134,6 +153,9 @@
                                             </button>
                                             <button class="act-btn act-edit" title="Edit Schedule" @onclick:stopPropagation="true" @onclick="() => SelectPlan(plan)">
                                                 <i class="fas fa-pen"></i>
+                                            </button>
+                                            <button class="act-btn act-delete" title="Delete Schedule" @onclick:stopPropagation="true" @onclick="() => ConfirmDelete(plan)">
+                                                <i class="fas fa-trash"></i>
                                             </button>
                                         </div>
                                     </td>
@@ -362,6 +384,42 @@
                 </div>
             }
         </aside>
+    }
+
+    @* ── Delete Confirmation Modal ── *@
+    @if (showDeleteConfirmation)
+    {
+        <div class="modal-backdrop" @onclick="CancelDelete">
+            <div class="modal-content" @onclick:stopPropagation="true">
+                <div class="modal-header">
+                    <div class="modal-icon modal-icon-danger">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h3>Confirm Deletion</h3>
+                </div>
+                <div class="modal-body">
+                    <p>
+                        @if (planToDelete != null)
+                        {
+                            @:Are you sure you want to delete the PPM schedule "@planToDelete.Title"? This action cannot be undone.
+                        }
+                        else if (plansToDelete != null)
+                        {
+                            @:Are you sure you want to delete @plansToDelete.Count selected PPM schedule@(plansToDelete.Count > 1 ? "s" : "")? This action cannot be undone.
+                        }
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-modal btn-modal-secondary" @onclick="CancelDelete">
+                        Cancel
+                    </button>
+                    <button class="btn-modal btn-modal-danger" @onclick="@(planToDelete != null ? DeletePlan : DeleteSelectedPlans)">
+                        <i class="fas fa-trash"></i>
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
     }
 </div>
 
@@ -762,13 +820,191 @@
     }
 
     /* Column widths */
+    .col-select  { min-width: 40px; width: 40px; text-align: center; }
     .col-title   { min-width: 180px; }
     .col-asset   { min-width: 150px; }
     .col-location { min-width: 130px; }
     .col-freq    { min-width: 100px; }
     .col-next    { min-width: 140px; }
     .col-range   { min-width: 150px; }
-    .col-actions { min-width: 90px; text-align: right; }
+    .col-actions { min-width: 120px; text-align: right; }
+
+    /* Checkbox styles */
+    .col-select input[type="checkbox"] {
+        cursor: pointer;
+        width: 16px;
+        height: 16px;
+        accent-color: var(--primary);
+    }
+
+    /* Row styles for selection */
+    .ppm-table tbody tr.row-checked {
+        background: rgba(91,106,240,0.04);
+    }
+
+    /* Delete button style */
+    .act-btn.act-delete {
+        color: var(--danger);
+    }
+    .act-btn.act-delete:hover {
+        border-color: var(--danger);
+        background: rgba(255,77,109,0.08);
+    }
+
+    /* Table actions container */
+    .ppm-table-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    /* Selected badge */
+    .ppm-selected-badge {
+        padding: 0.2rem 0.6rem;
+        background: rgba(91,106,240,0.1);
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    /* Bulk delete button */
+    .ppm-bulk-delete-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.45rem 0.9rem;
+        background: rgba(255,77,109,0.08);
+        color: var(--danger);
+        border: 1px solid rgba(255,77,109,0.2);
+        border-radius: 7px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .ppm-bulk-delete-btn:hover {
+        background: rgba(255,77,109,0.12);
+        border-color: var(--danger);
+        transform: translateY(-1px);
+    }
+
+    /* Modal Styles */
+    .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 200;
+        animation: modalFadeIn 0.2s ease;
+    }
+
+    .modal-content {
+        background: var(--card-bg);
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        max-width: 420px;
+        width: 90%;
+        animation: modalSlideIn 0.3s ease;
+    }
+
+    .modal-header {
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    .modal-icon-danger {
+        background: rgba(255,77,109,0.1);
+        color: var(--danger);
+    }
+
+    .modal-header h3 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+    }
+
+    .modal-body p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+
+    .modal-footer {
+        padding: 1rem 1.5rem;
+        display: flex;
+        gap: 0.75rem;
+        justify-content: flex-end;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .btn-modal {
+        padding: 0.55rem 1.1rem;
+        border-radius: 7px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-modal-secondary {
+        background: var(--surface-muted);
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+    }
+
+    .btn-modal-secondary:hover {
+        background: var(--border-color);
+    }
+
+    .btn-modal-danger {
+        background: var(--danger);
+        color: white;
+        box-shadow: 0 2px 8px rgba(255,77,109,0.25);
+    }
+
+    .btn-modal-danger:hover {
+        background: #e04d5d;
+        box-shadow: 0 4px 12px rgba(255,77,109,0.35);
+        transform: translateY(-1px);
+    }
+
+    @@keyframes modalFadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @@keyframes modalSlideIn {
+        from { transform: translateY(-20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
 
     /* ═══════════════════════════
        DRAWER (Slide-over Panel)
@@ -1192,6 +1428,11 @@
     private bool hasEndDate = false;
     private string searchTerm = "";
     private string? validationError;
+    private HashSet<int> selectedPlanIds = new HashSet<int>();
+    private bool allSelected = false;
+    private bool showDeleteConfirmation = false;
+    private PpmPlan? planToDelete;
+    private List<int>? plansToDelete;
 
     private IEnumerable<PpmPlan> FilteredPlans =>
         string.IsNullOrWhiteSpace(searchTerm)
@@ -1376,5 +1617,92 @@
     private void BackToSelection()
     {
         NavigationManager.NavigateTo("/ppms");
+    }
+
+    private void SelectAll(ChangeEventArgs e)
+    {
+        allSelected = (bool)e.Value;
+        if (allSelected)
+        {
+            selectedPlanIds = new HashSet<int>(FilteredPlans.Select(p => p.Id));
+        }
+        else
+        {
+            selectedPlanIds.Clear();
+        }
+    }
+
+    private void TogglePlanSelection(int planId, object? value)
+    {
+        if (value is bool isChecked)
+        {
+            if (isChecked)
+            {
+                selectedPlanIds.Add(planId);
+            }
+            else
+            {
+                selectedPlanIds.Remove(planId);
+            }
+            allSelected = selectedPlanIds.Count == FilteredPlans.Count();
+        }
+    }
+
+    private void ConfirmDelete(PpmPlan plan)
+    {
+        planToDelete = plan;
+        showDeleteConfirmation = true;
+    }
+
+    private void ConfirmBulkDelete()
+    {
+        plansToDelete = selectedPlanIds.ToList();
+        showDeleteConfirmation = true;
+    }
+
+    private async Task DeletePlan()
+    {
+        if (planToDelete != null)
+        {
+            using var context = await DbFactory.CreateDbContextAsync();
+            var plan = await context.PpmPlans.FindAsync(planToDelete.Id);
+            if (plan != null)
+            {
+                context.PpmPlans.Remove(plan);
+                await context.SaveChangesAsync();
+            }
+            planToDelete = null;
+            await LoadPlans();
+        }
+        showDeleteConfirmation = false;
+    }
+
+    private async Task DeleteSelectedPlans()
+    {
+        if (plansToDelete != null && plansToDelete.Any())
+        {
+            using var context = await DbFactory.CreateDbContextAsync();
+            var plansToDeleteEntities = await context.PpmPlans
+                .Where(p => plansToDelete.Contains(p.Id))
+                .ToListAsync();
+
+            if (plansToDeleteEntities.Any())
+            {
+                context.PpmPlans.RemoveRange(plansToDeleteEntities);
+                await context.SaveChangesAsync();
+            }
+            plansToDelete = null;
+            selectedPlanIds.Clear();
+            allSelected = false;
+            await LoadPlans();
+        }
+        showDeleteConfirmation = false;
+    }
+
+    private void CancelDelete()
+    {
+        planToDelete = null;
+        plansToDelete = null;
+        showDeleteConfirmation = false;
     }
 }
