@@ -39,7 +39,7 @@
                     <span class="ppm-chip-label">Due Soon</span>
                 </div>
             </div>
-            <button class="ppm-create-btn" @onclick="CreateNewPlan">
+            <button class="ppm-create-btn" @onclick="CreateNewPlanAsync">
                 <i class="fas fa-plus"></i>
                 <span>New Schedule</span>
             </button>
@@ -63,7 +63,7 @@
                 </div>
                 <h3>No PPM Schedules Yet</h3>
                 <p>Create your first preventive maintenance schedule to get started.</p>
-                <button class="ppm-create-btn" @onclick="CreateNewPlan">
+                <button class="ppm-create-btn" @onclick="CreateNewPlanAsync">
                     <i class="fas fa-plus"></i> Create First Schedule
                 </button>
             </div>
@@ -201,8 +201,14 @@
 
                         <div class="form-section">
                             <label class="form-label">Asset Title</label>
-                            <InputText @bind-Value="editingPlan.Title" class="form-control-modern" placeholder="e.g. HVAC Filter Change" />
-                            <ValidationMessage For="@(() => editingPlan.Title)" />
+                            <SearchableDropdown TItem="Asset" TValue="int?"
+                                Items="@allAssets"
+                                Value="@(editingPlan.AssetId == 0 ? null : (int?)editingPlan.AssetId)"
+                                ValueChanged="OnAssetTitleChanged"
+                                TextSelector="@(a => $"{a.AssetCode} - {a.AssetName}")"
+                                ValueSelector="@(a => a.Id)"
+                                Placeholder="Search and select an asset..." />
+                            <ValidationMessage For="@(() => editingPlan.AssetId)" />
                         </div>
 
                         <div class="form-section">
@@ -1433,6 +1439,7 @@
     private bool showDeleteConfirmation = false;
     private PpmPlan? planToDelete;
     private List<int>? plansToDelete;
+    private List<Asset> allAssets = new List<Asset>();
 
     private IEnumerable<PpmPlan> FilteredPlans =>
         string.IsNullOrWhiteSpace(searchTerm)
@@ -1455,6 +1462,7 @@
     protected override async Task OnInitializedAsync()
     {
         await LoadPlans();
+        await LoadAllAssets();
     }
 
     private async Task LoadPlans()
@@ -1466,6 +1474,57 @@
             .Include(p => p.Location)
             .OrderBy(p => p.NextRunDate)
             .ToListAsync();
+    }
+
+    private async Task LoadAllAssets()
+    {
+        using var context = await DbFactory.CreateDbContextAsync();
+        allAssets = await context.Assets
+            .Include(a => a.Room)
+                .ThenInclude(r => r.Floor)
+                    .ThenInclude(f => f.Building)
+                        .ThenInclude(b => b.Location)
+            .OrderBy(a => a.AssetCode)
+            .ToListAsync();
+    }
+
+    private async Task OnAssetTitleChanged(int? assetId)
+    {
+        if (assetId.HasValue && assetId.Value > 0)
+        {
+            var selectedAsset = allAssets.FirstOrDefault(a => a.Id == assetId.Value);
+            if (selectedAsset != null && selectedAsset.Room != null)
+            {
+                editingPlan.AssetId = selectedAsset.Id;
+                editingPlan.RoomId = selectedAsset.RoomId;
+
+                // Set title from asset name
+                editingPlan.Title = $"{selectedAsset.AssetCode} - {selectedAsset.AssetName}";
+
+                // Auto-fill hierarchy
+                if (selectedAsset.Room.Floor != null)
+                {
+                    editingPlan.FloorId = selectedAsset.Room.FloorId;
+                    if (selectedAsset.Room.Floor.Building != null)
+                    {
+                        editingPlan.BuildingId = selectedAsset.Room.Floor.BuildingId;
+                        if (selectedAsset.Room.Floor.Building.Location != null)
+                        {
+                            editingPlan.LocationId = selectedAsset.Room.Floor.Building.LocationId;
+                        }
+                    }
+                }
+            }
+        }
+        else
+        {
+            editingPlan.AssetId = 0;
+            editingPlan.Title = string.Empty;
+            editingPlan.RoomId = 0;
+            editingPlan.FloorId = 0;
+            editingPlan.BuildingId = 0;
+            editingPlan.LocationId = 0;
+        }
     }
 
     private void CreateNewPlan()
@@ -1704,5 +1763,18 @@
         planToDelete = null;
         plansToDelete = null;
         showDeleteConfirmation = false;
+    }
+
+    private async Task CreateNewPlanAsync()
+    {
+        await LoadAllAssets();
+        editingPlan = new PpmPlan
+        {
+            FrequencyType = "1M",
+            StartDate = DateTime.Today
+        };
+        selectedPlan = null;
+        visualizingPlan = null;
+        hasEndDate = false;
     }
 }
