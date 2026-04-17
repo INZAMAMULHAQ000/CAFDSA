@@ -26,24 +26,24 @@
 
     <div class="ppm-stats-row">
         <div class="ppm-stat-item">
-            <div class="ppm-stat-icon ppm-icon-blue"><i class="fas fa-calendar-day"></i></div>
+            <div class="ppm-stat-icon ppm-icon-blue"><i class="fas fa-calendar-check"></i></div>
             <div class="ppm-stat-content">
-                <span class="ppm-stat-label">Daily</span>
-                <span class="ppm-stat-value">@(plans?.Count(p => p.FrequencyType == "Daily") ?? 0)</span>
+                <span class="ppm-stat-label">1 Month</span>
+                <span class="ppm-stat-value">@(plans?.Count(p => p.FrequencyType == "1M") ?? 0)</span>
             </div>
         </div>
         <div class="ppm-stat-item">
-            <div class="ppm-stat-icon ppm-icon-purple"><i class="fas fa-calendar-week"></i></div>
+            <div class="ppm-stat-icon ppm-icon-purple"><i class="fas fa-calendar-check"></i></div>
             <div class="ppm-stat-content">
-                <span class="ppm-stat-label">Weekly</span>
-                <span class="ppm-stat-value">@(plans?.Count(p => p.FrequencyType == "Weekly") ?? 0)</span>
+                <span class="ppm-stat-label">3 Months</span>
+                <span class="ppm-stat-value">@(plans?.Count(p => p.FrequencyType == "3M") ?? 0)</span>
             </div>
         </div>
         <div class="ppm-stat-item">
-            <div class="ppm-stat-icon ppm-icon-green"><i class="fas fa-calendar-alt"></i></div>
+            <div class="ppm-stat-icon ppm-icon-green"><i class="fas fa-calendar-check"></i></div>
             <div class="ppm-stat-content">
-                <span class="ppm-stat-label">Monthly</span>
-                <span class="ppm-stat-value">@(plans?.Count(p => p.FrequencyType == "Monthly") ?? 0)</span>
+                <span class="ppm-stat-label">6 Months</span>
+                <span class="ppm-stat-value">@(plans?.Count(p => p.FrequencyType == "6M") ?? 0)</span>
             </div>
         </div>
         <div class="ppm-stat-item">
@@ -94,7 +94,7 @@
                                         <span class="ppm-badge ppm-badge-@plan.FrequencyType.ToLower()">@plan.FrequencyType</span>
                                     </td>
                                     <td class="ppm-text-muted">
-                                        Every @plan.FrequencyInterval @(plan.FrequencyType == "Daily" ? "Days" : plan.FrequencyType == "Weekly" ? "Weeks" : "Months")
+                                        @(plan.FrequencyType == "1M" ? "Every Month" : plan.FrequencyType == "3M" ? "Every 3 Months" : plan.FrequencyType == "6M" ? "Every 6 Months" : "Every Year")
                                     </td>
                                     <td>
                                         <div class="ppm-date-badge @(plan.NextRunDate < DateTime.Today ? "ppm-date-overdue" : "")">
@@ -157,52 +157,34 @@
                                 <ValidationMessage For="@(() => editingPlan.AssetId)" />
                              </div>
 
-                            <div class="ppm-form-row">
-                                <div class="ppm-form-group">
-                                    <label>Frequency</label>
-                                    <InputSelect @bind-Value="editingPlan.FrequencyType" class="ppm-input">
-                                        <option value="Daily">Daily</option>
-                                        <option value="Weekly">Weekly</option>
-                                        <option value="Monthly">Monthly</option>
-                                    </InputSelect>
-                                </div>
-                                <div class="ppm-form-group">
-                                    <label>Interval</label>
-                                    <InputNumber @bind-Value="editingPlan.FrequencyInterval" class="ppm-input" min="1" />
-                                </div>
+                            <div class="ppm-form-group">
+                                <label>Frequency</label>
+                                <InputSelect @bind-Value="editingPlan.FrequencyType" class="ppm-input">
+                                    <option value="1M">1 Month</option>
+                                    <option value="3M">3 Months</option>
+                                    <option value="6M">6 Months</option>
+                                    <option value="12M">12 Months</option>
+                                </InputSelect>
                             </div>
 
-                            @if (editingPlan.FrequencyType == "Weekly")
-                            {
-                                <div class="ppm-form-group ppm-animate-in">
-                                    <label>Day of Week</label>
-                                    <InputSelect @bind-Value="editingPlan.DayOfWeek" class="ppm-input">
-                                        <option value="">Select Day...</option>
-                                        @foreach (var day in Enum.GetValues<DayOfWeek>())
-                                        {
-                                            <option value="@day.ToString()">@day.ToString()</option>
-                                        }
-                                    </InputSelect>
-                                </div>
-                            }
+                            <div class="ppm-form-group">
+                                <label>Start Date</label>
+                                <InputDate @bind-Value="editingPlan.StartDate" class="ppm-input" />
+                            </div>
 
-                            @if (editingPlan.FrequencyType == "Monthly")
-                            {
-                                <div class="ppm-form-group ppm-animate-in">
-                                    <label>Day of Month (1-31)</label>
-                                    <InputNumber @bind-Value="editingPlan.DayOfMonth" class="ppm-input" min="1" max="31" />
+                            <div class="ppm-form-group">
+                                <div class="ppm-checkbox-row">
+                                    <label class="ppm-checkbox-label">
+                                        <input type="checkbox" @bind="hasEndDate" @onclick="ToggleEndDate" />
+                                        <span>Set End Date</span>
+                                    </label>
                                 </div>
-                            }
-
-                            <div class="ppm-form-row">
-                                <div class="ppm-form-group">
-                                    <label>Start Date</label>
-                                    <InputDate @bind-Value="editingPlan.StartDate" class="ppm-input" />
-                                </div>
-                                <div class="ppm-form-group">
-                                    <label>End Date</label>
-                                    <InputDate @bind-Value="editingPlan.EndDate" class="ppm-input" />
-                                </div>
+                                @if (hasEndDate)
+                                {
+                                    <div class="ppm-animate-in">
+                                        <InputDate @bind-Value="editingPlan.EndDate" class="ppm-input" />
+                                    </div>
+                                }
                             </div>
 
                             <div class="ppm-next-run-card">
@@ -432,7 +414,12 @@
     }
 
     .ppm-split-view {
-        grid-template-columns: 1fr 420px;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+
+    .ppm-editor-pane {
+        max-width: none;
     }
 
     /* Table & Cards */
@@ -482,9 +469,10 @@
         letter-spacing: 0.02em;
     }
 
-    .ppm-badge-daily { background: rgba(91, 106, 240, 0.1); color: var(--primary); }
-    .ppm-badge-weekly { background: rgba(163, 113, 247, 0.1); color: #a371f7; }
-    .ppm-badge-monthly { background: rgba(0, 196, 140, 0.1); color: var(--success); }
+    .ppm-badge-1m { background: rgba(91, 106, 240, 0.1); color: var(--primary); }
+    .ppm-badge-3m { background: rgba(163, 113, 247, 0.1); color: #a371f7; }
+    .ppm-badge-6m { background: rgba(0, 196, 140, 0.1); color: var(--success); }
+    .ppm-badge-12m { background: rgba(255, 176, 32, 0.1); color: var(--warning); }
 
     .ppm-date-badge {
         display: inline-flex;
@@ -511,6 +499,7 @@
         position: sticky;
         top: 1.5rem;
         animation: ppmSlideIn 0.3s cubic-bezier(0, 0, 0.2, 1);
+        max-width: none;
     }
 
     .ppm-editor-head {
@@ -828,6 +817,27 @@
         padding: 4rem;
         color: var(--text-muted);
     }
+
+    .ppm-checkbox-row {
+        display: flex;
+        align-items: center;
+    }
+
+    .ppm-checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+
+    .ppm-checkbox-label input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+    }
 </style>
 
 @code {
@@ -839,6 +849,7 @@
     private PpmScheduleItem? selectedScheduleItem;
     private int currentMonth = DateTime.Today.Month;
     private int currentYear = DateTime.Today.Year;
+    private bool hasEndDate = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -860,12 +871,12 @@
     {
         editingPlan = new PpmPlan 
         { 
-            FrequencyType = "Daily",
-            FrequencyInterval = 1,
+            FrequencyType = "1M",
             StartDate = DateTime.Today 
         };
         selectedPlan = null;
         visualizingPlan = null;
+        hasEndDate = false;
     }
 
     private void SelectPlan(PpmPlan plan)
@@ -889,6 +900,7 @@
             FloorId = plan.FloorId,
             RoomId = plan.RoomId
         };
+        hasEndDate = plan.EndDate.HasValue;
     }
 
     private async Task ViewSchedule(PpmPlan plan)
@@ -960,16 +972,9 @@
         if (editingPlan == null) return;
         validationError = null;
 
-        if (editingPlan.FrequencyType == "Weekly" && string.IsNullOrEmpty(editingPlan.DayOfWeek))
+        if (!hasEndDate)
         {
-            validationError = "Please select a day of the week for weekly recurrence.";
-            return; 
-        }
-
-        if (editingPlan.FrequencyType == "Monthly" && !editingPlan.DayOfMonth.HasValue)
-        {
-            validationError = "Please specify a day of the month for monthly recurrence.";
-            return;
+            editingPlan.EndDate = null;
         }
 
         try 
@@ -982,6 +987,18 @@
         catch (Exception ex)
         {
             validationError = $"Failed to save plan: {ex.Message}";
+        }
+    }
+
+    private void ToggleEndDate()
+    {
+        if (!hasEndDate)
+        {
+            editingPlan.EndDate = DateTime.Today.AddMonths(1);
+        }
+        else
+        {
+            editingPlan.EndDate = null;
         }
     }
 

@@ -34,7 +34,7 @@ public class PpmPlan
 
     // Frequency System Fields
     [Required]
-    public string FrequencyType { get; set; } = "Daily"; // Daily, Weekly, Monthly
+    public string FrequencyType { get; set; } = "1M"; // 1M, 3M, 6M, 12M
 
     [Range(1, int.MaxValue, ErrorMessage = "Interval must be > 0")]
     public int FrequencyInterval { get; set; } = 1;

@@ -47,45 +47,20 @@ public class PpmService
 
         switch (plan.FrequencyType)
         {
-            case "Daily":
-                nextDate = baseDate.AddDays(plan.FrequencyInterval);
+            case "1M":
+                nextDate = baseDate.AddMonths(1);
                 break;
 
-            case "Weekly":
-                if (Enum.TryParse<DayOfWeek>(plan.DayOfWeek, out var targetDay))
-                {
-                    // Find next matching DayOfWeek
-                    int daysUntilNext = ((int)targetDay - (int)baseDate.DayOfWeek + 7) % 7;
-                    if (daysUntilNext == 0 && plan.LastRunDate != null) daysUntilNext = 7;
-                    
-                    nextDate = baseDate.AddDays(daysUntilNext);
-                    
-                    // If it's not the first run, we apply the interval in weeks
-                    if (plan.LastRunDate != null && plan.FrequencyInterval > 1)
-                    {
-                         nextDate = nextDate.AddDays((plan.FrequencyInterval - 1) * 7);
-                    }
-                }
+            case "3M":
+                nextDate = baseDate.AddMonths(3);
                 break;
 
-            case "Monthly":
-                int day = plan.DayOfMonth ?? 1;
-                // Move to the month of baseDate
-                try 
-                {
-                    nextDate = new DateTime(baseDate.Year, baseDate.Month, Math.Min(day, DateTime.DaysInMonth(baseDate.Year, baseDate.Month)));
-                }
-                catch 
-                {
-                    nextDate = baseDate;
-                }
+            case "6M":
+                nextDate = baseDate.AddMonths(6);
+                break;
 
-                // If nextDate is in the past compared to baseDate (or same day and we already ran), move forward by interval
-                if (nextDate <= baseDate)
-                {
-                    nextDate = nextDate.AddMonths(plan.FrequencyInterval);
-                    nextDate = new DateTime(nextDate.Year, nextDate.Month, Math.Min(day, DateTime.DaysInMonth(nextDate.Year, nextDate.Month)));
-                }
+            case "12M":
+                nextDate = baseDate.AddMonths(12);
                 break;
         }
 
@@ -97,16 +72,17 @@ public class PpmService
             {
                 switch (plan.FrequencyType)
                 {
-                    case "Daily":
-                        nextDate = nextDate.AddDays(plan.FrequencyInterval);
+                    case "1M":
+                        nextDate = nextDate.AddMonths(1);
                         break;
-                    case "Weekly":
-                        nextDate = nextDate.AddDays(plan.FrequencyInterval * 7);
+                    case "3M":
+                        nextDate = nextDate.AddMonths(3);
                         break;
-                    case "Monthly":
-                        nextDate = nextDate.AddMonths(plan.FrequencyInterval);
-                        int day = plan.DayOfMonth ?? 1;
-                        nextDate = new DateTime(nextDate.Year, nextDate.Month, Math.Min(day, DateTime.DaysInMonth(nextDate.Year, nextDate.Month)));
+                    case "6M":
+                        nextDate = nextDate.AddMonths(6);
+                        break;
+                    case "12M":
+                        nextDate = nextDate.AddMonths(12);
                         break;
                 }
             }
@@ -185,14 +161,14 @@ public class PpmService
     {
         switch (plan.FrequencyType)
         {
-            case "Daily":
-                return current.AddDays(plan.FrequencyInterval);
-            case "Weekly":
-                return current.AddDays(plan.FrequencyInterval * 7);
-            case "Monthly":
-                var next = current.AddMonths(plan.FrequencyInterval);
-                int day = plan.DayOfMonth ?? plan.StartDate.Day;
-                return new DateTime(next.Year, next.Month, Math.Min(day, DateTime.DaysInMonth(next.Year, next.Month)));
+            case "1M":
+                return current.AddMonths(1);
+            case "3M":
+                return current.AddMonths(3);
+            case "6M":
+                return current.AddMonths(6);
+            case "12M":
+                return current.AddMonths(12);
             default:
                 return current.AddYears(100);
         }
