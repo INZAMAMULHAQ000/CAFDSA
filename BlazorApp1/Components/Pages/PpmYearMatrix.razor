@@ -41,10 +41,10 @@
                 <span class="leg-dot missed"></span><span class="leg-text">Missed</span>
             </div>
             <button class="matrix-refresh-btn" @onclick="LoadMatrix" title="Refresh">
-                <i class="fas fa-sync-alt @(isLoading ? "fa-spin" : "")"></i>
+                <i class="bi bi-arrow-clockwise @(isLoading ? "spin" : "")"></i>
             </button>
             <button class="matrix-export-btn" @onclick="@(() => ExportToExcel())" disabled="@isExporting" title="Export to Excel">
-                <i class="fas fa-file-excel @(isExporting ? "fa-spin" : "")"></i>
+                <i class="bi bi-file-earmark-excel @(isExporting ? "spin" : "")"></i>
             </button>
         </div>
     </div>
@@ -331,6 +331,11 @@
     .matrix-export-btn:disabled {
         opacity: 0.5;
         cursor: not-allowed;
+    }
+
+    /* Spin animation for Bootstrap Icons */
+    .spin {
+        animation: matrixSpin 0.75s linear infinite;
     }
 
     /* ── Body ── */
