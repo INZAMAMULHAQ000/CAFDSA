@@ -75,6 +75,11 @@
     .token-success { background: #E6FFFA; color: #2C7A7B; border: 1px solid #B2F5EA; }
     .token-danger { background: #FFF5F5; color: #C53030; border: 1px solid #FED7D7; }
 
+    .stat-group {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
     .stat-pill {
         display: flex;
         align-items: center;
@@ -87,6 +92,7 @@
         font-weight: 600;
     }
     .stat-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .d-total { background: var(--u-p); box-shadow: 0 0 8px var(--u-p); }
     .d-success { background: var(--u-s); box-shadow: 0 0 8px var(--u-s); }
     .d-danger { background: var(--u-d); box-shadow: 0 0 8px var(--u-d); }
 
@@ -252,12 +258,16 @@
                 <div class="toolbar-center">
                     <div class="stat-group">
                         <div class="stat-pill">
+                            <span class="dot d-total"></span>
+                            <span>Total Entries: @parsedItems.Count</span>
+                        </div>
+                        <div class="stat-pill">
                             <span class="dot d-success"></span>
-                            <span>Valid: @validCount</span>
+                            <span>Uploaded Entries: @validCount</span>
                         </div>
                         <div class="stat-pill">
                             <span class="dot d-danger"></span>
-                            <span>Invalid: @invalidCount</span>
+                            <span>Erroneous Entries: @invalidCount</span>
                         </div>
                     </div>
                 </div>
