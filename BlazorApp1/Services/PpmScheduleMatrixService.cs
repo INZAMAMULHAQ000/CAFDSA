@@ -21,6 +21,7 @@ public class PpmScheduleMatrixService
     /// <summary>
     /// Build the full yearly matrix for the given year.
     /// Returns one <see cref="YearScheduleRowDto"/> per active PpmPlan.
+    /// Frequency types: 1M, 3M, 6M, 12M (every X months from start date)
     /// </summary>
     public async Task<List<YearScheduleRowDto>> GenerateYearMatrixAsync(int year)
     {
@@ -38,6 +39,7 @@ public class PpmScheduleMatrixService
         foreach (var plan in plans)
         {
             // STEP 4 — Generate all run dates that fall within `year`
+            // Uses frequency type (1M, 3M, 6M, 12M) to calculate correct intervals
             var runDates = GenerateRunDates(plan, year);
 
             // STEP 6 — Build the 48-cell grid (all empty by default)
@@ -75,8 +77,9 @@ public class PpmScheduleMatrixService
     // ─────────────────────────────────────────────────────────────────
 
     /// <summary>
-    /// STEP 4 — Walk from StartDate, advancing by the plan's interval,
+    /// STEP 4 — Walk from StartDate, advancing by the plan's frequency,
     /// collecting every date whose year == selectedYear.
+    /// Frequency types: 1M, 3M, 6M, 12M (every X months from start date)
     /// </summary>
     private static List<DateTime> GenerateRunDates(PpmPlan plan, int year)
     {
@@ -109,36 +112,37 @@ public class PpmScheduleMatrixService
     }
 
     /// <summary>
-    /// STEP 4 — Advance a date by the plan's frequency/interval.
+    /// STEP 4 — Advance a date by the plan's frequency.
+    /// Note: interval parameter is kept for compatibility but not used
+    /// since frequency type (1M, 3M, 6M, 12M) already contains the month count.
     /// </summary>
     private static DateTime Advance(DateTime date, string frequencyType, int interval)
     {
-        if (interval <= 0) interval = 1;
-
         // FrequencyType uses month codes: 1M, 3M, 6M, 12M
         // The numeric prefix IS the number of months to add.
+        // Don't multiply by interval - frequency type already contains the month count!
         if (frequencyType.EndsWith("M", StringComparison.OrdinalIgnoreCase) &&
             int.TryParse(frequencyType[..^1], out int months))
         {
-            return date.AddMonths(months * interval);
+            return date.AddMonths(months);
         }
 
         // Weekly / Daily fallback (not currently used in UI but spec covers it)
         if (frequencyType.EndsWith("W", StringComparison.OrdinalIgnoreCase) &&
             int.TryParse(frequencyType[..^1], out int weeks))
         {
-            return date.AddDays(7 * weeks * interval);
+            return date.AddDays(7 * weeks);
         }
 
         if (frequencyType.EndsWith("D", StringComparison.OrdinalIgnoreCase) &&
             int.TryParse(frequencyType[..^1], out int days))
         {
-            return date.AddDays(days * interval);
+            return date.AddDays(days);
         }
 
         // Fallback — treat whole string as months number
         if (int.TryParse(frequencyType, out int rawMonths))
-            return date.AddMonths(rawMonths * interval);
+            return date.AddMonths(rawMonths);
 
         // Ultimate fallback: monthly
         return date.AddMonths(1);
