@@ -22,6 +22,7 @@ builder.Services.AddScoped<BlazorApp1.Services.AuthService>();
 builder.Services.AddScoped<BlazorApp1.Services.SlaService>();
 builder.Services.AddScoped<BlazorApp1.Services.PpmService>();
 builder.Services.AddScoped<BlazorApp1.Services.PpmBulkService>();
+builder.Services.AddScoped<BlazorApp1.Services.PpmScheduleMatrixService>();
 builder.Services.AddScoped<BlazorApp1.Services.HierarchyMaintenanceService>();
 builder.Services.AddScoped<BlazorApp1.Services.AssetExportService>();
 

@@ -39,6 +39,22 @@
                 <i class="fas fa-arrow-right"></i> Open Bulk Entry
             </button>
         </div>
+
+        <div class="selection-card matrix-entry" @onclick="GoToYearMatrix">
+            <div class="card-icon matrix-icon">
+                <i class="fas fa-table"></i>
+            </div>
+            <h2>Year Matrix</h2>
+            <p>View all asset PPM schedules as a 48-week grid across the full year</p>
+            <div class="card-features">
+                <span><i class="fas fa-check"></i> 48-week visual overview</span>
+                <span><i class="fas fa-check"></i> Year-by-year navigation</span>
+                <span><i class="fas fa-check"></i> Sticky asset names</span>
+            </div>
+            <button class="card-btn">
+                <i class="fas fa-arrow-right"></i> Open Year Matrix
+            </button>
+        </div>
     </div>
 </div>
 
@@ -75,7 +91,7 @@
 
     .selection-cards {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
         gap: 2rem;
     }
 
@@ -204,6 +220,20 @@
     .bulk-entry .card-btn:hover {
         background: #00C48C;
     }
+
+    .matrix-icon {
+        background: linear-gradient(135deg, rgba(240,165,0,0.1), rgba(240,165,0,0.2));
+        color: #e09400;
+    }
+
+    .matrix-entry .card-btn {
+        background: #e09400;
+        color: white;
+    }
+
+    .matrix-entry .card-btn:hover {
+        background: #c87f00;
+    }
 </style>
 
 @code {
@@ -215,5 +245,10 @@
     private void GoToBulkEntry()
     {
         NavigationManager.NavigateTo("/ppms/bulk");
+    }
+
+    private void GoToYearMatrix()
+    {
+        NavigationManager.NavigateTo("/ppms/year-matrix");
     }
 }

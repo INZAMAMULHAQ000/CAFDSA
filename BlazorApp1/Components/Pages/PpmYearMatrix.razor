@@ -1,0 +1,675 @@
+@page "/ppms/year-matrix"
+@using BlazorApp1.Models
+@using BlazorApp1.Services
+@inject PpmScheduleMatrixService MatrixService
+@inject NavigationManager NavigationManager
+
+<div class="matrix-page">
+
+    @* ── Top Bar ── *@
+    <div class="matrix-topbar">
+        <div class="matrix-topbar-left">
+            <button class="matrix-back-btn" @onclick="BackToSelection" title="Back">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="matrix-topbar-title">
+                <h1>PPM Year Schedule</h1>
+                <span class="matrix-topbar-sub">48-Week Maintenance Grid</span>
+            </div>
+        </div>
+
+        <div class="matrix-topbar-center">
+            <button class="yr-nav-btn" @onclick="PrevYear" title="Previous Year">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <span class="yr-label">@selectedYear</span>
+            <button class="yr-nav-btn" @onclick="NextYear" title="Next Year">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <div class="matrix-topbar-right">
+            <div class="legend-row">
+                <span class="leg-dot scheduled"></span><span class="leg-text">Scheduled</span>
+            </div>
+            <div class="legend-row">
+                <span class="leg-dot empty"></span><span class="leg-text">Not Scheduled</span>
+            </div>
+            <button class="matrix-refresh-btn" @onclick="LoadMatrix" title="Refresh">
+                <i class="fas fa-sync-alt @(isLoading ? "fa-spin" : "")"></i>
+            </button>
+        </div>
+    </div>
+
+    @* ── Body ── *@
+    <div class="matrix-body">
+
+        @if (isLoading)
+        {
+            <div class="matrix-loading">
+                <div class="matrix-spinner"></div>
+                <p>Building @selectedYear schedule matrix…</p>
+            </div>
+        }
+        else if (rows == null || !rows.Any())
+        {
+            <div class="matrix-empty">
+                <i class="fas fa-calendar-times"></i>
+                <h3>No Active PPM Plans Found</h3>
+                <p>Create at least one active PPM plan to see the year schedule matrix.</p>
+                <button class="matrix-link-btn" @onclick="BackToSelection">
+                    <i class="fas fa-plus"></i> Create PPM Plans
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="matrix-scroll-container">
+                <table class="matrix-table" id="ppm-year-matrix">
+                    <thead>
+                        @* ── Quarter header row ── *@
+                        <tr class="header-quarter">
+                            <th class="th-sno" rowspan="3">S.No.</th>
+                            <th class="th-asset" rowspan="3">Asset Title</th>
+                            <th class="th-freq" rowspan="3">Freq</th>
+                            @foreach (var q in Quarters)
+                            {
+                                <th colspan="@(q.MonthCount * 4)" class="qtr-cell qtr-@q.Label.ToLower().Replace(" ","")">
+                                    @q.Label
+                                </th>
+                            }
+                        </tr>
+
+                        @* ── Month header row ── *@
+                        <tr class="header-month">
+                            @for (int m = 1; m <= 12; m++)
+                            {
+                                <th colspan="4" class="month-cell">@MonthShort(m)</th>
+                            }
+                        </tr>
+
+                        @* ── Week header row ── *@
+                        <tr class="header-week">
+                            @for (int m = 1; m <= 12; m++)
+                            {
+                                for (int w = 1; w <= 4; w++)
+                                {
+                                    <th class="week-cell">W@w</th>
+                                }
+                            }
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @{ int rowNum = 1; }
+                        @foreach (var row in rows)
+                        {
+                            <tr class="data-row">
+                                <td class="td-sno">@rowNum</td>
+                                <td class="td-asset">
+                                    <span class="asset-code">@row.AssetCode</span>
+                                    <span class="asset-name">@row.AssetName</span>
+                                </td>
+                                <td class="td-freq">
+                                    <span class="freq-pill freq-@row.Frequency.ToLower()">@row.Frequency</span>
+                                </td>
+                                @foreach (var cell in row.Weeks)
+                                {
+                                    <td class="week-data-cell @(cell.IsScheduled ? "cell-scheduled" : "cell-empty")"
+                                        title="@(cell.IsScheduled ? $"{MonthShort(cell.Month)} W{cell.WeekNumber}: {cell.Date:dd MMM yyyy}" : $"{MonthShort(cell.Month)} W{cell.WeekNumber}: —")">
+                                        @if (cell.IsScheduled)
+                                        {
+                                            <div class="cell-block"></div>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                            rowNum++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="matrix-footer-info">
+                <i class="fas fa-info-circle"></i>
+                Showing <strong>@rows.Count</strong> active maintenance plan@(rows.Count == 1 ? "" : "s") · 
+                Year <strong>@selectedYear</strong> · 
+                48 week-slots across 12 months
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    /* ═══════════════════════════════════
+       PPM YEAR MATRIX PAGE
+       ═══════════════════════════════════ */
+
+    .matrix-page {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: calc(100vh - 60px);
+        animation: matrixFadeIn 0.35s ease-out;
+    }
+
+    /* ── Top Bar ── */
+    .matrix-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.85rem 1.5rem;
+        background: var(--card-bg);
+        border-bottom: 2px solid var(--border-color);
+        gap: 1rem;
+        flex-wrap: wrap;
+        position: sticky;
+        top: 0;
+        z-index: 30;
+    }
+
+    .matrix-topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .matrix-back-btn {
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--border-color);
+        background: transparent;
+        border-radius: 7px;
+        color: var(--text-muted);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        transition: all 0.2s;
+    }
+
+    .matrix-back-btn:hover {
+        background: var(--surface-muted);
+        color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .matrix-topbar-title h1 {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-main);
+        line-height: 1.2;
+    }
+
+    .matrix-topbar-sub {
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    /* Year navigation */
+    .matrix-topbar-center {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        background: var(--surface-muted);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0.35rem 0.85rem;
+    }
+
+    .yr-nav-btn {
+        width: 26px;
+        height: 26px;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        cursor: pointer;
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        transition: all 0.2s;
+    }
+
+    .yr-nav-btn:hover {
+        background: rgba(91,106,240,0.1);
+        color: var(--primary);
+    }
+
+    .yr-label {
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--text-main);
+        min-width: 52px;
+        text-align: center;
+        letter-spacing: 0.02em;
+    }
+
+    /* Legend & refresh */
+    .matrix-topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .legend-row {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .leg-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        display: inline-block;
+    }
+
+    .leg-dot.scheduled { background: #27ae60; }
+    .leg-dot.empty     { background: var(--border-color); }
+
+    .leg-text { text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .matrix-refresh-btn {
+        width: 30px;
+        height: 30px;
+        border: 1px solid var(--border-color);
+        background: transparent;
+        border-radius: 6px;
+        color: var(--text-muted);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        transition: all 0.2s;
+    }
+
+    .matrix-refresh-btn:hover {
+        background: rgba(91,106,240,0.05);
+        color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    /* ── Body ── */
+    .matrix-body {
+        flex: 1;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Loading */
+    .matrix-loading {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 5rem;
+        color: var(--text-muted);
+        gap: 1rem;
+    }
+
+    .matrix-spinner {
+        width: 36px;
+        height: 36px;
+        border: 3px solid var(--border-color);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: matrixSpin 0.75s linear infinite;
+    }
+
+    /* Empty state */
+    .matrix-empty {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 5rem 2rem;
+        text-align: center;
+        gap: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .matrix-empty i {
+        font-size: 3rem;
+        opacity: 0.2;
+    }
+
+    .matrix-empty h3 {
+        margin: 0;
+        font-size: 1.2rem;
+        color: var(--text-main);
+    }
+
+    .matrix-empty p {
+        margin: 0;
+        font-size: 0.88rem;
+        max-width: 340px;
+    }
+
+    .matrix-link-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 1.2rem;
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 0.5rem;
+    }
+
+    .matrix-link-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(91,106,240,0.3);
+    }
+
+    /* ── Scroll Container ── */
+    .matrix-scroll-container {
+        flex: 1;
+        overflow: auto;
+        padding: 0;
+    }
+
+    /* ── THE MATRIX TABLE ── */
+    .matrix-table {
+        border-collapse: collapse;
+        width: max-content;
+        min-width: 100%;
+        font-size: 0.72rem;
+    }
+
+    /* Sticky columns */
+    .matrix-table thead th,
+    .matrix-table tbody td {
+        border: 1px solid var(--border-color);
+    }
+
+    .th-sno, .th-asset, .th-freq,
+    .td-sno,  .td-asset,  .td-freq {
+        position: sticky;
+        background: var(--card-bg);
+        z-index: 10;
+    }
+
+    .th-sno, .td-sno {
+        left: 0;
+        min-width: 44px;
+        width: 44px;
+        text-align: center;
+        z-index: 11;
+    }
+
+    .th-asset, .td-asset {
+        left: 44px;
+        min-width: 180px;
+        width: 180px;
+        z-index: 11;
+    }
+
+    .th-freq, .td-freq {
+        left: 224px;
+        min-width: 56px;
+        width: 56px;
+        text-align: center;
+        z-index: 11;
+    }
+
+    /* Header rows */
+    .matrix-table thead th {
+        white-space: nowrap;
+        font-weight: 700;
+        text-align: center;
+        padding: 0;
+    }
+
+    /* Quarter header */
+    .header-quarter th {
+        background: #f0a500;
+        color: #1a1a1a;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 0.4rem 0;
+    }
+
+    /* Quarter color variants */
+    .qtr-quarter1 { background: #e09400 !important; }
+    .qtr-quarter2 { background: #e09400 !important; }
+    .qtr-quarter3 { background: #e09400 !important; }
+    .qtr-quarter4 { background: #e09400 !important; }
+
+    /* Make first 3 sticky headers also gold */
+    .header-quarter .th-sno,
+    .header-quarter .th-asset,
+    .header-quarter .th-freq {
+        background: #c87f00 !important;
+        color: #fff;
+    }
+
+    /* Month header */
+    .header-month th {
+        background: #1a2a4a;
+        color: #fff;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.35rem 0;
+        z-index: 12;
+    }
+
+    /* Week header */
+    .header-week th {
+        background: #243558;
+        color: rgba(255,255,255,0.7);
+        font-size: 0.62rem;
+        font-weight: 600;
+        padding: 0.25rem 0;
+    }
+
+    .th-sno.header-quarter,
+    .th-asset.header-quarter,
+    .th-freq.header-quarter { /* handled above */ }
+
+    /* Keep sticky headers consistent */
+    .header-month .th-sno,
+    .header-month .th-asset,
+    .header-month .th-freq {
+        background: #1a2a4a !important;
+    }
+
+    .header-week .th-sno,
+    .header-week .th-asset,
+    .header-week .th-freq {
+        background: #243558 !important;
+    }
+
+    /* Column labels */
+    .month-cell { min-width: 96px; }
+    .week-cell  { min-width: 24px; width: 24px; }
+
+    /* Data rows */
+    .data-row {
+        transition: background 0.12s;
+    }
+
+    .data-row:hover {
+        background: rgba(91,106,240,0.04);
+    }
+
+    .data-row:hover .td-sno,
+    .data-row:hover .td-asset,
+    .data-row:hover .td-freq {
+        background: rgba(91,106,240,0.04);
+    }
+
+    .td-sno {
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.7rem;
+        padding: 0.45rem 0.3rem;
+    }
+
+    .td-asset {
+        padding: 0.35rem 0.55rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    .asset-code {
+        font-size: 0.62rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .asset-name {
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: var(--text-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 170px;
+    }
+
+    .td-freq {
+        text-align: center;
+        padding: 0.3rem 0.2rem;
+    }
+
+    .freq-pill {
+        display: inline-block;
+        padding: 0.15rem 0.35rem;
+        border-radius: 4px;
+        font-size: 0.6rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+    }
+
+    .freq-1m  { background: rgba(91,106,240,0.12);  color: var(--primary); }
+    .freq-3m  { background: rgba(163,113,247,0.12); color: #a371f7; }
+    .freq-6m  { background: rgba(0,196,140,0.12);   color: var(--success); }
+    .freq-12m { background: rgba(255,176,32,0.12);  color: #e09400; }
+
+    /* ── Week data cells ── */
+    .week-data-cell {
+        width: 24px;
+        min-width: 24px;
+        height: 28px;
+        padding: 2px;
+        text-align: center;
+        vertical-align: middle;
+        transition: background 0.1s;
+    }
+
+    .cell-empty {
+        background: transparent;
+    }
+
+    .cell-scheduled {
+        background: rgba(39,174,96,0.08);
+    }
+
+    .cell-block {
+        width: 18px;
+        height: 18px;
+        border-radius: 3px;
+        background: #27ae60;
+        margin: 0 auto;
+        box-shadow: 0 1px 3px rgba(39,174,96,0.4);
+        transition: transform 0.15s;
+    }
+
+    .week-data-cell:hover .cell-block {
+        transform: scale(1.2);
+    }
+
+    /* Footer info bar */
+    .matrix-footer-info {
+        padding: 0.6rem 1.25rem;
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        background: var(--surface-muted);
+        border-top: 1px solid var(--border-color);
+        flex-shrink: 0;
+    }
+
+    .matrix-footer-info strong {
+        color: var(--text-main);
+    }
+
+    /* Animations */
+    @@keyframes matrixFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @@keyframes matrixSpin   { to { transform: rotate(360deg); } }
+</style>
+
+@code {
+    private List<YearScheduleRowDto>? rows;
+    private bool isLoading = true;
+    private int selectedYear = DateTime.Today.Year;
+
+    // ── Quarter grouping for header ──
+    private record QuarterDef(string Label, int MonthCount);
+
+    private static readonly List<QuarterDef> Quarters = new()
+    {
+        new("Quarter 1", 3),
+        new("Quarter 2", 3),
+        new("Quarter 3", 3),
+        new("Quarter 4", 3),
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadMatrix();
+    }
+
+    private async Task LoadMatrix()
+    {
+        isLoading = true;
+        StateHasChanged();
+        rows = await MatrixService.GenerateYearMatrixAsync(selectedYear);
+        isLoading = false;
+    }
+
+    private async Task PrevYear()
+    {
+        selectedYear--;
+        await LoadMatrix();
+    }
+
+    private async Task NextYear()
+    {
+        selectedYear++;
+        await LoadMatrix();
+    }
+
+    private void BackToSelection() => NavigationManager.NavigateTo("/ppms");
+
+    private static string MonthShort(int m) => m switch
+    {
+        1  => "Jan", 2  => "Feb", 3  => "Mar",
+        4  => "Apr", 5  => "May", 6  => "Jun",
+        7  => "Jul", 8  => "Aug", 9  => "Sep",
+        10 => "Oct", 11 => "Nov", 12 => "Dec",
+        _  => m.ToString()
+    };
+}
