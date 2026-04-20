@@ -311,35 +311,28 @@ public class PpmBulkService
                     }
 
                     // Step 4: Frequency Parsing
-                    // 1M -> Monthly, 1
-                    // 3M -> Monthly, 3
-                    // 6M -> Monthly, 6
-                    // 12M -> Yearly, 12 (Prompt says Yearly, Interval 12)
-                    string freqType = "Monthly";
+                    // Preserve exact format: 1M, 3M, 6M, 12M
+                    // 1M = Every 1 month from start date
+                    // 3M = Every 3 months from start date
+                    // 6M = Every 6 months from start date
+                    // 12M = Every 12 months from start date
+                    string freqType = item.Frequency?.ToUpper().Trim() ?? "1M";
                     int freqInterval = 1;
                     
-                    var normFreq = item.Frequency?.ToUpper().Trim();
-                    if (normFreq == "3M") freqInterval = 3;
-                    else if (normFreq == "6M") freqInterval = 6;
-                    else if (normFreq == "12M") 
+                    // freqType already contains the normalized value
+                    if (freqType == "3M") freqInterval = 3;
+                    else if (freqType == "6M") freqInterval = 6;
+                    else if (freqType == "12M") 
                     {
-                        freqType = "Yearly";
+                        // Keep freqType as-is (1M, 3M, 6M, 12M)
                         freqInterval = 12;
                     }
+                    else freqType = "1M"; // Default to 1M
 
                     // Step 5: Next Run Date Calculation
-                    // NextRunDate = StartDate + FrequencyInterval
+                    // NextRunDate = StartDate + FrequencyInterval (in months)
                     DateTime startDate = item.StartDate ?? DateTime.Today;
-                    DateTime nextRunDate;
-
-                    if (freqType == "Yearly")
-                    {
-                        nextRunDate = startDate.AddMonths(freqInterval);
-                    }
-                    else // Monthly
-                    {
-                        nextRunDate = startDate.AddMonths(freqInterval);
-                    }
+                    DateTime nextRunDate = startDate.AddMonths(freqInterval);
 
                     // Ensure future date (if NextRunDate is in the past, keep adding interval until it's future)
                     // But usually for initial setup, StartDate is when it begins.

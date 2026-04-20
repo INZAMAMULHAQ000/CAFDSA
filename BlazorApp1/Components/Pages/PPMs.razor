@@ -1450,14 +1450,8 @@
                 (p.Location?.Name?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
                 p.FrequencyType.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
 
-    private string GetFrequencyLabel(string freqType) => freqType switch
-    {
-        "1M"  => "Monthly",
-        "3M"  => "Quarterly",
-        "6M"  => "Bi-Annual",
-        "12M" => "Annual",
-        _     => freqType
-    };
+    private string GetFrequencyLabel(string freqType) => freqType;
+    // Returns frequency as-is: 1M, 3M, 6M, 12M
 
     protected override async Task OnInitializedAsync()
     {
