@@ -33,7 +33,10 @@
                 <span class="leg-dot scheduled"></span><span class="leg-text">Scheduled</span>
             </div>
             <div class="legend-row">
-                <span class="leg-dot empty"></span><span class="leg-text">Not Scheduled</span>
+                <span class="leg-dot upcoming"></span><span class="leg-text">Upcoming</span>
+            </div>
+            <div class="legend-row">
+                <span class="leg-dot missed"></span><span class="leg-text">Missed</span>
             </div>
             <button class="matrix-refresh-btn" @onclick="LoadMatrix" title="Refresh">
                 <i class="fas fa-sync-alt @(isLoading ? "fa-spin" : "")"></i>
@@ -115,11 +118,11 @@
                                 </td>
                                 @foreach (var cell in row.Weeks)
                                 {
-                                    <td class="week-data-cell @(cell.IsScheduled ? "cell-scheduled" : "cell-empty")"
-                                        title="@(cell.IsScheduled ? $"{MonthShort(cell.Month)} W{cell.WeekNumber}: {cell.Date:dd MMM yyyy}" : $"{MonthShort(cell.Month)} W{cell.WeekNumber}: —")">
-                                        @if (cell.IsScheduled)
+                                    <td class="week-data-cell @(GetCellStatusClass(cell.Status))"
+                                        title="@(cell.Status != "Empty" ? $"{MonthShort(cell.Month)} W{cell.WeekNumber}: {cell.Date:dd MMM yyyy} ({cell.Status})" : $"{MonthShort(cell.Month)} W{cell.WeekNumber}: —")">
+                                        @if (cell.Status != "Empty")
                                         {
-                                            <div class="cell-block"></div>
+                                            <div class="cell-block cell-block-@(cell.Status.ToLower())"></div>
                                         }
                                     </td>
                                 }
@@ -273,7 +276,8 @@
     }
 
     .leg-dot.scheduled { background: #27ae60; }
-    .leg-dot.empty     { background: var(--border-color); }
+    .leg-dot.upcoming  { background: #f1c40f; }
+    .leg-dot.missed    { background: #e74c3c; }
 
     .leg-text { text-transform: uppercase; letter-spacing: 0.04em; }
 
@@ -596,6 +600,14 @@
         background: rgba(39,174,96,0.08);
     }
 
+    .cell-upcoming {
+        background: rgba(241,196,15,0.08);
+    }
+
+    .cell-missed {
+        background: rgba(231,76,60,0.08);
+    }
+
     .cell-block {
         width: 18px;
         height: 18px;
@@ -604,6 +616,21 @@
         margin: 0 auto;
         box-shadow: 0 1px 3px rgba(39,174,96,0.4);
         transition: transform 0.15s;
+    }
+
+    .cell-block-scheduled {
+        background: #27ae60;
+        box-shadow: 0 1px 3px rgba(39,174,96,0.4);
+    }
+
+    .cell-block-upcoming {
+        background: #f1c40f;
+        box-shadow: 0 1px 3px rgba(241,196,15,0.4);
+    }
+
+    .cell-block-missed {
+        background: #e74c3c;
+        box-shadow: 0 1px 3px rgba(231,76,60,0.4);
     }
 
     .week-data-cell:hover .cell-block {
@@ -679,5 +706,13 @@
         7  => "Jul", 8  => "Aug", 9  => "Sep",
         10 => "Oct", 11 => "Nov", 12 => "Dec",
         _  => m.ToString()
+    };
+
+    private static string GetCellStatusClass(string? status) => status?.ToLower() switch
+    {
+        "scheduled" => "cell-scheduled",
+        "upcoming"  => "cell-upcoming",
+        "missed"    => "cell-missed",
+        _           => "cell-empty"
     };
 }

@@ -45,7 +45,9 @@ public class PpmScheduleMatrixService
             // STEP 6 — Build the 48-cell grid (all empty by default)
             var weeks = BuildEmptyGrid();
 
-            // STEP 5 + 6 — Map each run date → week slot index → mark Scheduled
+            // STEP 5 + 6 — Map each run date → week slot index → apply status rules
+            DateTime today = DateTime.Today;
+
             foreach (var date in runDates)
             {
                 int month = date.Month;                          // 1–12
@@ -54,8 +56,21 @@ public class PpmScheduleMatrixService
 
                 int index = (month - 1) * 4 + (week - 1);      // 0–47
 
-                weeks[index].Status = "Scheduled";
-                weeks[index].Date   = date;
+                // Apply status rules based on date
+                if (date < today)
+                {
+                    weeks[index].Status = "Missed";
+                }
+                else if (date <= today.AddDays(7))
+                {
+                    weeks[index].Status = "Upcoming";
+                }
+                else
+                {
+                    weeks[index].Status = "Scheduled";
+                }
+
+                weeks[index].Date = date;
             }
 
             // STEP 7 — Build final row
