@@ -45,9 +45,11 @@ public class PpmMatrixExportService
         worksheet.SheetView.FreezeColumns(3);
 
         // Return as byte array
-        using var stream = new MemoryStream();
+        var stream = new MemoryStream();
         workbook.SaveAs(stream);
-        return stream.ToArray();
+        var result = stream.ToArray();
+        stream.Dispose();
+        return result;
     }
 
     /// <summary>
@@ -72,10 +74,10 @@ public class PpmMatrixExportService
     /// </summary>
     private void CreateHeaders(IXLWorksheet worksheet)
     {
-        // Row 1: Quarters
-        worksheet.Cell(1, 1).Value = "S.No.";
-        worksheet.Cell(1, 2).Value = "Asset Name";
-        worksheet.Cell(1, 3).Value = "Frequency";
+        // Row 1: Quarters - Merge first 3 columns vertically
+        worksheet.Range(1, 1, 3, 1).Merge().Value = "S.No.";
+        worksheet.Range(1, 2, 3, 2).Merge().Value = "Asset Name";
+        worksheet.Range(1, 3, 3, 3).Merge().Value = "Frequency";
 
         // Merge quarter cells
         worksheet.Range(1, 4, 1, 15).Merge().Value = "Q1";
@@ -161,7 +163,11 @@ public class PpmMatrixExportService
         // Bold headers
         worksheet.Range(1, 1, 3, 51).Style.Font.Bold = true;
 
-        // Header background colors
+        // Header background colors - first 3 columns
+        worksheet.Range(1, 1, 3, 3).Style.Fill.BackgroundColor = XLColor.FromHtml("#c87f00");
+        worksheet.Range(1, 1, 3, 3).Style.Font.FontColor = XLColor.White;
+
+        // Header background colors - week columns
         worksheet.Range(1, 4, 1, 51).Style.Fill.BackgroundColor = XLColor.FromHtml("#f0a500");
         worksheet.Range(2, 4, 2, 51).Style.Fill.BackgroundColor = XLColor.FromHtml("#1a2a4a");
         worksheet.Range(3, 4, 3, 51).Style.Fill.BackgroundColor = XLColor.FromHtml("#243558");
@@ -169,6 +175,6 @@ public class PpmMatrixExportService
         // Header text colors
         worksheet.Range(1, 4, 1, 51).Style.Font.FontColor = XLColor.FromHtml("#1a1a1a");
         worksheet.Range(2, 4, 2, 51).Style.Font.FontColor = XLColor.White;
-        worksheet.Range(3, 4, 3, 51).Style.Font.FontColor = XLColor.FromHtml("#rgba(255,255,255,0.7)");
+        worksheet.Range(3, 4, 3, 51).Style.Font.FontColor = XLColor.FromHtml("#b3c7e0");
     }
 }

@@ -43,7 +43,7 @@
             <button class="matrix-refresh-btn" @onclick="LoadMatrix" title="Refresh">
                 <i class="fas fa-sync-alt @(isLoading ? "fa-spin" : "")"></i>
             </button>
-            <button class="matrix-export-btn" @onclick="ExportToExcel" disabled="@isExporting" title="Export to Excel">
+            <button class="matrix-export-btn" @onclick="@(() => ExportToExcel())" disabled="@isExporting" title="Export to Excel">
                 <i class="fas fa-file-excel @(isExporting ? "fa-spin" : "")"></i>
             </button>
         </div>
@@ -761,13 +761,14 @@
             var fileName = $"PPM_Schedule_{selectedYear}.xlsx";
             
             // Trigger download
-            using var streamRef = new DotNetStreamReference(stream: new MemoryStream(fileBytes));
-            await JS.InvokeVoidAsync("downloadFile", fileName, streamRef);
+            await JS.InvokeVoidAsync("downloadFileFromBytes", fileName, fileBytes);
         }
         catch (Exception ex)
         {
             // Handle error (you could add a toast notification here)
             Console.WriteLine($"Export failed: {ex.Message}");
+            Console.WriteLine($"Stack trace: {ex.StackTrace}");
+            Console.WriteLine($"Inner exception: {ex.InnerException?.Message}");
         }
         finally
         {
