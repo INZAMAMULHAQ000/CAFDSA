@@ -94,7 +94,7 @@
                             {
                                 for (int w = 1; w <= 4; w++)
                                 {
-                                    <th class="week-cell">W@w</th>
+                                    <th class="week-cell">W@(w)</th>
                                 }
                             }
                         </tr>
@@ -387,10 +387,18 @@
 
     /* ── THE MATRIX TABLE ── */
     .matrix-table {
-        border-collapse: collapse;
+        border-collapse: separate;
+        border-spacing: 0;
         width: max-content;
         min-width: 100%;
         font-size: 0.72rem;
+    }
+
+    /* Sticky header for vertical scroll */
+    .matrix-table thead {
+        position: sticky;
+        top: 0;
+        z-index: 20;
     }
 
     /* Sticky columns */
