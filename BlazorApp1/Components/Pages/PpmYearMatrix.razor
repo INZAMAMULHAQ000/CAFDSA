@@ -2,7 +2,9 @@
 @using BlazorApp1.Models
 @using BlazorApp1.Services
 @inject PpmScheduleMatrixService MatrixService
+@inject PpmMatrixExportService ExportService
 @inject NavigationManager NavigationManager
+@inject IJSRuntime JS
 
 <div class="matrix-page">
 
@@ -40,6 +42,9 @@
             </div>
             <button class="matrix-refresh-btn" @onclick="LoadMatrix" title="Refresh">
                 <i class="fas fa-sync-alt @(isLoading ? "fa-spin" : "")"></i>
+            </button>
+            <button class="matrix-export-btn" @onclick="ExportToExcel" disabled="@isExporting" title="Export to Excel">
+                <i class="fas fa-file-excel @(isExporting ? "fa-spin" : "")"></i>
             </button>
         </div>
     </div>
@@ -300,6 +305,32 @@
         background: rgba(91,106,240,0.05);
         color: var(--primary);
         border-color: var(--primary);
+    }
+
+    .matrix-export-btn {
+        width: 30px;
+        height: 30px;
+        border: 1px solid var(--border-color);
+        background: transparent;
+        border-radius: 6px;
+        color: #27ae60;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+
+    .matrix-export-btn:hover:not(:disabled) {
+        background: rgba(39,174,96,0.1);
+        color: #27ae60;
+        border-color: #27ae60;
+    }
+
+    .matrix-export-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
     }
 
     /* ── Body ── */
@@ -659,6 +690,7 @@
 @code {
     private List<YearScheduleRowDto>? rows;
     private bool isLoading = true;
+    private bool isExporting = false;
     private int selectedYear = DateTime.Today.Year;
 
     // ── Quarter grouping for header ──
@@ -715,4 +747,32 @@
         "missed"    => "cell-missed",
         _           => "cell-empty"
     };
+
+    private async Task ExportToExcel()
+    {
+        try
+        {
+            isExporting = true;
+            StateHasChanged();
+            
+            var fileBytes = await ExportService.ExportYearMatrixToExcelAsync(selectedYear);
+            
+            // Create file name
+            var fileName = $"PPM_Schedule_{selectedYear}.xlsx";
+            
+            // Trigger download
+            using var streamRef = new DotNetStreamReference(stream: new MemoryStream(fileBytes));
+            await JS.InvokeVoidAsync("downloadFile", fileName, streamRef);
+        }
+        catch (Exception ex)
+        {
+            // Handle error (you could add a toast notification here)
+            Console.WriteLine($"Export failed: {ex.Message}");
+        }
+        finally
+        {
+            isExporting = false;
+            StateHasChanged();
+        }
+    }
 }
