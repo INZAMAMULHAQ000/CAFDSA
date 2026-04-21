@@ -32,7 +32,7 @@ public class PpmMatrixExportService
         SetupWorksheetStructure(worksheet);
 
         // Create headers
-        CreateHeaders(worksheet);
+        CreateHeaders(worksheet, rows);
 
         // Fill data rows
         FillDataRows(worksheet, rows);
@@ -72,7 +72,7 @@ public class PpmMatrixExportService
     /// <summary>
     /// Create the 3-level header structure: Quarters → Months → Weeks.
     /// </summary>
-    private void CreateHeaders(IXLWorksheet worksheet)
+    private void CreateHeaders(IXLWorksheet worksheet, List<YearScheduleRowDto> rows)
     {
         // Row 1: Quarters - Merge first 3 columns vertically
         worksheet.Range(1, 1, 3, 1).Merge().Value = "S.No.";
@@ -80,19 +80,31 @@ public class PpmMatrixExportService
         worksheet.Range(1, 3, 3, 3).Merge().Value = "Frequency";
 
         // Merge quarter cells
-        worksheet.Range(1, 4, 1, 15).Merge().Value = "Q1";
-        worksheet.Range(1, 16, 1, 27).Merge().Value = "Q2";
-        worksheet.Range(1, 28, 1, 39).Merge().Value = "Q3";
-        worksheet.Range(1, 40, 1, 51).Merge().Value = "Q4";
-
-        // Row 2: Months
-        string[] months = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", 
+        // Get fiscal year start to calculate quarters and months
+        DateTime fiscalYearStart = rows.FirstOrDefault()?.FiscalYearStart ?? DateTime.Now;
+        string[] months = { "Jan", "Feb", "Mar", "Apr", "May", "Jun",
                            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
 
+        // Merge quarter cells based on fiscal year
+        for (int q = 0; q < 4; q++)
+        {
+            int startCol = 4 + (q * 12);
+            int endCol = startCol + 11;
+            
+            // Calculate month range for this quarter
+            var startMonth = fiscalYearStart.AddMonths(q * 3).Month;
+            var endMonth = fiscalYearStart.AddMonths(q * 3 + 2).Month;
+            var monthRange = $"{months[startMonth - 1]}-{months[endMonth - 1]}";
+            
+            worksheet.Range(1, startCol, 1, endCol).Merge().Value = $"Q{q + 1} ({monthRange})";
+        }
+
+        // Row 2: Months - based on fiscal year
         for (int m = 0; m < 12; m++)
         {
             int startCol = 4 + (m * 4);
-            worksheet.Range(2, startCol, 2, startCol + 3).Merge().Value = months[m];
+            var actualMonth = fiscalYearStart.AddMonths(m).Month;
+            worksheet.Range(2, startCol, 2, startCol + 3).Merge().Value = months[actualMonth - 1];
         }
 
         // Row 3: Weeks

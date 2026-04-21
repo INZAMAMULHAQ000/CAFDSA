@@ -22,6 +22,8 @@ public class PpmScheduleMatrixService
     /// Build the full yearly matrix for the given year.
     /// Returns one <see cref="YearScheduleRowDto"/> per active PpmPlan.
     /// Frequency types: 1M, 3M, 6M, 12M (every X months from start date)
+    /// The matrix is now based on a fiscal year that starts from the earliest PPM start date.
+    /// The year parameter represents the fiscal year number (e.g., 2026 for FY 2026-27)
     /// </summary>
     public async Task<List<YearScheduleRowDto>> GenerateYearMatrixAsync(int year)
     {
@@ -34,27 +36,44 @@ public class PpmScheduleMatrixService
             .OrderBy(p => p.Asset != null ? p.Asset.AssetCode : string.Empty)
             .ToListAsync();
 
+        if (!plans.Any())
+            return new List<YearScheduleRowDto>();
+
+        // Find the earliest start date across all plans to determine fiscal year pattern
+        DateTime earliestStartDate = plans
+            .Where(p => p.StartDate != default)
+            .Min(p => p.StartDate);
+
+        // Calculate fiscal year boundaries
+        // The fiscal year starts from the same month as the earliest start date
+        // For example, if earliest start is 15-Aug-2026, then:
+        // - FY 2026 = Aug 2026 to July 2027
+        // - FY 2027 = Aug 2027 to July 2028
+        DateTime fiscalYearStart = GetFiscalYearStart(earliestStartDate, year);
+        DateTime fiscalYearEnd = fiscalYearStart.AddYears(1);
+
         var result = new List<YearScheduleRowDto>();
 
         foreach (var plan in plans)
         {
-            // STEP 4 — Generate all run dates that fall within `year`
+            // STEP 4 — Generate all run dates that fall within fiscal year
             // Uses frequency type (1M, 3M, 6M, 12M) to calculate correct intervals
-            var runDates = GenerateRunDates(plan, year);
+            var runDates = GenerateRunDatesForFiscalYear(plan, fiscalYearStart, fiscalYearEnd);
 
-            // STEP 6 — Build the 48-cell grid (all empty by default)
-            var weeks = BuildEmptyGrid();
+            // STEP 6 — Build the 48-cell grid based on fiscal year
+            var weeks = BuildFiscalGrid(fiscalYearStart);
 
-            // STEP 5 + 6 — Map each run date → week slot index → apply status rules
+            // STEP 5 + 6 — Map each run date → fiscal week slot index → apply status rules
             DateTime today = DateTime.Today;
 
             foreach (var date in runDates)
             {
-                int month = date.Month;                          // 1–12
-                int week  = (int)Math.Ceiling(date.Day / 7.0);  // 1–5
-                if (week > 4) week = 4;                         // clamp to W4
+                // Calculate fiscal month and week
+                int fiscalMonth = GetFiscalMonth(date, fiscalYearStart);
+                int fiscalWeek = GetFiscalWeek(date);
+                if (fiscalWeek > 4) fiscalWeek = 4; // clamp to W4
 
-                int index = (month - 1) * 4 + (week - 1);      // 0–47
+                int index = (fiscalMonth - 1) * 4 + (fiscalWeek - 1); // 0–47
 
                 // Apply status rules based on date
                 if (date < today)
@@ -80,6 +99,8 @@ public class PpmScheduleMatrixService
                 AssetName = plan.Asset?.AssetName ?? $"Asset #{plan.AssetId}",
                 AssetCode = plan.Asset?.AssetCode ?? string.Empty,
                 Frequency = plan.FrequencyType,
+                FiscalYearStart = fiscalYearStart,
+                FiscalYearEnd = fiscalYearEnd,
                 Weeks     = weeks
             });
         }
@@ -181,6 +202,111 @@ public class PpmScheduleMatrixService
                 });
             }
         }
+        return cells;
+    }
+
+    /// <summary>
+    /// Calculate the fiscal year start date based on the earliest PPM start date.
+    /// The fiscal year starts from the month of the earliest start date.
+    /// For example, if earliest start is 15-Aug-2026, then:
+    /// - FY 2026 starts from August 2026
+    /// - FY 2027 starts from August 2027
+    /// </summary>
+    private static DateTime GetFiscalYearStart(DateTime earliestStartDate, int fiscalYear)
+    {
+        // Calculate the fiscal year start based on the fiscal year number
+        // The fiscal year always starts in the same month as the earliest start date
+        // For example, if earliest start is August 2026:
+        // - FY 2026 = August 2026 to July 2027
+        // - FY 2027 = August 2027 to July 2028
+        
+        // Calculate the base year for this fiscal year
+        // If fiscal year is 2026 and earliest start is in 2026, use 2026
+        // If fiscal year is 2026 and earliest start is in 2025, use 2026
+        int baseYear = fiscalYear;
+        
+        // Create fiscal year start using the fiscal year number and earliest start month
+        // Start from the first day of the month to ensure consistent quarter calculations
+        return new DateTime(baseYear, earliestStartDate.Month, 1);
+    }
+
+    /// <summary>
+    /// Calculate the fiscal month (1-12) for a given date based on fiscal year start.
+    /// </summary>
+    private static int GetFiscalMonth(DateTime date, DateTime fiscalYearStart)
+    {
+        int monthsDifference = (date.Year - fiscalYearStart.Year) * 12 + (date.Month - fiscalYearStart.Month);
+        return (monthsDifference % 12) + 1;
+    }
+
+    /// <summary>
+    /// Calculate the week number within a month (1-4) for a given date.
+    /// </summary>
+    private static int GetFiscalWeek(DateTime date)
+    {
+        return (int)Math.Ceiling(date.Day / 7.0);
+    }
+
+    /// <summary>
+    /// Generate all run dates that fall within the fiscal year period.
+    /// </summary>
+    private static List<DateTime> GenerateRunDatesForFiscalYear(PpmPlan plan, DateTime fiscalYearStart, DateTime fiscalYearEnd)
+    {
+        var dates = new List<DateTime>();
+        DateTime cursor = plan.StartDate;
+
+        // Safety guard — avoid infinite loops on bad data
+        int maxIterations = 500;
+        int iterations = 0;
+
+        while (cursor < fiscalYearEnd && iterations < maxIterations)
+        {
+            iterations++;
+
+            // Only collect dates that fall within the fiscal year
+            if (cursor >= fiscalYearStart && cursor < fiscalYearEnd)
+            {
+                // Respect EndDate if set
+                if (plan.EndDate.HasValue && cursor > plan.EndDate.Value)
+                    break;
+
+                dates.Add(cursor);
+            }
+
+            // Advance
+            cursor = Advance(cursor, plan.FrequencyType, plan.FrequencyInterval);
+        }
+
+        return dates;
+    }
+
+    /// <summary>
+    /// Build a 48-cell grid based on fiscal year, with each cell containing both fiscal and actual calendar information.
+    /// </summary>
+    private static List<WeekCellDto> BuildFiscalGrid(DateTime fiscalYearStart)
+    {
+        var cells = new List<WeekCellDto>(48);
+        
+        for (int fiscalMonth = 1; fiscalMonth <= 12; fiscalMonth++)
+        {
+            for (int fiscalWeek = 1; fiscalWeek <= 4; fiscalWeek++)
+            {
+                // Calculate the actual calendar date for this fiscal cell
+                DateTime cellDate = fiscalYearStart
+                    .AddMonths(fiscalMonth - 1)
+                    .AddDays((fiscalWeek - 1) * 7);
+
+                cells.Add(new WeekCellDto
+                {
+                    Month = fiscalMonth,
+                    WeekNumber = fiscalWeek,
+                    ActualMonth = cellDate.Month,
+                    ActualWeekNumber = GetFiscalWeek(cellDate),
+                    Status = "Empty"
+                });
+            }
+        }
+        
         return cells;
     }
 }

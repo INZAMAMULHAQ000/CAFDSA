@@ -13,7 +13,21 @@ public class YearScheduleRowDto
     public string Frequency { get; set; } = string.Empty;
 
     /// <summary>
-    /// Exactly 48 cells: index = (month-1)*4 + (week-1), so 0 = Jan W1, 47 = Dec W4.
+    /// The start date of the fiscal year for this PPM schedule.
+    /// This is determined by the earliest start date across all PPM plans.
+    /// </summary>
+    public DateTime FiscalYearStart { get; set; }
+
+    /// <summary>
+    /// The end date of the fiscal year for this PPM schedule.
+    /// This is exactly 12 months after FiscalYearStart.
+    /// </summary>
+    public DateTime FiscalYearEnd { get; set; }
+
+    /// <summary>
+    /// Exactly 48 cells: index = (fiscalMonth-1)*4 + (fiscalWeek-1), where fiscalMonth and fiscalWeek
+    /// are based on the fiscal year start date. Each cell also contains ActualMonth and ActualWeekNumber
+    /// to show the real calendar date.
     /// </summary>
     public List<WeekCellDto> Weeks { get; set; } = new(48);
 }

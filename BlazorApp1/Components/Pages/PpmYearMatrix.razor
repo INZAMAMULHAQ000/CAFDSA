@@ -124,7 +124,7 @@
                                 @foreach (var cell in row.Weeks)
                                 {
                                     <td class="week-data-cell @(GetCellStatusClass(cell.Status))"
-                                        title="@(cell.Status != "Empty" ? $"{MonthShort(cell.Month)} W{cell.WeekNumber}: {cell.Date:dd MMM yyyy} ({cell.Status})" : $"{MonthShort(cell.Month)} W{cell.WeekNumber}: —")">
+                                        title="@(cell.Status != "Empty" ? $"Fiscal {MonthShort(cell.Month)} W{cell.WeekNumber} (Actual {MonthShort(cell.ActualMonth)} W{cell.ActualWeekNumber}): {cell.Date:dd MMM yyyy} ({cell.Status})" : $"Fiscal {MonthShort(cell.Month)} W{cell.WeekNumber} (Actual {MonthShort(cell.ActualMonth)} W{cell.ActualWeekNumber}): —")">
                                         @if (cell.Status != "Empty")
                                         {
                                             <div class="cell-block cell-block-@(cell.Status.ToLower())"></div>
@@ -141,7 +141,7 @@
             <div class="matrix-footer-info">
                 <i class="fas fa-info-circle"></i>
                 Showing <strong>@rows.Count</strong> active maintenance plan@(rows.Count == 1 ? "" : "s") · 
-                Year <strong>@selectedYear</strong> · 
+                Fiscal Year <strong>@selectedYear</strong> (@(rows.FirstOrDefault()?.FiscalYearStart.ToString("dd MMM yyyy") ?? "") to @(rows.FirstOrDefault()?.FiscalYearEnd.ToString("dd MMM yyyy") ?? "")) · 
                 48 week-slots across 12 months
             </div>
         }
@@ -699,15 +699,27 @@
     private int selectedYear = DateTime.Today.Year;
 
     // ── Quarter grouping for header ──
-    private record QuarterDef(string Label, int MonthCount);
+    private record QuarterDef(string Label, int MonthCount, string MonthRange);
 
-    private static readonly List<QuarterDef> Quarters = new()
+    private List<QuarterDef> Quarters = new();
+
+    private void GenerateQuarters()
     {
-        new("Quarter 1", 3),
-        new("Quarter 2", 3),
-        new("Quarter 3", 3),
-        new("Quarter 4", 3),
-    };
+        if (rows == null || !rows.Any()) return;
+
+        var fiscalYearStart = rows.First().FiscalYearStart;
+        var monthNames = new[] { "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+
+        Quarters.Clear();
+        for (int q = 0; q < 4; q++)
+        {
+            var startMonth = fiscalYearStart.AddMonths(q * 3).Month;
+            var endMonth = fiscalYearStart.AddMonths(q * 3 + 2).Month;
+            var monthRange = $"{monthNames[startMonth - 1]}-{monthNames[endMonth - 1]}";
+            Quarters.Add(new($"Quarter {q + 1} ({monthRange})", 3, monthRange));
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -719,6 +731,7 @@
         isLoading = true;
         StateHasChanged();
         rows = await MatrixService.GenerateYearMatrixAsync(selectedYear);
+        GenerateQuarters();
         isLoading = false;
     }
 
@@ -736,14 +749,22 @@
 
     private void BackToSelection() => NavigationManager.NavigateTo("/ppms");
 
-    private static string MonthShort(int m) => m switch
+    private string MonthShort(int fiscalMonth)
     {
-        1  => "Jan", 2  => "Feb", 3  => "Mar",
-        4  => "Apr", 5  => "May", 6  => "Jun",
-        7  => "Jul", 8  => "Aug", 9  => "Sep",
-        10 => "Oct", 11 => "Nov", 12 => "Dec",
-        _  => m.ToString()
-    };
+        if (rows == null || !rows.Any()) return fiscalMonth.ToString();
+        
+        var fiscalYearStart = rows.First().FiscalYearStart;
+        var actualMonth = fiscalYearStart.AddMonths(fiscalMonth - 1).Month;
+        
+        return actualMonth switch
+        {
+            1  => "Jan", 2  => "Feb", 3  => "Mar",
+            4  => "Apr", 5  => "May", 6  => "Jun",
+            7  => "Jul", 8  => "Aug", 9  => "Sep",
+            10 => "Oct", 11 => "Nov", 12 => "Dec",
+            _  => actualMonth.ToString()
+        };
+    }
 
     private static string GetCellStatusClass(string? status) => status?.ToLower() switch
     {

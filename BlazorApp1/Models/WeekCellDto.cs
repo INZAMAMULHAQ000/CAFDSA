@@ -6,11 +6,17 @@ namespace BlazorApp1.Models;
 /// </summary>
 public class WeekCellDto
 {
-    /// <summary>Month number (1–12).</summary>
+    /// <summary>Fiscal month number (1–12) based on the PPM fiscal year.</summary>
     public int Month { get; set; }
 
-    /// <summary>Week-within-month (1–4).</summary>
+    /// <summary>Week-within-fiscal-month (1–4).</summary>
     public int WeekNumber { get; set; }
+
+    /// <summary>Actual calendar month number (1–12) for this cell.</summary>
+    public int ActualMonth { get; set; }
+
+    /// <summary>Actual week-within-calendar-month (1–4).</summary>
+    public int ActualWeekNumber { get; set; }
 
     /// <summary>Actual run date for this cell (null when empty).</summary>
     public DateTime? Date { get; set; }
