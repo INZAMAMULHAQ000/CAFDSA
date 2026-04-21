@@ -62,6 +62,7 @@ public class PpmWorkOrderService
                         // Type and Status
                         TaskType = "Maintenance",
                         ServType = "PPM",
+                        ServiceType = "PPM",
                         Status = "Open",
                         Priority = "Medium",
                         LevelOfCompletion = "New Work Order",
