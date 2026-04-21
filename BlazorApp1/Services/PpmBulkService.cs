@@ -2,6 +2,7 @@ using BlazorApp1.Models;
 using BlazorApp1.Data;
 using Microsoft.EntityFrameworkCore;
 using MiniExcelLibs;
+using System.Globalization;
 
 namespace BlazorApp1.Services;
 
@@ -117,7 +118,24 @@ public class PpmBulkService
                 {
                     var val = GetRawValue(keys);
                     if (val is DateTime dt) return dt;
-                    if (val != null && DateTime.TryParse(val.ToString(), out DateTime parsed)) return parsed;
+                    if (val != null)
+                    {
+                        var str = val.ToString()?.Trim();
+                        if (!string.IsNullOrEmpty(str))
+                        {
+                            // Try explicit formats first (dd-MM-yyyy covers the Excel format in use)
+                            string[] formats = {
+                                "dd-MM-yyyy", "d-M-yyyy", "dd/MM/yyyy", "d/M/yyyy",
+                                "MM-dd-yyyy", "MM/dd/yyyy",
+                                "yyyy-MM-dd", "yyyy/MM/dd"
+                            };
+                            if (DateTime.TryParseExact(str, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime exact))
+                                return exact;
+                            // Fallback: let the runtime try with invariant culture
+                            if (DateTime.TryParse(str, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsed))
+                                return parsed;
+                        }
+                    }
                     return null;
                 }
 
