@@ -52,6 +52,23 @@ public class PpmScheduleMatrixService
         DateTime fiscalYearStart = GetFiscalYearStart(earliestStartDate, year);
         DateTime fiscalYearEnd = fiscalYearStart.AddYears(1);
 
+        // Fetch all PPM work orders for the fiscal year period
+        var ppmWorkOrders = await context.WorkOrders
+            .Where(w => w.ServType == "PPM" && 
+                   w.ScheduledDate.HasValue &&
+                   w.ScheduledDate >= fiscalYearStart && 
+                   w.ScheduledDate < fiscalYearEnd)
+            .Select(w => new { w.Id, w.TaskNumber, w.AssetId, w.ScheduledDate })
+            .ToListAsync();
+
+        // Debug logging
+        Console.WriteLine($"PPM Matrix Service: Found {ppmWorkOrders.Count} PPM work orders for fiscal year {year}");
+        Console.WriteLine($"Fiscal year range: {fiscalYearStart:yyyy-MM-dd} to {fiscalYearEnd:yyyy-MM-dd}");
+        foreach (var wo in ppmWorkOrders.Take(5))
+        {
+            Console.WriteLine($"  WO {wo.TaskNumber}: Asset {wo.AssetId}, Scheduled {wo.ScheduledDate:yyyy-MM-dd}");
+        }
+
         var result = new List<YearScheduleRowDto>();
 
         foreach (var plan in plans)
@@ -90,6 +107,19 @@ public class PpmScheduleMatrixService
                 }
 
                 weeks[index].Date = date;
+
+                // Link work order if exists for this asset and date
+                // Match by AssetId and date (comparing date only, ignoring time component)
+                var workOrder = ppmWorkOrders.FirstOrDefault(wo => 
+                    wo.AssetId == plan.AssetId && 
+                    wo.ScheduledDate.HasValue &&
+                    wo.ScheduledDate.Value.Date == date.Date);
+
+                if (workOrder != null)
+                {
+                    weeks[index].WorkOrderId = workOrder.Id;
+                    weeks[index].WorkOrderNumber = workOrder.TaskNumber;
+                }
             }
 
             // STEP 7 — Build final row

@@ -24,5 +24,11 @@ public class WeekCellDto
     /// <summary>"Scheduled" when a run falls here, "Empty" otherwise.</summary>
     public string Status { get; set; } = "Empty";
 
+    /// <summary>Work Order ID if a work order exists for this scheduled date.</summary>
+    public int? WorkOrderId { get; set; }
+
+    /// <summary>Work Order Number if a work order exists for this scheduled date.</summary>
+    public string? WorkOrderNumber { get; set; }
+
     public bool IsScheduled => Status == "Scheduled";
 }

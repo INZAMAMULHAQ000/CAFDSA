@@ -124,10 +124,22 @@
                                 @foreach (var cell in row.Weeks)
                                 {
                                     <td class="week-data-cell @(GetCellStatusClass(cell.Status))"
-                                        title="@(cell.Status != "Empty" ? $"Fiscal {MonthShort(cell.Month)} W{cell.WeekNumber} (Actual {MonthShort(cell.ActualMonth)} W{cell.ActualWeekNumber}): {cell.Date:dd MMM yyyy} ({cell.Status})" : $"Fiscal {MonthShort(cell.Month)} W{cell.WeekNumber} (Actual {MonthShort(cell.ActualMonth)} W{cell.ActualWeekNumber}): —")">
+                                        title="@(cell.Status != "Empty" ? $"Fiscal {MonthShort(cell.Month)} W{cell.WeekNumber} (Actual {MonthShort(cell.ActualMonth)} W{cell.ActualWeekNumber}): {cell.Date:dd MMM yyyy} ({cell.Status}){(cell.WorkOrderId.HasValue ? $" - WO: {cell.WorkOrderNumber}" : "")}" : $"Fiscal {MonthShort(cell.Month)} W{cell.WeekNumber} (Actual {MonthShort(cell.ActualMonth)} W{cell.ActualWeekNumber}): —")">
                                         @if (cell.Status != "Empty")
                                         {
-                                            <div class="cell-block cell-block-@(cell.Status.ToLower())"></div>
+                                            @if (cell.WorkOrderId.HasValue)
+                                            {
+                                                <div class="cell-block cell-block-@(cell.Status.ToLower()) cell-clickable" 
+                                                     @onclick="() => OpenWorkOrder(cell.WorkOrderId.Value)"
+                                                     @onclick:stopPropagation="true"
+                                                     title="Click to open Work Order @cell.WorkOrderNumber">
+                                                    <i class="bi bi-file-text-fill cell-wo-icon"></i>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="cell-block cell-block-@(cell.Status.ToLower())"></div>
+                                            }
                                         }
                                     </td>
                                 }
@@ -669,6 +681,50 @@
         box-shadow: 0 1px 3px rgba(231,76,60,0.4);
     }
 
+    .cell-clickable {
+        cursor: pointer;
+        position: relative;
+    }
+
+    .cell-wo-icon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.9);
+        text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        pointer-events: none;
+    }
+
+    .cell-clickable::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 0;
+        height: 0;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        transition: width 0.3s, height 0.3s;
+    }
+
+    .cell-clickable:hover {
+        transform: scale(1.3);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        z-index: 5;
+    }
+
+    .cell-clickable:hover::after {
+        width: 24px;
+        height: 24px;
+    }
+
+    .cell-clickable:active {
+        transform: scale(1.15);
+    }
+
     .week-data-cell:hover .cell-block {
         transform: scale(1.2);
     }
@@ -732,6 +788,24 @@
         StateHasChanged();
         rows = await MatrixService.GenerateYearMatrixAsync(selectedYear);
         GenerateQuarters();
+        
+        // Debug: Log work order linking info
+        if (rows != null)
+        {
+            var totalCells = rows.Sum(r => r.Weeks.Count);
+            var cellsWithWO = rows.Sum(r => r.Weeks.Count(w => w.WorkOrderId.HasValue));
+            Console.WriteLine($"PPM Matrix loaded: {rows.Count} rows, {totalCells} cells, {cellsWithWO} cells with work orders");
+            
+            foreach (var row in rows)
+            {
+                var woCount = row.Weeks.Count(w => w.WorkOrderId.HasValue);
+                if (woCount > 0)
+                {
+                    Console.WriteLine($"Asset {row.AssetCode}: {woCount} work orders linked");
+                }
+            }
+        }
+        
         isLoading = false;
     }
 
@@ -800,6 +874,19 @@
         {
             isExporting = false;
             StateHasChanged();
+        }
+    }
+
+    private async Task OpenWorkOrder(int workOrderId)
+    {
+        try
+        {
+            var url = $"/task/edit/{workOrderId}";
+            await JS.InvokeVoidAsync("open", url, "_blank", "width=1400,height=900,resizable=yes,scrollbars=yes");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Failed to open work order: {ex.Message}");
         }
     }
 }
