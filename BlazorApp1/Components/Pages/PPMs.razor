@@ -4,9 +4,12 @@
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
 @using BlazorApp1.Components.Controls
+@using BlazorApp1.Components.Modals
 @inject PpmService PpmService
+@inject PpmWorkOrderService PpmWorkOrderService
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject NavigationManager NavigationManager
+@inject BlazorApp1.Services.NotificationService NotificationService
 
 <div class="ppm-page">
     @* ── Top Bar ── *@
@@ -87,6 +90,10 @@
                                 <i class="fas fa-trash"></i>
                                 <span>Delete Selected (@selectedPlanIds.Count)</span>
                             </button>
+                            <button class="ppm-generate-wo-btn" @onclick="OpenGenerateWorkOrdersModal">
+                                <i class="fas fa-calendar-plus"></i>
+                                <span>Generate Work Orders (@selectedPlanIds.Count)</span>
+                            </button>
                         }
                         <div class="ppm-table-search">
                             <i class="fas fa-search"></i>
@@ -165,8 +172,32 @@
                     </table>
                 </div>
             </div>
+
+            @* ── Generated Work Orders Section ── *@
+            @if (generatedWorkOrders != null && generatedWorkOrders.Any())
+            {
+                <div class="ppm-wo-section">
+                    <div class="ppm-wo-header">
+                        <h3><i class="fas fa-wrench me-2"></i>Generated Work Orders</h3>
+                        <span class="ppm-count-badge">@generatedWorkOrders.Count work orders</span>
+                    </div>
+                    <div class="ppm-wo-grid">
+                        @foreach (var wo in generatedWorkOrders)
+                        {
+                            <PpmWorkOrderCard WorkOrder="wo" />
+                        }
+                    </div>
+                </div>
+            }
         }
     </div>
+
+    @* ── Work Order Generation Modal ── *@
+    <PpmWorkOrderGenerationModal 
+        IsVisible="showGenerateModal"
+        IsVisibleChanged="(v) => showGenerateModal = v"
+        OnConfirm="HandleGenerateWorkOrders"
+        SelectedPlanCount="selectedPlanIds.Count" />
 
     @* ── Drawer Overlay for Editor / Visualizer ── *@
     @if (editingPlan != null || visualizingPlan != null)
@@ -897,6 +928,62 @@
         transform: translateY(-1px);
     }
 
+    /* Generate WO button */
+    .ppm-generate-wo-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.45rem 0.9rem;
+        background: rgba(91,106,240,0.08);
+        color: var(--primary);
+        border: 1px solid rgba(91,106,240,0.2);
+        border-radius: 7px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .ppm-generate-wo-btn:hover {
+        background: rgba(91,106,240,0.12);
+        border-color: var(--primary);
+        transform: translateY(-1px);
+    }
+
+    /* Work Orders Section */
+    .ppm-wo-section {
+        margin-top: 2rem;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+    .ppm-wo-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .ppm-wo-header h3 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-main);
+        display: flex;
+        align-items: center;
+    }
+
+    .ppm-wo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1rem;
+    }
+
     /* Modal Styles */
     .modal-backdrop {
         position: fixed;
@@ -1440,6 +1527,8 @@
     private PpmPlan? planToDelete;
     private List<int>? plansToDelete;
     private List<Asset> allAssets = new List<Asset>();
+    private bool showGenerateModal = false;
+    private List<WorkOrder> generatedWorkOrders = new List<WorkOrder>();
 
     private IEnumerable<PpmPlan> FilteredPlans =>
         string.IsNullOrWhiteSpace(searchTerm)
@@ -1770,5 +1859,59 @@
         selectedPlan = null;
         visualizingPlan = null;
         hasEndDate = false;
+    }
+
+    private void OpenGenerateWorkOrdersModal()
+    {
+        if (selectedPlanIds.Count > 0)
+        {
+            showGenerateModal = true;
+        }
+    }
+
+    private async Task HandleGenerateWorkOrders(PpmWorkOrderConfig config)
+    {
+        try
+        {
+            var result = await PpmWorkOrderService.GenerateWorkOrdersAsync(
+                selectedPlanIds.ToList(),
+                config
+            );
+
+            if (result.Success)
+            {
+                NotificationService.ShowSuccess(
+                    $"Successfully generated {result.SuccessCount} work order(s)!",
+                    "Work Orders Created"
+                );
+
+                generatedWorkOrders = result.CreatedWorkOrders;
+                selectedPlanIds.Clear();
+                allSelected = false;
+                await LoadPlans();
+            }
+            else
+            {
+                NotificationService.ShowError(
+                    result.ErrorMessage ?? "Failed to generate work orders",
+                    "Generation Failed"
+                );
+
+                if (result.FailedPlans.Any())
+                {
+                    foreach (var (planId, error) in result.FailedPlans)
+                    {
+                        NotificationService.ShowError($"Plan {planId}: {error}", "Error");
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError(
+                $"An error occurred: {ex.Message}",
+                "Error"
+            );
+        }
     }
 }

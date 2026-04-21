@@ -1,0 +1,115 @@
+@using BlazorApp1.Models
+
+@if (IsVisible)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-calendar-check me-2"></i>
+                        Generate Work Orders from PPM Plans
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="alert alert-info mb-4">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Configure SLA times for the generated work orders. All times are relative to the scheduled date.
+                    </div>
+
+                    <EditForm Model="config" OnValidSubmit="HandleConfirm">
+                        <DataAnnotationsValidator />
+                        
+                        <div class="mb-3">
+                            <label class="form-label small text-muted fw-bold">Schedule Time <span class="text-danger">*</span></label>
+                            <InputDate Type="InputDateType.Time" @bind-Value="scheduleTime" class="form-control" />
+                            <small class="text-muted">Time of day when PPM work should be scheduled</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small text-muted fw-bold">Response Time (Hours) <span class="text-danger">*</span></label>
+                            <InputNumber @bind-Value="config.RespondHours" class="form-control" />
+                            <small class="text-muted">Hours after schedule time to respond</small>
+                            <ValidationMessage For="@(() => config.RespondHours)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small text-muted fw-bold">Attend Time (Hours) <span class="text-danger">*</span></label>
+                            <InputNumber @bind-Value="config.AttendHours" class="form-control" />
+                            <small class="text-muted">Hours after schedule time to attend</small>
+                            <ValidationMessage For="@(() => config.AttendHours)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small text-muted fw-bold">Resolve Time (Days) <span class="text-danger">*</span></label>
+                            <InputNumber @bind-Value="config.ResolveDays" class="form-control" />
+                            <small class="text-muted">Days after schedule time to resolve</small>
+                            <ValidationMessage For="@(() => config.ResolveDays)" />
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <strong>Selected Plans:</strong> @SelectedPlanCount plan(s) will generate work orders.
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <button type="button" class="btn btn-secondary px-4" @onclick="Close">Cancel</button>
+                            <button type="submit" class="btn btn-primary px-4" disabled="@isProcessing">
+                                @if (isProcessing)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-1"></span>
+                                }
+                                <i class="bi bi-check-circle me-1"></i> Confirm & Generate
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter] public EventCallback<bool> IsVisibleChanged { get; set; }
+    [Parameter] public EventCallback<PpmWorkOrderConfig> OnConfirm { get; set; }
+    [Parameter] public int SelectedPlanCount { get; set; }
+
+    private PpmWorkOrderConfig config = new();
+    private DateTime scheduleTime = DateTime.Today;
+    private bool isProcessing = false;
+
+    protected override void OnParametersSet()
+    {
+        if (IsVisible && config.RespondHours == 0)
+        {
+            // Set defaults
+            scheduleTime = DateTime.Today;
+            config.RespondHours = 10;
+            config.AttendHours = 5;
+            config.ResolveDays = 3;
+        }
+    }
+
+    private async Task Close()
+    {
+        IsVisible = false;
+        await IsVisibleChanged.InvokeAsync(false);
+    }
+
+    private async Task HandleConfirm()
+    {
+        isProcessing = true;
+        try
+        {
+            // Convert DateTime time to TimeSpan
+            config.ScheduleTime = scheduleTime.TimeOfDay;
+            await OnConfirm.InvokeAsync(config);
+            await Close();
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+}
