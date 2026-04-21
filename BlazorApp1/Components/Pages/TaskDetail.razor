@@ -1467,6 +1467,11 @@
                     .ThenInclude(m => m.AssignedToUser)
                 .FirstOrDefaultAsync(w => w.Id == Id) ?? new WorkOrder();
             
+            // Re-initialize EditContext with the loaded task
+            editContext = new EditContext(task);
+            editContext.OnFieldChanged += OnFieldChanged;
+            hasUnsavedChanges = false;
+
             if (task.Id != 0)
             {
                 materials = task.Materials.ToList();
@@ -2357,8 +2362,15 @@
             DueDate = DateTime.Now.AddDays(1),
             Status = "New",
             LockStatus = "Not Applied",
+            ServiceType = "CM", // Default to Corrective Maintenance (matching lookup key)
             LevelOfCompletion = "Assigned"  // STEP 1: Use standardized LoC value
         };
+        
+        // Re-initialize EditContext for the new task
+        editContext = new EditContext(task);
+        editContext.OnFieldChanged += OnFieldChanged;
+        hasUnsavedChanges = false;
+        
         // CreatedTime is NOT set here - it will show live time until form submission
         SlaService.InitializeSla(task);
     }

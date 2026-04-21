@@ -100,8 +100,9 @@ public class WorkOrder
     public string SLAStatus { get; set; } = "Within SLA";
 
     // Dynamic WorkOrder Behavior Fields
-    public string ServiceType { get; set; } = "Corrective"; // Default to Corrective (CM)
+    public string ServiceType { get; set; } = "CM"; // Default to Corrective Maintenance (CM)
     public DateTime? SLAStartTime { get; set; }
+
     public DateTime? SLADueTime { get; set; }
 
     // Enterprise SLA Engine Fields

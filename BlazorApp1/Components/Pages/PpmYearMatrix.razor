@@ -16,7 +16,7 @@
             </button>
             <div class="matrix-topbar-title">
                 <h1>PPM Year Schedule</h1>
-                <span class="matrix-topbar-sub">48-Week Maintenance Grid</span>
+                <span class="matrix-topbar-sub" style="display:none;">48-Week Maintenance Grid</span>
             </div>
         </div>
 
@@ -142,7 +142,7 @@
                 <i class="fas fa-info-circle"></i>
                 Showing <strong>@rows.Count</strong> active maintenance plan@(rows.Count == 1 ? "" : "s") · 
                 Fiscal Year <strong>@selectedYear</strong> (@(rows.FirstOrDefault()?.FiscalYearStart.ToString("dd MMM yyyy") ?? "") to @(rows.FirstOrDefault()?.FiscalYearEnd.ToString("dd MMM yyyy") ?? "")) · 
-                48 week-slots across 12 months
+                <span style="display:none;">48 week-slots across 12 months</span>
             </div>
         }
     </div>

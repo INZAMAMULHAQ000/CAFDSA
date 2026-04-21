@@ -188,31 +188,73 @@
     protected override async Task OnInitializedAsync()
     {
         await LoadLocations();
-        
-        // Load cascaded data if IDs are pre-selected
-        if (SelectedLocationId.HasValue)
+    }
+
+    private int? _lastLocationId;
+    private int? _lastBuildingId;
+    private int? _lastFloorId;
+    private int? _lastRoomId;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        bool changed = false;
+
+        if (SelectedLocationId != _lastLocationId)
         {
-            await LoadBuildings(SelectedLocationId.Value);
-            
+            _lastLocationId = SelectedLocationId;
+            if (SelectedLocationId.HasValue)
+            {
+                await LoadBuildings(SelectedLocationId.Value);
+            }
+            else
+            {
+                buildings.Clear();
+            }
+            changed = true;
+        }
+
+        if (SelectedBuildingId != _lastBuildingId || (changed && SelectedBuildingId.HasValue))
+        {
+            _lastBuildingId = SelectedBuildingId;
             if (SelectedBuildingId.HasValue)
             {
                 await LoadFloors(SelectedBuildingId.Value);
-                
-                if (SelectedFloorId.HasValue)
-                {
-                    await LoadRooms(SelectedFloorId.Value);
-                    
-                    if (SelectedRoomId.HasValue)
-                    {
-                        await LoadAssets(SelectedRoomId.Value);
-                    }
-                }
+            }
+            else
+            {
+                floors.Clear();
+            }
+            changed = true;
+        }
+
+        if (SelectedFloorId != _lastFloorId || (changed && SelectedFloorId.HasValue))
+        {
+            _lastFloorId = SelectedFloorId;
+            if (SelectedFloorId.HasValue)
+            {
+                await LoadRooms(SelectedFloorId.Value);
+            }
+            else
+            {
+                rooms.Clear();
+            }
+            changed = true;
+        }
+
+        if (SelectedRoomId != _lastRoomId || (changed && SelectedRoomId.HasValue))
+        {
+            _lastRoomId = SelectedRoomId;
+            if (SelectedRoomId.HasValue)
+            {
+                await LoadAssets(SelectedRoomId.Value);
+            }
+            else
+            {
+                assets.Clear();
             }
         }
-        
-        // Force UI update after all data is loaded
-        StateHasChanged();
     }
+
 
     private async Task LoadLocations()
     {
@@ -263,14 +305,18 @@
     private async Task OnLocationChanged(int? locationId)
     {
         SelectedLocationId = locationId;
+        _lastLocationId = locationId; // Prevent redundant load in OnParametersSetAsync
         await SelectedLocationIdChanged.InvokeAsync(locationId);
         
         // Reset children
         SelectedBuildingId = null;
+        _lastBuildingId = null;
         await SelectedBuildingIdChanged.InvokeAsync(null);
         SelectedFloorId = null;
+        _lastFloorId = null;
         await SelectedFloorIdChanged.InvokeAsync(null);
         SelectedRoomId = null;
+        _lastRoomId = null;
         await SelectedRoomIdChanged.InvokeAsync(null);
         SelectedAssetId = null;
         await SelectedAssetIdChanged.InvokeAsync(null);
@@ -289,12 +335,15 @@
     private async Task OnBuildingChanged(int? buildingId)
     {
         SelectedBuildingId = buildingId;
+        _lastBuildingId = buildingId; // Prevent redundant load in OnParametersSetAsync
         await SelectedBuildingIdChanged.InvokeAsync(buildingId);
         
         // Reset children
         SelectedFloorId = null;
+        _lastFloorId = null;
         await SelectedFloorIdChanged.InvokeAsync(null);
         SelectedRoomId = null;
+        _lastRoomId = null;
         await SelectedRoomIdChanged.InvokeAsync(null);
         SelectedAssetId = null;
         await SelectedAssetIdChanged.InvokeAsync(null);
@@ -312,10 +361,12 @@
     private async Task OnFloorChanged(int? floorId)
     {
         SelectedFloorId = floorId;
+        _lastFloorId = floorId; // Prevent redundant load in OnParametersSetAsync
         await SelectedFloorIdChanged.InvokeAsync(floorId);
         
         // Reset children
         SelectedRoomId = null;
+        _lastRoomId = null;
         await SelectedRoomIdChanged.InvokeAsync(null);
         SelectedAssetId = null;
         await SelectedAssetIdChanged.InvokeAsync(null);
@@ -332,6 +383,7 @@
     private async Task OnRoomChanged(int? roomId)
     {
         SelectedRoomId = roomId;
+        _lastRoomId = roomId; // Prevent redundant load in OnParametersSetAsync
         await SelectedRoomIdChanged.InvokeAsync(roomId);
         
         // Reset children
