@@ -2,6 +2,7 @@
 @using BlazorApp1.Models.DTOs
 @using BlazorApp1.Services
 @inject PpmService PpmService
+@inject PpmExportService ExportService
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JS
 
@@ -633,14 +634,17 @@
     {
         try
         {
-            // TODO: Implement export functionality
-            // This would call a service to generate Excel with all PPM plans for this asset
-            Console.WriteLine($"Exporting PPM plans for asset {AssetId}");
-            await JS.InvokeVoidAsync("alert", "Export functionality coming soon!");
+            if (AssetSummary == null) return;
+            
+            var excelBytes = await ExportService.ExportAssetPpmScheduleAsync(AssetId, yearsAhead: 2);
+            var fileName = $"PPM_Schedule_{AssetSummary.AssetCode}_{DateTime.Now:yyyyMMdd}.xlsx";
+            
+            await JS.InvokeVoidAsync("downloadFile", fileName, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", Convert.ToBase64String(excelBytes));
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error exporting: {ex.Message}");
+            await JS.InvokeVoidAsync("alert", $"Export failed: {ex.Message}");
         }
     }
     

@@ -24,6 +24,7 @@ builder.Services.AddScoped<BlazorApp1.Services.PpmService>();
 builder.Services.AddScoped<BlazorApp1.Services.PpmBulkService>();
 builder.Services.AddScoped<BlazorApp1.Services.PpmScheduleMatrixService>();
 builder.Services.AddScoped<BlazorApp1.Services.PpmMatrixExportService>();
+builder.Services.AddScoped<BlazorApp1.Services.PpmExportService>();
 builder.Services.AddScoped<BlazorApp1.Services.HierarchyMaintenanceService>();
 builder.Services.AddScoped<BlazorApp1.Services.AssetExportService>();
 builder.Services.AddScoped<BlazorApp1.Services.PpmWorkOrderService>();

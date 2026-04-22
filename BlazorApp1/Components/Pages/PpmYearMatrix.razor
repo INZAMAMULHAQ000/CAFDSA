@@ -4,6 +4,7 @@
 @using BlazorApp1.Services
 @inject PpmScheduleMatrixService MatrixService
 @inject PpmMatrixExportService ExportService
+@inject PpmExportService BulkExportService
 @inject PpmService PpmService
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JS
@@ -56,8 +57,11 @@
             <button class="matrix-refresh-btn" @onclick="LoadMatrix" title="Refresh">
                 <i class="bi bi-arrow-clockwise @(isLoading ? "spin" : "")"></i>
             </button>
-            <button class="matrix-export-btn" @onclick="@(() => ExportToExcel())" disabled="@isExporting" title="Export to Excel">
+            <button class="matrix-export-btn" @onclick="@(() => ExportToExcel())" disabled="@isExporting" title="Export Matrix View">
                 <i class="bi bi-file-earmark-excel @(isExporting ? "spin" : "")"></i>
+            </button>
+            <button class="matrix-export-btn bulk-export" @onclick="@(() => ExportBulkSchedules())" disabled="@isExporting" title="Export All Schedules (Detailed)">
+                <i class="bi bi-download @(isExporting ? "spin" : "")"></i>
             </button>
         </div>
     </div>
@@ -376,10 +380,20 @@
         transition: all 0.2s;
     }
 
+    .matrix-export-btn.bulk-export {
+        color: #5B6AF0;
+    }
+
     .matrix-export-btn:hover:not(:disabled) {
         background: rgba(39,174,96,0.1);
         color: #27ae60;
         border-color: #27ae60;
+    }
+
+    .matrix-export-btn.bulk-export:hover:not(:disabled) {
+        background: rgba(91,106,240,0.1);
+        color: #5B6AF0;
+        border-color: #5B6AF0;
     }
 
     .matrix-export-btn:disabled {
@@ -940,6 +954,34 @@
             Console.WriteLine($"Export failed: {ex.Message}");
             Console.WriteLine($"Stack trace: {ex.StackTrace}");
             Console.WriteLine($"Inner exception: {ex.InnerException?.Message}");
+        }
+        finally
+        {
+            isExporting = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ExportBulkSchedules()
+    {
+        try
+        {
+            isExporting = true;
+            StateHasChanged();
+            
+            var fileBytes = await BulkExportService.ExportBulkPpmScheduleAsync(yearsAhead: 2);
+            
+            // Create file name
+            var fileName = $"PPM_All_Schedules_{DateTime.Now:yyyyMMdd}.xlsx";
+            
+            // Trigger download
+            await JS.InvokeVoidAsync("downloadFile", fileName, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", Convert.ToBase64String(fileBytes));
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Bulk export failed: {ex.Message}");
+            Console.WriteLine($"Stack trace: {ex.StackTrace}");
+            await JS.InvokeVoidAsync("alert", $"Export failed: {ex.Message}");
         }
         finally
         {
