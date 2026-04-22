@@ -11,7 +11,18 @@
         <div class="sla-row"><span class="sla-key">Reported</span><span class="sla-val">@FormatTime(WorkOrder.ReportedTime)</span></div>
         <div class="sla-row"><span class="sla-key">Created</span><span class="sla-val">@FormatCreatedTime()</span></div>
         <div class="sla-row"><span class="sla-key">Assigned</span><span class="sla-val accent">@FormatTime(WorkOrder.AssignedTime)</span></div>
-        <div class="sla-row"><span class="sla-key">Now</span><span class="sla-val live">@DateTime.Now.ToString("dd/MM/yyyy h:mm:ss tt")</span></div>
+        @if (WorkOrder.ScheduledDate.HasValue)
+        {
+            <div class="sla-row border-top pt-2 mt-2">
+                <span class="sla-key fw-bold text-primary">Scheduled at</span>
+                <span class="sla-val scheduled">@FormatScheduledDateTime()</span>
+            </div>
+            <div class="sla-row">
+                <span class="sla-key small">Time until</span>
+                <span class="sla-val countdown">@GetScheduledCountdown()</span>
+            </div>
+        }
+        <div class="sla-row border-top pt-2 mt-2"><span class="sla-key">Now</span><span class="sla-val live">@DateTime.Now.ToString("dd/MM/yyyy h:mm:ss tt")</span></div>
     </div>
 
     <!-- SLA CONFIG -->
@@ -161,6 +172,19 @@
         color: var(--success, #00C48C);
         font-weight: 600;
         font-variant-numeric: tabular-nums;
+    }
+
+    .sla-val.scheduled {
+        color: var(--info, #3B82F6);
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .sla-val.countdown {
+        color: var(--warning, #F59E0B);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.8rem;
     }
 
     /* Compact chip — sharp edges */
@@ -356,4 +380,33 @@
         "PENDING"  => "pending",
         _          => "muted"
     };
+
+    private string FormatScheduledDateTime()
+    {
+        if (!WorkOrder.ScheduledDate.HasValue) return "N/A";
+        return WorkOrder.ScheduledDate.Value.ToString("dd/MM/yyyy h:mm tt");
+    }
+
+    private string GetScheduledCountdown()
+    {
+        if (!WorkOrder.ScheduledDate.HasValue) return "N/A";
+        
+        var remaining = WorkOrder.ScheduledDate.Value - DateTime.Now;
+        
+        if (remaining.TotalSeconds <= 0)
+        {
+            var overdue = TimeSpan.FromSeconds(Math.Abs(remaining.TotalSeconds));
+            if (overdue.TotalDays >= 1)
+                return $"Overdue by {(int)overdue.TotalDays}d {overdue.Hours}h";
+            return $"Overdue by {overdue.Hours:D2}:{overdue.Minutes:D2}:{overdue.Seconds:D2}";
+        }
+        
+        if (remaining.TotalDays >= 1)
+            return $"{(int)remaining.TotalDays}d {remaining.Hours}h {remaining.Minutes}m";
+        
+        if (remaining.TotalHours >= 1)
+            return $"{remaining.Hours}h {remaining.Minutes}m {remaining.Seconds}s";
+        
+        return $"{remaining.Minutes:D2}:{remaining.Seconds:D2}";
+    }
 }

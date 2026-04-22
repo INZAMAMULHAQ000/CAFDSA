@@ -86,9 +86,15 @@
                 var responseColor = GetSlaColor(task.AssignedTime, task.RespondDueTime, task.RespondStatus);
                 var responseTimeLeft = GetTimeLeft(task.RespondDueTime, task.RespondStatus);
             }
-            <div class="d-flex align-items-center gap-1">
-                <span class="badge @responseColor" style="min-width: 80px;">@responseTimeLeft</span>
-                <span class="font-monospace x-small text-muted">(@(task.RespondDueTime?.ToString("h:mm tt") ?? "N/A"))</span>
+            <div class="d-flex flex-column align-items-start">
+                <div class="d-flex align-items-center gap-1">
+                    <span class="badge @responseColor" style="min-width: 80px;">@responseTimeLeft</span>
+                    <span class="font-monospace x-small text-muted">(@(task.RespondDueTime?.ToString("h:mm tt") ?? "N/A"))</span>
+                </div>
+                @if (task.RespondDueTime.HasValue)
+                {
+                    <span class="x-small text-muted" style="font-size: 0.7rem;">Due: @task.RespondDueTime.Value.ToString("dd/MM/yyyy")</span>
+                }
             </div>
         </div>
         <div class="d-flex align-items-center gap-2 border-start ps-4">
@@ -97,9 +103,15 @@
                 var resolutionColor = GetSlaColor(task.AssignedTime, task.ResolveDueTime, task.ResolveStatus);
                 var resolutionTimeLeft = GetTimeLeft(task.ResolveDueTime, task.ResolveStatus);
             }
-            <div class="d-flex align-items-center gap-1">
-                <span class="badge @resolutionColor" style="min-width: 80px;">@resolutionTimeLeft</span>
-                <span class="font-monospace x-small text-muted">(@(task.ResolveDueTime?.ToString("h:mm tt") ?? "N/A"))</span>
+            <div class="d-flex flex-column align-items-start">
+                <div class="d-flex align-items-center gap-1">
+                    <span class="badge @resolutionColor" style="min-width: 80px;">@resolutionTimeLeft</span>
+                    <span class="font-monospace x-small text-muted">(@(task.ResolveDueTime?.ToString("h:mm tt") ?? "N/A"))</span>
+                </div>
+                @if (task.ResolveDueTime.HasValue)
+                {
+                    <span class="x-small text-muted" style="font-size: 0.7rem;">Due: @task.ResolveDueTime.Value.ToString("dd/MM/yyyy")</span>
+                }
             </div>
         </div>
         <div class="ms-auto d-flex align-items-center gap-2">
