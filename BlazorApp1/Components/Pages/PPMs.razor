@@ -2206,15 +2206,50 @@
         if (plansToDelete != null && plansToDelete.Any())
         {
             using var context = await DbFactory.CreateDbContextAsync();
-            var plansToDeleteEntities = await context.PpmPlans
-                .Where(p => plansToDelete.Contains(p.Id))
-                .ToListAsync();
-
-            if (plansToDeleteEntities.Any())
+            
+            // Delete in smaller batches to avoid timeout
+            var batchSize = 20;
+            var planIdsList = plansToDelete.ToList();
+            var totalBatches = (int)Math.Ceiling(planIdsList.Count / (double)batchSize);
+            
+            for (int i = 0; i < planIdsList.Count; i += batchSize)
             {
-                context.PpmPlans.RemoveRange(plansToDeleteEntities);
+                var batch = planIdsList.Skip(i).Take(batchSize).ToList();
+                
+                // Get asset IDs and frequencies for the PPM plans to delete
+                var ppmPlansInfo = await context.PpmPlans
+                    .Where(p => batch.Contains(p.Id))
+                    .Select(p => new { p.AssetId, p.FrequencyType })
+                    .ToListAsync();
+                
+                // Delete related JobPlanSteps first
+                foreach (var ppmInfo in ppmPlansInfo)
+                {
+                    var jobPlans = await context.JobPlans
+                        .Where(jp => jp.AssetId == ppmInfo.AssetId && jp.Frequency == ppmInfo.FrequencyType)
+                        .ToListAsync();
+                    
+                    foreach (var jobPlan in jobPlans)
+                    {
+                        var stepsToDelete = await context.JobPlanSteps
+                            .Where(jps => jps.JobPlanId == jobPlan.JobPlanId)
+                            .ToListAsync();
+                        context.JobPlanSteps.RemoveRange(stepsToDelete);
+                    }
+                    
+                    context.JobPlans.RemoveRange(jobPlans);
+                }
+                
+                await context.SaveChangesAsync();
+                
+                // Delete PpmPlans
+                var ppmPlansToDelete = await context.PpmPlans
+                    .Where(p => batch.Contains(p.Id))
+                    .ToListAsync();
+                context.PpmPlans.RemoveRange(ppmPlansToDelete);
                 await context.SaveChangesAsync();
             }
+            
             plansToDelete = null;
             selectedPlanIds.Clear();
             allSelected = false;

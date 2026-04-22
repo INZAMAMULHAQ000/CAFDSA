@@ -17,7 +17,8 @@ public class PpmBulkService
         public Dictionary<string, HashSet<string>> FloorByBuilding { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, HashSet<string>> RoomByFloor { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, HashSet<string>> AssetByRoom { get; set; } = new(StringComparer.OrdinalIgnoreCase);
-        public HashSet<int> ExistingPpmAssetIds { get; set; } = new();
+        // Changed: Track asset+frequency combinations instead of just asset IDs
+        public HashSet<string> ExistingPpmAssetFrequencies { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, int> AssetCodeToId { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     }
 
@@ -41,7 +42,13 @@ public class PpmBulkService
             .ToListAsync();
 
         var cache = new HierarchyCache();
-        cache.ExistingPpmAssetIds = await dbContext.PpmPlans.Select(p => p.AssetId).ToHashSetAsync();
+        // Changed: Track asset+frequency combinations to allow multiple frequencies per asset
+        var existingPpms = await dbContext.PpmPlans
+            .Select(p => new { p.AssetId, p.FrequencyType })
+            .ToListAsync();
+        cache.ExistingPpmAssetFrequencies = existingPpms
+            .Select(p => $"{p.AssetId}_{p.FrequencyType}")
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         foreach (var l in locations)
         {
@@ -251,12 +258,14 @@ public class PpmBulkService
                         }
                         else
                         {
-                            // Safety Check: Duplicate PPM detection
+                            // Safety Check: Duplicate PPM detection for same asset+frequency
                             if (cache.AssetCodeToId.TryGetValue(dto.AssetCode, out int assetId))
                             {
-                                if (cache.ExistingPpmAssetIds.Contains(assetId))
+                                string freqType = dto.Frequency?.ToUpper().Trim() ?? "1M";
+                                string key = $"{assetId}_{freqType}";
+                                if (cache.ExistingPpmAssetFrequencies.Contains(key))
                                 {
-                                    dto.Errors.Add($"Asset '{dto.AssetCode}' already has an active PPM plan");
+                                    dto.Errors.Add($"Asset '{dto.AssetCode}' already has a PPM plan for frequency '{freqType}'");
                                 }
                             }
                         }
@@ -288,8 +297,13 @@ public class PpmBulkService
             var rooms = await dbContext.Rooms.ToDictionaryAsync(r => r.RoomCode, r => r.Id, StringComparer.OrdinalIgnoreCase);
             var assets = await dbContext.Assets.ToDictionaryAsync(a => a.AssetCode, a => a.Id, StringComparer.OrdinalIgnoreCase);
             
-            // Safety Check: Avoid creating duplicate PPMs for the same Asset
-            var existingPpmAssetIds = await dbContext.PpmPlans.Select(p => p.AssetId).ToHashSetAsync();
+            // Safety Check: Avoid creating duplicate PPMs for the same Asset+Frequency combination
+            var existingPpms = await dbContext.PpmPlans
+                .Select(p => new { p.AssetId, p.FrequencyType })
+                .ToListAsync();
+            var existingPpmAssetFrequencies = existingPpms
+                .Select(p => $"{p.AssetId}_{p.FrequencyType}")
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
             foreach (var item in validItems)
             {
@@ -319,12 +333,6 @@ public class PpmBulkService
                     if (string.IsNullOrEmpty(item.AssetCode) || !assets.TryGetValue(item.AssetCode, out int assetId))
                     {
                         errors.Add($"Row {item.RowNumber}: Asset Code '{item.AssetCode}' not found.");
-                        continue;
-                    }
-
-                    if (existingPpmAssetIds.Contains(assetId))
-                    {
-                        errors.Add($"Row {item.RowNumber}: Asset '{item.AssetCode}' already has an active PPM plan.");
                         continue;
                     }
 
@@ -362,6 +370,14 @@ public class PpmBulkService
                         nextRunDate = nextRunDate.AddMonths(freqMonths);
                     }
 
+                    // Check for duplicate asset+frequency combination
+                    string ppmKey = $"{assetId}_{freqType}";
+                    if (existingPpmAssetFrequencies.Contains(ppmKey))
+                    {
+                        errors.Add($"Row {item.RowNumber}: Asset '{item.AssetCode}' already has a PPM plan for frequency '{freqType}'.");
+                        continue;
+                    }
+
                     var plan = new PpmPlan
                     {
                         Title = $"PPM - {item.AssetName ?? item.AssetCode}",
@@ -381,7 +397,7 @@ public class PpmBulkService
 
                     dbContext.PpmPlans.Add(plan);
                     successCount++;
-                    existingPpmAssetIds.Add(assetId); // Avoid duplicates in same batch
+                    existingPpmAssetFrequencies.Add(ppmKey); // Avoid duplicates in same batch
                 }
                 catch (Exception ex)
                 {
