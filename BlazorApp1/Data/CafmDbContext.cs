@@ -92,6 +92,9 @@ public class CafmDbContext : DbContext
     public DbSet<SLAPriorityConfig> SLAPriorityConfigs { get; set; }
     public DbSet<WorkOrderActionImage> WorkOrderActionImages { get; set; }
     public DbSet<PpmPlan> PpmPlans { get; set; }
+    public DbSet<JobPlan> JobPlans { get; set; }
+    public DbSet<JobPlanStep> JobPlanSteps { get; set; }
+    public DbSet<WorkOrderStep> WorkOrderSteps { get; set; }
 
 
 
@@ -1006,6 +1009,15 @@ public class CafmDbContext : DbContext
             .WithMany()
             .HasForeignKey(w => w.AssetId)
             .OnDelete(DeleteBehavior.Restrict);
+        
+        // Job Planning Configurations
+        modelBuilder.Entity<JobPlan>()
+            .HasIndex(j => j.PpmPlanId)
+            .IsUnique();
+
+        modelBuilder.Entity<JobPlanStep>()
+            .HasIndex(s => new { s.JobPlanId, s.StepNumber })
+            .IsUnique();
     }
 }
 
