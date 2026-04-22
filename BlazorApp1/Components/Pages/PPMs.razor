@@ -1935,8 +1935,10 @@
             p => p.Id,
             p => allJobPlansForAssets.FirstOrDefault(jp => 
                     jp.AssetId == p.AssetId && 
-                    string.Equals(jp.Frequency.Trim(), p.FrequencyType.Trim(), StringComparison.OrdinalIgnoreCase))?.Steps.Count ?? 0
-        ).Where(kvp => kvp.Value > 0).ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+                    string.Equals((jp.Frequency ?? "").Trim(), (p.FrequencyType ?? "").Trim(), StringComparison.OrdinalIgnoreCase))?.Steps.Count ?? 0
+        );
+        // Clean up: only keep counts > 0
+        jobPlanStepCounts = jobPlanStepCounts.Where(kvp => kvp.Value > 0).ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
     }
 
     private async Task LoadAllAssets()

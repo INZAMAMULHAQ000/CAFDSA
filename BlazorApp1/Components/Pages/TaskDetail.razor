@@ -1551,7 +1551,7 @@
     private SLAPriorityConfig? currentSLAConfig;
 
     // PPM-specific variables
-    private bool IsPpmWorkOrder => task.ServiceType == "PPM";
+    private bool IsPpmWorkOrder => string.Equals((task.ServiceType ?? "").Trim(), "PPM", StringComparison.OrdinalIgnoreCase);
     private bool showClientPocSection = false;
     private string clientPocName = "";
     private string clientPocEmail = "";

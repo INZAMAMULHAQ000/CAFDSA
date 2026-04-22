@@ -210,7 +210,7 @@ public class JobPlanningService
 
         var jobPlan = await dbContext.JobPlans
             .Include(jp => jp.Steps)
-            .FirstOrDefaultAsync(jp => jp.AssetId == ppm.AssetId && jp.Frequency == ppm.FrequencyType);
+            .FirstOrDefaultAsync(jp => jp.AssetId == ppm.AssetId && jp.Frequency.Trim() == ppm.FrequencyType.Trim());
 
         if (jobPlan == null)
             return null;

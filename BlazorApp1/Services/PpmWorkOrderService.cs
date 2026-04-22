@@ -89,9 +89,10 @@ public class PpmWorkOrderService
                             // ── PHASE 5: FETCH JOB PLAN FOR AUTO-ATTACH ──
                             // We fetch it here once per occurrence, or we could fetch it outside the loop if we want to optimize.
                             // Since frequency doesn't change per occurrence, we can fetch it once per plan.
+                            string freq = (plan.FrequencyType ?? "").Trim().ToUpper();
                             var jobPlan = await context.JobPlans
                                 .Include(jp => jp.Steps)
-                                .FirstOrDefaultAsync(jp => jp.AssetId == plan.AssetId && jp.Frequency == plan.FrequencyType);
+                                .FirstOrDefaultAsync(jp => jp.AssetId == plan.AssetId && jp.Frequency.Trim() == freq);
 
                             // Create Work Order
                             var workOrder = new WorkOrder
