@@ -43,79 +43,97 @@ public class PpmWorkOrderService
                 return result;
             }
 
+            // ── OPTIMIZATION: Pre-fetch all job plans for these assets ──
+            var assetIds = ppmPlans.Select(p => p.AssetId).Distinct().ToList();
+            var jobPlansDict = await context.JobPlans
+                .Include(jp => jp.Steps)
+                .Where(jp => assetIds.Contains(jp.AssetId))
+                .ToListAsync()
+                .ContinueWith(t => t.Result
+                    .GroupBy(jp => $"{jp.AssetId}_{jp.Frequency.Trim().ToUpper()}")
+                    .ToDictionary(g => g.Key, g => g.First()));
+
+            // ── OPTIMIZATION: Pre-fetch existing work orders to avoid duplicates ──
+            DateTime generationUntil = config.GenerateUntilDate ?? DateTime.Today.AddMonths(config.GenerationMonths);
+            DateTime earliestDate = ppmPlans.Min(p => p.StartDate);
+            
+            var existingWorkOrders = await context.WorkOrders
+                .Where(w => assetIds.Contains(w.AssetId ?? 0) && 
+                           w.ServType == "PPM" && 
+                           w.ScheduledDate.HasValue &&
+                           w.ScheduledDate.Value >= earliestDate &&
+                           w.ScheduledDate.Value <= generationUntil)
+                .Select(w => new { w.AssetId, Date = w.ScheduledDate.Value.Date })
+                .ToListAsync()
+                .ContinueWith(t => t.Result
+                    .Select(w => $"{w.AssetId}_{w.Date:yyyy-MM-dd}")
+                    .ToHashSet());
+
+            // ── OPTIMIZATION: Get last task number once ──
+            var lastTask = await context.WorkOrders
+                .OrderByDescending(w => w.Id)
+                .Select(w => w.TaskNumber)
+                .FirstOrDefaultAsync();
+
+            int nextTaskNumber = 1;
+            if (!string.IsNullOrEmpty(lastTask))
+            {
+                var parts = lastTask.Split('-');
+                if (parts.Length > 1 && int.TryParse(parts[1], out int lastNum))
+                {
+                    nextTaskNumber = lastNum + 1;
+                }
+            }
+
+            // ── OPTIMIZATION: Batch insert work orders ──
+            var workOrdersToAdd = new List<WorkOrder>();
+            var workOrderStepsToAdd = new List<WorkOrderStep>();
+
             foreach (var plan in ppmPlans)
             {
                 try
                 {
-                    DateTime generationUntil = config.GenerateUntilDate ?? DateTime.Today.AddMonths(config.GenerationMonths);
-                    
-                    // Determine where to start. If GenerateFromDate is set, use it.
-                    // Otherwise, we might want to check from StartDate to fill gaps, 
-                    // but usually, we start from NextRunDate.
-                    // To fix the "missing few things" issue, we'll start from the earliest of 
-                    // StartDate or GenerateFromDate.
                     DateTime startSearchingFrom = config.GenerateFromDate ?? plan.NextRunDate;
                     if (plan.StartDate < startSearchingFrom && config.GenerateFromDate == null)
                     {
-                        // If no explicit from date, but start date is earlier than next run, 
-                        // maybe we missed some? Let's check from StartDate.
                         startSearchingFrom = plan.StartDate;
                     }
 
                     DateTime currentOccurrence = plan.StartDate;
-                    // Advance currentOccurrence until it is >= startSearchingFrom
                     while (currentOccurrence < startSearchingFrom)
                     {
                         currentOccurrence = _ppmService.AdvanceDate(currentOccurrence, plan);
                     }
 
-                    // Safety counter to prevent infinite loops
+                    // Get job plan once per PPM plan
+                    string freq = (plan.FrequencyType ?? "").Trim().ToUpper();
+                    string jobPlanKey = $"{plan.AssetId}_{freq}";
+                    jobPlansDict.TryGetValue(jobPlanKey, out var jobPlan);
+
                     int safetyCounter = 0;
                     
                     while (currentOccurrence <= generationUntil && safetyCounter < 100)
                     {
                         safetyCounter++;
 
-                        // Check if a work order already exists for this plan/asset on this date
-                        // This prevents duplicates if generation is run twice
-                        bool exists = await context.WorkOrders
-                            .AnyAsync(w => w.AssetId == plan.AssetId && 
-                                          w.ServType == "PPM" && 
-                                          w.ScheduledDate.HasValue &&
-                                          w.ScheduledDate.Value.Date == currentOccurrence.Date);
-
-                        if (!exists)
+                        // Check if work order exists using pre-fetched data
+                        string woKey = $"{plan.AssetId}_{currentOccurrence.Date:yyyy-MM-dd}";
+                        if (!existingWorkOrders.Contains(woKey))
                         {
-                            // ── PHASE 5: FETCH JOB PLAN FOR AUTO-ATTACH ──
-                            // We fetch it here once per occurrence, or we could fetch it outside the loop if we want to optimize.
-                            // Since frequency doesn't change per occurrence, we can fetch it once per plan.
-                            string freq = (plan.FrequencyType ?? "").Trim().ToUpper();
-                            var jobPlan = await context.JobPlans
-                                .Include(jp => jp.Steps)
-                                .FirstOrDefaultAsync(jp => jp.AssetId == plan.AssetId && jp.Frequency.Trim() == freq);
-
-                            // Create Work Order
                             var workOrder = new WorkOrder
                             {
-                                TaskNumber = await GenerateTaskNumberAsync(context),
+                                TaskNumber = $"WO-{nextTaskNumber++:D6}",
                                 TaskId = Guid.NewGuid().ToString(),
                                 LoggedBy = "PPM System",
                                 ReportedDate = DateTime.Now,
                                 CreatedTime = DateTime.Now,
-                                
-                                // Title and Description
                                 Description = $"PPM - {plan.Asset?.AssetName ?? "Asset"} - {plan.Title}",
-                                
-                                // Type and Status
                                 TaskType = "Maintenance",
                                 ServType = "PPM",
                                 ServiceType = "PPM",
-                                // If the date is today or earlier, set to Open, otherwise Scheduled
                                 Status = currentOccurrence.Date <= DateTime.Today ? "Open" : "Scheduled",
                                 Priority = "Medium",
                                 LevelOfCompletion = "New Work Order",
-                                
-                                // Asset and Location Hierarchy
                                 AssetId = plan.AssetId,
                                 AssetCode = plan.Asset?.AssetCode ?? string.Empty,
                                 AssetName = plan.Asset?.AssetName ?? string.Empty,
@@ -123,55 +141,28 @@ public class PpmWorkOrderService
                                 BuildingId = plan.BuildingId,
                                 FloorId = plan.FloorId,
                                 RoomId = plan.RoomId,
-                                
-                                // Schedule Time
                                 ScheduledDate = currentOccurrence.Date.Add(config.ScheduleTime),
                                 ReportedTime = DateTime.Now,
-                                
-                                // SLA Calculation
                                 RespondDueTime = currentOccurrence.Date.Add(config.ScheduleTime).AddHours(config.RespondHours),
                                 AttendDueTime = currentOccurrence.Date.Add(config.ScheduleTime).AddHours(config.AttendHours),
                                 ResolveDueTime = currentOccurrence.Date.Add(config.ScheduleTime).AddDays(config.ResolveDays),
-                                
-                                // SLA Status
                                 RespondStatus = "PENDING",
                                 AttendStatus = "PENDING",
                                 ResolveStatus = "PENDING"
                             };
 
-                            context.WorkOrders.Add(workOrder);
-                            await context.SaveChangesAsync(); // Need to save to get ID
-
-                            // ── PHASE 5: COPY STEPS TO WorkOrderSteps ──
-                            if (jobPlan != null && jobPlan.Steps.Any())
-                            {
-                                foreach (var step in jobPlan.Steps.OrderBy(s => s.StepNumber))
-                                {
-                                    var woStep = new WorkOrderStep
-                                    {
-                                        WorkOrderId = workOrder.Id,
-                                        StepNumber = step.StepNumber,
-                                        Description = step.Description,
-                                        Status = "Pending"
-                                    };
-                                    context.WorkOrderSteps.Add(woStep);
-                                }
-                                await context.SaveChangesAsync();
-                            }
-
-                            result.CreatedWorkOrders.Add(workOrder);
+                            workOrdersToAdd.Add(workOrder);
+                            
+                            existingWorkOrders.Add(woKey); // Prevent duplicates in same batch
                         }
 
-                        // Prepare for next occurrence
                         plan.LastRunDate = currentOccurrence;
                         currentOccurrence = _ppmService.AdvanceDate(currentOccurrence, plan);
                         
-                        // Break if we passed the end date of the plan
                         if (plan.EndDate != null && currentOccurrence > plan.EndDate)
                             break;
                     }
 
-                    // Update PPM Plan with the last calculated next run date
                     plan.NextRunDate = currentOccurrence;
                     context.PpmPlans.Update(plan);
                 }
@@ -181,11 +172,67 @@ public class PpmWorkOrderService
                 }
             }
 
+            // ── OPTIMIZATION: Bulk insert work orders ──
+            var workOrderJobPlanMap = new Dictionary<WorkOrder, int>(); // Track which WO needs which job plan
+            
+            if (workOrdersToAdd.Any())
+            {
+                // Mark work orders that need job plan steps
+                foreach (var wo in workOrdersToAdd)
+                {
+                    string freq = "";
+                    if (wo.Description?.Contains("1M") == true) freq = "1M";
+                    else if (wo.Description?.Contains("3M") == true) freq = "3M";
+                    else if (wo.Description?.Contains("6M") == true) freq = "6M";
+                    else if (wo.Description?.Contains("12M") == true) freq = "12M";
+                    
+                    if (!string.IsNullOrEmpty(freq))
+                    {
+                        string jobPlanKey = $"{wo.AssetId}_{freq}";
+                        if (jobPlansDict.TryGetValue(jobPlanKey, out var jp))
+                        {
+                            workOrderJobPlanMap[wo] = jp.JobPlanId;
+                        }
+                    }
+                }
+                
+                context.WorkOrders.AddRange(workOrdersToAdd);
+                await context.SaveChangesAsync(); // Get IDs
+
+                // Now add steps for work orders that have job plans
+                foreach (var kvp in workOrderJobPlanMap)
+                {
+                    var wo = kvp.Key;
+                    var jobPlanId = kvp.Value;
+                    
+                    var jobPlan = jobPlansDict.Values.FirstOrDefault(jp => jp.JobPlanId == jobPlanId);
+                    if (jobPlan != null && jobPlan.Steps.Any())
+                    {
+                        foreach (var step in jobPlan.Steps.OrderBy(s => s.StepNumber))
+                        {
+                            workOrderStepsToAdd.Add(new WorkOrderStep
+                            {
+                                WorkOrderId = wo.Id,
+                                StepNumber = step.StepNumber,
+                                Description = step.Description,
+                                Status = "Pending"
+                            });
+                        }
+                    }
+                }
+
+                if (workOrderStepsToAdd.Any())
+                {
+                    context.WorkOrderSteps.AddRange(workOrderStepsToAdd);
+                }
+            }
+
             await context.SaveChangesAsync();
             await transaction.CommitAsync();
 
             result.Success = result.FailedPlans.Count == 0;
-            result.SuccessCount = result.CreatedWorkOrders.Count;
+            result.CreatedWorkOrders = workOrdersToAdd;
+            result.SuccessCount = workOrdersToAdd.Count;
             result.FailureCount = result.FailedPlans.Count;
 
             return result;
