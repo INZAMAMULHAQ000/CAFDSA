@@ -157,4 +157,12 @@ app.MapGet("/api/workorders/{id}/report", async (int id, IDbContextFactory<CafmD
     return Results.Ok(dto);
 });
 
+// PPM Job Plan API
+app.MapGet("/api/ppm/{ppmId}/jobplan", async (int ppmId, BlazorApp1.Services.JobPlanningService jobPlanningService) =>
+{
+    var result = await jobPlanningService.GetJobPlanByPpmIdAsync(ppmId);
+    if (result == null) return Results.NotFound(new { message = "No job plan configured" });
+    return Results.Ok(result);
+});
+
 app.Run();

@@ -211,6 +211,39 @@ public class JobPlanningService
         return response;
     }
 
+    public async Task<object?> GetJobPlanByPpmIdAsync(int ppmId)
+    {
+        using var dbContext = await _dbContextFactory.CreateDbContextAsync();
+        
+        var ppm = await dbContext.PpmPlans
+            .Include(p => p.Asset)
+            .Include(p => p.JobPlan)
+                .ThenInclude(jp => jp!.Steps)
+            .FirstOrDefaultAsync(p => p.Id == ppmId);
+
+        if (ppm == null || ppm.JobPlan == null)
+            return null;
+
+        return new
+        {
+            ppmId = ppm.Id,
+            assetName = ppm.Asset?.AssetName ?? ppm.Asset?.AssetCode ?? "N/A",
+            frequency = ppm.FrequencyType,
+            jobPlan = new
+            {
+                jobPlanId = ppm.JobPlan.JobPlanId,
+                steps = ppm.JobPlan.Steps
+                    .OrderBy(s => s.StepNumber)
+                    .Select(s => new
+                    {
+                        stepNumber = s.StepNumber,
+                        description = s.Description
+                    })
+                    .ToList()
+            }
+        };
+    }
+
     private int ParseFrequencyInterval(string frequency)
     {
         return frequency switch
