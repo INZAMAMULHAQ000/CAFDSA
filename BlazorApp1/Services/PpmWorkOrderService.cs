@@ -86,6 +86,13 @@ public class PpmWorkOrderService
 
                         if (!exists)
                         {
+                            // ── PHASE 5: FETCH JOB PLAN FOR AUTO-ATTACH ──
+                            // We fetch it here once per occurrence, or we could fetch it outside the loop if we want to optimize.
+                            // Since frequency doesn't change per occurrence, we can fetch it once per plan.
+                            var jobPlan = await context.JobPlans
+                                .Include(jp => jp.Steps)
+                                .FirstOrDefaultAsync(jp => jp.AssetId == plan.AssetId && jp.Frequency == plan.FrequencyType);
+
                             // Create Work Order
                             var workOrder = new WorkOrder
                             {
@@ -132,7 +139,25 @@ public class PpmWorkOrderService
                             };
 
                             context.WorkOrders.Add(workOrder);
-                            await context.SaveChangesAsync(); // Need to save to get ID and update task number tracking
+                            await context.SaveChangesAsync(); // Need to save to get ID
+
+                            // ── PHASE 5: COPY STEPS TO WorkOrderSteps ──
+                            if (jobPlan != null && jobPlan.Steps.Any())
+                            {
+                                foreach (var step in jobPlan.Steps.OrderBy(s => s.StepNumber))
+                                {
+                                    var woStep = new WorkOrderStep
+                                    {
+                                        WorkOrderId = workOrder.Id,
+                                        StepNumber = step.StepNumber,
+                                        Description = step.Description,
+                                        Status = "Pending"
+                                    };
+                                    context.WorkOrderSteps.Add(woStep);
+                                }
+                                await context.SaveChangesAsync();
+                            }
+
                             result.CreatedWorkOrders.Add(workOrder);
                         }
 

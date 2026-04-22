@@ -1924,14 +1924,18 @@
 
         // 2. Fetch Job Plan step counts for these plans (Link by AssetId + Frequency)
         var assetIds = plans.Select(p => p.AssetId).Distinct().ToList();
-        var relevantJobPlans = await context.JobPlans
+        
+        // Fetch ALL job plans for these assets first
+        var allJobPlansForAssets = await context.JobPlans
+            .Include(jp => jp.Steps)
             .Where(jp => assetIds.Contains(jp.AssetId))
-            .Select(jp => new { jp.AssetId, jp.Frequency, Count = jp.Steps.Count })
             .ToListAsync();
 
         jobPlanStepCounts = plans.ToDictionary(
             p => p.Id,
-            p => relevantJobPlans.FirstOrDefault(jp => jp.AssetId == p.AssetId && jp.Frequency == p.FrequencyType)?.Count ?? 0
+            p => allJobPlansForAssets.FirstOrDefault(jp => 
+                    jp.AssetId == p.AssetId && 
+                    string.Equals(jp.Frequency.Trim(), p.FrequencyType.Trim(), StringComparison.OrdinalIgnoreCase))?.Steps.Count ?? 0
         ).Where(kvp => kvp.Value > 0).ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
     }
 

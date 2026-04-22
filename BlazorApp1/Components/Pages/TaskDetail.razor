@@ -163,6 +163,10 @@
                 <div class="sidebar-group-label">PLANNING & CONTROL</div>
                 <ul class="nav flex-column p-0 mb-3">
                 <li class="nav-item"><a class="nav-link @(activeMainTab == "Requirements" ? "active" : "")" @onclick='() => SelectMainTab("Requirements")' href="javascript:void(0)"><i class="bi bi-shield-check"></i> Resource Status</a></li>
+                @if (IsPpmWorkOrder)
+                {
+                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Maintenance Steps" ? "active" : "")" @onclick='() => SelectMainTab("Maintenance Steps")' href="javascript:void(0)"><i class="bi bi-list-columns-reverse"></i> Maintenance Steps @(woSteps.Any() ? $"({woSteps.Count(s => s.Status == "Done")}/{woSteps.Count})" : "")</a></li>
+                }
                 <li class="nav-item"><a class="nav-link @(activeMainTab == "Actions" ? "active" : "")" @onclick='() => SelectMainTab("Actions")' href="javascript:void(0)"><i class="bi bi-list-check"></i> Actions @(actions.Any() ? $"({actions.Count(a => a.Status == "Completed")}/{actions.Count})" : "")</a></li>
                 </ul>
 
@@ -1153,6 +1157,72 @@
                     </div>
                 </div>
             } *@
+            else if (activeMainTab == "Maintenance Steps")
+            {
+                <div class="p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h4 class="text-primary fw-bold mb-1"><i class="bi bi-list-task me-2"></i>Maintenance Job Plan Steps</h4>
+                            <p class="text-muted small mb-0">These steps are automatically attached from the pre-defined Job Plan for this asset.</p>
+                        </div>
+                        <div class="badge bg-primary-subtle text-primary px-3 py-2">
+                           <i class="bi bi-info-circle me-1"></i> Snapshot taken at creation
+                        </div>
+                    </div>
+
+                    @if (woSteps.Any())
+                    {
+                        <div class="card border-0 shadow-sm overflow-hidden">
+                            <div class="list-group list-group-flush">
+                                @foreach (var step in woSteps)
+                                {
+                                    <div class="list-group-item p-3 @(step.Status == "Done" ? "bg-light-subtle" : "")">
+                                        <div class="d-flex align-items-start gap-3">
+                                            <div class="mt-1">
+                                                @if (IsReadOnly)
+                                                {
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" checked="@(step.Status == "Done")" disabled>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div class="form-check cursor-pointer">
+                                                        <input class="form-check-input" type="checkbox" checked="@(step.Status == "Done")" 
+                                                               @onchange="@((args) => ToggleStepStatus(step, (bool)(args.Value ?? false)))" 
+                                                               style="width: 1.5rem; height: 1.5rem;">
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="d-flex justify-content-between">
+                                                    <span class="fw-bold @(step.Status == "Done" ? "text-muted text-decoration-line-through" : "text-dark")">
+                                                        Step @step.StepNumber
+                                                    </span>
+                                                    <span class="badge @(step.Status == "Done" ? "bg-success" : "bg-warning-subtle text-warning")">
+                                                        @step.Status.ToUpper()
+                                                    </span>
+                                                </div>
+                                                <div class="mt-1 @(step.Status == "Done" ? "text-muted text-decoration-line-through" : "")">
+                                                    @step.Description
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 border rounded bg-light">
+                            <i class="bi bi-list-task text-muted fs-1 d-block mb-2" style="opacity: 0.5;"></i>
+                            <p class="text-muted mb-0">No steps found for this maintenance task.</p>
+                            <small>Verify that a Job Plan is correctly linked to this asset and frequency.</small>
+                        </div>
+                    }
+                </div>
+            }
             else
             {
                 <div class="p-5 text-center text-muted">
@@ -1412,6 +1482,7 @@
     private List<UserAccount> resourceUsers = new();
     private List<WorkOrderAssignmentHistory> assignmentHistories = new();
     private List<WorkOrderMaterial> materials = new();
+    private List<WorkOrderStep> woSteps = new();
     private WorkOrderMaterial newMaterial = new();
     private List<WorkOrderResource> workOrderResources = new();
 
@@ -1486,6 +1557,15 @@
     private string clientPocEmail = "";
     private string clientPocContact = "";
     private string clientPocNotes = "";
+
+    private async Task ToggleStepStatus(WorkOrderStep step, bool isDone)
+    {
+        step.Status = isDone ? "Done" : "Pending";
+        using var context = await DbFactory.CreateDbContextAsync();
+        context.WorkOrderSteps.Update(step);
+        await context.SaveChangesAsync();
+        StateHasChanged();
+    }
 
     private void OnServiceTypeChanged(string? newValue)
     {
@@ -1590,6 +1670,7 @@
                     .ThenInclude(m => m.UsedByUser)
                 .Include(w => w.Materials)
                     .ThenInclude(m => m.AssignedToUser)
+                .Include(w => w.WorkOrderSteps)
                 .FirstOrDefaultAsync(w => w.Id == Id) ?? new WorkOrder();
             
             // Re-initialize EditContext with the loaded task
@@ -1600,6 +1681,7 @@
             if (task.Id != 0)
             {
                 materials = task.Materials.ToList();
+                woSteps = task.WorkOrderSteps.OrderBy(s => s.StepNumber).ToList();
                 await LoadActions();
                 await LoadWorkOrderResources();
             }
