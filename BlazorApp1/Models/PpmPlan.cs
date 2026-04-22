@@ -53,7 +53,4 @@ public class PpmPlan
     public DateTime NextRunDate { get; set; } = DateTime.Today;
 
     public bool IsActive { get; set; } = true;
-
-    // Job Planning navigation
-    public virtual JobPlan? JobPlan { get; set; }
 }

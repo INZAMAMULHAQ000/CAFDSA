@@ -1012,7 +1012,7 @@ public class CafmDbContext : DbContext
         
         // Job Planning Configurations
         modelBuilder.Entity<JobPlan>()
-            .HasIndex(j => j.PpmPlanId)
+            .HasIndex(j => new { j.AssetId, j.Frequency })
             .IsUnique();
 
         modelBuilder.Entity<JobPlanStep>()

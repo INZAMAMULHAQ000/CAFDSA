@@ -153,9 +153,9 @@
                                         <span class="freq-badge freq-@plan.FrequencyType.ToLower()">@GetFrequencyLabel(plan.FrequencyType)</span>
                                     </td>
                                     <td class="col-jobplan" @onclick:stopPropagation="true">
-                                        @if (plan.JobPlan != null)
+                                        @if (jobPlanStepCounts.ContainsKey(plan.Id))
                                         {
-                                            var count = jobPlanStepCounts.GetValueOrDefault(plan.Id, 0);
+                                            var count = jobPlanStepCounts[plan.Id];
                                             <button class="job-plan-view-btn" @onclick="() => ShowJobPlanSteps(plan)">
                                                 <i class="fas fa-list-ol"></i>
                                                 <span>View Steps (@count)</span>
@@ -1919,14 +1919,20 @@
             .Include(p => p.Asset)
                 .ThenInclude(a => a.Room)
             .Include(p => p.Location)
-            .Include(p => p.JobPlan)
             .OrderBy(p => p.NextRunDate)
             .ToListAsync();
 
-        // Lazy-loading strategy for counts: fetch only what's needed for the grid
-        jobPlanStepCounts = await context.JobPlans
-            .Select(jp => new { jp.PpmPlanId, Count = jp.Steps.Count })
-            .ToDictionaryAsync(x => x.PpmPlanId, x => x.Count);
+        // 2. Fetch Job Plan step counts for these plans (Link by AssetId + Frequency)
+        var assetIds = plans.Select(p => p.AssetId).Distinct().ToList();
+        var relevantJobPlans = await context.JobPlans
+            .Where(jp => assetIds.Contains(jp.AssetId))
+            .Select(jp => new { jp.AssetId, jp.Frequency, Count = jp.Steps.Count })
+            .ToListAsync();
+
+        jobPlanStepCounts = plans.ToDictionary(
+            p => p.Id,
+            p => relevantJobPlans.FirstOrDefault(jp => jp.AssetId == p.AssetId && jp.Frequency == p.FrequencyType)?.Count ?? 0
+        ).Where(kvp => kvp.Value > 0).ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
     }
 
     private async Task LoadAllAssets()
@@ -2249,7 +2255,7 @@
         using var context = await DbFactory.CreateDbContextAsync();
         var jobPlan = await context.JobPlans
             .Include(jp => jp.Steps)
-            .FirstOrDefaultAsync(jp => jp.PpmPlanId == ppm.Id);
+            .FirstOrDefaultAsync(jp => jp.AssetId == ppm.AssetId && jp.Frequency == ppm.FrequencyType);
 
         if (jobPlan != null)
         {
@@ -2344,7 +2350,7 @@
             }
             else
             {
-                NotificationService.ShowError($"{bulkUploadResponse.FailedCount} errors found. Please review the results.", "Partial Failure");
+                NotificationService.ShowError($"Validation failed for some records. The entire upload has been rolled back.", "Import Rejected");
             }
         }
         catch (Exception ex)

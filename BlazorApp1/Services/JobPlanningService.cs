@@ -84,10 +84,6 @@ public class JobPlanningService
                 
                 // 1. Validation: Asset must exist
                 var asset = await dbContext.Assets
-                    .Include(a => a.Room)
-                        .ThenInclude(r => r.Floor)
-                            .ThenInclude(f => f.Building)
-                                .ThenInclude(b => b.Location)
                     .FirstOrDefaultAsync(a => a.AssetCode == group.Key.AssetCode);
 
                 if (asset == null)
@@ -96,25 +92,25 @@ public class JobPlanningService
                     continue;
                 }
 
-                // 2. Validation: PPM MUST EXIST
-                var ppmPlan = await dbContext.PpmPlans
-                    .Include(p => p.JobPlan)
-                    .FirstOrDefaultAsync(p => p.AssetId == asset.Id && p.FrequencyType == group.Key.Frequency);
+                // 2. Validation: Prevent duplicate JobPlan (AssetId + Frequency)
+                var existingJobPlan = await dbContext.JobPlans
+                    .FirstOrDefaultAsync(jp => jp.AssetId == asset.Id && jp.Frequency == group.Key.Frequency);
 
-                if (ppmPlan == null)
+                if (existingJobPlan != null)
                 {
-                    response.Errors.Add(new BulkJobPlanError { GroupKey = groupKey, Message = $"PPM not found for Asset '{group.Key.AssetCode}' + Frequency '{group.Key.Frequency}'." });
+                    response.Errors.Add(new BulkJobPlanError { GroupKey = groupKey, Message = "Job Plan already exists for this Asset + Frequency." });
                     continue;
                 }
 
-                // 2b. Prevent duplicate JobPlan
-                if (ppmPlan.JobPlan != null)
+                // 3. Validation: Frequency validation
+                var allowedFrequencies = new[] { "1M", "3M", "6M", "12M" };
+                if (!allowedFrequencies.Contains(group.Key.Frequency.ToUpper()))
                 {
-                    response.Errors.Add(new BulkJobPlanError { GroupKey = groupKey, Message = "Job Plan already exists for this PPM." });
+                    response.Errors.Add(new BulkJobPlanError { GroupKey = groupKey, Message = $"Invalid frequency '{group.Key.Frequency}'. Allowed: 1M, 3M, 6M, 12M." });
                     continue;
                 }
 
-                // 3. Validation: Step validation
+                // 4. Validation: Step validation
                 var steps = group.OrderBy(s => s.StepNumber).ToList();
                 var stepNumbers = steps.Select(s => s.StepNumber).ToList();
                 
@@ -141,7 +137,7 @@ public class JobPlanningService
                     continue;
                 }
 
-                // 4. Validation: Empty step check
+                // 5. Validation: Empty step check
                 if (steps.Any(s => string.IsNullOrWhiteSpace(s.StepDescription)))
                 {
                     response.Errors.Add(new BulkJobPlanError { GroupKey = groupKey, Message = "Step description cannot be empty." });
@@ -150,19 +146,18 @@ public class JobPlanningService
 
                 // If valid, Proceed with Inserts
                 
-                // 1. Create JobPlan (PpmPlan already found)
-
-                // 2. Create JobPlan
+                // 1. Create JobPlan
                 var jobPlan = new JobPlan
                 {
-                    PpmPlanId = ppmPlan.Id,
-                    Name = $"Job Plan for {ppmPlan.Title}",
+                    AssetId = asset.Id,
+                    Frequency = group.Key.Frequency.ToUpper(),
+                    Name = $"Job Plan for {asset.AssetCode} ({group.Key.Frequency})",
                     CreatedAt = DateTime.Now
                 };
                 dbContext.JobPlans.Add(jobPlan);
                 await dbContext.SaveChangesAsync(); // Need ID for Steps
 
-                // 3. Insert Steps
+                // 2. Insert Steps
                 foreach (var stepDto in steps)
                 {
                     var step = new JobPlanStep
@@ -208,11 +203,16 @@ public class JobPlanningService
         
         var ppm = await dbContext.PpmPlans
             .Include(p => p.Asset)
-            .Include(p => p.JobPlan)
-                .ThenInclude(jp => jp!.Steps)
             .FirstOrDefaultAsync(p => p.Id == ppmId);
 
-        if (ppm == null || ppm.JobPlan == null)
+        if (ppm == null)
+            return null;
+
+        var jobPlan = await dbContext.JobPlans
+            .Include(jp => jp.Steps)
+            .FirstOrDefaultAsync(jp => jp.AssetId == ppm.AssetId && jp.Frequency == ppm.FrequencyType);
+
+        if (jobPlan == null)
             return null;
 
         return new
@@ -222,8 +222,8 @@ public class JobPlanningService
             frequency = ppm.FrequencyType,
             jobPlan = new
             {
-                jobPlanId = ppm.JobPlan.JobPlanId,
-                steps = ppm.JobPlan.Steps
+                jobPlanId = jobPlan.JobPlanId,
+                steps = jobPlan.Steps
                     .OrderBy(s => s.StepNumber)
                     .Select(s => new
                     {

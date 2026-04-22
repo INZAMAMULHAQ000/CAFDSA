@@ -10,10 +10,14 @@ public class JobPlan
     public int JobPlanId { get; set; }
 
     [Required]
-    public int PpmPlanId { get; set; }
+    public int AssetId { get; set; }
 
-    [ForeignKey("PpmPlanId")]
-    public PpmPlan? PpmPlan { get; set; }
+    [ForeignKey("AssetId")]
+    public Asset? Asset { get; set; }
+
+    [Required]
+    [StringLength(10)]
+    public string Frequency { get; set; } = string.Empty;
 
     [StringLength(200)]
     public string? Name { get; set; }
