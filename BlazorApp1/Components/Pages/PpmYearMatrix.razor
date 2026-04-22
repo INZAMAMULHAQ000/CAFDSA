@@ -1,8 +1,10 @@
 @page "/ppms/year-matrix"
 @using BlazorApp1.Models
+@using BlazorApp1.Models.DTOs
 @using BlazorApp1.Services
 @inject PpmScheduleMatrixService MatrixService
 @inject PpmMatrixExportService ExportService
+@inject PpmService PpmService
 @inject NavigationManager NavigationManager
 @inject IJSRuntime JS
 
@@ -28,6 +30,17 @@
             <button class="yr-nav-btn" @onclick="NextYear" title="Next Year">
                 <i class="fas fa-chevron-right"></i>
             </button>
+            
+            @* NEW: Frequency Filter *@
+            <div class="freq-filter-container">
+                <select class="freq-filter-select" @bind="selectedFrequency" @bind:after="LoadMatrix">
+                    <option value="All">All Frequencies</option>
+                    <option value="1M">1M Only</option>
+                    <option value="3M">3M Only</option>
+                    <option value="6M">6M Only</option>
+                    <option value="12M">12M Only</option>
+                </select>
+            </div>
         </div>
 
         <div class="matrix-topbar-right">
@@ -114,9 +127,10 @@
                         {
                             <tr class="data-row">
                                 <td class="td-sno">@rowNum</td>
-                                <td class="td-asset">
+                                <td class="td-asset asset-clickable" @onclick="() => ShowAssetDetail(row.AssetId)" title="Click to view all PPM plans for this asset">
                                     <span class="asset-code">@row.AssetCode</span>
                                     <span class="asset-name">@row.AssetName</span>
+                                    <i class="fas fa-external-link-alt asset-link-icon"></i>
                                 </td>
                                 <td class="td-freq">
                                     <span class="freq-pill freq-@row.Frequency.ToLower()">@row.Frequency</span>
@@ -267,6 +281,34 @@
         min-width: 52px;
         text-align: center;
         letter-spacing: 0.02em;
+    }
+
+    /* NEW: Frequency Filter Styles */
+    .freq-filter-container {
+        margin-left: 1rem;
+    }
+
+    .freq-filter-select {
+        padding: 0.4rem 0.8rem;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        background: var(--card-bg);
+        color: var(--text-main);
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .freq-filter-select:hover {
+        border-color: var(--primary);
+        background: var(--surface-muted);
+    }
+
+    .freq-filter-select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(91,106,240,0.1);
     }
 
     /* Legend & refresh */
@@ -479,6 +521,32 @@
         min-width: 180px;
         width: 180px;
         z-index: 11;
+    }
+
+    /* NEW: Clickable Asset Styles */
+    .asset-clickable {
+        cursor: pointer;
+        position: relative;
+        transition: background 0.2s;
+    }
+
+    .asset-clickable:hover {
+        background: rgba(91,106,240,0.08) !important;
+    }
+
+    .asset-link-icon {
+        position: absolute;
+        right: 0.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.7rem;
+        color: var(--primary);
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+
+    .asset-clickable:hover .asset-link-icon {
+        opacity: 1;
     }
 
     .th-freq, .td-freq {
@@ -753,6 +821,9 @@
     private bool isLoading = true;
     private bool isExporting = false;
     private int selectedYear = DateTime.Today.Year;
+    private string selectedFrequency = "All"; // NEW
+    private bool showAssetModal = false; // NEW
+    private int selectedAssetId = 0; // NEW
 
     // ── Quarter grouping for header ──
     private record QuarterDef(string Label, int MonthCount, string MonthRange);
@@ -786,7 +857,7 @@
     {
         isLoading = true;
         StateHasChanged();
-        rows = await MatrixService.GenerateYearMatrixAsync(selectedYear);
+        rows = await MatrixService.GenerateYearMatrixAsync(selectedYear, selectedFrequency); // UPDATED
         GenerateQuarters();
         
         // Debug: Log work order linking info
@@ -889,4 +960,23 @@
             Console.WriteLine($"Failed to open work order: {ex.Message}");
         }
     }
+
+    // NEW: Asset modal methods
+    private void ShowAssetDetail(int assetId)
+    {
+        selectedAssetId = assetId;
+        showAssetModal = true;
+    }
+
+    private void CloseAssetModal()
+    {
+        showAssetModal = false;
+        selectedAssetId = 0;
+    }
 }
+
+@* NEW: Asset PPM Detail Modal *@
+<AssetPpmDetailModal 
+    IsVisible="@showAssetModal"
+    AssetId="@selectedAssetId"
+    OnClose="@CloseAssetModal" />

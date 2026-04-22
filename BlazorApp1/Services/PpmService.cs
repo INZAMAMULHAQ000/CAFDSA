@@ -1,5 +1,6 @@
 using BlazorApp1.Data;
 using BlazorApp1.Models;
+using BlazorApp1.Models.DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace BlazorApp1.Services;
@@ -172,5 +173,133 @@ public class PpmService
             default:
                 return current.AddYears(100);
         }
+    }
+
+    /// <summary>
+    /// Get all PPM plans for a specific asset
+    /// </summary>
+    public async Task<List<PpmPlan>> GetPlansByAssetAsync(int assetId)
+    {
+        using var context = _dbFactory.CreateDbContext();
+        return await context.PpmPlans
+            .Where(p => p.AssetId == assetId)
+            .Include(p => p.Asset)
+            .Include(p => p.Location)
+            .Include(p => p.Building)
+            .Include(p => p.Floor)
+            .Include(p => p.Room)
+            .OrderBy(p => p.FrequencyType)
+            .ToListAsync();
+    }
+
+    /// <summary>
+    /// Get comprehensive summary of all PPM plans for an asset
+    /// </summary>
+    public async Task<AssetPpmSummaryDto?> GetAssetPpmSummaryAsync(int assetId)
+    {
+        using var context = _dbFactory.CreateDbContext();
+        
+        var asset = await context.Assets
+            .FirstOrDefaultAsync(a => a.Id == assetId);
+        
+        if (asset == null) return null;
+        
+        var plans = await context.PpmPlans
+            .Where(p => p.AssetId == assetId)
+            .ToListAsync();
+        
+        // Get job plans for this asset
+        var jobPlans = await context.JobPlans
+            .Where(jp => jp.AssetId == assetId)
+            .Include(jp => jp.Steps)
+            .ToListAsync();
+        
+        var summary = new AssetPpmSummaryDto
+        {
+            AssetId = asset.Id,
+            AssetCode = asset.AssetCode ?? "",
+            AssetName = asset.AssetName ?? ""
+        };
+        
+        foreach (var plan in plans)
+        {
+            // Count work orders for this specific PPM plan
+            var woCount = await context.WorkOrders
+                .CountAsync(w => w.AssetId == assetId && 
+                               w.ServiceType == "PPM" &&
+                               w.Description != null && 
+                               w.Description.Contains(plan.FrequencyType));
+            
+            // Find matching job plan by frequency
+            var jobPlan = jobPlans.FirstOrDefault(jp => jp.Frequency == plan.FrequencyType);
+            
+            var planSummary = new PpmPlanSummary
+            {
+                PpmPlanId = plan.Id,
+                Title = plan.Title,
+                FrequencyType = plan.FrequencyType,
+                StartDate = plan.StartDate,
+                NextRunDate = plan.NextRunDate,
+                LastRunDate = plan.LastRunDate,
+                IsActive = plan.IsActive,
+                WorkOrderCount = woCount,
+                HasJobPlan = jobPlan != null,
+                JobPlanId = jobPlan?.JobPlanId,
+                JobPlanStepCount = jobPlan?.Steps?.Count ?? 0
+            };
+            
+            switch (plan.FrequencyType)
+            {
+                case "1M": summary.Plan1M = planSummary; break;
+                case "3M": summary.Plan3M = planSummary; break;
+                case "6M": summary.Plan6M = planSummary; break;
+                case "12M": summary.Plan12M = planSummary; break;
+            }
+        }
+        
+        return summary;
+    }
+
+    /// <summary>
+    /// Check if a frequency is available for an asset (not already used)
+    /// </summary>
+    public async Task<bool> IsFrequencyAvailableAsync(int assetId, string frequencyType)
+    {
+        using var context = _dbFactory.CreateDbContext();
+        return !await context.PpmPlans
+            .AnyAsync(p => p.AssetId == assetId && 
+                          p.FrequencyType == frequencyType);
+    }
+
+    /// <summary>
+    /// Get list of frequencies that don't have PPM plans yet for an asset
+    /// </summary>
+    public async Task<List<string>> GetAvailableFrequenciesAsync(int assetId)
+    {
+        using var context = _dbFactory.CreateDbContext();
+        
+        var existingFrequencies = await context.PpmPlans
+            .Where(p => p.AssetId == assetId)
+            .Select(p => p.FrequencyType)
+            .ToListAsync();
+        
+        var allFrequencies = new[] { "1M", "3M", "6M", "12M" };
+        return allFrequencies.Except(existingFrequencies).ToList();
+    }
+
+    /// <summary>
+    /// Get count of PPM plans by frequency for an asset
+    /// </summary>
+    public async Task<Dictionary<string, int>> GetFrequencyCountsByAssetAsync(int assetId)
+    {
+        using var context = _dbFactory.CreateDbContext();
+        
+        var counts = await context.PpmPlans
+            .Where(p => p.AssetId == assetId && p.IsActive)
+            .GroupBy(p => p.FrequencyType)
+            .Select(g => new { Frequency = g.Key, Count = g.Count() })
+            .ToListAsync();
+        
+        return counts.ToDictionary(x => x.Frequency, x => x.Count);
     }
 }

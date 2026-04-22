@@ -1,0 +1,652 @@
+@using BlazorApp1.Models
+@using BlazorApp1.Models.DTOs
+@using BlazorApp1.Services
+@inject PpmService PpmService
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JS
+
+@if (IsVisible && AssetSummary != null)
+{
+    <div class="modal-backdrop-ppm" @onclick="Close"></div>
+    <div class="asset-ppm-modal" @onclick:stopPropagation="true">
+        <div class="modal-header-ppm">
+            <div class="header-content">
+                <h2>@AssetSummary.AssetName</h2>
+                <div class="header-meta">
+                    <span class="asset-code-badge">@AssetSummary.AssetCode</span>
+                    <span class="plan-count">@AssetSummary.TotalPlans of 4 PPM Plans</span>
+                </div>
+            </div>
+            <button class="close-btn-ppm" @onclick="Close" title="Close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body-ppm">
+            <div class="ppm-grid">
+                @foreach (var freq in new[] { "1M", "3M", "6M", "12M" })
+                {
+                    var plan = GetPlanByFrequency(freq);
+                    <div class="ppm-card @(plan != null ? "active" : "empty")">
+                        <div class="card-header-freq">
+                            <span class="freq-badge freq-@freq.ToLower()">@freq</span>
+                            @if (plan != null)
+                            {
+                                <span class="status-badge @(plan.IsActive ? "status-active" : "status-inactive")">
+                                    @(plan.IsActive ? "Active" : "Inactive")
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-missing">Not Created</span>
+                            }
+                        </div>
+                        
+                        @if (plan != null)
+                        {
+                            <div class="card-body-freq">
+                                <div class="info-grid">
+                                    <div class="info-item">
+                                        <i class="fas fa-calendar-alt info-icon"></i>
+                                        <div class="info-content">
+                                            <span class="info-label">Next Run</span>
+                                            <span class="info-value">@plan.NextRunDate.ToString("dd MMM yyyy")</span>
+                                        </div>
+                                    </div>
+                                    
+                                    @if (plan.LastRunDate.HasValue)
+                                    {
+                                        <div class="info-item">
+                                            <i class="fas fa-history info-icon"></i>
+                                            <div class="info-content">
+                                                <span class="info-label">Last Run</span>
+                                                <span class="info-value">@plan.LastRunDate.Value.ToString("dd MMM yyyy")</span>
+                                            </div>
+                                        </div>
+                                    }
+                                    
+                                    <div class="info-item">
+                                        <i class="fas fa-tasks info-icon"></i>
+                                        <div class="info-content">
+                                            <span class="info-label">Work Orders</span>
+                                            <span class="info-value">@plan.WorkOrderCount</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <i class="fas fa-clipboard-list info-icon"></i>
+                                        <div class="info-content">
+                                            <span class="info-label">Job Plan</span>
+                                            <span class="info-value">
+                                                @if (plan.HasJobPlan)
+                                                {
+                                                    <span class="has-jobplan">✓ @plan.JobPlanStepCount steps</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="no-jobplan">✗ None</span>
+                                                }
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn-action btn-edit" @onclick="() => EditPlan(plan.PpmPlanId)" title="Edit PPM Plan">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                @if (plan.WorkOrderCount > 0)
+                                {
+                                    <button class="btn-action btn-view-wo" @onclick="() => ViewWorkOrders(plan.PpmPlanId)" title="View Work Orders">
+                                        <i class="fas fa-list"></i> WOs
+                                    </button>
+                                }
+                                @if (plan.HasJobPlan)
+                                {
+                                    <button class="btn-action btn-jobplan" @onclick="() => ViewJobPlan(plan.JobPlanId!.Value)" title="View Job Plan">
+                                        <i class="fas fa-clipboard-list"></i> Job Plan
+                                    </button>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="card-body-freq empty-state">
+                                <i class="fas fa-plus-circle empty-icon"></i>
+                                <p class="empty-text">No @freq maintenance plan</p>
+                                <button class="btn-create" @onclick="() => CreatePlan(freq)">
+                                    <i class="fas fa-plus"></i> Create @freq Plan
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+        
+        <div class="modal-footer-ppm">
+            <div class="footer-info">
+                <i class="fas fa-info-circle"></i>
+                <span>Each asset can have up to 4 PPM plans (1M, 3M, 6M, 12M)</span>
+            </div>
+            <div class="footer-actions">
+                <button class="btn-footer btn-export" @onclick="ExportAssetPlans" disabled="@(AssetSummary.TotalPlans == 0)" title="Export to Excel">
+                    <i class="fas fa-file-excel"></i> Export
+                </button>
+                <button class="btn-footer btn-close-footer" @onclick="Close">Close</button>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    /* Modal Backdrop */
+    .modal-backdrop-ppm {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 1000;
+        animation: fadeIn 0.2s ease-out;
+    }
+
+    /* Modal Container */
+    .asset-ppm-modal {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 90%;
+        max-width: 1100px;
+        max-height: 85vh;
+        background: var(--card-bg);
+        border-radius: 12px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        z-index: 1001;
+        display: flex;
+        flex-direction: column;
+        animation: slideUp 0.3s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @@keyframes slideUp {
+        from { 
+            opacity: 0;
+            transform: translate(-50%, -45%);
+        }
+        to { 
+            opacity: 1;
+            transform: translate(-50%, -50%);
+        }
+    }
+
+    /* Modal Header */
+    .modal-header-ppm {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.5rem 2rem;
+        border-bottom: 2px solid var(--border-color);
+        background: linear-gradient(135deg, rgba(91,106,240,0.05), transparent);
+    }
+
+    .header-content h2 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-main);
+    }
+
+    .header-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .asset-code-badge {
+        display: inline-block;
+        padding: 0.25rem 0.6rem;
+        background: rgba(91,106,240,0.1);
+        color: var(--primary);
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .plan-count {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .close-btn-ppm {
+        width: 36px;
+        height: 36px;
+        border: 1px solid var(--border-color);
+        background: transparent;
+        border-radius: 8px;
+        color: var(--text-muted);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        transition: all 0.2s;
+    }
+
+    .close-btn-ppm:hover {
+        background: rgba(231,76,60,0.1);
+        border-color: #e74c3c;
+        color: #e74c3c;
+    }
+
+    /* Modal Body */
+    .modal-body-ppm {
+        flex: 1;
+        overflow-y: auto;
+        padding: 2rem;
+    }
+
+    /* PPM Grid */
+    .ppm-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem;
+    }
+
+    @@media (max-width: 900px) {
+        .ppm-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* PPM Card */
+    .ppm-card {
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        background: var(--surface-muted);
+        transition: all 0.3s;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ppm-card.active {
+        border-color: var(--primary);
+        background: var(--card-bg);
+    }
+
+    .ppm-card.empty {
+        border-style: dashed;
+        border-color: var(--border-color);
+    }
+
+    .ppm-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Card Header */
+    .card-header-freq {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .freq-badge {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .freq-1m  { background: rgba(91,106,240,0.15);  color: var(--primary); }
+    .freq-3m  { background: rgba(163,113,247,0.15); color: #a371f7; }
+    .freq-6m  { background: rgba(0,196,140,0.15);   color: var(--success); }
+    .freq-12m { background: rgba(255,176,32,0.15);  color: #e09400; }
+
+    .status-badge {
+        padding: 0.25rem 0.6rem;
+        border-radius: 5px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .status-active {
+        background: rgba(39,174,96,0.15);
+        color: var(--success);
+    }
+
+    .status-inactive {
+        background: rgba(231,76,60,0.15);
+        color: #e74c3c;
+    }
+
+    .status-missing {
+        background: rgba(149,165,166,0.15);
+        color: var(--text-muted);
+    }
+
+    /* Card Body */
+    .card-body-freq {
+        padding: 1.25rem;
+        flex: 1;
+    }
+
+    .info-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .info-icon {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(91,106,240,0.08);
+        color: var(--primary);
+        border-radius: 6px;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .info-content {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        flex: 1;
+    }
+
+    .info-label {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .info-value {
+        font-size: 0.9rem;
+        color: var(--text-main);
+        font-weight: 600;
+    }
+
+    .has-jobplan {
+        color: var(--success);
+    }
+
+    .no-jobplan {
+        color: var(--text-muted);
+    }
+
+    /* Empty State */
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 2rem 1rem;
+        gap: 0.75rem;
+    }
+
+    .empty-icon {
+        font-size: 2.5rem;
+        color: var(--text-muted);
+        opacity: 0.3;
+    }
+
+    .empty-text {
+        margin: 0;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    /* Card Actions */
+    .card-actions {
+        display: flex;
+        gap: 0.5rem;
+        padding: 1rem 1.25rem;
+        border-top: 1px solid var(--border-color);
+        background: rgba(0,0,0,0.02);
+    }
+
+    .btn-action {
+        flex: 1;
+        padding: 0.6rem 1rem;
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+    }
+
+    .btn-edit {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    .btn-edit:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+
+    .btn-view-wo {
+        background: transparent;
+        color: var(--text-main);
+    }
+
+    .btn-view-wo:hover {
+        background: rgba(91,106,240,0.1);
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    .btn-jobplan {
+        background: transparent;
+        color: var(--text-main);
+    }
+
+    .btn-jobplan:hover {
+        background: rgba(0,196,140,0.1);
+        border-color: var(--success);
+        color: var(--success);
+    }
+
+    .btn-create {
+        padding: 0.7rem 1.5rem;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-create:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(91,106,240,0.3);
+    }
+
+    /* Modal Footer */
+    .modal-footer-ppm {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.25rem 2rem;
+        border-top: 2px solid var(--border-color);
+        background: var(--surface-muted);
+    }
+
+    .footer-info {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .footer-info i {
+        color: var(--primary);
+    }
+
+    .footer-actions {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .btn-footer {
+        padding: 0.65rem 1.5rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-export {
+        background: var(--success);
+        color: white;
+        border: none;
+    }
+
+    .btn-export:hover:not(:disabled) {
+        background: #00C48C;
+        transform: translateY(-1px);
+    }
+
+    .btn-export:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .btn-close-footer {
+        background: transparent;
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+    }
+
+    .btn-close-footer:hover {
+        background: var(--surface-muted);
+        border-color: var(--text-muted);
+    }
+</style>
+
+@code {
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter] public int AssetId { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    
+    private AssetPpmSummaryDto? AssetSummary;
+    
+    protected override async Task OnParametersSetAsync()
+    {
+        if (IsVisible && AssetId > 0 && (AssetSummary == null || AssetSummary.AssetId != AssetId))
+        {
+            await LoadAssetSummary();
+        }
+    }
+    
+    private async Task LoadAssetSummary()
+    {
+        try
+        {
+            AssetSummary = await PpmService.GetAssetPpmSummaryAsync(AssetId);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading asset PPM summary: {ex.Message}");
+        }
+    }
+    
+    private PpmPlanSummary? GetPlanByFrequency(string freq) => freq switch
+    {
+        "1M" => AssetSummary?.Plan1M,
+        "3M" => AssetSummary?.Plan3M,
+        "6M" => AssetSummary?.Plan6M,
+        "12M" => AssetSummary?.Plan12M,
+        _ => null
+    };
+    
+    private void EditPlan(int ppmPlanId)
+    {
+        NavigationManager.NavigateTo($"/ppms/single?id={ppmPlanId}");
+    }
+    
+    private void ViewWorkOrders(int ppmPlanId)
+    {
+        // Navigate to work orders filtered by this PPM plan
+        NavigationManager.NavigateTo($"/tasks?ppmPlanId={ppmPlanId}");
+    }
+    
+    private void ViewJobPlan(int jobPlanId)
+    {
+        // Navigate to job plan details
+        NavigationManager.NavigateTo($"/ppms/jobplan/{jobPlanId}");
+    }
+    
+    private void CreatePlan(string frequency)
+    {
+        NavigationManager.NavigateTo($"/ppms/single?assetId={AssetId}&frequency={frequency}");
+    }
+    
+    private async Task ExportAssetPlans()
+    {
+        try
+        {
+            // TODO: Implement export functionality
+            // This would call a service to generate Excel with all PPM plans for this asset
+            Console.WriteLine($"Exporting PPM plans for asset {AssetId}");
+            await JS.InvokeVoidAsync("alert", "Export functionality coming soon!");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error exporting: {ex.Message}");
+        }
+    }
+    
+    private async Task Close()
+    {
+        AssetSummary = null;
+        await OnClose.InvokeAsync();
+    }
+}

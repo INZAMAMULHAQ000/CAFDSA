@@ -25,14 +25,24 @@ public class PpmScheduleMatrixService
     /// The matrix is now based on a fiscal year that starts from the earliest PPM start date.
     /// The year parameter represents the fiscal year number (e.g., 2026 for FY 2026-27)
     /// </summary>
-    public async Task<List<YearScheduleRowDto>> GenerateYearMatrixAsync(int year)
+    /// <param name="year">The fiscal year to generate</param>
+    /// <param name="frequencyFilter">Optional filter: "All", "1M", "3M", "6M", or "12M"</param>
+    public async Task<List<YearScheduleRowDto>> GenerateYearMatrixAsync(int year, string? frequencyFilter = null)
     {
         // STEP 3 — Fetch all active PpmPlans with Asset details
         using var context = await _dbFactory.CreateDbContextAsync();
 
-        var plans = await context.PpmPlans
+        IQueryable<PpmPlan> query = context.PpmPlans
             .Where(p => p.IsActive)
-            .Include(p => p.Asset)
+            .Include(p => p.Asset);
+        
+        // Apply frequency filter if provided
+        if (!string.IsNullOrEmpty(frequencyFilter) && frequencyFilter != "All")
+        {
+            query = query.Where(p => p.FrequencyType == frequencyFilter);
+        }
+        
+        var plans = await query
             .OrderBy(p => p.Asset != null ? p.Asset.AssetCode : string.Empty)
             .ToListAsync();
 
