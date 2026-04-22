@@ -96,13 +96,21 @@ public class JobPlanningService
                     continue;
                 }
 
-                // 2. Validation: Frequency uniqueness
-                var existingPlan = await dbContext.PpmPlans
-                    .AnyAsync(p => p.AssetId == asset.Id && p.FrequencyType == group.Key.Frequency);
-                
-                if (existingPlan)
+                // 2. Validation: PPM MUST EXIST
+                var ppmPlan = await dbContext.PpmPlans
+                    .Include(p => p.JobPlan)
+                    .FirstOrDefaultAsync(p => p.AssetId == asset.Id && p.FrequencyType == group.Key.Frequency);
+
+                if (ppmPlan == null)
                 {
-                    response.Errors.Add(new BulkJobPlanError { GroupKey = groupKey, Message = $"PPM Plan already exists for asset '{group.Key.AssetCode}' with frequency '{group.Key.Frequency}'." });
+                    response.Errors.Add(new BulkJobPlanError { GroupKey = groupKey, Message = $"PPM not found for Asset '{group.Key.AssetCode}' + Frequency '{group.Key.Frequency}'." });
+                    continue;
+                }
+
+                // 2b. Prevent duplicate JobPlan
+                if (ppmPlan.JobPlan != null)
+                {
+                    response.Errors.Add(new BulkJobPlanError { GroupKey = groupKey, Message = "Job Plan already exists for this PPM." });
                     continue;
                 }
 
@@ -142,24 +150,7 @@ public class JobPlanningService
 
                 // If valid, Proceed with Inserts
                 
-                // 1. Create PPM Plan
-                var ppmPlan = new PpmPlan
-                {
-                    Title = $"PPM - {asset.AssetName ?? asset.AssetCode} ({group.Key.Frequency})",
-                    AssetId = asset.Id,
-                    FrequencyType = group.Key.Frequency,
-                    FrequencyInterval = ParseFrequencyInterval(group.Key.Frequency),
-                    StartDate = DateTime.Today,
-                    NextRunDate = DateTime.Today,
-                    IsActive = true,
-                    // Hierarchical mapping from Asset
-                    LocationId = asset.Room?.Floor?.Building?.LocationId,
-                    BuildingId = asset.Room?.Floor?.BuildingId,
-                    FloorId = asset.Room?.FloorId,
-                    RoomId = asset.RoomId
-                };
-                dbContext.PpmPlans.Add(ppmPlan);
-                await dbContext.SaveChangesAsync(); // Need ID for JobPlan
+                // 1. Create JobPlan (PpmPlan already found)
 
                 // 2. Create JobPlan
                 var jobPlan = new JobPlan

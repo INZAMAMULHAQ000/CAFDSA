@@ -368,6 +368,12 @@
                 notification.close();
             };
         };
+        window.ElementClick = (elementId) => {
+            var element = document.getElementById(elementId);
+            if (element) {
+                element.click();
+            }
+        };
     </script>
 </body>
 

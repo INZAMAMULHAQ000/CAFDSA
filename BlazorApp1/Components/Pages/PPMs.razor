@@ -5,11 +5,13 @@
 @using Microsoft.EntityFrameworkCore
 @using BlazorApp1.Components.Controls
 @using BlazorApp1.Components.Modals
-@inject PpmService PpmService
-@inject PpmWorkOrderService PpmWorkOrderService
-@inject IDbContextFactory<CafmDbContext> DbFactory
-@inject NavigationManager NavigationManager
+@inject BlazorApp1.Services.JobPlanningService JobPlanningService
 @inject BlazorApp1.Services.NotificationService NotificationService
+@inject NavigationManager NavigationManager
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject PpmWorkOrderService PpmWorkOrderService
+@inject PpmService PpmService
+@inject IJSRuntime JSRuntime
 
 <div class="ppm-page">
     @* ── Top Bar ── *@
@@ -42,6 +44,11 @@
                     <span class="ppm-chip-label">Due Soon</span>
                 </div>
             </div>
+            <InputFile id="jobPlanUpload" OnChange="HandleJobPlanUpload" style="display:none" />
+            <button class="ppm-upload-btn" @onclick="TriggerExcelUpload">
+                <i class="fas fa-file-upload"></i>
+                <span>Upload Job Plan</span>
+            </button>
             <button class="ppm-create-btn" @onclick="CreateNewPlanAsync">
                 <i class="fas fa-plus"></i>
                 <span>New Schedule</span>
@@ -527,6 +534,58 @@
                     <button class="btn-modal btn-modal-secondary" @onclick="CloseJobPlanModal">
                         Close
                     </button>
+                </div>
+            </div>
+        </div>
+    }
+
+    @* ── Bulk Upload Results Modal ── *@
+    @if (bulkUploadResponse != null)
+    {
+        <div class="modal-backdrop" @onclick="CloseBulkResults">
+            <div class="modal-content bulk-results-modal" @onclick:stopPropagation="true">
+                <div class="modal-header">
+                    <div class="modal-icon @(bulkUploadResponse.FailedCount > 0 ? "modal-icon-danger" : "modal-icon-success")">
+                        <i class="fas @(bulkUploadResponse.FailedCount > 0 ? "fa-exclamation-circle" : "fa-check-circle")"></i>
+                    </div>
+                    <div>
+                        <h3>Upload Result</h3>
+                        <span class="modal-subtitle">Bulk Job Plan Import</span>
+                    </div>
+                    <button class="modal-close-btn" @onclick="CloseBulkResults"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="bulk-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Total Groups</span>
+                            <span class="stat-val">@bulkUploadResponse.TotalGroups</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Success</span>
+                            <span class="stat-val success">@bulkUploadResponse.SuccessCount</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Failed</span>
+                            <span class="stat-val @(bulkUploadResponse.FailedCount > 0 ? "danger" : "")">@bulkUploadResponse.FailedCount</span>
+                        </div>
+                    </div>
+
+                    @if (bulkUploadResponse.Errors.Any())
+                    {
+                        <div class="bulk-error-list">
+                            <label>Errors & Rejections (Entire transaction rolled back)</label>
+                            @foreach (var error in bulkUploadResponse.Errors)
+                            {
+                                <div class="bulk-error-item">
+                                    <div class="error-group">@error.GroupKey</div>
+                                    <div class="error-msg">@error.Message</div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-modal btn-modal-primary" @onclick="CloseBulkResults">Done</button>
                 </div>
             </div>
         </div>
@@ -1704,6 +1763,103 @@
 
     .empty-steps i { font-size: 2.5rem; opacity: 0.2; margin-bottom: 1rem; display: block; }
     .empty-steps p { font-size: 1rem; margin: 0; font-weight: 500; }
+
+    /* ── Bulk Upload Button ── */
+    .ppm-upload-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.55rem 1.15rem;
+        background: var(--surface-muted);
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .ppm-upload-btn:hover {
+        background: var(--surface-hover);
+        border-color: var(--primary-soft);
+        color: var(--primary);
+    }
+
+    /* ── Bulk Results Modal ── */
+    .bulk-results-modal {
+        max-width: 600px !important;
+    }
+
+    .bulk-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-item {
+        background: var(--surface-muted);
+        padding: 1rem;
+        border-radius: 12px;
+        text-align: center;
+        border: 1px solid var(--border-color);
+    }
+
+    .stat-label {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 0.4rem;
+    }
+
+    .stat-val {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-main);
+    }
+
+    .stat-val.success { color: var(--success); }
+    .stat-val.danger { color: var(--danger); }
+
+    .bulk-error-list {
+        background: rgba(255, 77, 109, 0.03);
+        border: 1px solid rgba(255, 77, 109, 0.1);
+        border-radius: 10px;
+        padding: 1rem;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .bulk-error-list label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--danger);
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 0.75rem;
+    }
+
+    .bulk-error-item {
+        padding: 0.75rem;
+        border-bottom: 1px solid rgba(255, 77, 109, 0.1);
+    }
+
+    .bulk-error-item:last-child { border-bottom: none; }
+
+    .error-group {
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: var(--text-main);
+        margin-bottom: 0.2rem;
+    }
+
+    .error-msg {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
 </style>
 
 @code {
@@ -1733,6 +1889,10 @@
     private List<JobPlanStep> currentJobPlanSteps = new();
     private bool loadingSteps = false;
     private Dictionary<int, int> jobPlanStepCounts = new();
+    
+    // Bulk Upload State
+    private BulkJobPlanResponse? bulkUploadResponse;
+    private bool isUploading = false;
 
     private IEnumerable<PpmPlan> FilteredPlans =>
         string.IsNullOrWhiteSpace(searchTerm)
@@ -2148,5 +2308,57 @@
                 "Error"
             );
         }
+    }
+
+    private async Task TriggerExcelUpload()
+    {
+        await JSRuntime.InvokeVoidAsync("ElementClick", "jobPlanUpload");
+    }
+
+    private async Task HandleJobPlanUpload(InputFileChangeEventArgs e)
+    {
+        isUploading = true;
+        try
+        {
+            var file = e.File;
+            if (file == null) return;
+
+            using var stream = file.OpenReadStream(maxAllowedSize: 10 * 1024 * 1024); // 10MB
+            using var memoryStream = new MemoryStream();
+            await stream.CopyToAsync(memoryStream);
+            memoryStream.Position = 0;
+
+            var rows = await JobPlanningService.ParseJobPlanExcelAsync(memoryStream);
+            if (!rows.Any())
+            {
+                NotificationService.ShowError("No valid data found in Excel file.", "Upload Failed");
+                return;
+            }
+
+            bulkUploadResponse = await JobPlanningService.ProcessBulkJobPlansAsync(rows);
+
+            if (bulkUploadResponse.FailedCount == 0)
+            {
+                NotificationService.ShowSuccess($"Successfully imported {bulkUploadResponse.SuccessCount} job plans.", "Upload Successful");
+                await LoadPlans();
+            }
+            else
+            {
+                NotificationService.ShowError($"{bulkUploadResponse.FailedCount} errors found. Please review the results.", "Partial Failure");
+            }
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError($"An error occurred during upload: {ex.Message}", "Error");
+        }
+        finally
+        {
+            isUploading = false;
+        }
+    }
+
+    private void CloseBulkResults()
+    {
+        bulkUploadResponse = null;
     }
 }
