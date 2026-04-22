@@ -11,6 +11,7 @@
 @inject BlazorApp1.Services.NotificationDispatcher Dispatcher
 @inject BlazorApp1.Services.AuthService AuthService
 @inject BlazorApp1.Services.SlaService SlaService
+@inject BlazorApp1.Services.PpmWorkOrderService PpmWorkOrderService
 @layout TaskDetailLayout
 @rendermode InteractiveServer
 @implements IAsyncDisposable
@@ -1165,8 +1166,25 @@
                             <h4 class="text-primary fw-bold mb-1"><i class="bi bi-list-task me-2"></i>Maintenance Job Plan Steps</h4>
                             <p class="text-muted small mb-0">These steps are automatically attached from the pre-defined Job Plan for this asset.</p>
                         </div>
-                        <div class="badge bg-primary-subtle text-primary px-3 py-2">
-                           <i class="bi bi-info-circle me-1"></i> Snapshot taken at creation
+                        <div class="d-flex align-items-center gap-2">
+                            @if (task.ServType == "PPM" && task.AssetId.HasValue && !IsReadOnly)
+                            {
+                                <button class="btn btn-sm btn-outline-primary" @onclick="RefreshJobPlanSteps" disabled="@isRefreshingSteps">
+                                    @if (isRefreshingSteps)
+                                    {
+                                        <span class="spinner-border spinner-border-sm me-1"></span>
+                                        <span>Loading...</span>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-arrow-clockwise me-1"></i>
+                                        <span>@(woSteps.Any() ? "Refresh Steps" : "Load Job Plan")</span>
+                                    }
+                                </button>
+                            }
+                            <div class="badge bg-primary-subtle text-primary px-3 py-2">
+                               <i class="bi bi-info-circle me-1"></i> Snapshot taken at creation
+                            </div>
                         </div>
                     </div>
 
@@ -1217,8 +1235,23 @@
                     {
                         <div class="text-center py-5 border rounded bg-light">
                             <i class="bi bi-list-task text-muted fs-1 d-block mb-2" style="opacity: 0.5;"></i>
-                            <p class="text-muted mb-0">No steps found for this maintenance task.</p>
-                            <small>Verify that a Job Plan is correctly linked to this asset and frequency.</small>
+                            <p class="text-muted mb-3">No steps found for this maintenance task.</p>
+                            <small class="d-block mb-3">Verify that a Job Plan is correctly linked to this <strong>asset</strong> and <strong>frequency</strong>.</small>
+                            @if (task.ServType == "PPM" && task.AssetId.HasValue && !IsReadOnly)
+                            {
+                                <button class="btn btn-primary" @onclick="RefreshJobPlanSteps" disabled="@isRefreshingSteps">
+                                    @if (isRefreshingSteps)
+                                    {
+                                        <span class="spinner-border spinner-border-sm me-1"></span>
+                                        <span>Loading...</span>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-download me-1"></i>
+                                        <span>Load Job Plan Steps</span>
+                                    }
+                                </button>
+                            }
                         </div>
                     }
                 </div>
@@ -1557,6 +1590,49 @@
     private string clientPocEmail = "";
     private string clientPocContact = "";
     private string clientPocNotes = "";
+    private bool isRefreshingSteps = false;
+
+    private async Task RefreshJobPlanSteps()
+    {
+        if (task.Id == 0 || !task.AssetId.HasValue)
+        {
+            NotificationService.ShowError("Cannot load job plan: Work order has no asset assigned.", "Error");
+            return;
+        }
+
+        isRefreshingSteps = true;
+        StateHasChanged();
+
+        try
+        {
+            var result = await PpmWorkOrderService.AttachJobPlanToWorkOrderAsync(task.Id);
+            
+            if (result.Success)
+            {
+                // Reload work order steps
+                using var context = await DbFactory.CreateDbContextAsync();
+                woSteps = await context.WorkOrderSteps
+                    .Where(s => s.WorkOrderId == task.Id)
+                    .OrderBy(s => s.StepNumber)
+                    .ToListAsync();
+                
+                NotificationService.ShowSuccess(result.Message, "Job Plan Loaded");
+            }
+            else
+            {
+                NotificationService.ShowError(result.Message, "Failed to Load Job Plan");
+            }
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError($"Error loading job plan: {ex.Message}", "Error");
+        }
+        finally
+        {
+            isRefreshingSteps = false;
+            StateHasChanged();
+        }
+    }
 
     private async Task ToggleStepStatus(WorkOrderStep step, bool isDone)
     {

@@ -234,6 +234,93 @@ public class PpmWorkOrderService
             .Take(10)
             .ToListAsync();
     }
+
+    /// <summary>
+    /// Attaches job plan steps to an existing work order based on asset and frequency
+    /// </summary>
+    public async Task<(bool Success, string Message, int StepsAdded)> AttachJobPlanToWorkOrderAsync(int workOrderId)
+    {
+        using var context = _dbFactory.CreateDbContext();
+        
+        // Load work order with asset
+        var workOrder = await context.WorkOrders
+            .Include(w => w.Asset)
+            .Include(w => w.WorkOrderSteps)
+            .FirstOrDefaultAsync(w => w.Id == workOrderId);
+
+        if (workOrder == null)
+            return (false, "Work order not found.", 0);
+
+        if (workOrder.AssetId == null)
+            return (false, "Work order has no asset assigned.", 0);
+
+        // Determine frequency from work order description or scheduled date
+        string? frequency = ExtractFrequencyFromWorkOrder(workOrder);
+        
+        if (string.IsNullOrEmpty(frequency))
+            return (false, "Could not determine frequency for this work order.", 0);
+
+        // Find matching job plan
+        var jobPlan = await context.JobPlans
+            .Include(jp => jp.Steps)
+            .FirstOrDefaultAsync(jp => jp.AssetId == workOrder.AssetId && 
+                                      jp.Frequency.Trim().ToUpper() == frequency.Trim().ToUpper());
+
+        if (jobPlan == null)
+            return (false, $"No job plan found for asset {workOrder.AssetCode} with frequency {frequency}.", 0);
+
+        if (!jobPlan.Steps.Any())
+            return (false, $"Job plan exists but has no steps defined.", 0);
+
+        // Clear existing steps if any
+        if (workOrder.WorkOrderSteps.Any())
+        {
+            context.WorkOrderSteps.RemoveRange(workOrder.WorkOrderSteps);
+            await context.SaveChangesAsync();
+        }
+
+        // Copy job plan steps to work order
+        foreach (var step in jobPlan.Steps.OrderBy(s => s.StepNumber))
+        {
+            var woStep = new WorkOrderStep
+            {
+                WorkOrderId = workOrder.Id,
+                StepNumber = step.StepNumber,
+                Description = step.Description,
+                Status = "Pending"
+            };
+            context.WorkOrderSteps.Add(woStep);
+        }
+
+        await context.SaveChangesAsync();
+
+        return (true, $"Successfully attached {jobPlan.Steps.Count} steps from job plan.", jobPlan.Steps.Count);
+    }
+
+    /// <summary>
+    /// Extract frequency from work order (looks in description or tries to match with PPM plan)
+    /// </summary>
+    private string? ExtractFrequencyFromWorkOrder(WorkOrder workOrder)
+    {
+        // Try to find PPM plan for this asset
+        using var context = _dbFactory.CreateDbContext();
+        
+        var ppmPlan = context.PpmPlans
+            .Where(p => p.AssetId == workOrder.AssetId && p.IsActive)
+            .FirstOrDefault();
+
+        if (ppmPlan != null && !string.IsNullOrEmpty(ppmPlan.FrequencyType))
+            return ppmPlan.FrequencyType.Trim().ToUpper();
+
+        // Fallback: try to extract from description
+        var desc = workOrder.Description?.ToUpper() ?? "";
+        if (desc.Contains("1M") || desc.Contains("MONTHLY")) return "1M";
+        if (desc.Contains("3M") || desc.Contains("QUARTERLY")) return "3M";
+        if (desc.Contains("6M") || desc.Contains("SEMI-ANNUAL")) return "6M";
+        if (desc.Contains("12M") || desc.Contains("ANNUAL") || desc.Contains("YEARLY")) return "12M";
+
+        return null;
+    }
 }
 
 public class PpmWorkOrderGenerationResult
