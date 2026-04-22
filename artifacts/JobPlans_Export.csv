@@ -1,0 +1,1396 @@
+Asset Code,Frequency,Step Number,Step Description
+----------,---------,-----------,----------------
+SITE01-01-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-01-R01-A1 for any visible damage or wear
+SITE01-01-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-01-R01-A1 for any visible damage or wear
+SITE01-01-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-01-R01-A1 for any visible damage or wear
+SITE01-01-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-01-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-01-R01-A1 for any visible damage or wear
+SITE01-01-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-01-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-01-R02-A1 for any visible damage or wear
+SITE01-01-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-01-R02-A1 for any visible damage or wear
+SITE01-01-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-01-R02-A1 for any visible damage or wear
+SITE01-01-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-01-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-01-R02-A1 for any visible damage or wear
+SITE01-01-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-01-F03-R01-79,1M,1,1M Maintenance - Step 1: Visual inspection of HVAC Unit for any visible damage or wear
+SITE01-01-F03-R01-79,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-F03-R01-79,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-F03-R01-79,3M,1,3M Maintenance - Step 1: Visual inspection of HVAC Unit for any visible damage or wear
+SITE01-01-F03-R01-79,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-F03-R01-79,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-F03-R01-79,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-F03-R01-79,6M,1,6M Maintenance - Step 1: Visual inspection of HVAC Unit for any visible damage or wear
+SITE01-01-F03-R01-79,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-F03-R01-79,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-F03-R01-79,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-F03-R01-79,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-01-F03-R01-79,12M,1,12M Maintenance - Step 1: Visual inspection of HVAC Unit for any visible damage or wear
+SITE01-01-F03-R01-79,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-F03-R01-79,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-F03-R01-79,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-F03-R01-79,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-01-F03-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-F03-R02-A1 for any visible damage or wear
+SITE01-01-F03-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-F03-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-F03-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-F03-R02-A1 for any visible damage or wear
+SITE01-01-F03-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-F03-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-F03-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-F03-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-F03-R02-A1 for any visible damage or wear
+SITE01-01-F03-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-F03-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-F03-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-F03-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-01-F03-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-F03-R02-A1 for any visible damage or wear
+SITE01-01-F03-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-F03-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-F03-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-F03-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-01-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-G-R01-A1 for any visible damage or wear
+SITE01-01-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-G-R01-A1 for any visible damage or wear
+SITE01-01-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-G-R01-A1 for any visible damage or wear
+SITE01-01-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-01-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-G-R01-A1 for any visible damage or wear
+SITE01-01-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-01-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-G-R02-A1 for any visible damage or wear
+SITE01-01-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-G-R02-A1 for any visible damage or wear
+SITE01-01-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-G-R02-A1 for any visible damage or wear
+SITE01-01-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-01-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-01-G-R02-A1 for any visible damage or wear
+SITE01-01-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-01-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-01-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-01-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-02-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-01-R01-A1 for any visible damage or wear
+SITE01-02-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-01-R01-A1 for any visible damage or wear
+SITE01-02-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-02-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-01-R01-A1 for any visible damage or wear
+SITE01-02-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-02-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-02-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-01-R01-A1 for any visible damage or wear
+SITE01-02-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-02-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-02-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-01-R02-A1 for any visible damage or wear
+SITE01-02-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-01-R02-A1 for any visible damage or wear
+SITE01-02-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-02-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-01-R02-A1 for any visible damage or wear
+SITE01-02-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-02-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-02-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-01-R02-A1 for any visible damage or wear
+SITE01-02-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-02-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-02-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-G-R01-A1 for any visible damage or wear
+SITE01-02-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-G-R01-A1 for any visible damage or wear
+SITE01-02-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-02-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-G-R01-A1 for any visible damage or wear
+SITE01-02-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-02-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-02-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-G-R01-A1 for any visible damage or wear
+SITE01-02-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-02-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-02-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-G-R02-A1 for any visible damage or wear
+SITE01-02-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-G-R02-A1 for any visible damage or wear
+SITE01-02-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-02-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-G-R02-A1 for any visible damage or wear
+SITE01-02-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-02-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-02-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset LOC001-BD-02-G-R02-A1 for any visible damage or wear
+SITE01-02-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-02-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-02-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-02-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B03-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B03-01-R01-A1 for any visible damage or wear
+SITE01-B03-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B03-01-R01-A1 for any visible damage or wear
+SITE01-B03-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B03-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B03-01-R01-A1 for any visible damage or wear
+SITE01-B03-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B03-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B03-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B03-01-R01-A1 for any visible damage or wear
+SITE01-B03-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B03-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B03-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B03-01-R02-A1 for any visible damage or wear
+SITE01-B03-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B03-01-R02-A1 for any visible damage or wear
+SITE01-B03-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B03-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B03-01-R02-A1 for any visible damage or wear
+SITE01-B03-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B03-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B03-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B03-01-R02-A1 for any visible damage or wear
+SITE01-B03-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B03-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B03-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B03-G-R01-A1 for any visible damage or wear
+SITE01-B03-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B03-G-R01-A1 for any visible damage or wear
+SITE01-B03-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B03-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B03-G-R01-A1 for any visible damage or wear
+SITE01-B03-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B03-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B03-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B03-G-R01-A1 for any visible damage or wear
+SITE01-B03-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B03-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B03-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B03-G-R02-A1 for any visible damage or wear
+SITE01-B03-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B03-G-R02-A1 for any visible damage or wear
+SITE01-B03-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B03-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B03-G-R02-A1 for any visible damage or wear
+SITE01-B03-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B03-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B03-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B03-G-R02-A1 for any visible damage or wear
+SITE01-B03-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B03-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B03-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B03-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B04-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B04-01-R01-A1 for any visible damage or wear
+SITE01-B04-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B04-01-R01-A1 for any visible damage or wear
+SITE01-B04-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B04-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B04-01-R01-A1 for any visible damage or wear
+SITE01-B04-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B04-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B04-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B04-01-R01-A1 for any visible damage or wear
+SITE01-B04-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B04-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B04-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B04-01-R02-A1 for any visible damage or wear
+SITE01-B04-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B04-01-R02-A1 for any visible damage or wear
+SITE01-B04-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B04-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B04-01-R02-A1 for any visible damage or wear
+SITE01-B04-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B04-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B04-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B04-01-R02-A1 for any visible damage or wear
+SITE01-B04-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B04-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B04-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B04-G-R01-A1 for any visible damage or wear
+SITE01-B04-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B04-G-R01-A1 for any visible damage or wear
+SITE01-B04-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B04-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B04-G-R01-A1 for any visible damage or wear
+SITE01-B04-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B04-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B04-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B04-G-R01-A1 for any visible damage or wear
+SITE01-B04-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B04-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B04-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B04-G-R02-A1 for any visible damage or wear
+SITE01-B04-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B04-G-R02-A1 for any visible damage or wear
+SITE01-B04-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B04-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B04-G-R02-A1 for any visible damage or wear
+SITE01-B04-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B04-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B04-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B04-G-R02-A1 for any visible damage or wear
+SITE01-B04-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B04-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B04-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B04-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B05-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B05-01-R01-A1 for any visible damage or wear
+SITE01-B05-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B05-01-R01-A1 for any visible damage or wear
+SITE01-B05-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B05-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B05-01-R01-A1 for any visible damage or wear
+SITE01-B05-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B05-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B05-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B05-01-R01-A1 for any visible damage or wear
+SITE01-B05-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B05-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B05-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B05-01-R02-A1 for any visible damage or wear
+SITE01-B05-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B05-01-R02-A1 for any visible damage or wear
+SITE01-B05-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B05-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B05-01-R02-A1 for any visible damage or wear
+SITE01-B05-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B05-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B05-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B05-01-R02-A1 for any visible damage or wear
+SITE01-B05-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B05-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B05-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B05-G-R01-A1 for any visible damage or wear
+SITE01-B05-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B05-G-R01-A1 for any visible damage or wear
+SITE01-B05-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B05-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B05-G-R01-A1 for any visible damage or wear
+SITE01-B05-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B05-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B05-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B05-G-R01-A1 for any visible damage or wear
+SITE01-B05-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B05-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B05-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B05-G-R02-A1 for any visible damage or wear
+SITE01-B05-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B05-G-R02-A1 for any visible damage or wear
+SITE01-B05-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B05-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B05-G-R02-A1 for any visible damage or wear
+SITE01-B05-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B05-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B05-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B05-G-R02-A1 for any visible damage or wear
+SITE01-B05-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B05-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B05-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B05-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B06-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B06-01-R01-A1 for any visible damage or wear
+SITE01-B06-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B06-01-R01-A1 for any visible damage or wear
+SITE01-B06-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B06-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B06-01-R01-A1 for any visible damage or wear
+SITE01-B06-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B06-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B06-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B06-01-R01-A1 for any visible damage or wear
+SITE01-B06-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B06-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B06-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B06-01-R02-A1 for any visible damage or wear
+SITE01-B06-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B06-01-R02-A1 for any visible damage or wear
+SITE01-B06-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B06-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B06-01-R02-A1 for any visible damage or wear
+SITE01-B06-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B06-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B06-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B06-01-R02-A1 for any visible damage or wear
+SITE01-B06-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B06-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B06-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B06-G-R01-A1 for any visible damage or wear
+SITE01-B06-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B06-G-R01-A1 for any visible damage or wear
+SITE01-B06-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B06-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B06-G-R01-A1 for any visible damage or wear
+SITE01-B06-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B06-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B06-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B06-G-R01-A1 for any visible damage or wear
+SITE01-B06-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B06-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B06-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B06-G-R02-A1 for any visible damage or wear
+SITE01-B06-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B06-G-R02-A1 for any visible damage or wear
+SITE01-B06-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B06-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B06-G-R02-A1 for any visible damage or wear
+SITE01-B06-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B06-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B06-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B06-G-R02-A1 for any visible damage or wear
+SITE01-B06-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B06-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B06-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B06-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B07-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B07-01-R01-A1 for any visible damage or wear
+SITE01-B07-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B07-01-R01-A1 for any visible damage or wear
+SITE01-B07-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B07-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B07-01-R01-A1 for any visible damage or wear
+SITE01-B07-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B07-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B07-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B07-01-R01-A1 for any visible damage or wear
+SITE01-B07-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B07-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B07-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B07-01-R02-A1 for any visible damage or wear
+SITE01-B07-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B07-01-R02-A1 for any visible damage or wear
+SITE01-B07-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B07-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B07-01-R02-A1 for any visible damage or wear
+SITE01-B07-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B07-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B07-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B07-01-R02-A1 for any visible damage or wear
+SITE01-B07-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B07-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B07-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B07-G-R01-A1 for any visible damage or wear
+SITE01-B07-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B07-G-R01-A1 for any visible damage or wear
+SITE01-B07-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B07-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B07-G-R01-A1 for any visible damage or wear
+SITE01-B07-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B07-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B07-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B07-G-R01-A1 for any visible damage or wear
+SITE01-B07-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B07-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B07-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B07-G-R02-A1 for any visible damage or wear
+SITE01-B07-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B07-G-R02-A1 for any visible damage or wear
+SITE01-B07-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B07-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B07-G-R02-A1 for any visible damage or wear
+SITE01-B07-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B07-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B07-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B07-G-R02-A1 for any visible damage or wear
+SITE01-B07-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B07-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B07-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B07-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B08-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B08-01-R01-A1 for any visible damage or wear
+SITE01-B08-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B08-01-R01-A1 for any visible damage or wear
+SITE01-B08-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B08-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B08-01-R01-A1 for any visible damage or wear
+SITE01-B08-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B08-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B08-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B08-01-R01-A1 for any visible damage or wear
+SITE01-B08-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B08-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B08-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B08-01-R02-A1 for any visible damage or wear
+SITE01-B08-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B08-01-R02-A1 for any visible damage or wear
+SITE01-B08-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B08-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B08-01-R02-A1 for any visible damage or wear
+SITE01-B08-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B08-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B08-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B08-01-R02-A1 for any visible damage or wear
+SITE01-B08-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B08-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B08-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B08-G-R01-A1 for any visible damage or wear
+SITE01-B08-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B08-G-R01-A1 for any visible damage or wear
+SITE01-B08-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B08-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B08-G-R01-A1 for any visible damage or wear
+SITE01-B08-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B08-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B08-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B08-G-R01-A1 for any visible damage or wear
+SITE01-B08-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B08-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B08-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B08-G-R02-A1 for any visible damage or wear
+SITE01-B08-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B08-G-R02-A1 for any visible damage or wear
+SITE01-B08-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B08-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B08-G-R02-A1 for any visible damage or wear
+SITE01-B08-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B08-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B08-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B08-G-R02-A1 for any visible damage or wear
+SITE01-B08-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B08-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B08-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B08-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B09-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B09-01-R01-A1 for any visible damage or wear
+SITE01-B09-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B09-01-R01-A1 for any visible damage or wear
+SITE01-B09-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B09-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B09-01-R01-A1 for any visible damage or wear
+SITE01-B09-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B09-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B09-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B09-01-R01-A1 for any visible damage or wear
+SITE01-B09-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B09-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B09-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B09-01-R02-A1 for any visible damage or wear
+SITE01-B09-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B09-01-R02-A1 for any visible damage or wear
+SITE01-B09-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B09-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B09-01-R02-A1 for any visible damage or wear
+SITE01-B09-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B09-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B09-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B09-01-R02-A1 for any visible damage or wear
+SITE01-B09-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B09-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B09-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B09-G-R01-A1 for any visible damage or wear
+SITE01-B09-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B09-G-R01-A1 for any visible damage or wear
+SITE01-B09-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B09-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B09-G-R01-A1 for any visible damage or wear
+SITE01-B09-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B09-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B09-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B09-G-R01-A1 for any visible damage or wear
+SITE01-B09-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B09-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B09-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B09-G-R02-A1 for any visible damage or wear
+SITE01-B09-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B09-G-R02-A1 for any visible damage or wear
+SITE01-B09-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B09-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B09-G-R02-A1 for any visible damage or wear
+SITE01-B09-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B09-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B09-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B09-G-R02-A1 for any visible damage or wear
+SITE01-B09-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B09-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B09-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B09-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B10-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B10-01-R01-A1 for any visible damage or wear
+SITE01-B10-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B10-01-R01-A1 for any visible damage or wear
+SITE01-B10-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B10-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B10-01-R01-A1 for any visible damage or wear
+SITE01-B10-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B10-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B10-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B10-01-R01-A1 for any visible damage or wear
+SITE01-B10-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B10-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B10-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B10-01-R02-A1 for any visible damage or wear
+SITE01-B10-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B10-01-R02-A1 for any visible damage or wear
+SITE01-B10-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B10-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B10-01-R02-A1 for any visible damage or wear
+SITE01-B10-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B10-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B10-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B10-01-R02-A1 for any visible damage or wear
+SITE01-B10-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B10-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B10-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B10-G-R01-A1 for any visible damage or wear
+SITE01-B10-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B10-G-R01-A1 for any visible damage or wear
+SITE01-B10-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B10-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B10-G-R01-A1 for any visible damage or wear
+SITE01-B10-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B10-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B10-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B10-G-R01-A1 for any visible damage or wear
+SITE01-B10-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B10-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B10-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B10-G-R02-A1 for any visible damage or wear
+SITE01-B10-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B10-G-R02-A1 for any visible damage or wear
+SITE01-B10-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B10-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B10-G-R02-A1 for any visible damage or wear
+SITE01-B10-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B10-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B10-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B10-G-R02-A1 for any visible damage or wear
+SITE01-B10-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B10-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B10-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B10-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B11-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B11-01-R01-A1 for any visible damage or wear
+SITE01-B11-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B11-01-R01-A1 for any visible damage or wear
+SITE01-B11-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B11-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B11-01-R01-A1 for any visible damage or wear
+SITE01-B11-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B11-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B11-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B11-01-R01-A1 for any visible damage or wear
+SITE01-B11-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B11-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B11-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B11-01-R02-A1 for any visible damage or wear
+SITE01-B11-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B11-01-R02-A1 for any visible damage or wear
+SITE01-B11-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B11-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B11-01-R02-A1 for any visible damage or wear
+SITE01-B11-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B11-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B11-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B11-01-R02-A1 for any visible damage or wear
+SITE01-B11-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B11-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B11-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B11-G-R01-A1 for any visible damage or wear
+SITE01-B11-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B11-G-R01-A1 for any visible damage or wear
+SITE01-B11-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B11-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B11-G-R01-A1 for any visible damage or wear
+SITE01-B11-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B11-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B11-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B11-G-R01-A1 for any visible damage or wear
+SITE01-B11-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B11-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B11-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B11-G-R02-A1 for any visible damage or wear
+SITE01-B11-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B11-G-R02-A1 for any visible damage or wear
+SITE01-B11-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B11-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B11-G-R02-A1 for any visible damage or wear
+SITE01-B11-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B11-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B11-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B11-G-R02-A1 for any visible damage or wear
+SITE01-B11-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B11-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B11-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B11-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B12-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B12-01-R01-A1 for any visible damage or wear
+SITE01-B12-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B12-01-R01-A1 for any visible damage or wear
+SITE01-B12-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B12-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B12-01-R01-A1 for any visible damage or wear
+SITE01-B12-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B12-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B12-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B12-01-R01-A1 for any visible damage or wear
+SITE01-B12-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B12-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B12-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B12-01-R02-A1 for any visible damage or wear
+SITE01-B12-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B12-01-R02-A1 for any visible damage or wear
+SITE01-B12-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B12-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B12-01-R02-A1 for any visible damage or wear
+SITE01-B12-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B12-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B12-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B12-01-R02-A1 for any visible damage or wear
+SITE01-B12-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B12-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B12-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B12-G-R01-A1 for any visible damage or wear
+SITE01-B12-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B12-G-R01-A1 for any visible damage or wear
+SITE01-B12-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B12-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B12-G-R01-A1 for any visible damage or wear
+SITE01-B12-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B12-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B12-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B12-G-R01-A1 for any visible damage or wear
+SITE01-B12-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B12-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B12-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B12-G-R02-A1 for any visible damage or wear
+SITE01-B12-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B12-G-R02-A1 for any visible damage or wear
+SITE01-B12-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B12-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B12-G-R02-A1 for any visible damage or wear
+SITE01-B12-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B12-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B12-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B12-G-R02-A1 for any visible damage or wear
+SITE01-B12-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B12-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B12-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B12-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B13-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B13-01-R01-A1 for any visible damage or wear
+SITE01-B13-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B13-01-R01-A1 for any visible damage or wear
+SITE01-B13-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B13-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B13-01-R01-A1 for any visible damage or wear
+SITE01-B13-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B13-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B13-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B13-01-R01-A1 for any visible damage or wear
+SITE01-B13-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B13-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B13-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B13-01-R02-A1 for any visible damage or wear
+SITE01-B13-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B13-01-R02-A1 for any visible damage or wear
+SITE01-B13-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B13-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B13-01-R02-A1 for any visible damage or wear
+SITE01-B13-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B13-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B13-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B13-01-R02-A1 for any visible damage or wear
+SITE01-B13-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B13-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B13-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B13-G-R01-A1 for any visible damage or wear
+SITE01-B13-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B13-G-R01-A1 for any visible damage or wear
+SITE01-B13-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B13-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B13-G-R01-A1 for any visible damage or wear
+SITE01-B13-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B13-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B13-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B13-G-R01-A1 for any visible damage or wear
+SITE01-B13-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B13-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B13-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B13-G-R02-A1 for any visible damage or wear
+SITE01-B13-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B13-G-R02-A1 for any visible damage or wear
+SITE01-B13-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B13-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B13-G-R02-A1 for any visible damage or wear
+SITE01-B13-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B13-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B13-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B13-G-R02-A1 for any visible damage or wear
+SITE01-B13-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B13-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B13-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B13-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B14-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B14-01-R01-A1 for any visible damage or wear
+SITE01-B14-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B14-01-R01-A1 for any visible damage or wear
+SITE01-B14-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B14-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B14-01-R01-A1 for any visible damage or wear
+SITE01-B14-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B14-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B14-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B14-01-R01-A1 for any visible damage or wear
+SITE01-B14-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B14-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B14-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B14-01-R02-A1 for any visible damage or wear
+SITE01-B14-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B14-01-R02-A1 for any visible damage or wear
+SITE01-B14-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B14-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B14-01-R02-A1 for any visible damage or wear
+SITE01-B14-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B14-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B14-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B14-01-R02-A1 for any visible damage or wear
+SITE01-B14-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B14-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B14-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B14-G-R01-A1 for any visible damage or wear
+SITE01-B14-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B14-G-R01-A1 for any visible damage or wear
+SITE01-B14-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B14-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B14-G-R01-A1 for any visible damage or wear
+SITE01-B14-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B14-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B14-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B14-G-R01-A1 for any visible damage or wear
+SITE01-B14-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B14-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B14-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B14-G-R02-A1 for any visible damage or wear
+SITE01-B14-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B14-G-R02-A1 for any visible damage or wear
+SITE01-B14-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B14-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B14-G-R02-A1 for any visible damage or wear
+SITE01-B14-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B14-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B14-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B14-G-R02-A1 for any visible damage or wear
+SITE01-B14-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B14-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B14-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B14-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B15-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B15-01-R01-A1 for any visible damage or wear
+SITE01-B15-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B15-01-R01-A1 for any visible damage or wear
+SITE01-B15-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B15-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B15-01-R01-A1 for any visible damage or wear
+SITE01-B15-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B15-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B15-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B15-01-R01-A1 for any visible damage or wear
+SITE01-B15-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B15-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B15-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B15-01-R02-A1 for any visible damage or wear
+SITE01-B15-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B15-01-R02-A1 for any visible damage or wear
+SITE01-B15-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B15-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B15-01-R02-A1 for any visible damage or wear
+SITE01-B15-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B15-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B15-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B15-01-R02-A1 for any visible damage or wear
+SITE01-B15-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B15-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B15-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B15-G-R01-A1 for any visible damage or wear
+SITE01-B15-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B15-G-R01-A1 for any visible damage or wear
+SITE01-B15-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B15-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B15-G-R01-A1 for any visible damage or wear
+SITE01-B15-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B15-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B15-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B15-G-R01-A1 for any visible damage or wear
+SITE01-B15-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B15-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B15-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B15-G-R02-A1 for any visible damage or wear
+SITE01-B15-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B15-G-R02-A1 for any visible damage or wear
+SITE01-B15-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B15-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B15-G-R02-A1 for any visible damage or wear
+SITE01-B15-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B15-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B15-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B15-G-R02-A1 for any visible damage or wear
+SITE01-B15-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B15-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B15-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B15-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B16-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B16-01-R01-A1 for any visible damage or wear
+SITE01-B16-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B16-01-R01-A1 for any visible damage or wear
+SITE01-B16-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B16-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B16-01-R01-A1 for any visible damage or wear
+SITE01-B16-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B16-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B16-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B16-01-R01-A1 for any visible damage or wear
+SITE01-B16-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B16-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B16-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B16-01-R02-A1 for any visible damage or wear
+SITE01-B16-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B16-01-R02-A1 for any visible damage or wear
+SITE01-B16-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B16-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B16-01-R02-A1 for any visible damage or wear
+SITE01-B16-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B16-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B16-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B16-01-R02-A1 for any visible damage or wear
+SITE01-B16-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B16-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B16-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B16-G-R01-A1 for any visible damage or wear
+SITE01-B16-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B16-G-R01-A1 for any visible damage or wear
+SITE01-B16-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B16-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B16-G-R01-A1 for any visible damage or wear
+SITE01-B16-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B16-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B16-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B16-G-R01-A1 for any visible damage or wear
+SITE01-B16-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B16-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B16-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B16-G-R02-A1 for any visible damage or wear
+SITE01-B16-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B16-G-R02-A1 for any visible damage or wear
+SITE01-B16-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B16-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B16-G-R02-A1 for any visible damage or wear
+SITE01-B16-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B16-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B16-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B16-G-R02-A1 for any visible damage or wear
+SITE01-B16-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B16-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B16-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B16-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B17-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B17-01-R01-A1 for any visible damage or wear
+SITE01-B17-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B17-01-R01-A1 for any visible damage or wear
+SITE01-B17-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B17-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B17-01-R01-A1 for any visible damage or wear
+SITE01-B17-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B17-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B17-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B17-01-R01-A1 for any visible damage or wear
+SITE01-B17-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B17-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B17-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B17-01-R02-A1 for any visible damage or wear
+SITE01-B17-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B17-01-R02-A1 for any visible damage or wear
+SITE01-B17-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B17-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B17-01-R02-A1 for any visible damage or wear
+SITE01-B17-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B17-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B17-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B17-01-R02-A1 for any visible damage or wear
+SITE01-B17-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B17-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B17-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B17-G-R01-A1 for any visible damage or wear
+SITE01-B17-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B17-G-R01-A1 for any visible damage or wear
+SITE01-B17-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B17-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B17-G-R01-A1 for any visible damage or wear
+SITE01-B17-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B17-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B17-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B17-G-R01-A1 for any visible damage or wear
+SITE01-B17-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B17-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B17-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B17-G-R02-A1 for any visible damage or wear
+SITE01-B17-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B17-G-R02-A1 for any visible damage or wear
+SITE01-B17-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B17-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B17-G-R02-A1 for any visible damage or wear
+SITE01-B17-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B17-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B17-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B17-G-R02-A1 for any visible damage or wear
+SITE01-B17-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B17-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B17-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B17-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B18-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B18-01-R01-A1 for any visible damage or wear
+SITE01-B18-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B18-01-R01-A1 for any visible damage or wear
+SITE01-B18-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B18-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B18-01-R01-A1 for any visible damage or wear
+SITE01-B18-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B18-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B18-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B18-01-R01-A1 for any visible damage or wear
+SITE01-B18-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B18-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B18-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B18-01-R02-A1 for any visible damage or wear
+SITE01-B18-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B18-01-R02-A1 for any visible damage or wear
+SITE01-B18-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B18-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B18-01-R02-A1 for any visible damage or wear
+SITE01-B18-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B18-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B18-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B18-01-R02-A1 for any visible damage or wear
+SITE01-B18-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B18-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B18-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B18-G-R01-A1 for any visible damage or wear
+SITE01-B18-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B18-G-R01-A1 for any visible damage or wear
+SITE01-B18-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B18-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B18-G-R01-A1 for any visible damage or wear
+SITE01-B18-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B18-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B18-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B18-G-R01-A1 for any visible damage or wear
+SITE01-B18-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B18-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B18-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B18-G-R02-A1 for any visible damage or wear
+SITE01-B18-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B18-G-R02-A1 for any visible damage or wear
+SITE01-B18-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B18-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B18-G-R02-A1 for any visible damage or wear
+SITE01-B18-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B18-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B18-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B18-G-R02-A1 for any visible damage or wear
+SITE01-B18-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B18-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B18-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B18-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B19-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B19-01-R01-A1 for any visible damage or wear
+SITE01-B19-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B19-01-R01-A1 for any visible damage or wear
+SITE01-B19-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B19-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B19-01-R01-A1 for any visible damage or wear
+SITE01-B19-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B19-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B19-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B19-01-R01-A1 for any visible damage or wear
+SITE01-B19-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B19-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B19-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B19-01-R02-A1 for any visible damage or wear
+SITE01-B19-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B19-01-R02-A1 for any visible damage or wear
+SITE01-B19-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B19-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B19-01-R02-A1 for any visible damage or wear
+SITE01-B19-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B19-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B19-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B19-01-R02-A1 for any visible damage or wear
+SITE01-B19-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B19-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B19-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B19-G-R01-A1 for any visible damage or wear
+SITE01-B19-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B19-G-R01-A1 for any visible damage or wear
+SITE01-B19-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B19-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B19-G-R01-A1 for any visible damage or wear
+SITE01-B19-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B19-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B19-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B19-G-R01-A1 for any visible damage or wear
+SITE01-B19-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B19-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B19-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B19-G-R02-A1 for any visible damage or wear
+SITE01-B19-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B19-G-R02-A1 for any visible damage or wear
+SITE01-B19-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B19-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B19-G-R02-A1 for any visible damage or wear
+SITE01-B19-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B19-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B19-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B19-G-R02-A1 for any visible damage or wear
+SITE01-B19-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B19-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B19-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B19-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B20-01-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B20-01-R01-A1 for any visible damage or wear
+SITE01-B20-01-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-01-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-01-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B20-01-R01-A1 for any visible damage or wear
+SITE01-B20-01-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-01-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-01-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B20-01-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B20-01-R01-A1 for any visible damage or wear
+SITE01-B20-01-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-01-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-01-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B20-01-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B20-01-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B20-01-R01-A1 for any visible damage or wear
+SITE01-B20-01-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-01-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-01-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B20-01-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B20-01-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B20-01-R02-A1 for any visible damage or wear
+SITE01-B20-01-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-01-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-01-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B20-01-R02-A1 for any visible damage or wear
+SITE01-B20-01-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-01-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-01-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B20-01-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B20-01-R02-A1 for any visible damage or wear
+SITE01-B20-01-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-01-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-01-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B20-01-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B20-01-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B20-01-R02-A1 for any visible damage or wear
+SITE01-B20-01-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-01-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-01-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B20-01-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B20-G-R01-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B20-G-R01-A1 for any visible damage or wear
+SITE01-B20-G-R01-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-G-R01-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-G-R01-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B20-G-R01-A1 for any visible damage or wear
+SITE01-B20-G-R01-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-G-R01-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-G-R01-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B20-G-R01-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B20-G-R01-A1 for any visible damage or wear
+SITE01-B20-G-R01-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-G-R01-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-G-R01-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B20-G-R01-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B20-G-R01-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B20-G-R01-A1 for any visible damage or wear
+SITE01-B20-G-R01-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-G-R01-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-G-R01-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B20-G-R01-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B20-G-R02-AST1,1M,1,1M Maintenance - Step 1: Visual inspection of Asset B20-G-R02-A1 for any visible damage or wear
+SITE01-B20-G-R02-AST1,1M,2,1M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-G-R02-AST1,1M,3,1M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-G-R02-AST1,3M,1,3M Maintenance - Step 1: Visual inspection of Asset B20-G-R02-A1 for any visible damage or wear
+SITE01-B20-G-R02-AST1,3M,2,3M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-G-R02-AST1,3M,3,3M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-G-R02-AST1,3M,4,3M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B20-G-R02-AST1,6M,1,6M Maintenance - Step 1: Visual inspection of Asset B20-G-R02-A1 for any visible damage or wear
+SITE01-B20-G-R02-AST1,6M,2,6M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-G-R02-AST1,6M,3,6M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-G-R02-AST1,6M,4,6M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B20-G-R02-AST1,6M,5,6M Maintenance - Step 5: Document findings and recommend any corrective actions
+SITE01-B20-G-R02-AST1,12M,1,12M Maintenance - Step 1: Visual inspection of Asset B20-G-R02-A1 for any visible damage or wear
+SITE01-B20-G-R02-AST1,12M,2,12M Maintenance - Step 2: Check and clean all accessible components and surfaces
+SITE01-B20-G-R02-AST1,12M,3,12M Maintenance - Step 3: Test operational functionality and record readings
+SITE01-B20-G-R02-AST1,12M,4,12M Maintenance - Step 4: Lubricate moving parts and check fluid levels
+SITE01-B20-G-R02-AST1,12M,5,12M Maintenance - Step 5: Document findings and recommend any corrective actions
