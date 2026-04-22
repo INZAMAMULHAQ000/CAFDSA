@@ -50,8 +50,8 @@
                                     <div class="info-item">
                                         <i class="fas fa-calendar-alt info-icon"></i>
                                         <div class="info-content">
-                                            <span class="info-label">Next Run</span>
-                                            <span class="info-value">@plan.NextRunDate.ToString("dd MMM yyyy")</span>
+                                            <span class="info-label">Start Date</span>
+                                            <span class="info-value">@plan.StartDate.ToString("dd MMM yyyy")</span>
                                         </div>
                                     </div>
                                     
@@ -65,6 +65,14 @@
                                             </div>
                                         </div>
                                     }
+                                    
+                                    <div class="info-item">
+                                        <i class="fas fa-redo info-icon"></i>
+                                        <div class="info-content">
+                                            <span class="info-label">Occurrences</span>
+                                            <span class="info-value">@GetOccurrenceCount(plan.FrequencyType) per year</span>
+                                        </div>
+                                    </div>
                                     
                                     <div class="info-item">
                                         <i class="fas fa-tasks info-icon"></i>
@@ -608,6 +616,15 @@
         _ => null
     };
     
+    private string GetOccurrenceCount(string freq) => freq switch
+    {
+        "1M" => "12",
+        "3M" => "4",
+        "6M" => "2",
+        "12M" => "1",
+        _ => "0"
+    };
+    
     private void EditPlan(int ppmPlanId)
     {
         NavigationManager.NavigateTo($"/ppms/single?id={ppmPlanId}");
@@ -636,7 +653,7 @@
         {
             if (AssetSummary == null) return;
             
-            var excelBytes = await ExportService.ExportAssetPpmScheduleAsync(AssetId, yearsAhead: 2);
+            var excelBytes = await ExportService.ExportAssetPpmScheduleAsync(AssetId, yearsAhead: 1);
             var fileName = $"PPM_Schedule_{AssetSummary.AssetCode}_{DateTime.Now:yyyyMMdd}.xlsx";
             
             await JS.InvokeVoidAsync("downloadFile", fileName, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", Convert.ToBase64String(excelBytes));

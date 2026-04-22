@@ -73,13 +73,20 @@ if ($assets.Count -eq 0) {
     exit 1
 }
 
-# Define frequencies with start dates
+# Define frequencies with random start dates within 12-month window
+$baseDate = Get-Date "2026-05-01"
 $frequencies = @(
-    @{ Code = "1M"; Name = "Monthly"; StartDate = "05-06-2026" }
-    @{ Code = "3M"; Name = "Quarterly"; StartDate = "22-06-2026" }
-    @{ Code = "6M"; Name = "Semi-annual"; StartDate = "26-07-2026" }
-    @{ Code = "12M"; Name = "Annual"; StartDate = "04-08-2026" }
+    @{ Code = "1M"; Name = "Monthly"; Interval = 1 }
+    @{ Code = "3M"; Name = "Quarterly"; Interval = 3 }
+    @{ Code = "6M"; Name = "Semi-annual"; Interval = 6 }
+    @{ Code = "12M"; Name = "Annual"; Interval = 12 }
 )
+
+# Generate random start date for each frequency (within first month of year)
+foreach ($freq in $frequencies) {
+    $randomDays = Get-Random -Minimum 0 -Maximum 30
+    $freq.StartDate = $baseDate.AddDays($randomDays).ToString("dd-MM-yyyy")
+}
 
 # Create output directory
 $outputDir = "Excel_PPM_For_Presentation"
@@ -96,8 +103,22 @@ foreach ($freq in $frequencies) {
     $fileName = "$outputDir/PPM_Bulk_$($freq.Code)_Frequency.xlsx"
     $data = @()
     
-    # Generate rows for each asset
+    # Parse the start date for this frequency
+    $startDate = [DateTime]::ParseExact($freq.StartDate, "dd-MM-yyyy", $null)
+    $endDate = $startDate.AddMonths(12)
+    
+    # Generate rows for each asset with random dates within 12-month window
     foreach ($asset in $assets) {
+        # Calculate random date within 12-month window based on frequency
+        $maxOccurrences = [Math]::Floor(12 / $freq.Interval)
+        $randomOccurrence = Get-Random -Minimum 0 -Maximum $maxOccurrences
+        $randomDate = $startDate.AddMonths($randomOccurrence * $freq.Interval)
+        
+        # Ensure date doesn't exceed 12 months
+        if ($randomDate -ge $endDate) {
+            $randomDate = $startDate
+        }
+        
         $data += [PSCustomObject]@{
             'AssetName' = $asset.AssetName
             'AssetCode' = $asset.AssetCode
@@ -106,7 +127,7 @@ foreach ($freq in $frequencies) {
             'FloorCode' = $asset.FloorCode
             'RoomCode' = $asset.RoomCode
             'Frequency' = $freq.Code
-            'Start date' = $freq.StartDate
+            'Start date' = $randomDate.ToString("dd-MM-yyyy")
         }
     }
     
@@ -116,7 +137,7 @@ foreach ($freq in $frequencies) {
     Write-Host "Created: $fileName" -ForegroundColor Green
     Write-Host "  Frequency: $($freq.Code) - $($freq.Name)" -ForegroundColor Gray
     Write-Host "  Assets: $($assets.Count)" -ForegroundColor Gray
-    Write-Host "  Start Date: $($freq.StartDate)" -ForegroundColor Gray
+    Write-Host "  Date Range: $($freq.StartDate) to $($endDate.ToString('dd-MM-yyyy'))" -ForegroundColor Gray
     Write-Host ""
 }
 
@@ -126,7 +147,21 @@ $combinedFileName = "$outputDir/PPM_Bulk_ALL_Frequencies.xlsx"
 $combinedData = @()
 
 foreach ($freq in $frequencies) {
+    # Parse the start date for this frequency
+    $startDate = [DateTime]::ParseExact($freq.StartDate, "dd-MM-yyyy", $null)
+    $endDate = $startDate.AddMonths(12)
+    
     foreach ($asset in $assets) {
+        # Calculate random date within 12-month window based on frequency
+        $maxOccurrences = [Math]::Floor(12 / $freq.Interval)
+        $randomOccurrence = Get-Random -Minimum 0 -Maximum $maxOccurrences
+        $randomDate = $startDate.AddMonths($randomOccurrence * $freq.Interval)
+        
+        # Ensure date doesn't exceed 12 months
+        if ($randomDate -ge $endDate) {
+            $randomDate = $startDate
+        }
+        
         $combinedData += [PSCustomObject]@{
             'AssetName' = $asset.AssetName
             'AssetCode' = $asset.AssetCode
@@ -135,7 +170,7 @@ foreach ($freq in $frequencies) {
             'FloorCode' = $asset.FloorCode
             'RoomCode' = $asset.RoomCode
             'Frequency' = $freq.Code
-            'Start date' = $freq.StartDate
+            'Start date' = $randomDate.ToString("dd-MM-yyyy")
         }
     }
 }

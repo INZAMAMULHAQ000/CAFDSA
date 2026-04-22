@@ -969,7 +969,7 @@
             isExporting = true;
             StateHasChanged();
             
-            var fileBytes = await BulkExportService.ExportBulkPpmScheduleAsync(yearsAhead: 2);
+            var fileBytes = await BulkExportService.ExportBulkPpmScheduleAsync(yearsAhead: 1);
             
             // Create file name
             var fileName = $"PPM_All_Schedules_{DateTime.Now:yyyyMMdd}.xlsx";

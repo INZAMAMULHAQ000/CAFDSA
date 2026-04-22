@@ -17,9 +17,9 @@ public class PpmExportService
     }
 
     /// <summary>
-    /// Export a single asset's PPM schedules with all recurring dates
+    /// Export a single asset's PPM schedules with all recurring dates (12-month cycle only)
     /// </summary>
-    public async Task<byte[]> ExportAssetPpmScheduleAsync(int assetId, int yearsAhead = 2)
+    public async Task<byte[]> ExportAssetPpmScheduleAsync(int assetId, int yearsAhead = 1)
     {
         using var context = await _dbFactory.CreateDbContextAsync();
         
@@ -67,7 +67,7 @@ public class PpmExportService
         {
             foreach (var plan in plans)
             {
-                currentRow = AddPlanSchedule(worksheet, plan, currentRow, yearsAhead);
+                currentRow = AddPlanSchedule(worksheet, plan, currentRow);
                 currentRow += 2; // Add spacing between frequencies
             }
         }
@@ -81,9 +81,9 @@ public class PpmExportService
     }
 
     /// <summary>
-    /// Export all assets' PPM schedules in bulk
+    /// Export all assets' PPM schedules in bulk (12-month cycle only)
     /// </summary>
-    public async Task<byte[]> ExportBulkPpmScheduleAsync(int yearsAhead = 2)
+    public async Task<byte[]> ExportBulkPpmScheduleAsync(int yearsAhead = 1)
     {
         using var context = await _dbFactory.CreateDbContextAsync();
         
@@ -109,8 +109,8 @@ public class PpmExportService
         int currentRow = 1;
         var headerCells = new[] { "Asset Code", "Asset Name", "Location", "Building", "Frequency", "Start Date" };
         
-        // Calculate max occurrences needed
-        int maxOccurrences = CalculateMaxOccurrences(yearsAhead);
+        // Calculate max occurrences needed (12 for monthly within 12 months)
+        int maxOccurrences = 12;
         
         for (int i = 0; i < headerCells.Length; i++)
         {
@@ -148,8 +148,8 @@ public class PpmExportService
                 worksheet.Cell(currentRow, 5).Value = plan.FrequencyType;
                 worksheet.Cell(currentRow, 6).Value = plan.StartDate.ToString("dd/MM/yyyy");
 
-                // Generate all recurring dates
-                var dates = GenerateRecurringDates(plan, yearsAhead);
+                // Generate all recurring dates within 12 months only
+                var dates = GenerateRecurringDatesFor12Months(plan);
                 for (int i = 0; i < dates.Count; i++)
                 {
                     worksheet.Cell(currentRow, headerCells.Length + i + 1).Value = dates[i].ToString("dd/MM/yyyy");
@@ -175,7 +175,7 @@ public class PpmExportService
         return stream.ToArray();
     }
 
-    private int AddPlanSchedule(IXLWorksheet worksheet, PpmPlan plan, int startRow, int yearsAhead)
+    private int AddPlanSchedule(IXLWorksheet worksheet, PpmPlan plan, int startRow)
     {
         int currentRow = startRow;
 
@@ -199,10 +199,6 @@ public class PpmExportService
             currentRow++;
         }
 
-        worksheet.Cell(currentRow, 1).Value = "Next Run:";
-        worksheet.Cell(currentRow, 2).Value = plan.NextRunDate.ToString("dd/MM/yyyy");
-        currentRow++;
-
         currentRow++; // Spacing
 
         // Schedule table header
@@ -216,8 +212,8 @@ public class PpmExportService
         scheduleHeaderRange.Style.Border.BottomBorder = XLBorderStyleValues.Thin;
         currentRow++;
 
-        // Generate all recurring dates
-        var dates = GenerateRecurringDates(plan, yearsAhead);
+        // Generate all recurring dates within 12 months only
+        var dates = GenerateRecurringDatesFor12Months(plan);
         
         for (int i = 0; i < dates.Count; i++)
         {
@@ -235,6 +231,34 @@ public class PpmExportService
         }
 
         return currentRow;
+    }
+
+    private List<DateTime> GenerateRecurringDatesFor12Months(PpmPlan plan)
+    {
+        var dates = new List<DateTime>();
+        var startDate = plan.StartDate;
+        var endDate = startDate.AddMonths(12); // Strict 12-month window
+        var currentDate = startDate;
+
+        // Calculate max occurrences based on frequency
+        int maxOccurrences = plan.FrequencyType switch
+        {
+            "1M" => 12,   // Monthly: 12 times in a year
+            "3M" => 4,    // Quarterly: 4 times in a year
+            "6M" => 2,    // Semi-annual: 2 times in a year
+            "12M" => 1,   // Annual: 1 time in a year
+            _ => 12
+        };
+
+        int count = 0;
+        while (currentDate < endDate && count < maxOccurrences)
+        {
+            dates.Add(currentDate);
+            currentDate = _ppmService.AdvanceDate(currentDate, plan);
+            count++;
+        }
+
+        return dates;
     }
 
     private List<DateTime> GenerateRecurringDates(PpmPlan plan, int yearsAhead)
