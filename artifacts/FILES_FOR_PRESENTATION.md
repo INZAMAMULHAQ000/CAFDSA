@@ -242,9 +242,47 @@ artifacts/
 ├── JobPlans_Complete_Export.xlsx   ← Main file
 ├── JobPlans_Export.csv             ← Backup
 ├── PRESENTATION_GUIDE.md           ← Your script
+├── DEMO_WORKFLOW.md                ← Cleanup & upload workflow ⭐ NEW!
 ├── Excel_Files_README.md           ← Technical details
 └── FILES_FOR_PRESENTATION.md       ← This file
+
+BlazorApp1/
+├── CLEAN_FOR_DEMO.bat              ← Double-click to clean! ⭐ NEW!
+├── Clean-JobPlans.ps1              ← PowerShell cleanup
+└── clean_job_plans_for_demo.sql    ← SQL cleanup script
 ```
+
+---
+
+## 🧹 NEW: Cleanup for Demo
+
+You can now clean the database and upload multiple times during your presentation!
+
+### Quick Cleanup (5 seconds)
+1. Navigate to `BlazorApp1` folder
+2. Double-click `CLEAN_FOR_DEMO.bat`
+3. Press any key to confirm
+4. Done! Tables are empty
+
+### What It Cleans
+- ✅ All Job Plans
+- ✅ All Job Plan Steps  
+- ✅ All Work Order Steps
+
+### When to Clean
+- Before presentation starts
+- Between uploads during demo
+- After showing a feature
+- Anytime you want to start fresh
+
+### Demo Flow with Cleanup
+```
+1. Clean → Upload Demo → Show Features
+2. Clean → Upload Demo Again → Show Repeatability
+3. Clean → Upload Complete → Final Demo
+```
+
+See `DEMO_WORKFLOW.md` for complete step-by-step instructions!
 
 ---
 

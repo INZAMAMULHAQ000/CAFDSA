@@ -1,0 +1,93 @@
+╔═══════════════════════════════════════════════════════════════╗
+║           JOB PLANS PRESENTATION - QUICK REFERENCE            ║
+╚═══════════════════════════════════════════════════════════════╝
+
+📁 FILES LOCATION
+─────────────────────────────────────────────────────────────────
+Excel Files:        artifacts\
+Cleanup Tools:      BlazorApp1\
+Documentation:      artifacts\
+
+📊 EXCEL FILES
+─────────────────────────────────────────────────────────────────
+Demo File:          JobPlans_Demo.xlsx
+                    → 3 assets, 51 steps, for quick demo
+
+Complete File:      JobPlans_Complete_Export.xlsx
+                    → 82 assets, 1,394 steps, for production
+
+🧹 CLEANUP (Run before each upload)
+─────────────────────────────────────────────────────────────────
+Easiest:            Double-click BlazorApp1\CLEAN_FOR_DEMO.bat
+Alternative:        Run BlazorApp1\clean_job_plans_for_demo.sql
+Time:               5 seconds
+
+🎯 DEMO FLOW
+─────────────────────────────────────────────────────────────────
+Step 1:             Clean database (CLEAN_FOR_DEMO.bat)
+Step 2:             Upload JobPlans_Demo.xlsx
+Step 3:             Show features (load steps, track progress)
+Step 4:             Clean again (show repeatability)
+Step 5:             Upload JobPlans_Complete_Export.xlsx
+Step 6:             Final demo (generate work orders)
+
+📖 DOCUMENTATION
+─────────────────────────────────────────────────────────────────
+Main Guide:         PRESENTATION_GUIDE.md (15-min script)
+Cleanup Guide:      DEMO_WORKFLOW.md (detailed workflow)
+Quick Ref:          FILES_FOR_PRESENTATION.md (overview)
+
+⚡ QUICK COMMANDS
+─────────────────────────────────────────────────────────────────
+Clean:              cd BlazorApp1 && CLEAN_FOR_DEMO.bat
+Verify Clean:       SELECT COUNT(*) FROM JobPlans
+Verify Upload:      SELECT COUNT(*) FROM JobPlanSteps
+
+✅ EXPECTED RESULTS
+─────────────────────────────────────────────────────────────────
+After Demo Upload:
+  • Job Plans: 12
+  • Steps: 51
+  • Assets: 3
+
+After Complete Upload:
+  • Job Plans: 328
+  • Steps: 1,394
+  • Assets: 82
+
+🎤 KEY MESSAGES
+─────────────────────────────────────────────────────────────────
+1. Standardized maintenance procedures
+2. Automatic attachment to work orders
+3. Easy Excel upload
+4. Step tracking (Pending/Done)
+5. 100% coverage - all assets, all frequencies
+
+🆘 TROUBLESHOOTING
+─────────────────────────────────────────────────────────────────
+Upload Fails:       Check error message, clean, try again
+Steps Don't Show:   Click "Load Job Plan Steps" button
+Clean Fails:        Run SQL script directly
+
+📊 IMPRESSIVE STATS
+─────────────────────────────────────────────────────────────────
+• 82 assets covered
+• 328 job plans created
+• 1,394 maintenance steps
+• 4 frequency types (1M, 3M, 6M, 12M)
+• 100% coverage
+• Instant upload (seconds)
+
+🎯 BEFORE PRESENTATION
+─────────────────────────────────────────────────────────────────
+□ Read PRESENTATION_GUIDE.md
+□ Run CLEAN_FOR_DEMO.bat
+□ Have Excel files on desktop
+□ Open application to PPMs page
+□ Take a deep breath!
+
+🚀 YOU'RE READY!
+─────────────────────────────────────────────────────────────────
+Clean → Upload → Demo → Repeat!
+
+Good luck! 🍀
