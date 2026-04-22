@@ -8,74 +8,41 @@
                 <div class="modal-header bg-primary text-white">
                     <h5 class="modal-title">
                         <i class="bi bi-calendar-check me-2"></i>
-                        Generate Work Orders from PPM Plans
+                        Confirm Bulk Generation
                     </h5>
                     <button type="button" class="btn-close btn-close-white" @onclick="Close"></button>
                 </div>
-                <div class="modal-body p-4">
-                    <div class="alert alert-info mb-4">
-                        <i class="bi bi-info-circle me-2"></i>
-                        Configure SLA times for the generated work orders. All times are relative to the scheduled date.
+                <div class="modal-body p-4 text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-gear-wide-connected text-primary" style="font-size: 3rem; opacity: 0.2;"></i>
+                    </div>
+                    
+                    <h4 class="mb-3">Start Maintenance Generation?</h4>
+                    
+                    <p class="text-muted mb-4">
+                        The system will automatically generate all required work orders based on asset maintenance frequencies for the entire charted period.
+                    </p>
+
+                    <div class="alert alert-warning py-3 mb-4">
+                        <strong class="d-block mb-1">Target Plans:</strong>
+                        <span class="fs-5 fw-bold">@SelectedPlanCount Plan(s)</span>
                     </div>
 
-                    <EditForm Model="config" OnValidSubmit="HandleConfirm">
-                        <DataAnnotationsValidator />
-                        
-                        <div class="mb-3">
-                            <label class="form-label small text-muted fw-bold">Schedule Time <span class="text-danger">*</span></label>
-                            <InputDate Type="InputDateType.Time" @bind-Value="scheduleTime" class="form-control" />
-                            <small class="text-muted">Time of day when PPM work should be scheduled</small>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label small text-muted fw-bold">Response Time (Hours) <span class="text-danger">*</span></label>
-                            <InputNumber @bind-Value="config.RespondHours" class="form-control" />
-                            <small class="text-muted">Hours after schedule time to respond</small>
-                            <ValidationMessage For="@(() => config.RespondHours)" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label small text-muted fw-bold">Attend Time (Hours) <span class="text-danger">*</span></label>
-                            <InputNumber @bind-Value="config.AttendHours" class="form-control" />
-                            <small class="text-muted">Hours after schedule time to attend</small>
-                            <ValidationMessage For="@(() => config.AttendHours)" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label small text-muted fw-bold">Resolve Time (Days) <span class="text-danger">*</span></label>
-                            <InputNumber @bind-Value="config.ResolveDays" class="form-control" />
-                            <small class="text-muted">Days after schedule time to resolve</small>
-                            <ValidationMessage For="@(() => config.ResolveDays)" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label small text-muted fw-bold">Generation Period (Months) <span class="text-danger">*</span></label>
-                            <InputNumber @bind-Value="config.GenerationMonths" class="form-control" />
-                            <small class="text-muted">Generate work orders for the next N months</small>
-                            <ValidationMessage For="@(() => config.GenerationMonths)" />
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label small text-muted fw-bold">Fill Gaps From (Optional)</label>
-                            <InputDate @bind-Value="config.GenerateFromDate" class="form-control" />
-                            <small class="text-muted">Generate missing work orders starting from this date</small>
-                        </div>
-
-                        <div class="alert alert-warning">
-                            <strong>Selected Plans:</strong> @SelectedPlanCount plan(s) will generate work orders.
-                        </div>
-
-                        <div class="d-flex justify-content-end gap-2 mt-4">
-                            <button type="button" class="btn btn-secondary px-4" @onclick="Close">Cancel</button>
-                            <button type="submit" class="btn btn-primary px-4" disabled="@isProcessing">
-                                @if (isProcessing)
-                                {
-                                    <span class="spinner-border spinner-border-sm me-1"></span>
-                                }
-                                <i class="bi bi-check-circle me-1"></i> Confirm & Generate
-                            </button>
-                        </div>
-                    </EditForm>
+                    <div class="d-flex justify-content-center gap-2 mt-4">
+                        <button type="button" class="btn btn-light px-4" @onclick="Close">Cancel</button>
+                        <button type="button" class="btn btn-primary px-5 fw-bold" @onclick="HandleConfirm" disabled="@isProcessing">
+                            @if (isProcessing)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                <span>Processing...</span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-check-circle me-2"></i>
+                                <span>Confirm & Generate</span>
+                            }
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -88,23 +55,7 @@
     [Parameter] public EventCallback<PpmWorkOrderConfig> OnConfirm { get; set; }
     [Parameter] public int SelectedPlanCount { get; set; }
 
-    private PpmWorkOrderConfig config = new();
-    private DateTime scheduleTime = DateTime.Today;
     private bool isProcessing = false;
-
-    protected override void OnParametersSet()
-    {
-        if (IsVisible && config.RespondHours == 0)
-        {
-            // Set defaults
-            scheduleTime = DateTime.Today;
-            config.RespondHours = 10;
-            config.AttendHours = 5;
-            config.ResolveDays = 3;
-            config.GenerationMonths = 24;
-            config.GenerateFromDate = new DateTime(DateTime.Today.Year, 1, 1);
-        }
-    }
 
     private async Task Close()
     {
@@ -117,8 +68,20 @@
         isProcessing = true;
         try
         {
-            // Convert DateTime time to TimeSpan
-            config.ScheduleTime = scheduleTime.TimeOfDay;
+            // Fully Automated Configuration
+            var config = new PpmWorkOrderConfig
+            {
+                ScheduleTime = new TimeSpan(8, 0, 0), // 8 AM
+                RespondHours = 10,
+                AttendHours = 5,
+                ResolveDays = 3,
+                GenerationMonths = 24, // Wide enough to cover any charted year
+                
+                // Automatically set range to cover current and next year for 100% matrix coverage
+                GenerateFromDate = new DateTime(DateTime.Today.Year, 1, 1),
+                GenerateUntilDate = new DateTime(DateTime.Today.Year + 1, 12, 31)
+            };
+
             await OnConfirm.InvokeAsync(config);
             await Close();
         }

@@ -47,7 +47,7 @@ public class PpmWorkOrderService
             {
                 try
                 {
-                    DateTime generationUntil = DateTime.Today.AddMonths(config.GenerationMonths);
+                    DateTime generationUntil = config.GenerateUntilDate ?? DateTime.Today.AddMonths(config.GenerationMonths);
                     
                     // Determine where to start. If GenerateFromDate is set, use it.
                     // Otherwise, we might want to check from StartDate to fill gaps, 

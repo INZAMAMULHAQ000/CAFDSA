@@ -19,4 +19,5 @@ public class PpmWorkOrderConfig
     public int GenerationMonths { get; set; } = 24;
 
     public DateTime? GenerateFromDate { get; set; }
+    public DateTime? GenerateUntilDate { get; set; }
 }
