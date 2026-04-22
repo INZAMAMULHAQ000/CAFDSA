@@ -174,29 +174,33 @@
                 if (isAdmin && task.Status != "Closed")
                 {
                     <EditForm EditContext="editContext" OnValidSubmit="@(async () => await HandleSave(false))">
-                        <div class="p-2 border-bottom bg-light d-flex align-items-center justify-content-start gap-3">
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <label class="small fw-bold text-muted text-uppercase mb-0" style="font-size: 0.75rem; letter-spacing: 0.5px;">
-                                    Service Type <span class="text-danger">*</span>
-                                </label>
-                                <div class="d-flex flex-column">
-                                    <InputSelect TValue="string" Value="task.ServiceType" ValueExpression="@(() => task.ServiceType)" ValueChanged="OnServiceTypeChanged"
-                                               class='@($"form-select form-select-sm shadow-sm {(showServiceTypeError ? "border-danger is-invalid" : string.IsNullOrEmpty(task.ServiceType) ? "border-warning bg-white text-muted" : "border-secondary-subtle bg-white text-dark")}")' style="width: auto; min-width: 300px; font-weight: 500;">
-                                        <option value="" disabled selected>-- Select Service Type --</option>
-                                        @foreach (var st in allServiceTypes)
+                        @if (!IsPpmWorkOrder)
+                        {
+                            <div class="p-2 border-bottom bg-light d-flex align-items-center justify-content-start gap-3">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <label class="small fw-bold text-muted text-uppercase mb-0" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                                        Service Type <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="d-flex flex-column">
+                                        <InputSelect TValue="string" Value="task.ServiceType" ValueExpression="@(() => task.ServiceType)" ValueChanged="OnServiceTypeChanged"
+                                                   class='@($"form-select form-select-sm shadow-sm {(showServiceTypeError ? "border-danger is-invalid" : string.IsNullOrEmpty(task.ServiceType) ? "border-warning bg-white text-muted" : "border-secondary-subtle bg-white text-dark")}")' style="width: auto; min-width: 300px; font-weight: 500;">
+                                            <option value="" disabled selected>-- Select Service Type --</option>
+                                            @foreach (var st in allServiceTypes)
+                                            {
+                                                <option value="@st.Key" class="text-dark bg-white">@st.Description (@st.Key)</option>
+                                            }
+                                        </InputSelect>
+                                        @if (showServiceTypeError)
                                         {
-                                            <option value="@st.Key" class="text-dark bg-white">@st.Description (@st.Key)</option>
+                                            <div class="invalid-feedback d-block mt-1" style="font-size: 0.78rem;">
+                                                <i class="bi bi-exclamation-circle me-1"></i>Service Type is required before saving.
+                                            </div>
                                         }
-                                    </InputSelect>
-                                    @if (showServiceTypeError)
-                                    {
-                                        <div class="invalid-feedback d-block mt-1" style="font-size: 0.78rem;">
-                                            <i class="bi bi-exclamation-circle me-1"></i>Service Type is required before saving.
-                                        </div>
-                                    }
+                                    </div>
                                 </div>
                             </div>
-                        </div>                        <fieldset disabled="@(string.IsNullOrEmpty(task.ServiceType))">
+                        }
+                        <fieldset disabled="@(string.IsNullOrEmpty(task.ServiceType))">
                         <!-- Details & Notes -->
                         <div class="flex-grow-1 d-flex flex-column">
                              <div class="tabs-header border-bottom bg-light px-3 py-1 flex-shrink-0">
@@ -209,45 +213,61 @@
 
                                          <div class="row g-2 mb-3">
                                              <div class="col-md-6 border-end pe-3">
-                                                <div class="row mb-2 align-items-center">
-                                                    <label class="col-md-3 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenReporterProfile">Raised by</label>
-                                                    <div class="col-md-8">
-                                                        <SearchableDropdown TItem="ReporterProfile" TValue="int?"
-                                                            Items="@reporterProfiles"
-                                                            Value="@task.ReporterProfileId"
-                                                            ValueChanged="@((int? val) => OnReporterChanged(val))"
-                                                            TextSelector="@(r => r.FullName)"
-                                                            ValueSelector="@(r => (int?)r.Id)"
-                                                            Placeholder="No selection" />
-                                                    </div>
-                                                    <div class="col-md-1">
-                                                        <button type="button" class="btn btn-sm btn-outline-primary" @onclick="OpenNewReporterProfile" title="Add Reporter">
-                                                            <i class="bi bi-plus-lg"></i>
-                                                        </button>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Reported By Section -->
-                                                <div class="detail-section-premium mb-4 border-top pt-3 px-1">
-                                                    <div class="d-flex align-items-center gap-2 mb-3">
-                                                        <div class="icon-orb bg-primary-subtle shadow-sm">
-                                                            <i class="bi bi-info-circle text-primary"></i>
+                                                @if (IsPpmWorkOrder)
+                                                {
+                                                    <!-- PPM: Show Assigned by (current user, non-editable) -->
+                                                    <div class="row mb-2 align-items-center">
+                                                        <label class="col-md-3 small text-success fw-bold">Assigned by</label>
+                                                        <div class="col-md-9">
+                                                            <div class="p-2 border rounded bg-light text-dark fw-bold" style="font-size: 0.85rem;">
+                                                                <i class="bi bi-person-check-fill me-1 text-success"></i> @AuthService.CurrentUser?.FullName
+                                                            </div>
                                                         </div>
-                                                        <div class="header-label-premium">REPORTED BY</div>
                                                     </div>
-                                                    <div class="row g-2 mb-2 align-items-center">
-                                                        <label class="col-4 small text-muted">Name</label>
-                                                        <div class="col-8"><InputText @bind-Value="task.ReportedByName" class="form-control form-control-sm border-secondary-subtle" placeholder="Full Name" /></div>
+                                                }
+                                                else
+                                                {
+                                                    <!-- Regular Task: Show Raised by with dropdown -->
+                                                    <div class="row mb-2 align-items-center">
+                                                        <label class="col-md-3 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenReporterProfile">Raised by</label>
+                                                        <div class="col-md-8">
+                                                            <SearchableDropdown TItem="ReporterProfile" TValue="int?"
+                                                                Items="@reporterProfiles"
+                                                                Value="@task.ReporterProfileId"
+                                                                ValueChanged="@((int? val) => OnReporterChanged(val))"
+                                                                TextSelector="@(r => r.FullName)"
+                                                                ValueSelector="@(r => (int?)r.Id)"
+                                                                Placeholder="No selection" />
+                                                        </div>
+                                                        <div class="col-md-1">
+                                                            <button type="button" class="btn btn-sm btn-outline-primary" @onclick="OpenNewReporterProfile" title="Add Reporter">
+                                                                <i class="bi bi-plus-lg"></i>
+                                                            </button>
+                                                        </div>
                                                     </div>
-                                                    <div class="row g-2 mb-2 align-items-center">
-                                                        <label class="col-4 small text-muted">Email</label>
-                                                        <div class="col-8"><InputText @bind-Value="task.ReportedByEmail" class="form-control form-control-sm border-secondary-subtle" placeholder="Email Address" /></div>
+
+                                                    <!-- Reported By Section (Only for non-PPM) -->
+                                                    <div class="detail-section-premium mb-4 border-top pt-3 px-1">
+                                                        <div class="d-flex align-items-center gap-2 mb-3">
+                                                            <div class="icon-orb bg-primary-subtle shadow-sm">
+                                                                <i class="bi bi-info-circle text-primary"></i>
+                                                            </div>
+                                                            <div class="header-label-premium">REPORTED BY</div>
+                                                        </div>
+                                                        <div class="row g-2 mb-2 align-items-center">
+                                                            <label class="col-4 small text-muted">Name</label>
+                                                            <div class="col-8"><InputText @bind-Value="task.ReportedByName" class="form-control form-control-sm border-secondary-subtle" placeholder="Full Name" /></div>
+                                                        </div>
+                                                        <div class="row g-2 mb-2 align-items-center">
+                                                            <label class="col-4 small text-muted">Email</label>
+                                                            <div class="col-8"><InputText @bind-Value="task.ReportedByEmail" class="form-control form-control-sm border-secondary-subtle" placeholder="Email Address" /></div>
+                                                        </div>
+                                                        <div class="row g-2 align-items-center">
+                                                            <label class="col-4 small text-muted">Phone</label>
+                                                            <div class="col-8"><InputText @bind-Value="task.ReportedByPhone" class="form-control form-control-sm border-secondary-subtle" placeholder="Phone Number" /></div>
+                                                        </div>
                                                     </div>
-                                                    <div class="row g-2 align-items-center">
-                                                        <label class="col-4 small text-muted">Phone</label>
-                                                        <div class="col-8"><InputText @bind-Value="task.ReportedByPhone" class="form-control form-control-sm border-secondary-subtle" placeholder="Phone Number" /></div>
-                                                    </div>
-                                                </div>
+                                                }
 
                                                  @*
                                                  <!-- Affected Person Section -->
@@ -276,19 +296,104 @@
                                                 <!-- Hierarchical Location Selector -->
                                                 <div class="section-container mb-3 border-top pt-3">
                                                     <div class="section-title border-bottom pb-1 mb-2 fw-bold text-dark small" style="display: none;">Location Hierarchy</div>
-                                                    <CascadingLocationSelector 
-                                                        @bind-SelectedLocationId="task.LocationId"
-                                                        @bind-SelectedBuildingId="task.BuildingId"
-                                                        @bind-SelectedFloorId="task.FloorId"
-                                                        @bind-SelectedRoomId="task.RoomId"
-                                                        @bind-SelectedAssetId="task.AssetId"
-                                                        ShowAddButtons="true"
-                                                        OnAddLocation="() => showLocationModal = true"
-                                                        OnAddBuilding="() => showBuildingModal = true"
-                                                        OnAddFloor="() => showFloorModal = true"
-                                                        OnAddRoom="() => showRoomModal = true"
-                                                        OnAddAsset="() => showAssetModal = true"
-                                                        @ref="cascadingLocationSelector" />
+                                                    @if (IsPpmWorkOrder)
+                                                    {
+                                                        <!-- PPM: Read-only Location Display -->
+                                                        <div class="detail-section-premium mb-2 px-1">
+                                                            <div class="d-flex align-items-center gap-2 mb-3">
+                                                                <div class="icon-orb bg-info-subtle shadow-sm">
+                                                                    <i class="bi bi-geo-alt-fill text-info"></i>
+                                                                </div>
+                                                                <div class="header-label-premium">LOCATION HIERARCHY</div>
+                                                            </div>
+                                                            <div class="row g-2 mb-2 align-items-center">
+                                                                <label class="col-4 small text-muted">Location</label>
+                                                                <div class="col-8">
+                                                                    <div class="p-2 border rounded bg-light text-dark fw-bold" style="font-size: 0.85rem;">
+                                                                        @(locations.FirstOrDefault(l => l.Id == task.LocationId)?.Name ?? "—")
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row g-2 mb-2 align-items-center">
+                                                                <label class="col-4 small text-muted">Building</label>
+                                                                <div class="col-8">
+                                                                    <div class="p-2 border rounded bg-light text-dark fw-bold" style="font-size: 0.85rem;">
+                                                                        @(buildings.FirstOrDefault(b => b.Id == task.BuildingId)?.Name ?? "—")
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row g-2 mb-2 align-items-center">
+                                                                <label class="col-4 small text-muted">Floor</label>
+                                                                <div class="col-8">
+                                                                    <div class="p-2 border rounded bg-light text-dark fw-bold" style="font-size: 0.85rem;">
+                                                                        @(GetFloorName(task.FloorId) ?? "—")
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row g-2 mb-2 align-items-center">
+                                                                <label class="col-4 small text-muted">Room</label>
+                                                                <div class="col-8">
+                                                                    <div class="p-2 border rounded bg-light text-dark fw-bold" style="font-size: 0.85rem;">
+                                                                        @(GetRoomName(task.RoomId) ?? "—")
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row g-2 align-items-center">
+                                                                <label class="col-4 small text-muted">Asset</label>
+                                                                <div class="col-8">
+                                                                    <div class="p-2 border rounded bg-light text-dark fw-bold" style="font-size: 0.85rem;">
+                                                                        @(GetAssetName(task.AssetId) ?? "—")
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <!-- Client/POC Section (Optional for PPM) -->
+                                                        <div class="detail-section-premium mb-2 border-top pt-3 px-1">
+                                                            <div class="form-check mb-3">
+                                                                <input class="form-check-input" type="checkbox" id="clientPocCheck" @bind="showClientPocSection">
+                                                                <label class="form-check-label fw-bold text-primary" for="clientPocCheck">
+                                                                    <i class="bi bi-person-lines-fill me-1"></i> Client / POC
+                                                                </label>
+                                                            </div>
+                                                            @if (showClientPocSection)
+                                                            {
+                                                                <div class="row g-2 mb-2 align-items-center">
+                                                                    <label class="col-4 small text-muted">Name</label>
+                                                                    <div class="col-8"><input type="text" @bind="clientPocName" class="form-control form-control-sm border-secondary-subtle" placeholder="Full Name" /></div>
+                                                                </div>
+                                                                <div class="row g-2 mb-2 align-items-center">
+                                                                    <label class="col-4 small text-muted">Email</label>
+                                                                    <div class="col-8"><input type="email" @bind="clientPocEmail" class="form-control form-control-sm border-secondary-subtle" placeholder="Email Address" /></div>
+                                                                </div>
+                                                                <div class="row g-2 mb-2 align-items-center">
+                                                                    <label class="col-4 small text-muted">Contact No</label>
+                                                                    <div class="col-8"><input type="tel" @bind="clientPocContact" class="form-control form-control-sm border-secondary-subtle" placeholder="Phone Number" /></div>
+                                                                </div>
+                                                                <div class="row g-2 align-items-center">
+                                                                    <label class="col-4 small text-muted">Notes</label>
+                                                                    <div class="col-8"><textarea @bind="clientPocNotes" class="form-control form-control-sm border-secondary-subtle" rows="3" placeholder="Additional notes"></textarea></div>
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <!-- Regular Task: Editable Location Selector -->
+                                                        <CascadingLocationSelector 
+                                                            @bind-SelectedLocationId="task.LocationId"
+                                                            @bind-SelectedBuildingId="task.BuildingId"
+                                                            @bind-SelectedFloorId="task.FloorId"
+                                                            @bind-SelectedRoomId="task.RoomId"
+                                                            @bind-SelectedAssetId="task.AssetId"
+                                                            ShowAddButtons="true"
+                                                            OnAddLocation="() => showLocationModal = true"
+                                                            OnAddBuilding="() => showBuildingModal = true"
+                                                            OnAddFloor="() => showFloorModal = true"
+                                                            OnAddRoom="() => showRoomModal = true"
+                                                            OnAddAsset="() => showAssetModal = true"
+                                                            @ref="cascadingLocationSelector" />
+                                                    }
                                                 </div>
                                             </div>
                                             <div class="col-md-6 ps-3">
@@ -1362,6 +1467,14 @@
     // SLA Engine Variables
     private SLAPriorityConfig? currentSLAConfig;
 
+    // PPM-specific variables
+    private bool IsPpmWorkOrder => task.ServiceType == "PPM";
+    private bool showClientPocSection = false;
+    private string clientPocName = "";
+    private string clientPocEmail = "";
+    private string clientPocContact = "";
+    private string clientPocNotes = "";
+
     private void OnServiceTypeChanged(string? newValue)
     {
         task.ServiceType = newValue ?? "";
@@ -2407,6 +2520,29 @@
         
         // Fallback: just show what's stored
         return task.Priority;
+    }
+
+    // Helper methods for PPM location display
+    private string? GetFloorName(int? floorId)
+    {
+        if (!floorId.HasValue) return null;
+        using var context = DbFactory.CreateDbContext();
+        return context.Floors.FirstOrDefault(f => f.Id == floorId)?.Name;
+    }
+
+    private string? GetRoomName(int? roomId)
+    {
+        if (!roomId.HasValue) return null;
+        using var context = DbFactory.CreateDbContext();
+        return context.Rooms.FirstOrDefault(r => r.Id == roomId)?.Name;
+    }
+
+    private string? GetAssetName(int? assetId)
+    {
+        if (!assetId.HasValue) return null;
+        using var context = DbFactory.CreateDbContext();
+        var asset = context.Assets.FirstOrDefault(a => a.Id == assetId);
+        return asset != null ? $"{asset.AssetCode} - {asset.AssetName}" : null;
     }
 
     private int TryExtractPercentage(string loc)
