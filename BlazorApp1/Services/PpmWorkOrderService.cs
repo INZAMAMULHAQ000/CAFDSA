@@ -48,7 +48,26 @@ public class PpmWorkOrderService
                 try
                 {
                     DateTime generationUntil = DateTime.Today.AddMonths(config.GenerationMonths);
-                    DateTime currentOccurrence = plan.NextRunDate;
+                    
+                    // Determine where to start. If GenerateFromDate is set, use it.
+                    // Otherwise, we might want to check from StartDate to fill gaps, 
+                    // but usually, we start from NextRunDate.
+                    // To fix the "missing few things" issue, we'll start from the earliest of 
+                    // StartDate or GenerateFromDate.
+                    DateTime startSearchingFrom = config.GenerateFromDate ?? plan.NextRunDate;
+                    if (plan.StartDate < startSearchingFrom && config.GenerateFromDate == null)
+                    {
+                        // If no explicit from date, but start date is earlier than next run, 
+                        // maybe we missed some? Let's check from StartDate.
+                        startSearchingFrom = plan.StartDate;
+                    }
+
+                    DateTime currentOccurrence = plan.StartDate;
+                    // Advance currentOccurrence until it is >= startSearchingFrom
+                    while (currentOccurrence < startSearchingFrom)
+                    {
+                        currentOccurrence = _ppmService.AdvanceDate(currentOccurrence, plan);
+                    }
 
                     // Safety counter to prevent infinite loops
                     int safetyCounter = 0;
@@ -62,7 +81,8 @@ public class PpmWorkOrderService
                         bool exists = await context.WorkOrders
                             .AnyAsync(w => w.AssetId == plan.AssetId && 
                                           w.ServType == "PPM" && 
-                                          w.ScheduledDate == currentOccurrence.Date.Add(config.ScheduleTime));
+                                          w.ScheduledDate.HasValue &&
+                                          w.ScheduledDate.Value.Date == currentOccurrence.Date);
 
                         if (!exists)
                         {

@@ -55,6 +55,12 @@
                             <ValidationMessage For="@(() => config.GenerationMonths)" />
                         </div>
 
+                        <div class="mb-3">
+                            <label class="form-label small text-muted fw-bold">Fill Gaps From (Optional)</label>
+                            <InputDate @bind-Value="config.GenerateFromDate" class="form-control" />
+                            <small class="text-muted">Generate missing work orders starting from this date</small>
+                        </div>
+
                         <div class="alert alert-warning">
                             <strong>Selected Plans:</strong> @SelectedPlanCount plan(s) will generate work orders.
                         </div>
@@ -95,6 +101,8 @@
             config.RespondHours = 10;
             config.AttendHours = 5;
             config.ResolveDays = 3;
+            config.GenerationMonths = 24;
+            config.GenerateFromDate = new DateTime(DateTime.Today.Year, 1, 1);
         }
     }
 

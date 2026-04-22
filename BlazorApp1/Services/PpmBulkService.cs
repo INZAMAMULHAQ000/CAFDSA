@@ -348,16 +348,18 @@ public class PpmBulkService
                     else freqType = "1M"; // Default to 1M
 
                     // Step 5: Next Run Date Calculation
-                    // NextRunDate = StartDate + FrequencyInterval (in months)
+                    // NextRunDate starts from StartDate
                     DateTime startDate = item.StartDate ?? DateTime.Today;
-                    DateTime nextRunDate = startDate.AddMonths(freqInterval);
-
-                    // Ensure future date (if NextRunDate is in the past, keep adding interval until it's future)
-                    // But usually for initial setup, StartDate is when it begins.
-                    // The prompt says "Always future date. No past scheduling."
+                    DateTime nextRunDate = startDate;
+                    
+                    int freqMonths = freqInterval;
+                    
+                    // Maintain frequency interval logic
+                    // Ensure NextRunDate is not in the past relative to Today 
+                    // unless we want to allow backlog generation
                     while (nextRunDate < DateTime.Today)
                     {
-                        nextRunDate = nextRunDate.AddMonths(freqInterval);
+                        nextRunDate = nextRunDate.AddMonths(freqMonths);
                     }
 
                     var plan = new PpmPlan
