@@ -157,7 +157,7 @@ public class PpmService
         return schedule;
     }
 
-    private DateTime AdvanceDate(DateTime current, PpmPlan plan)
+    public DateTime AdvanceDate(DateTime current, PpmPlan plan)
     {
         switch (plan.FrequencyType)
         {

@@ -47,59 +47,87 @@ public class PpmWorkOrderService
             {
                 try
                 {
-                    // Create Work Order
-                    var workOrder = new WorkOrder
+                    DateTime generationUntil = DateTime.Today.AddMonths(config.GenerationMonths);
+                    DateTime currentOccurrence = plan.NextRunDate;
+
+                    // Safety counter to prevent infinite loops
+                    int safetyCounter = 0;
+                    
+                    while (currentOccurrence <= generationUntil && safetyCounter < 100)
                     {
-                        TaskNumber = await GenerateTaskNumberAsync(context),
-                        TaskId = Guid.NewGuid().ToString(),
-                        LoggedBy = "PPM System",
-                        ReportedDate = DateTime.Now,
-                        CreatedTime = DateTime.Now,
-                        
-                        // Title and Description
-                        Description = $"PPM - {plan.Asset?.AssetName ?? "Asset"} - {plan.Title}",
-                        
-                        // Type and Status
-                        TaskType = "Maintenance",
-                        ServType = "PPM",
-                        ServiceType = "PPM",
-                        Status = "Open",
-                        Priority = "Medium",
-                        LevelOfCompletion = "New Work Order",
-                        
-                        // Asset and Location Hierarchy
-                        AssetId = plan.AssetId,
-                        AssetCode = plan.Asset?.AssetCode ?? string.Empty,
-                        AssetName = plan.Asset?.AssetName ?? string.Empty,
-                        LocationId = plan.LocationId,
-                        BuildingId = plan.BuildingId,
-                        FloorId = plan.FloorId,
-                        RoomId = plan.RoomId,
-                        
-                        // Schedule Time
-                        ScheduledDate = plan.NextRunDate.Date.Add(config.ScheduleTime),
-                        ReportedTime = DateTime.Now,
-                        
-                        // SLA Calculation
-                        RespondDueTime = plan.NextRunDate.Date.Add(config.ScheduleTime).AddHours(config.RespondHours),
-                        AttendDueTime = plan.NextRunDate.Date.Add(config.ScheduleTime).AddHours(config.AttendHours),
-                        ResolveDueTime = plan.NextRunDate.Date.Add(config.ScheduleTime).AddDays(config.ResolveDays),
-                        
-                        // SLA Status
-                        RespondStatus = "PENDING",
-                        AttendStatus = "PENDING",
-                        ResolveStatus = "PENDING"
-                    };
+                        safetyCounter++;
 
-                    context.WorkOrders.Add(workOrder);
-                    await context.SaveChangesAsync();
+                        // Check if a work order already exists for this plan/asset on this date
+                        // This prevents duplicates if generation is run twice
+                        bool exists = await context.WorkOrders
+                            .AnyAsync(w => w.AssetId == plan.AssetId && 
+                                          w.ServType == "PPM" && 
+                                          w.ScheduledDate == currentOccurrence.Date.Add(config.ScheduleTime));
 
-                    // Update PPM Plan
-                    plan.LastRunDate = plan.NextRunDate;
-                    plan.NextRunDate = _ppmService.CalculateNextRunDate(plan);
+                        if (!exists)
+                        {
+                            // Create Work Order
+                            var workOrder = new WorkOrder
+                            {
+                                TaskNumber = await GenerateTaskNumberAsync(context),
+                                TaskId = Guid.NewGuid().ToString(),
+                                LoggedBy = "PPM System",
+                                ReportedDate = DateTime.Now,
+                                CreatedTime = DateTime.Now,
+                                
+                                // Title and Description
+                                Description = $"PPM - {plan.Asset?.AssetName ?? "Asset"} - {plan.Title}",
+                                
+                                // Type and Status
+                                TaskType = "Maintenance",
+                                ServType = "PPM",
+                                ServiceType = "PPM",
+                                // If the date is today or earlier, set to Open, otherwise Scheduled
+                                Status = currentOccurrence.Date <= DateTime.Today ? "Open" : "Scheduled",
+                                Priority = "Medium",
+                                LevelOfCompletion = "New Work Order",
+                                
+                                // Asset and Location Hierarchy
+                                AssetId = plan.AssetId,
+                                AssetCode = plan.Asset?.AssetCode ?? string.Empty,
+                                AssetName = plan.Asset?.AssetName ?? string.Empty,
+                                LocationId = plan.LocationId,
+                                BuildingId = plan.BuildingId,
+                                FloorId = plan.FloorId,
+                                RoomId = plan.RoomId,
+                                
+                                // Schedule Time
+                                ScheduledDate = currentOccurrence.Date.Add(config.ScheduleTime),
+                                ReportedTime = DateTime.Now,
+                                
+                                // SLA Calculation
+                                RespondDueTime = currentOccurrence.Date.Add(config.ScheduleTime).AddHours(config.RespondHours),
+                                AttendDueTime = currentOccurrence.Date.Add(config.ScheduleTime).AddHours(config.AttendHours),
+                                ResolveDueTime = currentOccurrence.Date.Add(config.ScheduleTime).AddDays(config.ResolveDays),
+                                
+                                // SLA Status
+                                RespondStatus = "PENDING",
+                                AttendStatus = "PENDING",
+                                ResolveStatus = "PENDING"
+                            };
+
+                            context.WorkOrders.Add(workOrder);
+                            await context.SaveChangesAsync(); // Need to save to get ID and update task number tracking
+                            result.CreatedWorkOrders.Add(workOrder);
+                        }
+
+                        // Prepare for next occurrence
+                        plan.LastRunDate = currentOccurrence;
+                        currentOccurrence = _ppmService.AdvanceDate(currentOccurrence, plan);
+                        
+                        // Break if we passed the end date of the plan
+                        if (plan.EndDate != null && currentOccurrence > plan.EndDate)
+                            break;
+                    }
+
+                    // Update PPM Plan with the last calculated next run date
+                    plan.NextRunDate = currentOccurrence;
                     context.PpmPlans.Update(plan);
-
-                    result.CreatedWorkOrders.Add(workOrder);
                 }
                 catch (Exception ex)
                 {

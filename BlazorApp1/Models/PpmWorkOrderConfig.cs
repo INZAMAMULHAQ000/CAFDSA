@@ -14,4 +14,7 @@ public class PpmWorkOrderConfig
 
     [Range(1, 30, ErrorMessage = "Resolve time must be between 1 and 30 days")]
     public int ResolveDays { get; set; } = 3;
+
+    [Range(1, 24, ErrorMessage = "Generation period must be between 1 and 24 months")]
+    public int GenerationMonths { get; set; } = 12;
 }

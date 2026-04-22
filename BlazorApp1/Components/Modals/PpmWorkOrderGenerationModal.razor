@@ -48,6 +48,13 @@
                             <ValidationMessage For="@(() => config.ResolveDays)" />
                         </div>
 
+                        <div class="mb-3">
+                            <label class="form-label small text-muted fw-bold">Generation Period (Months) <span class="text-danger">*</span></label>
+                            <InputNumber @bind-Value="config.GenerationMonths" class="form-control" />
+                            <small class="text-muted">Generate work orders for the next N months</small>
+                            <ValidationMessage For="@(() => config.GenerationMonths)" />
+                        </div>
+
                         <div class="alert alert-warning">
                             <strong>Selected Plans:</strong> @SelectedPlanCount plan(s) will generate work orders.
                         </div>
