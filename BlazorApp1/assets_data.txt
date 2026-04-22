@@ -1,0 +1,8 @@
+Msg 207, Level 16, State 1, Server KMS_DigiTech, Line 21
+Invalid column name 'LocationId'.
+Msg 207, Level 16, State 1, Server KMS_DigiTech, Line 22
+Invalid column name 'BuildingId'.
+Msg 207, Level 16, State 1, Server KMS_DigiTech, Line 23
+Invalid column name 'FloorId'.
+Msg 207, Level 16, State 1, Server KMS_DigiTech, Line 24
+Invalid column name 'RoomId'.

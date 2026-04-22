@@ -1,0 +1,105 @@
+╔════════════════════════════════════════════════════════════════╗
+║                                                                ║
+║           PRESENTATION SETUP - QUICK START GUIDE               ║
+║                                                                ║
+╚════════════════════════════════════════════════════════════════╝
+
+┌────────────────────────────────────────────────────────────────┐
+│  FASTEST WAY (Recommended)                                     │
+└────────────────────────────────────────────────────────────────┘
+
+   1. Double-click: ONE_CLICK_SETUP.bat
+   2. Wait 3-5 minutes
+   3. Done! ✓
+
+┌────────────────────────────────────────────────────────────────┐
+│  STEP-BY-STEP WAY                                              │
+└────────────────────────────────────────────────────────────────┘
+
+   1. Double-click: PREPARE_FOR_PRESENTATION.bat
+   2. Double-click: VERIFY_DATA.bat
+   3. Check readiness score = 5/5
+   4. Done! ✓
+
+┌────────────────────────────────────────────────────────────────┐
+│  WHAT YOU GET                                                  │
+└────────────────────────────────────────────────────────────────┘
+
+   ✓ Every asset has 4 PPM plans (1M, 3M, 6M, 12M)
+   ✓ Every PPM has a job plan
+   ✓ Every job plan has 5-10 detailed steps
+   ✓ 100% coverage - no gaps!
+
+┌────────────────────────────────────────────────────────────────┐
+│  EXAMPLE: 50 Assets                                            │
+└────────────────────────────────────────────────────────────────┘
+
+   → 200 PPM Plans (50 × 4 frequencies)
+   → 200 Job Plans (1 per PPM)
+   → ~1,500 Steps (5-10 per plan)
+
+┌────────────────────────────────────────────────────────────────┐
+│  DURING PRESENTATION                                           │
+└────────────────────────────────────────────────────────────────┘
+
+   Need to reset?
+   → Double-click: QUICK_CLEAN.bat
+
+   Need to verify?
+   → Double-click: VERIFY_DATA.bat
+
+   Need to export?
+   → Double-click: EXPORT_TO_EXCEL.bat
+
+┌────────────────────────────────────────────────────────────────┐
+│  STEP COUNTS BY FREQUENCY                                      │
+└────────────────────────────────────────────────────────────────┘
+
+   1M  (Monthly)      →  5 steps  (Quick checks)
+   3M  (Quarterly)    →  7 steps  (Moderate maintenance)
+   6M  (Semi-annual)  →  8 steps  (Thorough inspection)
+   12M (Annual)       → 10 steps  (Complete overhaul)
+
+┌────────────────────────────────────────────────────────────────┐
+│  TROUBLESHOOTING                                               │
+└────────────────────────────────────────────────────────────────┘
+
+   Problem: "Cannot connect to database"
+   Fix: Check SQL Server is running
+
+   Problem: "Foreign key error"
+   Fix: Run QUICK_CLEAN.bat first
+
+   Problem: "Readiness score < 5/5"
+   Fix: Re-run ONE_CLICK_SETUP.bat
+
+┌────────────────────────────────────────────────────────────────┐
+│  FILES REFERENCE                                               │
+└────────────────────────────────────────────────────────────────┘
+
+   📁 Batch Files (Double-click to run):
+      • ONE_CLICK_SETUP.bat           ← Start here!
+      • PREPARE_FOR_PRESENTATION.bat
+      • VERIFY_DATA.bat
+      • QUICK_CLEAN.bat
+      • EXPORT_TO_EXCEL.bat
+
+   📄 Documentation:
+      • QUICK_START.txt               ← You are here
+      • PRESENTATION_SETUP_README.md  ← Detailed guide
+      • PRESENTATION_READY.md         ← Complete reference
+
+┌────────────────────────────────────────────────────────────────┐
+│  READY TO START?                                               │
+└────────────────────────────────────────────────────────────────┘
+
+   1. Close this file
+   2. Double-click: ONE_CLICK_SETUP.bat
+   3. Wait for completion
+   4. Run: dotnet run
+   5. Navigate to PPM section
+   6. Start presenting! 🚀
+
+╔════════════════════════════════════════════════════════════════╗
+║  Good luck with your presentation tomorrow! ✓                  ║
+╚════════════════════════════════════════════════════════════════╝

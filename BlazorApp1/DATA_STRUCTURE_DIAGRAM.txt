@@ -1,0 +1,236 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║                    PPM DATA STRUCTURE DIAGRAM                              ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│  COMPLETE DATA FLOW                                                     │
+└─────────────────────────────────────────────────────────────────────────┘
+
+    ASSETS
+      │
+      │ (Each asset has 4 PPM plans)
+      │
+      ├─── PPM Plan (1M - Monthly)
+      │      │
+      │      └─── Job Plan (5 steps)
+      │             ├─ Step 1: Safety Check
+      │             ├─ Step 2: Visual Inspection
+      │             ├─ Step 3: Operational Test
+      │             ├─ Step 4: Cleaning & Lubrication
+      │             └─ Step 5: Measurements & Recording
+      │
+      ├─── PPM Plan (3M - Quarterly)
+      │      │
+      │      └─── Job Plan (7 steps)
+      │             ├─ Step 1: Safety Check
+      │             ├─ Step 2: Visual Inspection
+      │             ├─ Step 3: Operational Test
+      │             ├─ Step 4: Cleaning & Lubrication
+      │             ├─ Step 5: Measurements & Recording
+      │             ├─ Step 6: Component Inspection
+      │             └─ Step 7: Calibration Check
+      │
+      ├─── PPM Plan (6M - Semi-annual)
+      │      │
+      │      └─── Job Plan (8 steps)
+      │             ├─ Step 1: Safety Check
+      │             ├─ Step 2: Visual Inspection
+      │             ├─ Step 3: Operational Test
+      │             ├─ Step 4: Cleaning & Lubrication
+      │             ├─ Step 5: Measurements & Recording
+      │             ├─ Step 6: Component Inspection
+      │             ├─ Step 7: Calibration Check
+      │             └─ Step 8: Filter & Consumables
+      │
+      └─── PPM Plan (12M - Annual)
+             │
+             └─── Job Plan (10 steps)
+                    ├─ Step 1: Safety Check
+                    ├─ Step 2: Visual Inspection
+                    ├─ Step 3: Operational Test
+                    ├─ Step 4: Cleaning & Lubrication
+                    ├─ Step 5: Measurements & Recording
+                    ├─ Step 6: Component Inspection
+                    ├─ Step 7: Calibration Check
+                    ├─ Step 8: Filter & Consumables
+                    ├─ Step 9: Performance Verification
+                    └─ Step 10: Documentation & Sign-off
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│  DATABASE SCHEMA                                                        │
+└─────────────────────────────────────────────────────────────────────────┘
+
+    ┌──────────────┐
+    │   Assets     │
+    │──────────────│
+    │ Id (PK)      │
+    │ AssetCode    │
+    │ AssetName    │
+    │ LocationId   │
+    └──────┬───────┘
+           │
+           │ 1:Many
+           │
+    ┌──────▼───────────────┐
+    │   PpmPlans           │
+    │──────────────────────│
+    │ Id (PK)              │
+    │ AssetId (FK)         │
+    │ FrequencyType        │  ← '1M', '3M', '6M', '12M'
+    │ FrequencyInterval    │
+    │ FrequencyUnit        │
+    │ StartDate            │
+    │ NextRunDate          │
+    │ IsActive             │
+    └──────┬───────────────┘
+           │
+           │ 1:1
+           │
+    ┌──────▼───────────────┐
+    │   JobPlans           │
+    │──────────────────────│
+    │ JobPlanId (PK)       │
+    │ PpmPlanId (FK)       │  ← UNIQUE constraint
+    │ Name                 │
+    │ CreatedAt            │
+    └──────┬───────────────┘
+           │
+           │ 1:Many
+           │
+    ┌──────▼───────────────┐
+    │   JobPlanSteps       │
+    │──────────────────────│
+    │ StepId (PK)          │
+    │ JobPlanId (FK)       │
+    │ StepNumber           │  ← 1, 2, 3, ...
+    │ Description          │
+    └──────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│  EXAMPLE: 50 ASSETS                                                     │
+└─────────────────────────────────────────────────────────────────────────┘
+
+    50 Assets
+      │
+      ├─ 50 × 1M PPM Plans  → 50 Job Plans → 250 Steps (5 each)
+      ├─ 50 × 3M PPM Plans  → 50 Job Plans → 350 Steps (7 each)
+      ├─ 50 × 6M PPM Plans  → 50 Job Plans → 400 Steps (8 each)
+      └─ 50 × 12M PPM Plans → 50 Job Plans → 500 Steps (10 each)
+
+    TOTALS:
+      • 50 Assets
+      • 200 PPM Plans (50 × 4)
+      • 200 Job Plans (1 per PPM)
+      • 1,500 Steps (250 + 350 + 400 + 500)
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│  FREQUENCY BREAKDOWN                                                    │
+└─────────────────────────────────────────────────────────────────────────┘
+
+    ┌──────┬──────────────┬────────────┬───────────┬──────────────┐
+    │ Freq │ Description  │ Interval   │ Steps     │ Complexity   │
+    ├──────┼──────────────┼────────────┼───────────┼──────────────┤
+    │ 1M   │ Monthly      │ 1 month    │ 5 steps   │ Quick checks │
+    │ 3M   │ Quarterly    │ 3 months   │ 7 steps   │ Moderate     │
+    │ 6M   │ Semi-annual  │ 6 months   │ 8 steps   │ Thorough     │
+    │ 12M  │ Annual       │ 12 months  │ 10 steps  │ Complete     │
+    └──────┴──────────────┴────────────┴───────────┴──────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│  STEP PROGRESSION (Cumulative)                                          │
+└─────────────────────────────────────────────────────────────────────────┘
+
+    1M (5 steps):
+      ✓ Safety
+      ✓ Visual Inspection
+      ✓ Operational Test
+      ✓ Cleaning & Lubrication
+      ✓ Measurements
+
+    3M (7 steps = 1M + 2 more):
+      ✓ All 1M steps
+      ✓ Component Inspection
+      ✓ Calibration Check
+
+    6M (8 steps = 3M + 1 more):
+      ✓ All 3M steps
+      ✓ Filter & Consumables
+
+    12M (10 steps = 6M + 2 more):
+      ✓ All 6M steps
+      ✓ Performance Verification
+      ✓ Documentation & Sign-off
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│  CONSTRAINTS & RULES                                                    │
+└─────────────────────────────────────────────────────────────────────────┘
+
+    1. One PPM Plan per Asset+Frequency combination
+       → UQ_PpmPlans_Asset_Frequency (AssetId, FrequencyType)
+
+    2. One Job Plan per PPM Plan
+       → UQ_JobPlans_PpmPlan (PpmPlanId)
+
+    3. Unique Step Numbers per Job Plan
+       → UQ_JobPlanSteps (JobPlanId, StepNumber)
+
+    4. Valid Frequency Types only
+       → '1M', '3M', '6M', '12M'
+
+    5. Cascade Delete
+       → Delete PPM → Deletes Job Plan → Deletes Steps
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│  VERIFICATION QUERIES                                                   │
+└─────────────────────────────────────────────────────────────────────────┘
+
+    -- Check asset coverage
+    SELECT AssetId, COUNT(DISTINCT FrequencyType) AS FreqCount
+    FROM PpmPlans
+    WHERE IsActive = 1
+    GROUP BY AssetId
+    HAVING COUNT(DISTINCT FrequencyType) = 4;
+
+    -- Check job plan completeness
+    SELECT p.FrequencyType, COUNT(jp.JobPlanId) AS JobPlanCount
+    FROM PpmPlans p
+    LEFT JOIN JobPlans jp ON p.Id = jp.PpmPlanId
+    WHERE p.IsActive = 1
+    GROUP BY p.FrequencyType;
+
+    -- Check step counts
+    SELECT jp.JobPlanId, COUNT(jps.StepId) AS StepCount
+    FROM JobPlans jp
+    LEFT JOIN JobPlanSteps jps ON jp.JobPlanId = jps.JobPlanId
+    GROUP BY jp.JobPlanId;
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│  PRESENTATION HIGHLIGHTS                                                │
+└─────────────────────────────────────────────────────────────────────────┘
+
+    ✓ 100% Asset Coverage
+      → Every asset has all 4 frequency types
+
+    ✓ Scalable Complexity
+      → More steps for less frequent maintenance
+
+    ✓ Realistic Content
+      → Safety, inspection, testing, documentation
+
+    ✓ Flexible Management
+      → Easy to clean, seed, export, import
+
+
+╔════════════════════════════════════════════════════════════════════════╗
+║  Ready for presentation! Run ONE_CLICK_SETUP.bat to begin.            ║
+╚════════════════════════════════════════════════════════════════════════╝

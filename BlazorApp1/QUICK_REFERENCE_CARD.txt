@@ -1,0 +1,112 @@
+╔════════════════════════════════════════════════════════════════╗
+║                  QUICK REFERENCE CARD                          ║
+║              Keep this handy during setup!                     ║
+╚════════════════════════════════════════════════════════════════╝
+
+┌────────────────────────────────────────────────────────────────┐
+│  SETUP COMMANDS                                                │
+└────────────────────────────────────────────────────────────────┘
+
+  Full Setup:        ONE_CLICK_SETUP.bat
+  Verify Data:       VERIFY_DATA.bat
+  Quick Clean:       QUICK_CLEAN.bat
+  Export to Excel:   EXPORT_TO_EXCEL.bat
+
+┌────────────────────────────────────────────────────────────────┐
+│  WHAT YOU GET (50 Assets Example)                             │
+└────────────────────────────────────────────────────────────────┘
+
+  200 PPM Plans    = 50 assets × 4 frequencies
+  200 Job Plans    = 1 per PPM plan
+  1,500 Steps      = 5-10 per job plan
+
+┌────────────────────────────────────────────────────────────────┐
+│  FREQUENCIES                                                   │
+└────────────────────────────────────────────────────────────────┘
+
+  1M  = Monthly      = 5 steps  = Quick checks
+  3M  = Quarterly    = 7 steps  = Moderate maintenance
+  6M  = Semi-annual  = 8 steps  = Thorough inspection
+  12M = Annual       = 10 steps = Complete overhaul
+
+┌────────────────────────────────────────────────────────────────┐
+│  READINESS CHECKLIST                                           │
+└────────────────────────────────────────────────────────────────┘
+
+  [ ] Run ONE_CLICK_SETUP.bat
+  [ ] Run VERIFY_DATA.bat
+  [ ] Confirm readiness score = 5/5
+  [ ] Start application (dotnet run)
+  [ ] Navigate to PPM section
+  [ ] Test frequency filters
+  [ ] Open sample job plans
+  [ ] Verify steps are visible
+
+┌────────────────────────────────────────────────────────────────┐
+│  TROUBLESHOOTING                                               │
+└────────────────────────────────────────────────────────────────┘
+
+  Database error?     → Check SQL Server is running
+  Foreign key error?  → Run QUICK_CLEAN.bat first
+  Score < 5/5?        → Re-run ONE_CLICK_SETUP.bat
+  Missing data?       → Check assets have AssetCode
+
+┌────────────────────────────────────────────────────────────────┐
+│  DATABASE INFO                                                 │
+└────────────────────────────────────────────────────────────────┘
+
+  Server:   localhost
+  Database: CafmDb
+  Auth:     Trusted_Connection
+
+┌────────────────────────────────────────────────────────────────┐
+│  KEY TABLES                                                    │
+└────────────────────────────────────────────────────────────────┘
+
+  Assets       → Base asset data
+  PpmPlans     → PPM schedules (4 per asset)
+  JobPlans     → Job definitions (1 per PPM)
+  JobPlanSteps → Maintenance steps (5-10 per plan)
+
+┌────────────────────────────────────────────────────────────────┐
+│  PRESENTATION FLOW                                             │
+└────────────────────────────────────────────────────────────────┘
+
+  1. Show PPM Plans page
+  2. Filter by frequency (1M, 3M, 6M, 12M)
+  3. Select an asset
+  4. Show all 4 PPM plans
+  5. Open job plans
+  6. Show step details
+
+┌────────────────────────────────────────────────────────────────┐
+│  TALKING POINTS                                                │
+└────────────────────────────────────────────────────────────────┘
+
+  ✓ 100% asset coverage
+  ✓ All 4 frequency types
+  ✓ Scalable step complexity
+  ✓ Realistic maintenance content
+  ✓ Flexible data management
+
+┌────────────────────────────────────────────────────────────────┐
+│  TIMING                                                        │
+└────────────────────────────────────────────────────────────────┘
+
+  Setup:        3-5 minutes
+  Verification: 1 minute
+  Total:        5-6 minutes
+
+┌────────────────────────────────────────────────────────────────┐
+│  EXPECTED RESULTS                                              │
+└────────────────────────────────────────────────────────────────┘
+
+  ✓ All assets have 4 PPM plans
+  ✓ All PPM plans have job plans
+  ✓ All job plans have 5-10 steps
+  ✓ Readiness score = 5/5
+  ✓ 100% coverage verified
+
+╔════════════════════════════════════════════════════════════════╗
+║  Ready? Run: ONE_CLICK_SETUP.bat                               ║
+╚════════════════════════════════════════════════════════════════╝
