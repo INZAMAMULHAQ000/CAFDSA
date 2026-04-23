@@ -43,6 +43,15 @@ public class PpmWorkOrderService
                 return result;
             }
 
+            // ── FREQUENCY HIERARCHY: Group plans by asset and sort by frequency priority ──
+            // Priority: 12M (highest) > 6M > 3M > 1M (lowest)
+            var plansByAsset = ppmPlans
+                .GroupBy(p => p.AssetId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.OrderByDescending(p => GetFrequencyPriority(p.FrequencyType)).ToList()
+                );
+
             // ── OPTIMIZATION: Pre-fetch all job plans for these assets ──
             var assetIds = ppmPlans.Select(p => p.AssetId).Distinct().ToList();
             var jobPlansDict = await context.JobPlans
@@ -69,6 +78,10 @@ public class PpmWorkOrderService
                     .Select(w => $"{w.AssetId}_{w.Date:yyyy-MM-dd}")
                     .ToHashSet());
 
+            // ── FREQUENCY HIERARCHY: Track reserved months per asset ──
+            // This prevents lower frequencies from overlapping with higher frequencies
+            var reservedMonthsByAsset = new Dictionary<int, HashSet<string>>();
+
             // ── OPTIMIZATION: Get last task number once ──
             var lastTask = await context.WorkOrders
                 .OrderByDescending(w => w.Id)
@@ -89,38 +102,56 @@ public class PpmWorkOrderService
             var workOrdersToAdd = new List<WorkOrder>();
             var workOrderStepsToAdd = new List<WorkOrderStep>();
 
-            foreach (var plan in ppmPlans)
+            // Process plans grouped by asset, respecting frequency hierarchy
+            foreach (var assetPlans in plansByAsset.Values)
             {
-                try
+                foreach (var plan in assetPlans)
                 {
-                    DateTime startSearchingFrom = config.GenerateFromDate ?? plan.NextRunDate;
-                    if (plan.StartDate < startSearchingFrom && config.GenerateFromDate == null)
+                    try
                     {
-                        startSearchingFrom = plan.StartDate;
-                    }
-
-                    DateTime currentOccurrence = plan.StartDate;
-                    while (currentOccurrence < startSearchingFrom)
-                    {
-                        currentOccurrence = _ppmService.AdvanceDate(currentOccurrence, plan);
-                    }
-
-                    // Get job plan once per PPM plan
-                    string freq = (plan.FrequencyType ?? "").Trim().ToUpper();
-                    string jobPlanKey = $"{plan.AssetId}_{freq}";
-                    jobPlansDict.TryGetValue(jobPlanKey, out var jobPlan);
-
-                    int safetyCounter = 0;
-                    
-                    while (currentOccurrence <= generationUntil && safetyCounter < 100)
-                    {
-                        safetyCounter++;
-
-                        // Check if work order exists using pre-fetched data
-                        string woKey = $"{plan.AssetId}_{currentOccurrence.Date:yyyy-MM-dd}";
-                        if (!existingWorkOrders.Contains(woKey))
+                        // Initialize reserved months tracking for this asset
+                        if (!reservedMonthsByAsset.ContainsKey(plan.AssetId))
                         {
-                            var workOrder = new WorkOrder
+                            reservedMonthsByAsset[plan.AssetId] = new HashSet<string>();
+                        }
+
+                        DateTime startSearchingFrom = config.GenerateFromDate ?? plan.NextRunDate;
+                        if (plan.StartDate < startSearchingFrom && config.GenerateFromDate == null)
+                        {
+                            startSearchingFrom = plan.StartDate;
+                        }
+
+                        DateTime currentOccurrence = plan.StartDate;
+                        while (currentOccurrence < startSearchingFrom)
+                        {
+                            currentOccurrence = _ppmService.AdvanceDate(currentOccurrence, plan);
+                        }
+
+                        // Get job plan once per PPM plan
+                        string freq = (plan.FrequencyType ?? "").Trim().ToUpper();
+                        string jobPlanKey = $"{plan.AssetId}_{freq}";
+                        jobPlansDict.TryGetValue(jobPlanKey, out var jobPlan);
+
+                        int safetyCounter = 0;
+                        
+                        while (currentOccurrence <= generationUntil && safetyCounter < 100)
+                        {
+                            safetyCounter++;
+
+                            // ── FREQUENCY HIERARCHY: Skip if month already reserved by higher priority frequency ──
+                            string monthKey = $"{currentOccurrence.Year}-{currentOccurrence.Month:00}";
+                            if (reservedMonthsByAsset[plan.AssetId].Contains(monthKey))
+                            {
+                                // Skip this occurrence - month already taken by higher priority frequency
+                                currentOccurrence = _ppmService.AdvanceDate(currentOccurrence, plan);
+                                continue;
+                            }
+
+                            // Check if work order exists using pre-fetched data
+                            string woKey = $"{plan.AssetId}_{currentOccurrence.Date:yyyy-MM-dd}";
+                            if (!existingWorkOrders.Contains(woKey))
+                            {
+                                var workOrder = new WorkOrder
                             {
                                 TaskNumber = $"WO-{nextTaskNumber++:D6}",
                                 TaskId = Guid.NewGuid().ToString(),
@@ -154,6 +185,9 @@ public class PpmWorkOrderService
                             workOrdersToAdd.Add(workOrder);
                             
                             existingWorkOrders.Add(woKey); // Prevent duplicates in same batch
+                            
+                            // ── FREQUENCY HIERARCHY: Reserve this month for this frequency ──
+                            reservedMonthsByAsset[plan.AssetId].Add(monthKey);
                         }
 
                         plan.LastRunDate = currentOccurrence;
@@ -170,6 +204,7 @@ public class PpmWorkOrderService
                 {
                     result.FailedPlans.Add((plan.Id, ex.Message));
                 }
+            }
             }
 
             // ── OPTIMIZATION: Bulk insert work orders ──
@@ -263,6 +298,23 @@ public class PpmWorkOrderService
         }
 
         return $"WO-{nextNumber:D6}";
+    }
+
+    /// <summary>
+    /// Get frequency priority for hierarchy processing
+    /// Higher priority frequencies are processed first to reserve their months
+    /// Priority: 12M (highest) > 6M > 3M > 1M (lowest)
+    /// </summary>
+    private int GetFrequencyPriority(string frequencyType)
+    {
+        return frequencyType switch
+        {
+            "12M" => 4,  // Highest priority - annual
+            "6M" => 3,   // Semi-annual
+            "3M" => 2,   // Quarterly
+            "1M" => 1,   // Lowest priority - monthly
+            _ => 0
+        };
     }
 
     public async Task<List<WorkOrder>> GetWorkOrdersByPpmAsync(int ppmPlanId)

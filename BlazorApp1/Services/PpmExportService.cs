@@ -35,8 +35,10 @@ public class PpmExportService
 
         var plans = await context.PpmPlans
             .Where(p => p.AssetId == assetId && p.IsActive)
-            .OrderBy(p => p.FrequencyType)
             .ToListAsync();
+
+        // Sort in memory after fetching (EF Core can't translate GetFrequencyPriority to SQL)
+        plans = plans.OrderByDescending(p => GetFrequencyPriority(p.FrequencyType)).ToList();
 
         using var workbook = new XLWorkbook();
         var worksheet = workbook.Worksheets.Add("PPM Schedule");
@@ -65,9 +67,12 @@ public class PpmExportService
         }
         else
         {
+            // Track reserved months to prevent overlap
+            var reservedMonths = new HashSet<string>();
+            
             foreach (var plan in plans)
             {
-                currentRow = AddPlanSchedule(worksheet, plan, currentRow);
+                currentRow = AddPlanSchedule(worksheet, plan, currentRow, reservedMonths);
                 currentRow += 2; // Add spacing between frequencies
             }
         }
@@ -136,8 +141,13 @@ public class PpmExportService
         {
             var plans = await context.PpmPlans
                 .Where(p => p.AssetId == asset.Id && p.IsActive)
-                .OrderBy(p => p.FrequencyType)
                 .ToListAsync();
+
+            // Sort in memory after fetching (EF Core can't translate GetFrequencyPriority to SQL)
+            plans = plans.OrderByDescending(p => GetFrequencyPriority(p.FrequencyType)).ToList();
+
+            // Track reserved months for this asset to prevent overlap
+            var reservedMonths = new HashSet<string>();
 
             foreach (var plan in plans)
             {
@@ -148,8 +158,8 @@ public class PpmExportService
                 worksheet.Cell(currentRow, 5).Value = plan.FrequencyType;
                 worksheet.Cell(currentRow, 6).Value = plan.StartDate.ToString("dd/MM/yyyy");
 
-                // Generate all recurring dates within 12 months only
-                var dates = GenerateRecurringDatesFor12Months(plan);
+                // Generate all recurring dates within 12 months only, skipping reserved months
+                var dates = GenerateRecurringDatesFor12Months(plan, reservedMonths);
                 for (int i = 0; i < dates.Count; i++)
                 {
                     worksheet.Cell(currentRow, headerCells.Length + i + 1).Value = dates[i].ToString("dd/MM/yyyy");
@@ -175,7 +185,7 @@ public class PpmExportService
         return stream.ToArray();
     }
 
-    private int AddPlanSchedule(IXLWorksheet worksheet, PpmPlan plan, int startRow)
+    private int AddPlanSchedule(IXLWorksheet worksheet, PpmPlan plan, int startRow, HashSet<string> reservedMonths)
     {
         int currentRow = startRow;
 
@@ -212,8 +222,8 @@ public class PpmExportService
         scheduleHeaderRange.Style.Border.BottomBorder = XLBorderStyleValues.Thin;
         currentRow++;
 
-        // Generate all recurring dates within 12 months only
-        var dates = GenerateRecurringDatesFor12Months(plan);
+        // Generate all recurring dates within 12 months only, skipping reserved months
+        var dates = GenerateRecurringDatesFor12Months(plan, reservedMonths);
         
         for (int i = 0; i < dates.Count; i++)
         {
@@ -233,7 +243,7 @@ public class PpmExportService
         return currentRow;
     }
 
-    private List<DateTime> GenerateRecurringDatesFor12Months(PpmPlan plan)
+    private List<DateTime> GenerateRecurringDatesFor12Months(PpmPlan plan, HashSet<string> reservedMonths)
     {
         var dates = new List<DateTime>();
         var startDate = plan.StartDate;
@@ -253,9 +263,16 @@ public class PpmExportService
         int count = 0;
         while (currentDate < endDate && count < maxOccurrences)
         {
-            dates.Add(currentDate);
+            // ── FREQUENCY HIERARCHY: Skip if month already reserved by higher priority frequency ──
+            string monthKey = $"{currentDate.Year}-{currentDate.Month:00}";
+            if (!reservedMonths.Contains(monthKey))
+            {
+                dates.Add(currentDate);
+                reservedMonths.Add(monthKey); // Reserve this month
+                count++;
+            }
+            
             currentDate = _ppmService.AdvanceDate(currentDate, plan);
-            count++;
         }
 
         return dates;
@@ -297,6 +314,23 @@ public class PpmExportService
             "6M" => XLColor.FromHtml("#E0F7F0"),   // Light green
             "12M" => XLColor.FromHtml("#FFF4E0"),  // Light orange
             _ => XLColor.White
+        };
+    }
+
+    /// <summary>
+    /// Get frequency priority for hierarchy processing
+    /// Higher priority frequencies are processed first to reserve their months
+    /// Priority: 12M (highest) > 6M > 3M > 1M (lowest)
+    /// </summary>
+    private int GetFrequencyPriority(string frequencyType)
+    {
+        return frequencyType switch
+        {
+            "12M" => 4,  // Highest priority - annual
+            "6M" => 3,   // Semi-annual
+            "3M" => 2,   // Quarterly
+            "1M" => 1,   // Lowest priority - monthly
+            _ => 0
         };
     }
 }
