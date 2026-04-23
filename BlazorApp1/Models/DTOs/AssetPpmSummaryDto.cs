@@ -59,4 +59,5 @@ public class PpmPlanSummary
     public bool HasJobPlan { get; set; }
     public int? JobPlanId { get; set; }
     public int JobPlanStepCount { get; set; }
+    public List<DateTime>? OccurrenceDates { get; set; }
 }

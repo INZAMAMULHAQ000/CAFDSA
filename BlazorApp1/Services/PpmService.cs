@@ -223,12 +223,16 @@ public class PpmService
         
         foreach (var plan in plans)
         {
-            // Count work orders for this specific PPM plan
+            // Calculate all scheduled dates for this PPM plan (from start date to 12 months ahead)
+            var occurrenceDates = CalculateOccurrenceDates(plan, plan.StartDate, plan.StartDate.AddMonths(12));
+            
+            // Count work orders that match this PPM plan's scheduled dates
+            var scheduledDateSet = occurrenceDates.Select(d => d.Date).ToHashSet();
             var woCount = await context.WorkOrders
                 .CountAsync(w => w.AssetId == assetId && 
-                               w.ServiceType == "PPM" &&
-                               w.Description != null && 
-                               w.Description.Contains(plan.FrequencyType));
+                               w.ServType == "PPM" &&
+                               w.ScheduledDate.HasValue &&
+                               scheduledDateSet.Contains(w.ScheduledDate.Value.Date));
             
             // Find matching job plan by frequency
             var jobPlan = jobPlans.FirstOrDefault(jp => jp.Frequency == plan.FrequencyType);
@@ -245,7 +249,8 @@ public class PpmService
                 WorkOrderCount = woCount,
                 HasJobPlan = jobPlan != null,
                 JobPlanId = jobPlan?.JobPlanId,
-                JobPlanStepCount = jobPlan?.Steps?.Count ?? 0
+                JobPlanStepCount = jobPlan?.Steps?.Count ?? 0,
+                OccurrenceDates = occurrenceDates
             };
             
             switch (plan.FrequencyType)
@@ -258,6 +263,30 @@ public class PpmService
         }
         
         return summary;
+    }
+    
+    /// <summary>
+    /// Calculate actual occurrence dates for a PPM plan within a date range
+    /// </summary>
+    private List<DateTime> CalculateOccurrenceDates(PpmPlan plan, DateTime startDate, DateTime endDate)
+    {
+        var dates = new List<DateTime>();
+        var currentDate = plan.StartDate;
+        
+        // Move to first occurrence on or after startDate
+        while (currentDate < startDate)
+        {
+            currentDate = AdvanceDate(currentDate, plan);
+        }
+        
+        // Generate occurrences within the range
+        while (currentDate <= endDate)
+        {
+            dates.Add(currentDate);
+            currentDate = AdvanceDate(currentDate, plan);
+        }
+        
+        return dates;
     }
 
     /// <summary>
