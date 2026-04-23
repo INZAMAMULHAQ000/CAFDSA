@@ -68,7 +68,7 @@ public class PpmScheduleMatrixService
                    w.ScheduledDate.HasValue &&
                    w.ScheduledDate >= fiscalYearStart && 
                    w.ScheduledDate < fiscalYearEnd)
-            .Select(w => new { w.Id, w.TaskNumber, w.AssetId, w.ScheduledDate })
+            .Select(w => new { w.Id, w.TaskNumber, w.AssetId, w.ScheduledDate, w.Description })
             .ToListAsync();
 
         // Debug logging
@@ -129,6 +129,7 @@ public class PpmScheduleMatrixService
                 {
                     weeks[index].WorkOrderId = workOrder.Id;
                     weeks[index].WorkOrderNumber = workOrder.TaskNumber;
+                    weeks[index].WorkOrderTitle = workOrder.Description;
                 }
             }
 

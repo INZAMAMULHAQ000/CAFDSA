@@ -30,5 +30,8 @@ public class WeekCellDto
     /// <summary>Work Order Number if a work order exists for this scheduled date.</summary>
     public string? WorkOrderNumber { get; set; }
 
+    /// <summary>Work Order Description/Title if a work order exists.</summary>
+    public string? WorkOrderTitle { get; set; }
+
     public bool IsScheduled => Status == "Scheduled";
 }

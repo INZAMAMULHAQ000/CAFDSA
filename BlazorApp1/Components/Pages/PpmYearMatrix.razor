@@ -141,7 +141,7 @@
                                 </td>
                                 @foreach (var cell in row.Weeks)
                                 {
-                                    <td class="week-data-cell @(GetCellStatusClass(cell.Status))"
+                                <td class="week-data-cell @(GetCellStatusClass(cell.Status))"
                                         title="@(cell.Status != "Empty" ? $"Fiscal {MonthShort(cell.Month)} W{cell.WeekNumber} (Actual {MonthShort(cell.ActualMonth)} W{cell.ActualWeekNumber}): {cell.Date:dd MMM yyyy} ({cell.Status}){(cell.WorkOrderId.HasValue ? $" - WO: {cell.WorkOrderNumber}" : "")}" : $"Fiscal {MonthShort(cell.Month)} W{cell.WeekNumber} (Actual {MonthShort(cell.ActualMonth)} W{cell.ActualWeekNumber}): —")">
                                         @if (cell.Status != "Empty")
                                         {
@@ -158,6 +158,28 @@
                                             {
                                                 <div class="cell-block cell-block-@(cell.Status.ToLower())"></div>
                                             }
+
+                                            @* Cute Hover Card *@
+                                            <div class="cell-hover-card">
+                                                <div class="hover-card-header">
+                                                    <span class="hover-wo-number">@(cell.WorkOrderNumber ?? "PENDING")</span>
+                                                    <span class="hover-date">@cell.Date?.ToString("dd MMM yyyy")</span>
+                                                </div>
+                                                <div class="hover-card-title">@(cell.WorkOrderTitle ?? "Scheduled Maintenance")</div>
+                                                <div class="hover-card-asset">
+                                                    <div class="hover-asset-row">
+                                                        <i class="fas fa-tag"></i>
+                                                        <span class="hover-asset-code">@row.AssetCode</span>
+                                                    </div>
+                                                    <div class="hover-asset-row">
+                                                        <i class="fas fa-cube"></i>
+                                                        <span class="hover-asset-name">@row.AssetName</span>
+                                                    </div>
+                                                </div>
+                                                <div class="hover-card-status status-@cell.Status.ToLower()">
+                                                    @cell.Status
+                                                </div>
+                                            </div>
                                         }
                                     </td>
                                 }
@@ -711,7 +733,6 @@
     .freq-6m  { background: rgba(0,196,140,0.12);   color: var(--success); }
     .freq-12m { background: rgba(255,176,32,0.12);  color: #e09400; }
 
-    /* ── Week data cells ── */
     .week-data-cell {
         width: 24px;
         min-width: 24px;
@@ -720,6 +741,7 @@
         text-align: center;
         vertical-align: middle;
         transition: background 0.1s;
+        position: relative; /* Base for hover card */
     }
 
     .cell-empty {
@@ -795,7 +817,7 @@
     .cell-clickable:hover {
         transform: scale(1.3);
         box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-        z-index: 5;
+        z-index: 1005; /* Higher than hover card if needed, but hover card is on cell */
     }
 
     .cell-clickable:hover::after {
@@ -811,21 +833,129 @@
         transform: scale(1.2);
     }
 
-    /* Footer info bar */
-    .matrix-footer-info {
-        padding: 0.6rem 1.25rem;
-        font-size: 0.72rem;
-        color: var(--text-muted);
-        background: var(--surface-muted);
-        border-top: 1px solid var(--border-color);
-        flex-shrink: 0;
+    /* ── Cute Hover Card ── */
+    .cell-hover-card {
+        display: none;
+        position: absolute;
+        bottom: 125%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 240px;
+        background: var(--card-bg);
+        border-radius: 12px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+        padding: 14px;
+        z-index: 1000;
+        text-align: left;
+        border: 1px solid var(--border-color);
+        pointer-events: none;
+        animation: cardFadeIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
-    .matrix-footer-info strong {
+    .week-data-cell:hover .cell-hover-card {
+        display: block;
+    }
+
+    /* Add arrow */
+    .cell-hover-card::after {
+        content: '';
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border-width: 8px;
+        border-style: solid;
+        border-color: var(--card-bg) transparent transparent transparent;
+    }
+
+    .hover-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .hover-wo-number {
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: var(--primary);
+        letter-spacing: 0.02em;
+    }
+
+    .hover-date {
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .hover-card-title {
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 12px;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .hover-card-asset {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        background: var(--surface-muted);
+        padding: 8px 10px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+
+    .hover-asset-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.72rem;
+    }
+
+    .hover-asset-row i {
+        font-size: 0.65rem;
+        color: var(--text-muted);
+        width: 14px;
+    }
+
+    .hover-asset-code {
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+    }
+
+    .hover-asset-name {
+        font-weight: 600;
         color: var(--text-main);
     }
 
+    .hover-card-status {
+        display: inline-block;
+        font-size: 0.62rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        padding: 2px 8px;
+        border-radius: 4px;
+        letter-spacing: 0.05em;
+    }
+
+    .hover-card-status.status-scheduled { background: rgba(39,174,96,0.15); color: #27ae60; }
+    .hover-card-status.status-upcoming  { background: rgba(241,196,15,0.15); color: #d4ac0d; }
+    .hover-card-status.status-missed    { background: rgba(231,76,60,0.15); color: #e74c3c; }
+
     /* Animations */
+    @@keyframes cardFadeIn {
+        from { opacity: 0; transform: translate(-50%, 10px); }
+        to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
     @@keyframes matrixFadeIn { from { opacity: 0; } to { opacity: 1; } }
     @@keyframes matrixSpin   { to { transform: rotate(360deg); } }
 </style>
