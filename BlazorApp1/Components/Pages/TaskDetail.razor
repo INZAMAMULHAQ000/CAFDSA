@@ -589,40 +589,72 @@
                                             </div>
                                         </div>
                                 
-                                <div class="row g-2 align-items-center mb-2 border-top pt-2">
-                                    <label class="col-2 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenProblemLookup">Issue Description</label>
-                                    <div class="col-10">
-                                        <div class="input-group input-group-sm position-relative">
-                                            <input type="text" class="form-control form-control-sm" 
-                                                   @bind="task.Problem" 
-                                                   @oninput="OnProblemInput" 
-                                                   @onfocusout="HideProblemSuggestionsDelayed"
-                                                   placeholder="Type or search issue..." />
-                                            <button type="button" class="btn btn-outline-secondary" @onclick="OpenProblemLookup">
-                                                <i class="bi bi-search"></i>
-                                            </button>
-                                            
-                                            @if (showIssueSuggestions && issueSuggestions.Any())
-                                            {
-                                                <div class="autocomplete-suggestions shadow-sm border">
-                                                    @foreach (var issue in issueSuggestions)
-                                                    {
-                                                        <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectProblem(issue)">
-                                                            @issue.Description
-                                                        </div>
-                                                    }
-                                                </div>
-                                            }
+                                @if (!IsPpmWorkOrder)
+                                {
+                                    <div class="row g-2 align-items-center mb-2 border-top pt-2">
+                                        <label class="col-2 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenProblemLookup">Issue Description</label>
+                                        <div class="col-10">
+                                            <div class="input-group input-group-sm position-relative">
+                                                <input type="text" class="form-control form-control-sm" 
+                                                       @bind="task.Problem" 
+                                                       @oninput="OnProblemInput" 
+                                                       @onfocusout="HideProblemSuggestionsDelayed"
+                                                       placeholder="Type or search issue..." />
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="OpenProblemLookup">
+                                                    <i class="bi bi-search"></i>
+                                                </button>
+                                                
+                                                @if (showIssueSuggestions && issueSuggestions.Any())
+                                                {
+                                                    <div class="autocomplete-suggestions shadow-sm border">
+                                                        @foreach (var issue in issueSuggestions)
+                                                        {
+                                                            <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectProblem(issue)">
+                                                                @issue.Description
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="mb-3">
-                                    <InputTextArea @bind-Value="task.Description" class="form-control form-control-sm notes-textarea" rows="5" placeholder="NOTES" />
-                                </div>
-                                <div class="mb-3">
-                                    <label class="small fw-semibold text-muted mb-1 d-block">Customer Special Request <span class="text-muted fw-normal">(optional)</span></label>
-                                    <InputTextArea @bind-Value="task.CustomerReview" class="form-control form-control-sm" rows="3" placeholder="Write additional info" />
-                                </div>
+                                    <div class="mb-3">
+                                        <InputTextArea @bind-Value="task.Description" class="form-control form-control-sm notes-textarea" rows="5" placeholder="NOTES" />
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="small fw-semibold text-muted mb-1 d-block">Customer Special Request <span class="text-muted fw-normal">(optional)</span></label>
+                                        <InputTextArea @bind-Value="task.CustomerReview" class="form-control form-control-sm" rows="3" placeholder="Write additional info" />
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="mb-3 border-top pt-3">
+                                        <div class="d-flex align-items-center gap-2 mb-3">
+                                            <div class="icon-orb bg-success-subtle shadow-sm">
+                                                <i class="bi bi-list-task text-success"></i>
+                                            </div>
+                                            <div class="header-label-premium">JOB PLAN STEPS</div>
+                                        </div>
+                                        @if (woSteps != null && woSteps.Any())
+                                        {
+                                            <div class="list-group list-group-flush border rounded bg-white shadow-sm">
+                                                @foreach (var step in woSteps.OrderBy(s => s.StepNumber))
+                                                {
+                                                    <div class="list-group-item p-2 d-flex align-items-start gap-2 text-dark" style="font-size: 0.85rem;">
+                                                        <span class="fw-bold text-muted" style="min-width: 20px;">@step.StepNumber.</span>
+                                                        <span>@step.Description</span>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="p-3 border rounded bg-light text-muted text-center small">
+                                                <i class="bi bi-info-circle me-1"></i> No job plan steps found.
+                                            </div>
+                                        }
+                                    </div>
+                                }
 
                                     <div class="row g-2 border-top pt-2" style="display: none;">
                                         <div class="col-6">
@@ -736,15 +768,47 @@
                                 <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Progress</label><div class="col-8 small">@task.LevelOfCompletion</div></div>
                             </div>
                         </div>
-                        <div class="border-top pt-2">
-                            <label class="small text-muted mb-1 d-block">Issue Description</label><div class="p-2 bg-light rounded small mb-2">@task.Problem</div>
-                            <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small mb-2">@task.Description</div>
-                            @if (!string.IsNullOrWhiteSpace(task.CustomerReview))
-                            {
-                                <label class="small text-muted mb-1 d-block">Customer Special Request</label>
-                                <div class="p-2 bg-light rounded small">@task.CustomerReview</div>
-                            }
-                        </div>
+                        @if (!IsPpmWorkOrder)
+                        {
+                            <div class="border-top pt-2">
+                                <label class="small text-muted mb-1 d-block">Issue Description</label><div class="p-2 bg-light rounded small mb-2">@task.Problem</div>
+                                <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small mb-2">@task.Description</div>
+                                @if (!string.IsNullOrWhiteSpace(task.CustomerReview))
+                                {
+                                    <label class="small text-muted mb-1 d-block">Customer Special Request</label>
+                                    <div class="p-2 bg-light rounded small">@task.CustomerReview</div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-3 border-top pt-3">
+                                <div class="d-flex align-items-center gap-2 mb-3">
+                                    <div class="icon-orb bg-success-subtle shadow-sm">
+                                        <i class="bi bi-list-task text-success"></i>
+                                    </div>
+                                    <div class="header-label-premium">JOB PLAN STEPS</div>
+                                </div>
+                                @if (woSteps != null && woSteps.Any())
+                                {
+                                    <div class="list-group list-group-flush border rounded bg-white shadow-sm">
+                                        @foreach (var step in woSteps.OrderBy(s => s.StepNumber))
+                                        {
+                                            <div class="list-group-item p-2 d-flex align-items-start gap-2 text-dark" style="font-size: 0.85rem;">
+                                                <span class="fw-bold text-muted" style="min-width: 20px;">@step.StepNumber.</span>
+                                                <span>@step.Description</span>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="p-3 border rounded bg-light text-muted text-center small">
+                                        <i class="bi bi-info-circle me-1"></i> No job plan steps found.
+                                    </div>
+                                }
+                            </div>
+                        }
                     </div>
                 }
                 else if (isResource)
@@ -812,15 +876,47 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="border-top pt-2">
-                                        <label class="small text-muted mb-1 d-block">Issue Description</label><div class="p-2 bg-light rounded small mb-2">@task.Problem</div>
-                                        <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small mb-2">@task.Description</div>
-                                        @if (!string.IsNullOrWhiteSpace(task.CustomerReview))
-                                        {
-                                            <label class="small text-muted mb-1 d-block">Customer Special Request</label>
-                                            <div class="p-2 bg-light rounded small">@task.CustomerReview</div>
-                                        }
-                                    </div>
+                                    @if (!IsPpmWorkOrder)
+                                    {
+                                        <div class="border-top pt-2">
+                                            <label class="small text-muted mb-1 d-block">Issue Description</label><div class="p-2 bg-light rounded small mb-2">@task.Problem</div>
+                                            <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small mb-2">@task.Description</div>
+                                            @if (!string.IsNullOrWhiteSpace(task.CustomerReview))
+                                            {
+                                                <label class="small text-muted mb-1 d-block">Customer Special Request</label>
+                                                <div class="p-2 bg-light rounded small">@task.CustomerReview</div>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="mb-3 border-top pt-3">
+                                            <div class="d-flex align-items-center gap-2 mb-3">
+                                                <div class="icon-orb bg-success-subtle shadow-sm">
+                                                    <i class="bi bi-list-task text-success"></i>
+                                                </div>
+                                                <div class="header-label-premium">JOB PLAN STEPS</div>
+                                            </div>
+                                            @if (woSteps != null && woSteps.Any())
+                                            {
+                                                <div class="list-group list-group-flush border rounded bg-white shadow-sm">
+                                                    @foreach (var step in woSteps.OrderBy(s => s.StepNumber))
+                                                    {
+                                                        <div class="list-group-item p-2 d-flex align-items-start gap-2 text-dark" style="font-size: 0.85rem;">
+                                                            <span class="fw-bold text-muted" style="min-width: 20px;">@step.StepNumber.</span>
+                                                            <span>@step.Description</span>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="p-3 border rounded bg-light text-muted text-center small">
+                                                    <i class="bi bi-info-circle me-1"></i> No job plan steps found.
+                                                </div>
+                                            }
+                                        </div>
+                                    }
                                     <div class="mt-4 d-flex justify-content-end gap-2">
                                         @if (task.Status != "Closed")
                                         {
