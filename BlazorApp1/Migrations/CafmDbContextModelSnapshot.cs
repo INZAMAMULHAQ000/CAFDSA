@@ -863,7 +863,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
 
                     b.HasData(
                         new
@@ -1927,7 +1927,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("CostCentres");
+                    b.ToTable("CostCentres", (string)null);
 
                     b.HasData(
                         new
@@ -1980,7 +1980,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("CostCodes");
+                    b.ToTable("CostCodes", (string)null);
 
                     b.HasData(
                         new
@@ -2126,7 +2126,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Disciplines");
+                    b.ToTable("Disciplines", (string)null);
 
                     b.HasData(
                         new
@@ -2327,7 +2327,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("FaultCodes");
+                    b.ToTable("FaultCodes", (string)null);
 
                     b.HasData(
                         new
@@ -2459,7 +2459,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("IssueDescriptions");
+                    b.ToTable("IssueDescriptions", (string)null);
 
                     b.HasData(
                         new
@@ -2782,7 +2782,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("LevelOfCompletions");
+                    b.ToTable("LevelOfCompletions", (string)null);
 
                     b.HasData(
                         new
@@ -3562,7 +3562,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasIndex("RoomId");
 
-                    b.ToTable("PpmPlans");
+                    b.ToTable("PpmPlans", (string)null);
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.Priority", b =>
@@ -3614,7 +3614,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasIndex("PreSchedulingSlaTypeId");
 
-                    b.ToTable("Priorities");
+                    b.ToTable("Priorities", (string)null);
 
                     b.HasData(
                         new
@@ -3703,7 +3703,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasIndex("LocationId");
 
-                    b.ToTable("Reporters");
+                    b.ToTable("Reporters", (string)null);
 
                     b.HasData(
                         new
@@ -4086,7 +4086,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("SLAPriorityConfig");
+                    b.ToTable("SLAPriorityConfig", (string)null);
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.ServicePaymentType", b =>
@@ -4176,7 +4176,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Skills");
+                    b.ToTable("Skills", (string)null);
 
                     b.HasData(
                         new
@@ -4648,7 +4648,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("UserDefinedLookups");
+                    b.ToTable("UserDefinedLookups", (string)null);
 
                     b.HasData(
                         new
@@ -5085,7 +5085,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasIndex("RoomId");
 
-                    b.ToTable("WorkOrders");
+                    b.ToTable("WorkOrders", (string)null);
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.WorkOrderAction", b =>

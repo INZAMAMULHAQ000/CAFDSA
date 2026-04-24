@@ -195,6 +195,13 @@ public class CafmDbContext : DbContext
             .HasForeignKey(w => w.AssignedUserId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        // Variation Work Orders self-reference mapping
+        modelBuilder.Entity<WorkOrder>()
+            .HasOne(w => w.ParentWorkOrder)
+            .WithMany(w => w.VariationWorkOrders)
+            .HasForeignKey(w => w.ParentWorkOrderId)
+            .OnDelete(DeleteBehavior.NoAction);
+
         modelBuilder.Entity<WorkOrderResource>().ToTable("work_order_resources")
             .HasOne(r => r.WorkOrder)
             .WithMany(w => w.WorkOrderResources)

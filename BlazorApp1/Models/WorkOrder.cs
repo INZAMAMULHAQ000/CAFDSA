@@ -13,6 +13,27 @@ public class WorkOrder
     public string LoggedBy { get; set; } = "System User";
     public DateTime? ReportedDate { get; set; } = DateTime.Now;
 
+    // ============================================
+    // VARIATION WORK ORDER FIELDS (V1.md)
+    // ============================================
+    
+    // Self-reference for variation WO
+    public int? ParentWorkOrderId { get; set; }
+    [ForeignKey("ParentWorkOrderId")]
+    public WorkOrder? ParentWorkOrder { get; set; }
+    
+    // Flag to identify this is a variation WO
+    public bool IsVariation { get; set; } = false;
+    
+    // Optional: Work Order Type (RM, PPM, RM-VARIATION)
+    [StringLength(50)]
+    public string? WorkOrderType { get; set; }
+    
+    // Child variation WOs (inverse navigation)
+    public virtual ICollection<WorkOrder> VariationWorkOrders { get; set; } = new List<WorkOrder>();
+    
+    // ============================================
+
     // Reporter Info (Raised By)
     public int? ReporterProfileId { get; set; }
     [ForeignKey("ReporterProfileId")]
