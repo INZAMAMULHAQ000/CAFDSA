@@ -1,0 +1,753 @@
+@page "/hierarchy-code-editor"
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+@rendermode InteractiveServer
+
+<PageTitle>Hierarchy Code Editor - Advanced CAFM</PageTitle>
+
+<div class="hierarchy-editor-wrapper d-flex flex-column h-100 p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-shrink-0">
+        <h2 style="font-weight: 700; color: #1f2937; margin: 0; font-size: 1.5rem;">
+            <i class="bi bi-diagram-3 me-2 text-primary"></i>Hierarchy Code Editor
+        </h2>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm" @onclick="ExpandAll">
+                <i class="bi bi-arrows-expand"></i> Expand All
+            </button>
+            <button class="btn btn-outline-secondary btn-sm" @onclick="CollapseAll">
+                <i class="bi bi-arrows-collapse"></i> Collapse All
+            </button>
+            <button class="btn btn-warning btn-sm" @onclick="AddFloorFPrefix">
+                <i class="bi bi-plus"></i> Add F Prefix
+            </button>
+            <button class="btn btn-danger btn-sm" @onclick="RemoveDuplicateAssets">
+                <i class="bi bi-trash"></i> Remove Duplicates
+            </button>
+            <button class="btn btn-success btn-sm" @onclick="SaveChanges">
+                <i class="bi bi-check2"></i> Save Changes (@pendingChangesCount)
+            </button>
+        </div>
+    </div>
+
+    @if (@successMessage.Length > 0)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+            @successMessage
+            <button type="button" class="btn-close" @onclick="() => successMessage = string.Empty"></button>
+        </div>
+    }
+
+    @if (@errorMessage.Length > 0)
+    {
+        <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+            @errorMessage
+            <button type="button" class="btn-close" @onclick="() => errorMessage = string.Empty"></button>
+        </div>
+    }
+
+    <div class="search-wrapper mb-3 flex-shrink-0">
+        <div class="input-group search-container">
+            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" class="form-control border-start-0 shadow-none search-input" 
+                   placeholder="Search by code or name..."
+                   @bind="searchTerm" @bind:event="oninput" />
+        </div>
+    </div>
+
+    <div class="hierarchy-tree-container flex-grow-1 overflow-auto border rounded bg-white shadow-sm">
+        <div class="p-3">
+            @foreach (var loc in filteredTreeData)
+            {
+                <div class="hierarchy-item mb-2">
+                    <div class="d-flex align-items-center p-2 rounded" style="background: @GetRowColor("location", loc.Id)">
+                        <button class="btn btn-sm toggle-btn me-2" style="background:none;border:none;cursor:pointer;padding:4px;" @onclick:stopPropagation="true" @onclick="() => ToggleLocation(loc.Id)">
+                            <i class="bi @GetChevronIcon("location", loc.Id)"></i>
+                        </button>
+                        <div class="d-flex align-items-center flex-grow-1 gap-2">
+                            <span class="badge bg-primary">LOC</span>
+                            <input type="text" class="form-control form-control-sm code-input" style="width: 150px;"
+                                   value="@loc.LocationCode"
+                                   @onchange="@(e => OnCodeChanged("location", loc.Id, loc.LocationCode, e.Value?.ToString() ?? ""))" />
+                            <input type="text" class="form-control form-control-sm" style="flex:1;min-width:200px;"
+                                   value="@loc.Name"
+                                   @onchange="@(e => OnNameChanged("location", loc.Id, loc.Name, e.Value?.ToString() ?? ""))" />
+                            <span class="badge bg-secondary">@(GetBuildingCount(loc)) BLD</span>
+                        </div>
+                    </div>
+
+                    @if (IsExpanded("location", loc.Id) && loc.Buildings != null)
+                    {
+                        <div class="ms-4 border-start border-2 ps-3">
+                            @foreach (var bld in loc.Buildings.OrderBy(b => b.Name))
+                            {
+                                <div class="hierarchy-item mb-2">
+                                    <div class="d-flex align-items-center p-2 rounded" style="background: @GetRowColor("building", bld.Id)">
+                                        <button class="btn btn-sm toggle-btn me-2" style="background:none;border:none;cursor:pointer;padding:4px;" @onclick:stopPropagation="true" @onclick="() => ToggleBuilding(bld.Id)">
+                                            <i class="bi @GetChevronIcon("building", bld.Id)"></i>
+                                        </button>
+                                        <div class="d-flex align-items-center flex-grow-1 gap-2">
+                                            <span class="badge bg-success">BLD</span>
+                                            <input type="text" class="form-control form-control-sm code-input" style="width: 180px;"
+                                                   value="@bld.BuildingCode"
+                                                   @onchange="@(e => OnCodeChanged("building", bld.Id, bld.BuildingCode, e.Value?.ToString() ?? ""))" />
+                                            <input type="text" class="form-control form-control-sm" style="flex:1;min-width:200px;"
+                                                   value="@bld.Name"
+                                                   @onchange="@(e => OnNameChanged("building", bld.Id, bld.Name, e.Value?.ToString() ?? ""))" />
+                                            <span class="badge bg-secondary">@(GetFloorCount(bld)) FLR</span>
+                                        </div>
+                                    </div>
+
+                                    @if (IsExpanded("building", bld.Id) && bld.Floors != null)
+                                    {
+                                        <div class="ms-4 border-start border-2 ps-3">
+                                            @foreach (var flr in bld.Floors.OrderBy(f => f.Name))
+                                            {
+                                                <div class="hierarchy-item mb-2">
+                                                    <div class="d-flex align-items-center p-2 rounded" style="background: @GetRowColor("floor", flr.Id)">
+                                                        <button class="btn btn-sm toggle-btn me-2" style="background:none;border:none;cursor:pointer;padding:4px;" @onclick:stopPropagation="true" @onclick="() => ToggleFloor(flr.Id)">
+                                                            <i class="bi @GetChevronIcon("floor", flr.Id)"></i>
+                                                        </button>
+                                                        <div class="d-flex align-items-center flex-grow-1 gap-2">
+                                                            <span class="badge bg-warning text-dark">FLR</span>
+                                                            <input type="text" class="form-control form-control-sm code-input" style="width: 200px;"
+                                                                   value="@flr.FloorCode"
+                                                                   @onchange="@(e => OnCodeChanged("floor", flr.Id, flr.FloorCode, e.Value?.ToString() ?? ""))" />
+                                                            <input type="text" class="form-control form-control-sm" style="flex:1;min-width:200px;"
+                                                                   value="@flr.Name"
+                                                                   @onchange="@(e => OnNameChanged("floor", flr.Id, flr.Name, e.Value?.ToString() ?? ""))" />
+                                                            <span class="badge bg-secondary">@(GetRoomCount(flr)) RM</span>
+                                                        </div>
+                                                    </div>
+
+                                                    @if (IsExpanded("floor", flr.Id) && flr.Rooms != null)
+                                                    {
+                                                        <div class="ms-4 border-start border-2 ps-3">
+                                                            @foreach (var rm in flr.Rooms.OrderBy(r => r.Name))
+                                                            {
+                                                                <div class="hierarchy-item mb-2">
+                                                                    <div class="d-flex align-items-center p-2 rounded" style="background: @GetRowColor("room", rm.Id)">
+                                                                        <button class="btn btn-sm toggle-btn me-2" style="background:none;border:none;cursor:pointer;padding:4px;" @onclick:stopPropagation="true" @onclick="() => ToggleRoom(rm.Id)">
+                                                                            <i class="bi @GetChevronIcon("room", rm.Id)"></i>
+                                                                        </button>
+                                                                        <div class="d-flex align-items-center flex-grow-1 gap-2">
+                                                                            <span class="badge bg-info text-white">RM</span>
+                                                                            <input type="text" class="form-control form-control-sm code-input" style="width: 220px;"
+                                                                                   value="@rm.RoomCode"
+                                                                                   @onchange="@(e => OnCodeChanged("room", rm.Id, rm.RoomCode, e.Value?.ToString() ?? ""))" />
+                                                                            <input type="text" class="form-control form-control-sm" style="flex:1;min-width:200px;"
+                                                                                   value="@rm.Name"
+                                                                                   @onchange="@(e => OnNameChanged("room", rm.Id, rm.Name, e.Value?.ToString() ?? ""))" />
+                                                                            <span class="badge bg-secondary">@(GetAssetCount(rm)) AST</span>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    @if (IsExpanded("room", rm.Id) && rm.Assets != null)
+                                                                    {
+                                                                        <div class="ms-4 border-start border-2 ps-3">
+                                                                            @foreach (var ast in rm.Assets.OrderBy(a => a.AssetName))
+                                                                            {
+                                                                                <div class="hierarchy-item mb-2">
+                                                                                    <div class="d-flex align-items-center p-2 rounded" style="background: #f8fafc;">
+                                                                                        <button class="btn btn-sm me-2" style="visibility:hidden;background:none;border:none;">
+                                                                                            <i class="bi bi-grip-vertical"></i>
+                                                                                        </button>
+                                                                                        <div class="d-flex align-items-center flex-grow-1 gap-2">
+                                                                                            <span class="badge bg-dark">AST</span>
+                                                                                            <input type="text" class="form-control form-control-sm code-input" style="width: 250px;"
+                                                                                                   value="@ast.AssetCode"
+                                                                                                   @onchange="@(e => OnCodeChanged("asset", ast.Id, ast.AssetCode, e.Value?.ToString() ?? ""))" />
+                                                                                            <input type="text" class="form-control form-control-sm" style="flex:1;min-width:200px;"
+                                                                                                   value="@ast.AssetName"
+                                                                                                   @onchange="@(e => OnNameChanged("asset", ast.Id, ast.AssetName, e.Value?.ToString() ?? ""))" />
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            }
+                                                                        </div>
+                                                                    }
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .hierarchy-editor-wrapper {
+        background-color: #f8fafc;
+        height: 100%;
+    }
+    .search-container {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        background: white;
+    }
+    .search-input {
+        border: none !important;
+        padding: 0.75rem 1rem;
+    }
+    .hierarchy-tree-container {
+        background: #fff;
+        border-radius: 12px;
+    }
+    .toggle-btn {
+        color: #64748b;
+    }
+    .toggle-btn:hover {
+        color: #2563eb;
+    }
+    .code-input {
+        font-weight: 600;
+        font-family: monospace;
+    }
+    .code-input:focus {
+        border-color: #3b82f6;
+        background: #eff6ff;
+    }
+    .hierarchy-item {
+        animation: fadeIn 0.2s ease;
+    }
+    @@keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+</style>
+
+@code {
+    private List<Location> allLocations = new();
+    private List<Location> filteredTreeData = new();
+    private string searchTerm = "";
+    private string successMessage = "";
+    private string errorMessage = "";
+    private int pendingChangesCount => pendingChanges.Count;
+
+    private HashSet<int> expandedLocations = new();
+    private HashSet<int> expandedBuildings = new();
+    private HashSet<int> expandedFloors = new();
+    private HashSet<int> expandedRooms = new();
+
+    private int selectedId;
+    private string selectedType = "";
+
+    private Dictionary<string, string> pendingChanges = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        using var context = DbFactory.CreateDbContext();
+        allLocations = await context.Locations
+            .Include(l => l.Buildings)
+                .ThenInclude(b => b.Floors)
+                    .ThenInclude(f => f.Rooms)
+                        .ThenInclude(r => r.Assets)
+            .OrderBy(l => l.Name)
+            .ToListAsync();
+
+        filteredTreeData = allLocations.ToList();
+
+        foreach (var loc in allLocations.Take(3))
+        {
+            expandedLocations.Add(loc.Id);
+            if (loc.Buildings != null)
+            {
+                foreach (var bld in loc.Buildings.Take(2))
+                {
+                    expandedBuildings.Add(bld.Id);
+                }
+            }
+        }
+    }
+
+    private void OnCodeChanged(string type, int id, string oldCode, string newCode)
+    {
+        var key = type + ":" + id.ToString();
+        
+        if (newCode != oldCode)
+        {
+            pendingChanges[key] = newCode;
+        }
+        else
+        {
+            pendingChanges.Remove(key);
+        }
+        
+        StateHasChanged();
+    }
+
+    private void OnNameChanged(string type, int id, string oldName, string newName)
+    {
+        var key = type + "_name:" + id.ToString();
+        
+        if (newName != oldName)
+        {
+            pendingChanges[key] = newName;
+        }
+        else
+        {
+            pendingChanges.Remove(key);
+        }
+        
+        StateHasChanged();
+    }
+
+    private void ToggleLocation(int id)
+    {
+        if (expandedLocations.Contains(id))
+            expandedLocations.Remove(id);
+        else
+            expandedLocations.Add(id);
+        selectedId = id;
+        selectedType = "location";
+    }
+
+    private void ToggleBuilding(int id)
+    {
+        if (expandedBuildings.Contains(id))
+            expandedBuildings.Remove(id);
+        else
+            expandedBuildings.Add(id);
+        selectedId = id;
+        selectedType = "building";
+    }
+
+    private void ToggleFloor(int id)
+    {
+        if (expandedFloors.Contains(id))
+            expandedFloors.Remove(id);
+        else
+            expandedFloors.Add(id);
+        selectedId = id;
+        selectedType = "floor";
+    }
+
+    private void ToggleRoom(int id)
+    {
+        if (expandedRooms.Contains(id))
+            expandedRooms.Remove(id);
+        else
+            expandedRooms.Add(id);
+        selectedId = id;
+        selectedType = "room";
+    }
+
+    private void ExpandAll()
+    {
+        expandedLocations = allLocations.Select(l => l.Id).ToHashSet();
+        
+        var allBuildings = allLocations
+            .Where(l => l.Buildings != null)
+            .SelectMany(l => l.Buildings!)
+            .ToList();
+        expandedBuildings = allBuildings.Select(b => b.Id).ToHashSet();
+        
+        var allFloors = allBuildings
+            .Where(b => b.Floors != null)
+            .SelectMany(b => b.Floors!)
+            .ToList();
+        expandedFloors = allFloors.Select(f => f.Id).ToHashSet();
+        
+        var allRooms = allFloors
+            .Where(f => f.Rooms != null)
+            .SelectMany(f => f.Rooms!)
+            .ToList();
+        expandedRooms = allRooms.Select(r => r.Id).ToHashSet();
+    }
+
+    private void CollapseAll()
+    {
+        expandedLocations.Clear();
+        expandedBuildings.Clear();
+        expandedFloors.Clear();
+        expandedRooms.Clear();
+    }
+
+    private async Task AddFloorFPrefix()
+    {
+        try
+        {
+            using var context = DbFactory.CreateDbContext();
+            
+            var floors = await context.Floors.ToListAsync();
+            var rooms = await context.Rooms.ToListAsync();
+            var assets = await context.Assets.ToListAsync();
+            int updatedFloors = 0;
+            int updatedRooms = 0;
+            int updatedAssets = 0;
+            
+            foreach (var floor in floors)
+            {
+                var oldCode = floor.FloorCode;
+                
+                // Check if already has F prefix in the last segment
+                var lastDashIndex = oldCode.LastIndexOf("-");
+                var lastPart = oldCode.Substring(lastDashIndex + 1);
+                
+                if (!lastPart.StartsWith("F"))
+                {
+                    // Replace in floor code: SITE01-01-01 -> SITE01-01-F01
+                    var newFloorCode = oldCode.Substring(0, lastDashIndex + 1) + "F" + lastPart;
+                    var oldFloorCode = floor.FloorCode;
+                    floor.FloorCode = newFloorCode;
+                    updatedFloors++;
+                    
+                    // Update rooms - replace old floor code with new floor code
+                    var childRooms = rooms.Where(r => r.FloorId == floor.Id).ToList();
+                    foreach (var rm in childRooms)
+                    {
+                        var oldRmCode = rm.RoomCode;
+                        // Replace old floor code with new floor code in room code
+                        rm.RoomCode = oldRmCode.Replace(oldFloorCode, newFloorCode);
+                        updatedRooms++;
+                        
+                        // Update assets - replace old room code with new room code
+                        var childAssets = assets.Where(a => a.RoomId == rm.Id).ToList();
+                        foreach (var ast in childAssets)
+                        {
+                            ast.AssetCode = ast.AssetCode.Replace(oldRmCode, rm.RoomCode);
+                            updatedAssets++;
+                        }
+                    }
+                }
+            }
+            
+            await context.SaveChangesAsync();
+            
+            if (updatedFloors > 0)
+            {
+                successMessage = "Updated " + updatedFloors + " floor(s), " + updatedRooms + " room(s), " + updatedAssets + " asset(s)";
+                await LoadData();
+            }
+            else
+            {
+                successMessage = "All floor codes already have F prefix";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Error adding F prefix: " + ex.Message;
+        }
+    }
+
+    private async Task RemoveDuplicateAssets()
+    {
+        try
+        {
+            using var context = DbFactory.CreateDbContext();
+            
+            // Find duplicate asset codes
+            var duplicates = await context.Assets
+                .GroupBy(a => a.AssetCode)
+                .Where(g => g.Count() > 1)
+                .Select(g => g.Key)
+                .ToListAsync();
+            
+            int deleted = 0;
+            foreach (var dupCode in duplicates)
+            {
+                var assetsToDelete = await context.Assets
+                    .Where(a => a.AssetCode == dupCode)
+                    .OrderBy(a => a.Id)
+                    .Skip(1)
+                    .ToListAsync();
+                
+                context.Assets.RemoveRange(assetsToDelete);
+                deleted += assetsToDelete.Count;
+            }
+            
+            await context.SaveChangesAsync();
+            
+            if (deleted > 0)
+            {
+                successMessage = "Removed " + deleted + " duplicate asset(s)";
+                await LoadData();
+            }
+            else
+            {
+                successMessage = "No duplicate assets found";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Error removing duplicates: " + ex.Message;
+        }
+    }
+
+    private bool IsExpanded(string type, int id)
+    {
+        return type switch
+        {
+            "location" => expandedLocations.Contains(id),
+            "building" => expandedBuildings.Contains(id),
+            "floor" => expandedFloors.Contains(id),
+            "room" => expandedRooms.Contains(id),
+            _ => false
+        };
+    }
+
+    private string GetChevronIcon(string type, int id)
+    {
+        return IsExpanded(type, id) ? "bi-chevron-down" : "bi-chevron-right";
+    }
+
+    private string GetRowColor(string type, int id)
+    {
+        return (selectedType == type && selectedId == id) ? "#e3f2fd" : "#f8fafc";
+    }
+
+    private int GetBuildingCount(Location loc)
+    {
+        return loc.Buildings?.Count ?? 0;
+    }
+
+    private int GetFloorCount(Building bld)
+    {
+        return bld.Floors?.Count ?? 0;
+    }
+
+    private int GetRoomCount(Floor flr)
+    {
+        return flr.Rooms?.Count ?? 0;
+    }
+
+    private int GetAssetCount(Room rm)
+    {
+        return rm.Assets?.Count ?? 0;
+    }
+
+    private async Task SaveChanges()
+    {
+        try
+        {
+            using var context = DbFactory.CreateDbContext();
+            
+            foreach (var change in pendingChanges)
+            {
+                var parts = change.Key.Split(':');
+                var isNameChange = parts[0].Contains("_name");
+                var type = isNameChange ? parts[0].Replace("_name", "") : parts[0];
+                var id = int.Parse(parts[1]);
+                var newValue = change.Value;
+
+                if (isNameChange)
+                {
+                    await ApplyNameChange(context, type, id, newValue);
+                }
+                else
+                {
+                    await ApplyCodeChange(context, type, id, newValue);
+                }
+            }
+            
+            await context.SaveChangesAsync();
+            
+            successMessage = "Successfully updated " + pendingChanges.Count + " item(s)";
+            pendingChanges.Clear();
+            
+            await LoadData();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Error saving changes: " + ex.Message;
+        }
+    }
+
+    private async Task ApplyCodeChange(CafmDbContext context, string type, int id, string newCode)
+    {
+        switch (type)
+        {
+            case "location":
+                var location = await context.Locations.FindAsync(id);
+                if (location != null)
+                {
+                    location.LocationCode = newCode;
+                    
+                    var buildings = await context.Buildings
+                        .Where(b => b.LocationId == id)
+                        .ToListAsync();
+                    
+                    foreach (var bld in buildings)
+                    {
+                        bld.BuildingCode = UpdatePrefix(bld.BuildingCode, location.LocationCode);
+                        
+                        var floors = await context.Floors
+                            .Where(f => f.BuildingId == bld.Id)
+                            .ToListAsync();
+                        
+                        foreach (var flr in floors)
+                        {
+                            flr.FloorCode = UpdatePrefix(flr.FloorCode, bld.BuildingCode);
+                            
+                            var rooms = await context.Rooms
+                                .Where(r => r.FloorId == flr.Id)
+                                .ToListAsync();
+                            
+                            foreach (var rm in rooms)
+                            {
+                                rm.RoomCode = UpdatePrefix(rm.RoomCode, flr.FloorCode);
+                                
+                                var assets = await context.Assets
+                                    .Where(a => a.RoomId == rm.Id)
+                                    .ToListAsync();
+                                
+                                foreach (var ast in assets)
+                                {
+                                    ast.AssetCode = UpdatePrefix(ast.AssetCode, rm.RoomCode);
+                                }
+                            }
+                        }
+                    }
+                }
+                break;
+                
+            case "building":
+                var building = await context.Buildings.FindAsync(id);
+                if (building != null)
+                {
+                    building.BuildingCode = newCode;
+                    
+                    var floors = await context.Floors
+                        .Where(f => f.BuildingId == id)
+                        .ToListAsync();
+                    
+                    foreach (var flr in floors)
+                    {
+                        flr.FloorCode = UpdatePrefix(flr.FloorCode, building.BuildingCode);
+                        
+                        var rooms = await context.Rooms
+                            .Where(r => r.FloorId == flr.Id)
+                            .ToListAsync();
+                        
+                        foreach (var rm in rooms)
+                        {
+                            rm.RoomCode = UpdatePrefix(rm.RoomCode, flr.FloorCode);
+                            
+                            var assets = await context.Assets
+                                .Where(a => a.RoomId == rm.Id)
+                                .ToListAsync();
+                            
+                            foreach (var ast in assets)
+                            {
+                                ast.AssetCode = UpdatePrefix(ast.AssetCode, rm.RoomCode);
+                            }
+                        }
+                    }
+                }
+                break;
+                
+            case "floor":
+                var floor = await context.Floors.FindAsync(id);
+                if (floor != null)
+                {
+                    floor.FloorCode = newCode;
+                    
+                    var rooms = await context.Rooms
+                        .Where(r => r.FloorId == id)
+                        .ToListAsync();
+                    
+                    foreach (var rm in rooms)
+                    {
+                        rm.RoomCode = UpdatePrefix(rm.RoomCode, floor.FloorCode);
+                        
+                        var assets = await context.Assets
+                            .Where(a => a.RoomId == rm.Id)
+                            .ToListAsync();
+                        
+                        foreach (var ast in assets)
+                        {
+                            ast.AssetCode = UpdatePrefix(ast.AssetCode, rm.RoomCode);
+                        }
+                    }
+                }
+                break;
+                
+            case "room":
+                var room = await context.Rooms.FindAsync(id);
+                if (room != null)
+                {
+                    room.RoomCode = newCode;
+                    
+                    var assets = await context.Assets
+                        .Where(a => a.RoomId == id)
+                        .ToListAsync();
+                    
+                    foreach (var ast in assets)
+                    {
+                        ast.AssetCode = UpdatePrefix(ast.AssetCode, room.RoomCode);
+                    }
+                }
+                break;
+                
+            case "asset":
+                var asset = await context.Assets.FindAsync(id);
+                if (asset != null)
+                {
+                    asset.AssetCode = newCode;
+                }
+                break;
+        }
+    }
+
+    private string UpdatePrefix(string currentCode, string newPrefix)
+    {
+        if (string.IsNullOrEmpty(currentCode))
+            return currentCode;
+        
+        if (currentCode.StartsWith(newPrefix))
+            return currentCode;
+        
+        var separator = "-";
+        var suffix = currentCode.Contains(separator) 
+            ? currentCode.Substring(currentCode.IndexOf(separator) + 1)
+            : currentCode;
+        
+        return newPrefix + separator + suffix;
+    }
+
+    private async Task ApplyNameChange(CafmDbContext context, string type, int id, string newName)
+    {
+        switch (type)
+        {
+            case "location":
+                var location = await context.Locations.FindAsync(id);
+                if (location != null) location.Name = newName;
+                break;
+            case "building":
+                var building = await context.Buildings.FindAsync(id);
+                if (building != null) building.Name = newName;
+                break;
+            case "floor":
+                var floor = await context.Floors.FindAsync(id);
+                if (floor != null) floor.Name = newName;
+                break;
+            case "room":
+                var room = await context.Rooms.FindAsync(id);
+                if (room != null) room.Name = newName;
+                break;
+            case "asset":
+                var asset = await context.Assets.FindAsync(id);
+                if (asset != null) asset.AssetName = newName;
+                break;
+        }
+    }
+}
