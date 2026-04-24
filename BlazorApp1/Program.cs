@@ -230,6 +230,7 @@ app.MapPost("/api/workorders/{parentId}/create-variation", async (int parentId, 
             Department = parentWo.Department,
             Discipline = parentWo.Discipline,
             Item = parentWo.Item,
+            Description = parentWo.Description,
             
             // Required Defaults
             ServiceType = "RM",
