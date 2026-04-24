@@ -166,4 +166,121 @@ app.MapGet("/api/ppm/{ppmId}/jobplan", async (int ppmId, BlazorApp1.Services.Job
     return Results.Ok(result);
 });
 
+// Variation Work Order API (V2.md)
+app.MapPost("/api/workorders/{parentId}/create-variation", async (int parentId, BlazorApp1.Models.VariationWorkOrderCreateDto dto, IDbContextFactory<CafmDbContext> dbFactory) =>
+{
+    using var db = dbFactory.CreateDbContext();
+    using var transaction = await db.Database.BeginTransactionAsync();
+
+    try
+    {
+        // 1. Parent must exist
+        var parentWo = await db.WorkOrders.FirstOrDefaultAsync(w => w.Id == parentId);
+        if (parentWo == null)
+        {
+            return Results.NotFound(new { message = "Parent Work Order not found." });
+        }
+
+        // 2. Parent must NOT be variation
+        if (parentWo.IsVariation)
+        {
+            return Results.BadRequest(new { message = "Variation cannot create another variation." });
+        }
+
+        // 3. Parent must be RM
+        if (parentWo.ServiceType != "RM")
+        {
+            return Results.BadRequest(new { message = "Variation allowed only for RM Work Orders" });
+        }
+
+        // Generate new Task Number
+        var lastWo = await db.WorkOrders.OrderByDescending(w => w.Id).FirstOrDefaultAsync();
+        int newId = (lastWo?.Id ?? 0) + 1;
+        string newTaskNumber = "WO-" + newId.ToString("D6");
+
+        // Create Variation WO
+        var variationWo = new WorkOrder
+        {
+            ParentWorkOrderId = parentId,
+            IsVariation = true,
+            TaskNumber = newTaskNumber,
+            TaskId = newTaskNumber,
+            
+            // Copy from parent
+            AssetId = parentWo.AssetId,
+            LocationId = parentWo.LocationId,
+            BuildingId = parentWo.BuildingId,
+            FloorId = parentWo.FloorId,
+            RoomId = parentWo.RoomId,
+            
+            ReporterProfileId = parentWo.ReporterProfileId,
+            Reporter = parentWo.Reporter,
+            Email = parentWo.Email,
+            PhoneNo = parentWo.PhoneNo,
+            
+            ReportedByName = parentWo.ReportedByName,
+            ReportedByEmail = parentWo.ReportedByEmail,
+            ReportedByPhone = parentWo.ReportedByPhone,
+            
+            AffectedPersonName = parentWo.AffectedPersonName,
+            AffectedPersonEmail = parentWo.AffectedPersonEmail,
+            AffectedPersonPhone = parentWo.AffectedPersonPhone,
+            
+            ContractId = parentWo.ContractId,
+            Department = parentWo.Department,
+            Discipline = parentWo.Discipline,
+            Item = parentWo.Item,
+            
+            // Required Defaults
+            ServiceType = "RM",
+            Status = string.IsNullOrWhiteSpace(dto.Status) ? "Quote to be shared" : dto.Status,
+            HistoryStatus = "New",
+            TaskType = parentWo.TaskType,
+            Priority = parentWo.Priority,
+            LevelOfCompletion = "New Work Order",
+            LoggedBy = "System",
+            ReportedDate = DateTime.Now,
+            CreatedTime = DateTime.Now,
+            ReportedTime = DateTime.Now,
+            
+            // Variation specific fields
+            QuoteNo = dto.QuoteNo,
+            QuoteDate = dto.QuoteDate,
+            QuoteDescription = dto.QuoteDescription,
+            QuoteAmount = dto.QuoteAmount,
+            QuoteStatus = dto.QuoteStatus,
+            ApprovalDate = dto.ApprovalDate,
+            ResourceType = dto.ResourceType,
+            JobStatus = dto.JobStatus,
+            JobCompletionDate = dto.JobCompletionDate,
+            JcrStatus = dto.JcrStatus,
+            InvoiceNo = dto.InvoiceNo,
+            PaymentStatus = dto.PaymentStatus
+        };
+
+        db.WorkOrders.Add(variationWo);
+        
+        // Optional: Update parent WO
+        if (parentWo.Status != "Closed")
+        {
+            parentWo.Status = "Variation Raised";
+        }
+
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return Results.Ok(new
+        {
+            variationWorkOrderId = variationWo.Id,
+            parentWorkOrderId = parentWo.Id,
+            message = "Variation Work Order created successfully"
+        });
+    }
+    catch (Exception ex)
+    {
+        await transaction.RollbackAsync();
+        return Results.Problem("An error occurred while creating variation: " + ex.Message);
+    }
+});
+
 app.Run();

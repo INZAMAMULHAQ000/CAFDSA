@@ -31,6 +31,35 @@ public class WorkOrder
     
     // Child variation WOs (inverse navigation)
     public virtual ICollection<WorkOrder> VariationWorkOrders { get; set; } = new List<WorkOrder>();
+
+    // ============================================
+    // VARIATION SPECIFIC FIELDS (V2.md)
+    // ============================================
+    // Quote Block
+    [StringLength(100)]
+    public string? QuoteNo { get; set; }
+    public DateTime? QuoteDate { get; set; }
+    public string? QuoteDescription { get; set; }
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal? QuoteAmount { get; set; }
+    [StringLength(50)]
+    public string? QuoteStatus { get; set; }
+    public DateTime? ApprovalDate { get; set; }
+
+    // Job Block
+    [StringLength(50)]
+    public string? ResourceType { get; set; }
+    [StringLength(50)]
+    public string? JobStatus { get; set; }
+    public DateTime? JobCompletionDate { get; set; }
+    [StringLength(50)]
+    public string? JcrStatus { get; set; }
+
+    // Billing Block
+    [StringLength(100)]
+    public string? InvoiceNo { get; set; }
+    [StringLength(50)]
+    public string? PaymentStatus { get; set; }
     
     // ============================================
 

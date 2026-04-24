@@ -174,7 +174,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 1,
                             BuildingCode = "SITE01-MC01",
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 208, DateTimeKind.Local).AddTicks(2692),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 308, DateTimeKind.Local).AddTicks(3744),
                             IsActive = true,
                             LocationId = 1,
                             Name = "Main Campus"
@@ -183,7 +183,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 2,
                             BuildingCode = "SITE01-RL02",
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 208, DateTimeKind.Local).AddTicks(3495),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 308, DateTimeKind.Local).AddTicks(4948),
                             IsActive = true,
                             LocationId = 1,
                             Name = "Research Lab"
@@ -192,7 +192,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 3,
                             BuildingCode = "SITE01-AO03",
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 208, DateTimeKind.Local).AddTicks(3498),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 308, DateTimeKind.Local).AddTicks(4955),
                             IsActive = true,
                             LocationId = 1,
                             Name = "Admin Office"
@@ -201,7 +201,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 4,
                             BuildingCode = "SITE01-B04",
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 208, DateTimeKind.Local).AddTicks(3499),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 308, DateTimeKind.Local).AddTicks(4975),
                             IsActive = true,
                             LocationId = 1,
                             Name = "Building 4"
@@ -210,7 +210,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 5,
                             BuildingCode = "SITE01-B05",
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 208, DateTimeKind.Local).AddTicks(3500),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 308, DateTimeKind.Local).AddTicks(4978),
                             IsActive = true,
                             LocationId = 1,
                             Name = "Building 5"
@@ -219,7 +219,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 6,
                             BuildingCode = "SITE01-B06",
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 208, DateTimeKind.Local).AddTicks(3503),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 308, DateTimeKind.Local).AddTicks(4979),
                             IsActive = true,
                             LocationId = 1,
                             Name = "Building 6"
@@ -228,7 +228,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 7,
                             BuildingCode = "SITE01-B07",
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 208, DateTimeKind.Local).AddTicks(3504),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 308, DateTimeKind.Local).AddTicks(4981),
                             IsActive = true,
                             LocationId = 1,
                             Name = "Building 7"
@@ -237,7 +237,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 8,
                             BuildingCode = "SITE01-B08",
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 208, DateTimeKind.Local).AddTicks(3505),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 308, DateTimeKind.Local).AddTicks(4983),
                             IsActive = true,
                             LocationId = 1,
                             Name = "Building 8"
@@ -246,7 +246,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 9,
                             BuildingCode = "SITE01-B09",
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 208, DateTimeKind.Local).AddTicks(3506),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 308, DateTimeKind.Local).AddTicks(4984),
                             IsActive = true,
                             LocationId = 1,
                             Name = "Building 9"
@@ -255,7 +255,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 10,
                             BuildingCode = "SITE01-B10",
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 208, DateTimeKind.Local).AddTicks(3507),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 308, DateTimeKind.Local).AddTicks(4986),
                             IsActive = true,
                             LocationId = 1,
                             Name = "Building 10"
@@ -863,7 +863,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories", (string)null);
+                    b.ToTable("Categories");
 
                     b.HasData(
                         new
@@ -1365,7 +1365,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 1,
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 209, DateTimeKind.Local).AddTicks(8402),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 310, DateTimeKind.Local).AddTicks(8695),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1382,7 +1382,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 2,
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 209, DateTimeKind.Local).AddTicks(8721),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 310, DateTimeKind.Local).AddTicks(9013),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1399,7 +1399,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 3,
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 209, DateTimeKind.Local).AddTicks(8725),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 310, DateTimeKind.Local).AddTicks(9021),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1416,7 +1416,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 4,
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 209, DateTimeKind.Local).AddTicks(8727),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 310, DateTimeKind.Local).AddTicks(9025),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1433,7 +1433,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 5,
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 209, DateTimeKind.Local).AddTicks(8730),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 310, DateTimeKind.Local).AddTicks(9029),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1450,7 +1450,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 6,
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 209, DateTimeKind.Local).AddTicks(8732),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 310, DateTimeKind.Local).AddTicks(9033),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1467,7 +1467,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 7,
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 209, DateTimeKind.Local).AddTicks(8735),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 310, DateTimeKind.Local).AddTicks(9037),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1484,7 +1484,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 8,
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 209, DateTimeKind.Local).AddTicks(8737),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 310, DateTimeKind.Local).AddTicks(9050),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1501,7 +1501,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 9,
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 209, DateTimeKind.Local).AddTicks(8739),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 310, DateTimeKind.Local).AddTicks(9055),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1518,7 +1518,7 @@ namespace BlazorApp1.Migrations
                         new
                         {
                             ContractId = 10,
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 209, DateTimeKind.Local).AddTicks(8745),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 310, DateTimeKind.Local).AddTicks(9066),
                             ExcludesPpmsFromSla = false,
                             FamilyTaskOverride = true,
                             FullPpmId = false,
@@ -1927,7 +1927,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("CostCentres", (string)null);
+                    b.ToTable("CostCentres");
 
                     b.HasData(
                         new
@@ -1980,7 +1980,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("CostCodes", (string)null);
+                    b.ToTable("CostCodes");
 
                     b.HasData(
                         new
@@ -2126,7 +2126,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Disciplines", (string)null);
+                    b.ToTable("Disciplines");
 
                     b.HasData(
                         new
@@ -2327,7 +2327,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("FaultCodes", (string)null);
+                    b.ToTable("FaultCodes");
 
                     b.HasData(
                         new
@@ -2411,7 +2411,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 1,
                             BuildingId = 1,
-                            CreatedDate = new DateTime(2026, 4, 16, 12, 46, 7, 217, DateTimeKind.Utc).AddTicks(1199),
+                            CreatedDate = new DateTime(2026, 4, 24, 12, 48, 30, 321, DateTimeKind.Utc).AddTicks(2838),
                             FloorCode = "SITE01-MC01-F00",
                             Name = "Basement"
                         },
@@ -2419,7 +2419,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 2,
                             BuildingId = 1,
-                            CreatedDate = new DateTime(2026, 4, 16, 12, 46, 7, 217, DateTimeKind.Utc).AddTicks(2042),
+                            CreatedDate = new DateTime(2026, 4, 24, 12, 48, 30, 321, DateTimeKind.Utc).AddTicks(3803),
                             FloorCode = "SITE01-MC01-F01",
                             Name = "Ground Floor"
                         },
@@ -2427,7 +2427,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 3,
                             BuildingId = 1,
-                            CreatedDate = new DateTime(2026, 4, 16, 12, 46, 7, 217, DateTimeKind.Utc).AddTicks(2045),
+                            CreatedDate = new DateTime(2026, 4, 24, 12, 48, 30, 321, DateTimeKind.Utc).AddTicks(3806),
                             FloorCode = "SITE01-MC01-F02",
                             Name = "First Floor"
                         },
@@ -2435,7 +2435,7 @@ namespace BlazorApp1.Migrations
                         {
                             Id = 4,
                             BuildingId = 1,
-                            CreatedDate = new DateTime(2026, 4, 16, 12, 46, 7, 217, DateTimeKind.Utc).AddTicks(2046),
+                            CreatedDate = new DateTime(2026, 4, 24, 12, 48, 30, 321, DateTimeKind.Utc).AddTicks(3808),
                             FloorCode = "SITE01-MC01-F03",
                             Name = "Second Floor"
                         });
@@ -2459,7 +2459,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("IssueDescriptions", (string)null);
+                    b.ToTable("IssueDescriptions");
 
                     b.HasData(
                         new
@@ -2764,6 +2764,63 @@ namespace BlazorApp1.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.JobPlan", b =>
+                {
+                    b.Property<int>("JobPlanId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("JobPlanId"));
+
+                    b.Property<int>("AssetId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Frequency")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("JobPlanId");
+
+                    b.HasIndex("AssetId", "Frequency")
+                        .IsUnique();
+
+                    b.ToTable("JobPlans");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.JobPlanStep", b =>
+                {
+                    b.Property<int>("StepId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StepId"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("JobPlanId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StepNumber")
+                        .HasColumnType("int");
+
+                    b.HasKey("StepId");
+
+                    b.HasIndex("JobPlanId", "StepNumber")
+                        .IsUnique();
+
+                    b.ToTable("JobPlanSteps");
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.LevelOfCompletion", b =>
                 {
                     b.Property<int>("Id")
@@ -2782,7 +2839,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("LevelOfCompletions", (string)null);
+                    b.ToTable("LevelOfCompletions");
 
                     b.HasData(
                         new
@@ -3562,7 +3619,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasIndex("RoomId");
 
-                    b.ToTable("PpmPlans", (string)null);
+                    b.ToTable("PpmPlans");
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.Priority", b =>
@@ -3614,7 +3671,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasIndex("PreSchedulingSlaTypeId");
 
-                    b.ToTable("Priorities", (string)null);
+                    b.ToTable("Priorities");
 
                     b.HasData(
                         new
@@ -3622,7 +3679,7 @@ namespace BlazorApp1.Migrations
                             Id = 1,
                             Code = "P1",
                             CreatedBy = "System",
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 206, DateTimeKind.Local).AddTicks(5363),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 305, DateTimeKind.Local).AddTicks(6887),
                             IsActive = true,
                             Name = "Critical",
                             SchedulingWeight = 100
@@ -3632,7 +3689,7 @@ namespace BlazorApp1.Migrations
                             Id = 2,
                             Code = "P2",
                             CreatedBy = "System",
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 207, DateTimeKind.Local).AddTicks(4858),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 307, DateTimeKind.Local).AddTicks(979),
                             IsActive = true,
                             Name = "High",
                             SchedulingWeight = 80
@@ -3642,7 +3699,7 @@ namespace BlazorApp1.Migrations
                             Id = 3,
                             Code = "P3",
                             CreatedBy = "System",
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 207, DateTimeKind.Local).AddTicks(4868),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 307, DateTimeKind.Local).AddTicks(993),
                             IsActive = true,
                             Name = "Medium",
                             SchedulingWeight = 50
@@ -3652,7 +3709,7 @@ namespace BlazorApp1.Migrations
                             Id = 4,
                             Code = "P4",
                             CreatedBy = "System",
-                            CreatedDate = new DateTime(2026, 4, 16, 16, 46, 7, 207, DateTimeKind.Local).AddTicks(4869),
+                            CreatedDate = new DateTime(2026, 4, 24, 16, 48, 30, 307, DateTimeKind.Local).AddTicks(996),
                             IsActive = true,
                             Name = "Low",
                             SchedulingWeight = 20
@@ -3703,7 +3760,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasIndex("LocationId");
 
-                    b.ToTable("Reporters", (string)null);
+                    b.ToTable("Reporters");
 
                     b.HasData(
                         new
@@ -4086,7 +4143,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("SLAPriorityConfig", (string)null);
+                    b.ToTable("SLAPriorityConfig");
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.ServicePaymentType", b =>
@@ -4176,7 +4233,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Skills", (string)null);
+                    b.ToTable("Skills");
 
                     b.HasData(
                         new
@@ -4648,7 +4705,7 @@ namespace BlazorApp1.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("UserDefinedLookups", (string)null);
+                    b.ToTable("UserDefinedLookups");
 
                     b.HasData(
                         new
@@ -4792,6 +4849,9 @@ namespace BlazorApp1.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("ApprovalDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("AssetCode")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -4901,6 +4961,10 @@ namespace BlazorApp1.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("InvoiceNo")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<bool>("IsResolutionBreached")
                         .HasColumnType("bit");
 
@@ -4913,9 +4977,23 @@ namespace BlazorApp1.Migrations
                     b.Property<bool>("IsResponseWarningSent")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsVariation")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Item")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JcrStatus")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("JobCompletionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("JobStatus")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("LevelOfCompletion")
                         .IsRequired()
@@ -4935,6 +5013,13 @@ namespace BlazorApp1.Migrations
                     b.Property<int>("NoStaff")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ParentWorkOrderId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PaymentStatus")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("PhoneNo")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -4946,6 +5031,23 @@ namespace BlazorApp1.Migrations
                     b.Property<string>("Problem")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("QuoteAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("QuoteDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("QuoteDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("QuoteNo")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("QuoteStatus")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("ReportedByEmail")
                         .IsRequired()
@@ -4991,6 +5093,10 @@ namespace BlazorApp1.Migrations
                     b.Property<string>("ResolveStatus")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ResourceType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime?>("RespondActualTime")
                         .HasColumnType("datetime2");
@@ -5067,6 +5173,10 @@ namespace BlazorApp1.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("WorkOrderType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AssetId");
@@ -5081,11 +5191,13 @@ namespace BlazorApp1.Migrations
 
                     b.HasIndex("LocationId");
 
+                    b.HasIndex("ParentWorkOrderId");
+
                     b.HasIndex("ReporterProfileId");
 
                     b.HasIndex("RoomId");
 
-                    b.ToTable("WorkOrders", (string)null);
+                    b.ToTable("WorkOrders");
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.WorkOrderAction", b =>
@@ -5423,6 +5535,36 @@ namespace BlazorApp1.Migrations
                     b.ToTable("work_order_resources", (string)null);
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.WorkOrderStep", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("StepNumber")
+                        .HasColumnType("int");
+
+                    b.Property<int>("WorkOrderId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkOrderId");
+
+                    b.ToTable("WorkOrderSteps");
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.WorkOrderTimeRecord", b =>
                 {
                     b.Property<int>("Id")
@@ -5702,6 +5844,28 @@ namespace BlazorApp1.Migrations
                         .IsRequired();
 
                     b.Navigation("Building");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.JobPlan", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.Asset", "Asset")
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Asset");
+                });
+
+            modelBuilder.Entity("BlazorApp1.Models.JobPlanStep", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.JobPlan", "JobPlan")
+                        .WithMany("Steps")
+                        .HasForeignKey("JobPlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JobPlan");
                 });
 
             modelBuilder.Entity("BlazorApp1.Models.LocationGeneral", b =>
@@ -6034,6 +6198,11 @@ namespace BlazorApp1.Migrations
                         .WithMany()
                         .HasForeignKey("LocationId");
 
+                    b.HasOne("BlazorApp1.Models.WorkOrder", "ParentWorkOrder")
+                        .WithMany("VariationWorkOrders")
+                        .HasForeignKey("ParentWorkOrderId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("BlazorApp1.Models.ReporterProfile", "ReporterProfile")
                         .WithMany()
                         .HasForeignKey("ReporterProfileId");
@@ -6054,6 +6223,8 @@ namespace BlazorApp1.Migrations
                     b.Navigation("Floor");
 
                     b.Navigation("Location");
+
+                    b.Navigation("ParentWorkOrder");
 
                     b.Navigation("ReporterProfile");
 
@@ -6241,6 +6412,17 @@ namespace BlazorApp1.Migrations
                     b.Navigation("WorkOrder");
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.WorkOrderStep", b =>
+                {
+                    b.HasOne("BlazorApp1.Models.WorkOrder", "WorkOrder")
+                        .WithMany("WorkOrderSteps")
+                        .HasForeignKey("WorkOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("WorkOrder");
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.WorkOrderTimeRecord", b =>
                 {
                     b.HasOne("BlazorApp1.Models.UserAccount", "User")
@@ -6300,6 +6482,11 @@ namespace BlazorApp1.Migrations
                     b.Navigation("Rooms");
                 });
 
+            modelBuilder.Entity("BlazorApp1.Models.JobPlan", b =>
+                {
+                    b.Navigation("Steps");
+                });
+
             modelBuilder.Entity("BlazorApp1.Models.Location", b =>
                 {
                     b.Navigation("Buildings");
@@ -6356,7 +6543,11 @@ namespace BlazorApp1.Migrations
 
                     b.Navigation("TimeRecords");
 
+                    b.Navigation("VariationWorkOrders");
+
                     b.Navigation("WorkOrderResources");
+
+                    b.Navigation("WorkOrderSteps");
                 });
 #pragma warning restore 612, 618
         }
