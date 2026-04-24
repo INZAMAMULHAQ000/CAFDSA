@@ -1,0 +1,140 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    LOCATION HIERARCHY RESEED - QUICK REFERENCE               ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ EXECUTION ORDER (3 Steps)                                                    │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  1. Pre_Reseed_Cleanup.sql       (Optional - if you have existing data)
+  2. Reseed_Location_Hierarchy.sql (MAIN SCRIPT - always run this)
+  3. Verify_Reseed_Results.sql     (Verification - check all passed)
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ NEW CODE FORMAT                                                               │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  Location:  DXB01
+  Building:  DXB01-B01              (B = Building)
+  Floor:     DXB01-B01-F01          (F = Floor)
+  Room:      DXB01-B01-F01-R01      (R = Room)
+  Asset:     DXB01-B01-F01-R01-HVAC01  (Type prefix)
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ DATA VOLUME                                                                   │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  Locations:  10
+  Buildings:  100     (10 per location)
+  Floors:     1,000   (10 per building)
+  Rooms:      10,000  (10 per floor)
+  Assets:     100,000 (10 per room)
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ ASSET TYPES                                                                   │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  HVAC - Air Conditioning Units
+  ELEC - Electrical Panels
+  PLMB - Plumbing Fixtures
+  CIV  - Civil Structures
+  MEP  - MEP Equipment
+  ICT  - Network Equipment
+  SEC  - Security Cameras
+  FLS  - Fire Alarms
+  MECH - Mechanical Equipment
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 10 LOCATIONS                                                                  │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  1. DXB01 - Dubai Main Campus
+  2. AUH02 - Abu Dhabi Branch
+  3. SHJ03 - Sharjah Office
+  4. AJM04 - Ajman Facility
+  5. RAK05 - Ras Al Khaimah Site
+  6. FUJ06 - Fujairah Complex
+  7. UAQ07 - Umm Al Quwain Center
+  8. AAN08 - Al Ain Branch
+  9. JEA09 - Jebel Ali Industrial
+  10. DSO10 - Dubai Silicon Oasis
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ BEFORE RUNNING                                                                │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  ✓ Backup your database
+  ✓ Close all applications using the database
+  ✓ Ensure you have sufficient permissions
+  ✓ Review the RESEED_INSTRUCTIONS.md file
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ EXPECTED TIME                                                                 │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  Pre-Cleanup:  < 1 minute
+  Main Reseed:  2-5 minutes
+  Verification: < 1 minute
+  
+  Total: ~5-7 minutes
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ SUCCESS INDICATORS                                                            │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  ✓ All record counts match expected values
+  ✓ All verification checks show "✓ PASS"
+  ✓ No error messages in output
+  ✓ Sample data displays correctly
+  ✓ Transaction commits successfully
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ IF SOMETHING GOES WRONG                                                       │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  1. Transaction will auto-rollback
+  2. Restore from backup if needed
+  3. Check error messages in output
+  4. Review RESEED_INSTRUCTIONS.md troubleshooting section
+  5. Contact development team
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ IMPORTANT NOTES                                                               │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  • NO LOGIC CHANGES - Only data changes
+  • All relationships preserved
+  • All constraints maintained
+  • UI will work without changes
+  • Transaction-wrapped for safety
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ FILES CREATED                                                                 │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  Scripts:
+    • Pre_Reseed_Cleanup.sql
+    • Reseed_Location_Hierarchy.sql
+    • Verify_Reseed_Results.sql
+  
+  Documentation:
+    • EXECUTE_RESEED.md (Quick start guide)
+    • RESEED_INSTRUCTIONS.md (Detailed guide)
+    • RESEED_SUMMARY.md (Overview of changes)
+    • QUICK_REFERENCE_RESEED.txt (This file)
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ READY TO EXECUTE?                                                             │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  1. Open SQL Server Management Studio
+  2. Connect to your database
+  3. Open Reseed_Location_Hierarchy.sql
+  4. Press F5 to execute
+  5. Review output messages
+  6. Run Verify_Reseed_Results.sql
+  7. Confirm all checks passed
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                              GOOD LUCK! 🚀                                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝

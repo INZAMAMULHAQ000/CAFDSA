@@ -142,30 +142,23 @@
                                 @foreach (var cell in row.Weeks)
                                 {
                                 <td class="week-data-cell @(GetCellStatusClass(cell.Status))"
-                                        title="@(cell.Status != "Empty" ? $"Fiscal {MonthShort(cell.Month)} W{cell.WeekNumber} (Actual {MonthShort(cell.ActualMonth)} W{cell.ActualWeekNumber}): {cell.Date:dd MMM yyyy} ({cell.Status}){(cell.WorkOrderId.HasValue ? $" - WO: {cell.WorkOrderNumber}" : "")}" : $"Fiscal {MonthShort(cell.Month)} W{cell.WeekNumber} (Actual {MonthShort(cell.ActualMonth)} W{cell.ActualWeekNumber}): —")">
-                                        @if (cell.Status != "Empty")
+                                        title="@(cell.WorkOrderId.HasValue ? $"Fiscal {MonthShort(cell.Month)} W{cell.WeekNumber} (Actual {MonthShort(cell.ActualMonth)} W{cell.ActualWeekNumber}): {cell.Date:dd MMM yyyy} ({cell.Status}) - WO: {cell.WorkOrderNumber}" : $"Fiscal {MonthShort(cell.Month)} W{cell.WeekNumber} (Actual {MonthShort(cell.ActualMonth)} W{cell.ActualWeekNumber}): —")">
+                                        @if (cell.WorkOrderId.HasValue)
                                         {
-                                            @if (cell.WorkOrderId.HasValue)
-                                            {
-                                                <div class="cell-block cell-block-@(cell.Status.ToLower()) cell-clickable" 
-                                                     @onclick="() => OpenWorkOrder(cell.WorkOrderId.Value)"
-                                                     @onclick:stopPropagation="true"
-                                                     title="Click to open Work Order @cell.WorkOrderNumber">
-                                                    <i class="bi bi-file-text-fill cell-wo-icon"></i>
-                                                </div>
-                                            }
-                                            else
-                                            {
-                                                <div class="cell-block cell-block-@(cell.Status.ToLower())"></div>
-                                            }
+                                            <div class="cell-block cell-block-@(cell.Status.ToLower()) cell-clickable" 
+                                                 @onclick="() => OpenWorkOrder(cell.WorkOrderId.Value)"
+                                                 @onclick:stopPropagation="true"
+                                                 title="Click to open Work Order @cell.WorkOrderNumber">
+                                                <i class="bi bi-file-text-fill cell-wo-icon"></i>
+                                            </div>
 
                                             @* Cute Hover Card *@
                                             <div class="cell-hover-card">
                                                 <div class="hover-card-header">
-                                                    <span class="hover-wo-number">@(cell.WorkOrderNumber ?? "PENDING")</span>
+                                                    <span class="hover-wo-number">@cell.WorkOrderNumber</span>
                                                     <span class="hover-date">@cell.Date?.ToString("dd MMM yyyy")</span>
                                                 </div>
-                                                <div class="hover-card-title">@(cell.WorkOrderTitle ?? "Scheduled Maintenance")</div>
+                                                <div class="hover-card-title">@cell.WorkOrderTitle</div>
                                                 <div class="hover-card-asset">
                                                     <div class="hover-asset-row">
                                                         <i class="fas fa-tag"></i>

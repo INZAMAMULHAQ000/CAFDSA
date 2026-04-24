@@ -1,0 +1,157 @@
+╔════════════════════════════════════════════════════════════════╗
+║                                                                ║
+║           PPM PRESENTATION - QUICK START GUIDE                 ║
+║                                                                ║
+╚════════════════════════════════════════════════════════════════╝
+
+┌────────────────────────────────────────────────────────────────┐
+│  STEP 0: FIX DATABASE (IF NEEDED)                              │
+└────────────────────────────────────────────────────────────────┘
+
+   If you get "duplicate key" error, run:
+   FIX_DUPLICATES.bat
+
+   This removes duplicate building names from database.
+
+
+┌────────────────────────────────────────────────────────────────┐
+│  STEP 1: PREPARE DATA (ONE COMMAND)                            │
+└────────────────────────────────────────────────────────────────┘
+
+   Double-click: PREPARE_PRESENTATION_DATA.bat
+
+   This creates:
+   ✓ 10 assets with PPM Plans (all 4 frequencies)
+   ✓ 10 assets with Job Plans (all 4 frequencies)
+   ✓ 5 PPM Excel files (ready to upload)
+   ✓ 5 Job Plans Excel files (ready to upload)
+
+   Time: ~2-3 minutes
+
+
+┌────────────────────────────────────────────────────────────────┐
+│  STEP 2: LOCATE YOUR FILES                                     │
+└────────────────────────────────────────────────────────────────┘
+
+   Folder 1: Excel_PPM_For_Presentation
+   ├── PPM_Bulk_1M_Frequency.xlsx
+   ├── PPM_Bulk_3M_Frequency.xlsx
+   ├── PPM_Bulk_6M_Frequency.xlsx
+   ├── PPM_Bulk_12M_Frequency.xlsx
+   └── PPM_Bulk_ALL_Frequencies.xlsx
+
+   Folder 2: Excel_JobPlans_For_Presentation
+   ├── JobPlans_1M_Frequency.xlsx
+   ├── JobPlans_3M_Frequency.xlsx
+   ├── JobPlans_6M_Frequency.xlsx
+   ├── JobPlans_12M_Frequency.xlsx
+   └── JobPlans_ALL_Frequencies.xlsx
+
+
+┌────────────────────────────────────────────────────────────────┐
+│  PRESENTATION FLOW                                             │
+└────────────────────────────────────────────────────────────────┘
+
+   1. SHOW BULK PPM UPLOAD
+      → Open PPM_Bulk_1M_Frequency.xlsx
+      → Navigate to /ppms/bulk in app
+      → Upload and validate
+      → Show 12-month schedule enforcement
+
+   2. SHOW BULK JOB PLANS UPLOAD
+      → Open JobPlans_1M_Frequency.xlsx
+      → Navigate to Job Plans bulk entry
+      → Upload and show step details
+
+   3. SHOW PPM YEAR MATRIX
+      → Navigate to /ppms/year-matrix
+      → Show all 10 assets
+      → Click asset to see modal
+      → Export individual schedule
+
+   4. SHOW MULTI-FREQUENCY
+      → Open any asset
+      → Show all 4 frequencies (1M, 3M, 6M, 12M)
+      → Show linked Job Plans
+      → Demonstrate occurrences
+
+
+┌────────────────────────────────────────────────────────────────┐
+│  KEY FEATURES TO HIGHLIGHT                                     │
+└────────────────────────────────────────────────────────────────┘
+
+   ✓ 12-Month Rule: All schedules stay within 1 year
+   ✓ Multi-Frequency: 1M, 3M, 6M, 12M per asset
+   ✓ Occurrences: 
+     - 1M = 12 times/year
+     - 3M = 4 times/year
+     - 6M = 2 times/year
+     - 12M = 1 time/year
+   ✓ Job Plans: Linked to PPM Plans
+   ✓ Bulk Upload: Excel-based for easy data entry
+   ✓ Export: Individual asset schedules to Excel
+
+
+┌────────────────────────────────────────────────────────────────┐
+│  TROUBLESHOOTING                                               │
+└────────────────────────────────────────────────────────────────┘
+
+   Problem: "No assets found"
+   Solution: Check database has assets with AssetCode
+
+   Problem: "SQL connection failed"
+   Solution: Verify SQL Server is running (localhost)
+
+   Problem: Need to start over
+   Solution: Run QUICK_CLEAN.bat then PREPARE_PRESENTATION_DATA.bat
+
+
+┌────────────────────────────────────────────────────────────────┐
+│  MANUAL STEPS (IF NEEDED)                                      │
+└────────────────────────────────────────────────────────────────┘
+
+   Instead of one-click, run individually:
+
+   1. SEED_10_ASSETS.bat
+      → Creates PPM and Job Plans in database
+
+   2. GENERATE_PPM_EXCEL.bat
+      → Creates PPM Excel files
+
+   3. GENERATE_JOBPLANS_EXCEL.bat
+      → Creates Job Plans Excel files
+
+
+┌────────────────────────────────────────────────────────────────┐
+│  WHAT'S IN THE DATABASE                                        │
+└────────────────────────────────────────────────────────────────┘
+
+   After running PREPARE_PRESENTATION_DATA.bat:
+
+   • 10 Assets (first 10 from your database)
+   • 40 PPM Plans (4 per asset)
+   • 40 Job Plans (4 per asset)
+   • 220+ Job Plan Steps (varying by frequency)
+   • All plans linked and active
+
+
+┌────────────────────────────────────────────────────────────────┐
+│  READY TO PRESENT!                                             │
+└────────────────────────────────────────────────────────────────┘
+
+   You now have:
+   ✓ Professional Excel files
+   ✓ Realistic test data
+   ✓ All frequencies covered
+   ✓ 12-month schedules
+   ✓ Detailed job plans
+   ✓ Everything linked
+
+   Good luck! 🚀
+
+
+═══════════════════════════════════════════════════════════════════
+
+For detailed documentation, see: PRESENTATION_SETUP_README.md
+
+═══════════════════════════════════════════════════════════════════

@@ -79,71 +79,96 @@ public class PpmScheduleMatrixService
             Console.WriteLine($"  WO {wo.TaskNumber}: Asset {wo.AssetId}, Scheduled {wo.ScheduledDate:yyyy-MM-dd}");
         }
 
+        // ── FREQUENCY HIERARCHY: Group plans by asset and sort by frequency priority ──
+        // Priority: 12M (highest) > 6M > 3M > 1M (lowest)
+        var plansByAsset = plans
+            .GroupBy(p => p.AssetId)
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderByDescending(p => GetFrequencyPriority(p.FrequencyType)).ToList()
+            );
+
+        // ── FREQUENCY HIERARCHY: Track reserved months per asset ──
+        // This prevents lower frequencies from overlapping with higher frequencies
+        var reservedMonthsByAsset = new Dictionary<int, HashSet<string>>();
+
         var result = new List<YearScheduleRowDto>();
 
-        foreach (var plan in plans)
+        // Process plans grouped by asset, respecting frequency hierarchy
+        foreach (var assetPlans in plansByAsset.Values)
         {
-            // STEP 4 — Generate all run dates that fall within fiscal year
-            // Uses frequency type (1M, 3M, 6M, 12M) to calculate correct intervals
-            var runDates = GenerateRunDatesForFiscalYear(plan, fiscalYearStart, fiscalYearEnd);
-
-            // STEP 6 — Build the 48-cell grid based on fiscal year
-            var weeks = BuildFiscalGrid(fiscalYearStart);
-
-            // STEP 5 + 6 — Map each run date → fiscal week slot index → apply status rules
-            DateTime today = DateTime.Today;
-
-            foreach (var date in runDates)
+            foreach (var plan in assetPlans)
             {
-                // Calculate fiscal month and week
-                int fiscalMonth = GetFiscalMonth(date, fiscalYearStart);
-                int fiscalWeek = GetFiscalWeek(date);
-                if (fiscalWeek > 4) fiscalWeek = 4; // clamp to W4
-
-                int index = (fiscalMonth - 1) * 4 + (fiscalWeek - 1); // 0–47
-
-                // Apply status rules based on date
-                if (date < today)
+                // Initialize reserved months tracking for this asset
+                if (!reservedMonthsByAsset.ContainsKey(plan.AssetId))
                 {
-                    weeks[index].Status = "Missed";
-                }
-                else if (date <= today.AddDays(7))
-                {
-                    weeks[index].Status = "Upcoming";
-                }
-                else
-                {
-                    weeks[index].Status = "Scheduled";
+                    reservedMonthsByAsset[plan.AssetId] = new HashSet<string>();
                 }
 
-                weeks[index].Date = date;
+                // STEP 4 — Generate all run dates that fall within fiscal year
+                // Uses frequency type (1M, 3M, 6M, 12M) to calculate correct intervals
+                // AND respects frequency hierarchy to skip overlapped months
+                var runDates = GenerateRunDatesForFiscalYearWithOverlapCheck(
+                    plan, fiscalYearStart, fiscalYearEnd, reservedMonthsByAsset[plan.AssetId]);
 
-                // Link work order if exists for this asset and date
-                // Match by AssetId and date (comparing date only, ignoring time component)
-                var workOrder = ppmWorkOrders.FirstOrDefault(wo => 
-                    wo.AssetId == plan.AssetId && 
-                    wo.ScheduledDate.HasValue &&
-                    wo.ScheduledDate.Value.Date == date.Date);
+                // STEP 6 — Build the 48-cell grid based on fiscal year
+                var weeks = BuildFiscalGrid(fiscalYearStart);
 
-                if (workOrder != null)
+                // STEP 5 + 6 — Map each run date → fiscal week slot index → apply status rules
+                DateTime today = DateTime.Today;
+
+                foreach (var date in runDates)
                 {
-                    weeks[index].WorkOrderId = workOrder.Id;
-                    weeks[index].WorkOrderNumber = workOrder.TaskNumber;
-                    weeks[index].WorkOrderTitle = workOrder.Description;
+                    // Calculate fiscal month and week
+                    int fiscalMonth = GetFiscalMonth(date, fiscalYearStart);
+                    int fiscalWeek = GetFiscalWeek(date);
+                    if (fiscalWeek > 4) fiscalWeek = 4; // clamp to W4
+
+                    int index = (fiscalMonth - 1) * 4 + (fiscalWeek - 1); // 0–47
+
+                    // Apply status rules based on date
+                    if (date < today)
+                    {
+                        weeks[index].Status = "Missed";
+                    }
+                    else if (date <= today.AddDays(7))
+                    {
+                        weeks[index].Status = "Upcoming";
+                    }
+                    else
+                    {
+                        weeks[index].Status = "Scheduled";
+                    }
+
+                    weeks[index].Date = date;
+
+                    // Link work order if exists for this asset and date
+                    // Match by AssetId and date (comparing date only, ignoring time component)
+                    var workOrder = ppmWorkOrders.FirstOrDefault(wo =>
+                        wo.AssetId == plan.AssetId &&
+                        wo.ScheduledDate.HasValue &&
+                        wo.ScheduledDate.Value.Date == date.Date);
+
+                    if (workOrder != null)
+                    {
+                        weeks[index].WorkOrderId = workOrder.Id;
+                        weeks[index].WorkOrderNumber = workOrder.TaskNumber;
+                        weeks[index].WorkOrderTitle = workOrder.Description;
+                    }
                 }
+
+                // STEP 7 — Build final row
+                result.Add(new YearScheduleRowDto
+                {
+                    AssetId   = plan.AssetId,
+                    AssetName = plan.Asset?.AssetName ?? $"Asset #{plan.AssetId}",
+                    AssetCode = plan.Asset?.AssetCode ?? string.Empty,
+                    Frequency = plan.FrequencyType,
+                    FiscalYearStart = fiscalYearStart,
+                    FiscalYearEnd = fiscalYearEnd,
+                    Weeks     = weeks
+                });
             }
-
-            // STEP 7 — Build final row
-            result.Add(new YearScheduleRowDto
-            {
-                AssetId   = plan.AssetId,
-                AssetName = plan.Asset?.AssetName ?? $"Asset #{plan.AssetId}",
-                AssetCode = plan.Asset?.AssetCode ?? string.Empty,
-                Frequency = plan.FrequencyType,
-                FiscalYearStart = fiscalYearStart,
-                FiscalYearEnd = fiscalYearEnd,
-                Weeks     = weeks
-            });
         }
 
         return result;
@@ -349,5 +374,72 @@ public class PpmScheduleMatrixService
         }
         
         return cells;
+    }
+
+    /// <summary>
+    /// Generate all run dates that fall within the fiscal year period,
+    /// respecting frequency hierarchy to skip overlapped months.
+    /// </summary>
+    private static List<DateTime> GenerateRunDatesForFiscalYearWithOverlapCheck(
+        PpmPlan plan, 
+        DateTime fiscalYearStart, 
+        DateTime fiscalYearEnd,
+        HashSet<string> reservedMonths)
+    {
+        var dates = new List<DateTime>();
+        DateTime cursor = plan.StartDate;
+
+        // Safety guard — avoid infinite loops on bad data
+        int maxIterations = 500;
+        int iterations = 0;
+
+        while (cursor < fiscalYearEnd && iterations < maxIterations)
+        {
+            iterations++;
+
+            // Only collect dates that fall within the fiscal year
+            if (cursor >= fiscalYearStart && cursor < fiscalYearEnd)
+            {
+                // Respect EndDate if set
+                if (plan.EndDate.HasValue && cursor > plan.EndDate.Value)
+                    break;
+
+                // ── FREQUENCY HIERARCHY: Skip if month already reserved by higher priority frequency ──
+                string monthKey = $"{cursor.Year}-{cursor.Month:00}";
+                if (reservedMonths.Contains(monthKey))
+                {
+                    // Skip this occurrence - month already taken by higher priority frequency
+                    cursor = Advance(cursor, plan.FrequencyType, plan.FrequencyInterval);
+                    continue;
+                }
+
+                dates.Add(cursor);
+
+                // ── FREQUENCY HIERARCHY: Reserve this month for this frequency ──
+                reservedMonths.Add(monthKey);
+            }
+
+            // Advance
+            cursor = Advance(cursor, plan.FrequencyType, plan.FrequencyInterval);
+        }
+
+        return dates;
+    }
+
+    /// <summary>
+    /// Get frequency priority for hierarchy processing.
+    /// Higher priority frequencies are processed first to reserve their months.
+    /// Priority: 12M (highest) > 6M > 3M > 1M (lowest)
+    /// </summary>
+    private static int GetFrequencyPriority(string frequencyType)
+    {
+        return frequencyType switch
+        {
+            "12M" => 4,  // Highest priority - annual
+            "6M" => 3,   // Semi-annual
+            "3M" => 2,   // Quarterly
+            "1M" => 1,   // Lowest priority - monthly
+            _ => 0
+        };
     }
 }
