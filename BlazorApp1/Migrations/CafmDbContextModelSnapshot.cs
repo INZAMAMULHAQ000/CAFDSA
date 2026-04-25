@@ -2457,6 +2457,9 @@ namespace BlazorApp1.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsNC")
+                        .HasColumnType("bit");
+
                     b.HasKey("Id");
 
                     b.ToTable("IssueDescriptions");

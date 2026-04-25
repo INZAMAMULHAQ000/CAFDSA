@@ -3,7 +3,7 @@
 @using BlazorApp1.Models
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
-@using System.Text
+@using ClosedXML.Excel
 @inject IDbContextFactory<CafmDbContext> DbFactory
 @inject IJSRuntime JS
 @inject NavigationManager NavigationManager
@@ -28,8 +28,8 @@
                     @(showDeleted ? "Hide Removed" : "Show Removed")
                 </button>
             }
-            <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1" @onclick="ExportToCsv">
-                <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+            <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1" @onclick="ExportToExcel">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Export Excel
             </button>
         </div>
     </div>
@@ -331,37 +331,167 @@
         await JS.InvokeVoidAsync("open", $"/workorders/{id}", "_blank");
     }
 
-    private async Task ExportToCsv()
+    private async Task ExportToExcel()
     {
-        var sb = new StringBuilder();
-        sb.AppendLine("Parent WO,Variation WO,Client,Asset,Quote Amount,Quote Status,Job Status,Payment Status,Created Date");
+        using var workbook = new XLWorkbook();
+        var ws = workbook.Worksheets.Add("Variation Work Orders");
+
+        ws.ShowGridLines = false;
+        ws.PageSetup.Margins.Top = 0.5;
+        ws.PageSetup.Margins.Bottom = 0.5;
+        ws.PageSetup.Margins.Left = 0.5;
+        ws.PageSetup.Margins.Right = 0.5;
+        ws.PageSetup.CenterHorizontally = true;
+        ws.PageSetup.FitToPages(1, 1);
+
+        var titleCell = ws.Range(1, 1, 1, 9);
+        titleCell.Merge();
+        titleCell.Value = "VARIATION WORK ORDERS REPORT";
+        titleCell.Style.Font.FontSize = 16;
+        titleCell.Style.Font.FontColor = XLColor.White;
+        titleCell.Style.Font.Bold = true;
+        titleCell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        titleCell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+        titleCell.Style.Fill.BackgroundColor = XLColor.FromArgb(255, 193, 7);
+        ws.Row(1).Height = 30;
+
+        var dateRange = $"Generated: {filterFromDate?.ToString("dd/MM/yyyy") ?? "All"} - {filterToDate?.ToString("dd/MM/yyyy") ?? "All"}";
+        var dateCell = ws.Range(2, 1, 2, 9);
+        dateCell.Merge();
+        dateCell.Value = dateRange;
+        dateCell.Style.Font.FontSize = 10;
+        dateCell.Style.Font.Italic = true;
+        dateCell.Style.Font.FontColor = XLColor.Gray;
+        dateCell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        ws.Row(2).Height = 18;
+
+        var headerRow = 4;
+        var headers = new[] { "Parent WO", "Variation WO", "Client", "Asset", "Quote Amount (AED)", "Quote Status", "Job Status", "Payment Status", "Created Date" };
+        var headerRange = ws.Range(headerRow, 1, headerRow, 9);
+        headerRange.Style.Font.FontSize = 11;
+        headerRange.Style.Font.Bold = true;
+        headerRange.Style.Font.FontColor = XLColor.White;
+        headerRange.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+        headerRange.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+        headerRange.Style.Fill.BackgroundColor = XLColor.FromArgb(51, 65, 85);
+        ws.Row(headerRow).Height = 24;
+
+        for (int i = 0; i < headers.Length; i++)
+        {
+            ws.Cell(headerRow, i + 1).Value = headers[i];
+        }
+
+        var dataRow = 5;
+        decimal grandTotal = 0;
+        decimal approvedTotal = 0;
+        decimal paidTotal = 0;
 
         foreach (var v in filteredVariations)
         {
-            sb.AppendLine(string.Join(",",
-                CsvEscape(v.ParentTaskNumber),
-                CsvEscape(v.VariationTaskNumber),
-                CsvEscape(v.Client ?? ""),
-                CsvEscape(v.AssetName ?? ""),
-                v.QuoteAmount.HasValue ? v.QuoteAmount.Value.ToString("N2") : "",
-                CsvEscape(v.QuoteStatus ?? ""),
-                CsvEscape(v.JobStatus ?? ""),
-                CsvEscape(v.PaymentStatus ?? ""),
-                v.CreatedDate?.ToString("dd/MM/yyyy") ?? ""
-            ));
+            var quoteAmt = v.QuoteAmount ?? 0;
+            grandTotal += quoteAmt;
+            if (v.QuoteStatus == "Approved") approvedTotal += quoteAmt;
+            if (v.PaymentStatus == "Paid") paidTotal += quoteAmt;
+
+            var rowRange = ws.Range(dataRow, 1, dataRow, 9);
+            rowRange.Style.Font.FontSize = 10;
+            rowRange.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+
+            if (v.IsDeleted)
+            {
+                rowRange.Style.Font.FontColor = XLColor.LightGray;
+                rowRange.Style.Fill.BackgroundColor = XLColor.FromArgb(248, 250, 252);
+            }
+            else if (dataRow % 2 == 0)
+            {
+                rowRange.Style.Fill.BackgroundColor = XLColor.FromArgb(248, 250, 252);
+            }
+
+            ws.Cell(dataRow, 1).Value = v.ParentTaskNumber;
+            ws.Cell(dataRow, 2).Value = v.VariationTaskNumber;
+            ws.Cell(dataRow, 3).Value = v.Client ?? "";
+            ws.Cell(dataRow, 4).Value = v.AssetName ?? "";
+            
+            var amountCell = ws.Cell(dataRow, 5);
+            amountCell.Value = quoteAmt;
+            amountCell.Style.NumberFormat.Format = "#,##0.00";
+            amountCell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+            
+            ws.Cell(dataRow, 6).Value = v.QuoteStatus ?? "";
+            ws.Cell(dataRow, 7).Value = v.JobStatus ?? "";
+            ws.Cell(dataRow, 8).Value = v.PaymentStatus ?? "";
+            ws.Cell(dataRow, 9).Value = v.CreatedDate?.ToString("dd/MM/yyyy") ?? "";
+
+            if (v.QuoteStatus == "Approved")
+                ws.Cell(dataRow, 6).Style.Font.FontColor = XLColor.FromArgb(34, 197, 94);
+            else if (v.QuoteStatus == "Rejected")
+                ws.Cell(dataRow, 6).Style.Font.FontColor = XLColor.FromArgb(220, 38, 38);
+
+            if (v.PaymentStatus == "Paid")
+                ws.Cell(dataRow, 8).Style.Font.FontColor = XLColor.FromArgb(34, 197, 94);
+            else if (v.PaymentStatus == "Pending")
+                ws.Cell(dataRow, 8).Style.Font.FontColor = XLColor.FromArgb(255, 193, 7);
+
+            ws.Row(dataRow).Height = 18;
+            dataRow++;
         }
 
-        var bytes = Encoding.UTF8.GetBytes(sb.ToString());
-        var base64 = Convert.ToBase64String(bytes);
-        var fileName = $"VariationWorkOrders_{DateTime.Now:yyyyMMdd_HHmm}.csv";
-        await JS.InvokeVoidAsync("downloadFile", fileName, "text/csv", base64);
-    }
+        var summaryRow = dataRow + 1;
+        ws.Range(summaryRow, 1, summaryRow, 4).Merge();
+        ws.Cell(summaryRow, 1).Value = "SUMMARY";
+        ws.Cell(summaryRow, 1).Style.Font.Bold = true;
+        ws.Cell(summaryRow, 1).Style.Font.FontSize = 12;
+        ws.Cell(summaryRow, 1).Style.Font.FontColor = XLColor.FromArgb(51, 65, 85);
+        ws.Row(summaryRow).Height = 22;
 
-    private static string CsvEscape(string value)
-    {
-        if (value.Contains(',') || value.Contains('"') || value.Contains('\n'))
-            return $"\"{value.Replace("\"", "\"\"")}\"";
-        return value;
+        var summaries = new[] {
+            ("Total Records", filteredVariations.Count, null),
+            ("Grand Total", grandTotal, "AED #,##0.00"),
+            ("Total Approved", approvedTotal, "AED #,##0.00"),
+            ("Total Collected", paidTotal, "AED #,##0.00"),
+            ("Pending Collection", grandTotal - paidTotal, "AED #,##0.00")
+        };
+
+        int sumRow = summaryRow + 1;
+        foreach (var (label, value, format) in summaries)
+        {
+            ws.Cell(sumRow, 1).Value = label;
+            ws.Cell(sumRow, 1).Style.Font.Bold = true;
+            ws.Cell(sumRow, 1).Style.Font.FontColor = XLColor.FromArgb(100, 116, 139);
+
+            if (format != null)
+            {
+                ws.Cell(sumRow, 2).Value = value;
+                ws.Cell(sumRow, 2).Style.NumberFormat.Format = format;
+                ws.Cell(sumRow, 2).Style.Font.Bold = true;
+                ws.Cell(sumRow, 2).Style.Font.FontColor = XLColor.FromArgb(37, 99, 235);
+            }
+            else
+            {
+                ws.Cell(sumRow, 2).Value = value;
+                ws.Cell(sumRow, 2).Style.Font.Bold = true;
+                ws.Cell(sumRow, 2).Style.Font.FontColor = XLColor.FromArgb(37, 99, 235);
+            }
+            ws.Row(sumRow).Height = 18;
+            sumRow++;
+        }
+
+        ws.Column(1).Width = 18;
+        ws.Column(2).Width = 18;
+        ws.Column(3).Width = 25;
+        ws.Column(4).Width = 22;
+        ws.Column(5).Width = 18;
+        ws.Column(6).Width = 14;
+        ws.Column(7).Width = 14;
+        ws.Column(8).Width = 16;
+        ws.Column(9).Width = 14;
+
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        var bytes = stream.ToArray();
+        var base64 = Convert.ToBase64String(bytes);
+        var fileName = $"VariationWorkOrders_{DateTime.Now:yyyyMMdd_HHmm}.xlsx";
+        await JS.InvokeVoidAsync("downloadFile", fileName, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", base64);
     }
 
     private class VariationReportRow

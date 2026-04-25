@@ -47,8 +47,14 @@
             <tbody>
                 @foreach (var item in filteredIssues.Skip((currentPage - 1) * pageSize).Take(pageSize))
                 {
-                    <tr @onclick="() => SelectIssue(item)" class="cursor-pointer">
-                        <td>@item.Description</td>
+                    <tr @onclick="() => SelectIssue(item)" class="cursor-pointer @(item.IsNC ? "nc-row" : "")">
+                        <td>
+                            @if (item.IsNC)
+                            {
+                                <span class="nc-badge me-1">NC</span>
+                            }
+                            @item.Description
+                        </td>
                     </tr>
                 }
             </tbody>
@@ -84,7 +90,11 @@
                 <div class="modal-body p-3">
                     <div class="mb-0">
                         <label class="form-label small mb-1">Issue Description</label>
-                        <input type="text" class="form-control form-control-sm" @bind="newIssue.Description" placeholder="e.g. AC Not Cooling" />
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text fw-bold text-warning bg-warning-subtle border-warning" style="letter-spacing:0.05em;">NC</span>
+                            <input type="text" class="form-control form-control-sm" @bind="newIssueText" placeholder="e.g. Pipe Burst Outside Contract" />
+                        </div>
+                        <div class="form-text text-muted mt-1"><i class="bi bi-info-circle me-1"></i>This will be saved as <strong>NC - @(string.IsNullOrWhiteSpace(newIssueText) ? "..." : newIssueText)</strong></div>
                     </div>
                 </div>
                 <div class="modal-footer py-2">
@@ -108,6 +118,10 @@
     .cursor-pointer:hover { background-color: #f5faff !important; }
     .btn-xs { padding: 0.1rem 0.3rem; font-size: 0.75rem; }
     .pagination-input { padding: 0 5px; text-align: center; border-radius: 2px; }
+    /* NC (Non-Contract) row highlight */
+    .nc-row { background-color: #fff8e1 !important; }
+    .nc-row:hover { background-color: #fff3cd !important; }
+    .nc-badge { display: inline-block; font-size: 0.65rem; font-weight: 700; color: #92400e; background-color: #fde68a; border: 1px solid #f59e0b; border-radius: 3px; padding: 0 4px; letter-spacing: 0.05em; vertical-align: middle; }
 </style>
 
 @code {
@@ -126,6 +140,7 @@
     private int totalPages => filteredIssues.Any() ? (int)Math.Ceiling(filteredIssues.Count / (double)pageSize) : 1;
     private bool showAddModal = false;
     private IssueDescription newIssue = new();
+    private string newIssueText = "";
 
     protected override async Task OnInitializedAsync()
     {
@@ -148,11 +163,13 @@
 
     private void HandleSearch() { currentPage = 1; }
     private async Task Close() { await JS.InvokeVoidAsync("window.close"); }
-    private void AddNewIssue() { newIssue = new IssueDescription(); showAddModal = true; }
+    private void AddNewIssue() { newIssue = new IssueDescription(); newIssueText = ""; showAddModal = true; }
 
     private async Task SaveNewIssue()
     {
-        if (string.IsNullOrWhiteSpace(newIssue.Description)) return;
+        if (string.IsNullOrWhiteSpace(newIssueText)) return;
+        newIssue.Description = $"NC - {newIssueText.Trim()}";
+        newIssue.IsNC = true;
         using var context = DbFactory.CreateDbContext();
         context.IssueDescriptions.Add(newIssue);
         await context.SaveChangesAsync();

@@ -384,7 +384,21 @@
                                                 <div class="col-12">
                                                     <div class="vwo-field">
                                                         <span class="vwo-field-label">Issue Description (from Parent WO)</span>
-                                                        <div class="vwo-desc-box">@(string.IsNullOrEmpty(ParentTask.Problem) ? "—" : ParentTask.Problem)</div>
+                                                        <div class="vwo-desc-box">
+                                                            @if (string.IsNullOrEmpty(ParentTask.Problem))
+                                                            {
+                                                                <span>—</span>
+                                                            }
+                                                            else if (ParentTask.Problem.StartsWith("NC - ", StringComparison.OrdinalIgnoreCase) || ParentTask.Problem.StartsWith("NC-", StringComparison.OrdinalIgnoreCase))
+                                                            {
+                                                                <strong class="text-warning-emphasis me-1">NC</strong>
+                                                                <span>@ParentTask.Problem.Substring(ParentTask.Problem.IndexOf('-') + 1).Trim()</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                @ParentTask.Problem
+                                                            }
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1045,7 +1059,11 @@
                                                     <div class="autocomplete-suggestions shadow-sm border">
                                                         @foreach (var issue in issueSuggestions)
                                                         {
-                                                            <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectProblem(issue)">
+                                                            <div class="suggestion-item p-2 border-bottom @(issue.IsNC ? "suggestion-nc" : "")" @onclick="() => SelectProblem(issue)">
+                                                                @if (issue.IsNC)
+                                                                {
+                                                                    <span class="nc-suggestion-badge me-1">NC</span>
+                                                                }
                                                                 @issue.Description
                                                             </div>
                                                         }
@@ -1363,7 +1381,18 @@
                         @if (!IsPpmWorkOrder)
                         {
                             <div class="border-top pt-2">
-                                <label class="small text-muted mb-1 d-block">Issue Description</label><div class="p-2 bg-light rounded small mb-2">@ParentTask.Problem</div>
+                                <label class="small text-muted mb-1 d-block">Issue Description</label>
+                                <div class="p-2 bg-light rounded small mb-2">
+                                    @if (!string.IsNullOrEmpty(ParentTask.Problem) && (ParentTask.Problem.StartsWith("NC - ", StringComparison.OrdinalIgnoreCase) || ParentTask.Problem.StartsWith("NC-", StringComparison.OrdinalIgnoreCase)))
+                                    {
+                                        <strong class="text-warning-emphasis me-1">NC</strong>
+                                        <span>@ParentTask.Problem.Substring(ParentTask.Problem.IndexOf('-') + 1).Trim()</span>
+                                    }
+                                    else
+                                    {
+                                        @(string.IsNullOrEmpty(ParentTask.Problem) ? "—" : ParentTask.Problem)
+                                    }
+                                </div>
                                 <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small mb-2">@ParentTask.Description</div>
                                 @if (!string.IsNullOrWhiteSpace(task.CustomerReview))
                                 {
@@ -1471,7 +1500,18 @@
                                     @if (!IsPpmWorkOrder)
                                     {
                                         <div class="border-top pt-2">
-                                            <label class="small text-muted mb-1 d-block">Issue Description</label><div class="p-2 bg-light rounded small mb-2">@task.Problem</div>
+                                            <label class="small text-muted mb-1 d-block">Issue Description</label>
+                                            <div class="p-2 bg-light rounded small mb-2">
+                                                @if (!string.IsNullOrEmpty(task.Problem) && (task.Problem.StartsWith("NC - ", StringComparison.OrdinalIgnoreCase) || task.Problem.StartsWith("NC-", StringComparison.OrdinalIgnoreCase)))
+                                                {
+                                                    <strong class="text-warning-emphasis me-1">NC</strong>
+                                                    <span>@task.Problem.Substring(task.Problem.IndexOf('-') + 1).Trim()</span>
+                                                }
+                                                else
+                                                {
+                                                    @(string.IsNullOrEmpty(task.Problem) ? "—" : task.Problem)
+                                                }
+                                            </div>
                                             <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small mb-2">@task.Description</div>
                                             @if (!string.IsNullOrWhiteSpace(task.CustomerReview))
                                             {
@@ -2228,6 +2268,24 @@
     }
     .suggestion-item:hover {
         background-color: #f8f9fa;
+    }
+    .suggestion-nc {
+        background-color: #fff8e1;
+    }
+    .suggestion-nc:hover {
+        background-color: #fff3cd !important;
+    }
+    .nc-suggestion-badge {
+        display: inline-block;
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: #92400e;
+        background-color: #fde68a;
+        border: 1px solid #f59e0b;
+        border-radius: 3px;
+        padding: 0 4px;
+        letter-spacing: 0.05em;
+        vertical-align: middle;
     }
     .bottom-action-bar {
         position: sticky;
