@@ -1,0 +1,9 @@
+C:\www\CAFSC-BACK\artifacts\obj-variation\Debug\net10.0\EmbeddedAttribute.cs
+C:\www\CAFSC-BACK\artifacts\obj-variation\Debug\net10.0\ValidatableTypeAttribute.cs
+C:\www\CAFSC-BACK\artifacts\obj-variation\Debug\net10.0\BlazorApp1.csproj.AssemblyReference.cache
+C:\www\CAFSC-BACK\artifacts\obj-variation\Debug\net10.0\rpswa.dswa.cache.json
+C:\www\CAFSC-BACK\artifacts\obj-variation\Debug\net10.0\BlazorApp1.GeneratedMSBuildEditorConfig.editorconfig
+C:\www\CAFSC-BACK\artifacts\obj-variation\Debug\net10.0\BlazorApp1.AssemblyInfoInputs.cache
+C:\www\CAFSC-BACK\artifacts\obj-variation\Debug\net10.0\BlazorApp1.AssemblyInfo.cs
+C:\www\CAFSC-BACK\artifacts\obj-variation\Debug\net10.0\BlazorApp1.csproj.CoreCompileInputs.cache
+C:\www\CAFSC-BACK\artifacts\obj-variation\Debug\net10.0\BlazorApp1.MvcApplicationPartsAssemblyInfo.cache

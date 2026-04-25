@@ -1125,3 +1125,16 @@ h1, h2, h3, h4, h5, h6 {
     background-color: #334155;
     color: #fff;
 }
+
+/* ============================================================
+   VARIATION WORK ORDERS
+   ============================================================ */
+.variation-wo-table tbody tr {
+    cursor: pointer;
+}
+
+.variation-wo-badge {
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}

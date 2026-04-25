@@ -142,7 +142,7 @@
                 }
                 @task.TaskNumber - @task.Description
             </h4>
-            @if (task.ServiceType == "RM" && !task.IsVariation && !IsPpmWorkOrder && task.Status != "Closed")
+            @if (IsRmWorkOrder && !task.IsVariation && !IsPpmWorkOrder && task.Status != "Closed")
             {
                 <button type="button" class="btn btn-sm btn-outline-warning fw-bold shadow-sm" @onclick="CreateVariationWorkOrder" disabled="@isCreatingVariation">
                     @if (isCreatingVariation)
@@ -832,6 +832,75 @@
                                     </div>
                                 }
 
+                                @if (ShouldShowVariations)
+                                {
+                                    <div class="mt-4 border-top pt-3">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <div class="fw-bold text-primary">
+                                                <i class="bi bi-diagram-2-fill me-2"></i>Variation Work Orders
+                                            </div>
+                                            <div class="small text-muted">
+                                                Total Variations: @TotalVariations &nbsp;|&nbsp; Total Variation Amount: @FormatVariationCurrencyDisplay(TotalVariationAmount)
+                                            </div>
+                                        </div>
+
+                                        @if (isVariationWorkOrdersLoading)
+                                        {
+                                            <div class="p-3 border rounded bg-light text-muted small">
+                                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                                Loading variations...
+                                            </div>
+                                        }
+                                        else if (!string.IsNullOrWhiteSpace(variationWorkOrdersError))
+                                        {
+                                            <div class="alert alert-warning py-2 small mb-0">
+                                                <i class="bi bi-exclamation-triangle me-1"></i> @variationWorkOrdersError
+                                            </div>
+                                        }
+                                        else if (variationWorkOrders.Count == 0)
+                                        {
+                                            <div class="p-3 border rounded bg-light text-muted text-center small">
+                                                <i class="bi bi-info-circle me-1"></i> No Variation Work Orders created
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="table-responsive border rounded overflow-hidden bg-white shadow-sm">
+                                                <table class="table table-sm table-hover mb-0 align-middle variation-wo-table">
+                                                    <thead class="bg-light">
+                                                        <tr class="small text-uppercase fw-bold text-muted border-bottom">
+                                                            <th class="px-3">WO Number</th>
+                                                            <th class="px-3">Status</th>
+                                                            <th class="px-3 text-end">Quote Amount</th>
+                                                            <th class="px-3">Quote Status</th>
+                                                            <th class="px-3">Job Status</th>
+                                                            <th class="px-3">Payment Status</th>
+                                                            <th class="px-3 text-end">Created Date</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var v in variationWorkOrders)
+                                                        {
+                                                            <tr @onclick="() => OpenWorkOrderInNewWindow(v.Id)">
+                                                                <td class="px-3 fw-bold text-primary">
+                                                                    <span class="badge bg-warning text-dark border border-warning-subtle me-2 variation-wo-badge">Variation</span>
+                                                                    @v.TaskNumber
+                                                                </td>
+                                                                <td class="px-3">@v.Status</td>
+                                                                <td class="px-3 text-end font-monospace small">@FormatVariationCurrencyDisplay(v.QuoteAmount)</td>
+                                                                <td class="px-3">@(!string.IsNullOrWhiteSpace(v.QuoteStatus) ? v.QuoteStatus : "—")</td>
+                                                                <td class="px-3">@(!string.IsNullOrWhiteSpace(v.JobStatus) ? v.JobStatus : "—")</td>
+                                                                <td class="px-3">@(!string.IsNullOrWhiteSpace(v.PaymentStatus) ? v.PaymentStatus : "—")</td>
+                                                                <td class="px-3 text-end text-muted small">@((v.CreatedDate?.ToString("dd/MM/yyyy")) ?? "—")</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+
                                     <div class="row g-2 border-top pt-2" style="display: none;">
                                         <div class="col-6">
                                              <div class="row g-2 align-items-center mb-1">
@@ -1094,6 +1163,75 @@
                                             {
                                                 <div class="p-3 border rounded bg-light text-muted text-center small">
                                                     <i class="bi bi-info-circle me-1"></i> No job plan steps found.
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+
+                                    @if (ShouldShowVariations)
+                                    {
+                                        <div class="mt-4 border-top pt-3">
+                                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                                <div class="fw-bold text-primary">
+                                                    <i class="bi bi-diagram-2-fill me-2"></i>Variation Work Orders
+                                                </div>
+                                                <div class="small text-muted">
+                                                    Total Variations: @TotalVariations &nbsp;|&nbsp; Total Variation Amount: @FormatVariationCurrencyDisplay(TotalVariationAmount)
+                                                </div>
+                                            </div>
+
+                                            @if (isVariationWorkOrdersLoading)
+                                            {
+                                                <div class="p-3 border rounded bg-light text-muted small">
+                                                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                                    Loading variations...
+                                                </div>
+                                            }
+                                            else if (!string.IsNullOrWhiteSpace(variationWorkOrdersError))
+                                            {
+                                                <div class="alert alert-warning py-2 small mb-0">
+                                                    <i class="bi bi-exclamation-triangle me-1"></i> @variationWorkOrdersError
+                                                </div>
+                                            }
+                                            else if (variationWorkOrders.Count == 0)
+                                            {
+                                                <div class="p-3 border rounded bg-light text-muted text-center small">
+                                                    <i class="bi bi-info-circle me-1"></i> No Variation Work Orders created
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                <div class="table-responsive border rounded overflow-hidden bg-white shadow-sm">
+                                                    <table class="table table-sm table-hover mb-0 align-middle variation-wo-table">
+                                                        <thead class="bg-light">
+                                                            <tr class="small text-uppercase fw-bold text-muted border-bottom">
+                                                                <th class="px-3">WO Number</th>
+                                                                <th class="px-3">Status</th>
+                                                                <th class="px-3 text-end">Quote Amount</th>
+                                                                <th class="px-3">Quote Status</th>
+                                                                <th class="px-3">Job Status</th>
+                                                                <th class="px-3">Payment Status</th>
+                                                                <th class="px-3 text-end">Created Date</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var v in variationWorkOrders)
+                                                            {
+                                                                <tr @onclick="() => OpenWorkOrderInNewWindow(v.Id)">
+                                                                    <td class="px-3 fw-bold text-primary">
+                                                                        <span class="badge bg-warning text-dark border border-warning-subtle me-2 variation-wo-badge">Variation</span>
+                                                                        @v.TaskNumber
+                                                                    </td>
+                                                                    <td class="px-3">@v.Status</td>
+                                                                    <td class="px-3 text-end font-monospace small">@FormatVariationCurrencyDisplay(v.QuoteAmount)</td>
+                                                                    <td class="px-3">@(!string.IsNullOrWhiteSpace(v.QuoteStatus) ? v.QuoteStatus : "—")</td>
+                                                                    <td class="px-3">@(!string.IsNullOrWhiteSpace(v.JobStatus) ? v.JobStatus : "—")</td>
+                                                                    <td class="px-3">@(!string.IsNullOrWhiteSpace(v.PaymentStatus) ? v.PaymentStatus : "—")</td>
+                                                                    <td class="px-3 text-end text-muted small">@((v.CreatedDate?.ToString("dd/MM/yyyy")) ?? "—")</td>
+                                                                </tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
                                                 </div>
                                             }
                                         </div>
@@ -1795,6 +1933,9 @@
     private List<WorkOrderStep> woSteps = new();
     private WorkOrderMaterial newMaterial = new();
     private List<WorkOrderResource> workOrderResources = new();
+    private List<VariationWorkOrderListDto> variationWorkOrders = new();
+    private bool isVariationWorkOrdersLoading = false;
+    private string? variationWorkOrdersError;
 
     private bool showBuildingModal = false;
     private bool showReporterModal = false;
@@ -1862,6 +2003,32 @@
 
     // PPM-specific variables
     private bool IsPpmWorkOrder => string.Equals((task.ServiceType ?? "").Trim(), "PPM", StringComparison.OrdinalIgnoreCase);
+    private bool IsRmWorkOrder => string.Equals((task.ServiceType ?? "").Trim(), "RM", StringComparison.OrdinalIgnoreCase);
+
+    private bool ShouldShowVariations =>
+        task.Id != 0 &&
+        !task.IsVariation &&
+        IsRmWorkOrder &&
+        !IsPpmWorkOrder;
+
+    private int TotalVariations => variationWorkOrders.Count;
+    private decimal TotalVariationAmount => variationWorkOrders.Sum(v => v.QuoteAmount ?? 0m);
+
+    private string FormatVariationCurrency(decimal? amount)
+    {
+        if (!amount.HasValue) return "—";
+        return $"₹{amount.Value:N2}";
+    }
+
+    private const string VariationEmptyDisplay = "\u2014";
+    private const string VariationCurrencySymbol = "\u20B9";
+
+    private string FormatVariationCurrencyDisplay(decimal? amount)
+    {
+        if (!amount.HasValue) return VariationEmptyDisplay;
+        return $"{VariationCurrencySymbol}{amount.Value:N2}";
+    }
+
     private bool showClientPocSection = false;
     private string clientPocName = "";
     private string clientPocEmail = "";
@@ -2080,6 +2247,8 @@
             }
             AddNew();
         }
+
+        await LoadVariationWorkOrders();
 
         if (task.ContractId.HasValue)
         {
@@ -2984,6 +3153,42 @@
         return 50;
     }
 
+    private async Task OpenWorkOrderInNewWindow(int workOrderId)
+    {
+        await JS.InvokeVoidAsync("open", $"/workorders/{workOrderId}", "_blank");
+    }
+
+    private async Task LoadVariationWorkOrders()
+    {
+        if (!ShouldShowVariations)
+        {
+            variationWorkOrders.Clear();
+            variationWorkOrdersError = null;
+            isVariationWorkOrdersLoading = false;
+            return;
+        }
+
+        isVariationWorkOrdersLoading = true;
+        variationWorkOrdersError = null;
+        StateHasChanged();
+
+        try
+        {
+            using var client = new HttpClient { BaseAddress = new Uri(NavManager.BaseUri) };
+            variationWorkOrders = await client.GetFromJsonAsync<List<VariationWorkOrderListDto>>($"/api/workorders/{task.Id}/variations") ?? new();
+        }
+        catch (Exception ex)
+        {
+            variationWorkOrders = new();
+            variationWorkOrdersError = $"Failed to load variation work orders: {ex.Message}";
+        }
+        finally
+        {
+            isVariationWorkOrdersLoading = false;
+            StateHasChanged();
+        }
+    }
+
     private async Task LoadTask()
     {
         var id = task.Id != 0 ? task.Id : (Id ?? 0);
@@ -3017,6 +3222,7 @@
         woSteps = task.WorkOrderSteps.OrderBy(s => s.StepNumber).ToList();
         await LoadActions();
         await LoadWorkOrderResources();
+        await LoadVariationWorkOrders();
 
         if (activeMainTab == "Task Events")
         {
@@ -3274,6 +3480,7 @@
                     NotificationService.ShowSuccess("Variation Work Order created successfully.");
                     await JS.InvokeVoidAsync("open", $"/workorders/{newId}", "_blank");
                     await LoadTask();
+                    await LoadVariationWorkOrders();
                 }
             }
             else

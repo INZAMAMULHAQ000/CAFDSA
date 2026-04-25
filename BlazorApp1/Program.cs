@@ -167,6 +167,48 @@ app.MapGet("/api/ppm/{ppmId}/jobplan", async (int ppmId, BlazorApp1.Services.Job
 });
 
 // Variation Work Order API (V2.md)
+app.MapGet("/api/workorders/{parentId}/variations", async (int parentId, IDbContextFactory<CafmDbContext> dbFactory) =>
+{
+    using var db = dbFactory.CreateDbContext();
+
+    var parent = await db.WorkOrders
+        .AsNoTracking()
+        .FirstOrDefaultAsync(w => w.Id == parentId);
+
+    if (parent == null)
+    {
+        return Results.NotFound(new { message = "Parent Work Order not found." });
+    }
+
+    // Variations are only supported for RM parent work orders (and parent must not itself be a variation).
+    if (parent.IsVariation ||
+        !string.Equals((parent.ServiceType ?? "").Trim(), "RM", StringComparison.OrdinalIgnoreCase))
+    {
+        return Results.Ok(Array.Empty<VariationWorkOrderListDto>());
+    }
+
+    var variations = await db.WorkOrders
+        .AsNoTracking()
+        .Where(w => w.ParentWorkOrderId == parentId && w.IsVariation)
+        .OrderByDescending(w => w.CreatedTime)
+        .ThenByDescending(w => w.ReportedTime)
+        .ThenByDescending(w => w.ReportedDate)
+        .Select(w => new VariationWorkOrderListDto
+        {
+            Id = w.Id,
+            TaskNumber = w.TaskNumber,
+            Status = w.Status,
+            QuoteAmount = w.QuoteAmount,
+            QuoteStatus = string.IsNullOrWhiteSpace(w.QuoteStatus) ? "\u2014" : w.QuoteStatus,
+            JobStatus = string.IsNullOrWhiteSpace(w.JobStatus) ? "\u2014" : w.JobStatus,
+            PaymentStatus = string.IsNullOrWhiteSpace(w.PaymentStatus) ? "\u2014" : w.PaymentStatus,
+            CreatedDate = w.CreatedTime ?? w.ReportedTime ?? w.ReportedDate
+        })
+        .ToListAsync();
+
+    return Results.Ok(variations);
+});
+
 app.MapPost("/api/workorders/{parentId}/create-variation", async (int parentId, BlazorApp1.Models.VariationWorkOrderCreateDto dto, IDbContextFactory<CafmDbContext> dbFactory) =>
 {
     using var db = dbFactory.CreateDbContext();
@@ -188,7 +230,7 @@ app.MapPost("/api/workorders/{parentId}/create-variation", async (int parentId, 
         }
 
         // 3. Parent must be RM
-        if (parentWo.ServiceType != "RM")
+        if (!string.Equals((parentWo.ServiceType ?? "").Trim(), "RM", StringComparison.OrdinalIgnoreCase))
         {
             return Results.BadRequest(new { message = "Variation allowed only for RM Work Orders" });
         }
