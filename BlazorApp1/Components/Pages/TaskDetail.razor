@@ -217,148 +217,278 @@
                     <EditForm EditContext="editContext" OnValidSubmit="@(async () => await HandleSave(false))">
                         @if (task.IsVariation)
                         {
-                            <div class="p-4 flex-grow-1 overflow-auto" style="background-color: #fffaf0;">
-                                <div class="row g-4">
-                                    <!-- 1. BASIC INFO -->
-                                    <div class="col-12">
-                                        <div class="card shadow-sm border-0">
-                                            <div class="card-header bg-white border-bottom fw-bold text-primary">
-                                                <i class="bi bi-info-circle me-1"></i> 1. BASIC INFO
+                            <div class="vwo-shell">
+
+                                <!-- ── WORKFLOW PROGRESS STEPPER ── -->
+                                @{
+                                    var vwoSteps = new[] {
+                                        ("bi-file-earmark-text", "Quote",    new[]{"Quote to be shared","Quote Shared"}),
+                                        ("bi-hourglass-split",  "Approval",  new[]{"Quote Approved","Quote Rejected"}),
+                                        ("bi-tools",            "Job",       new[]{"Job Started","Job In Progress"}),
+                                        ("bi-receipt",          "Billing",   new[]{"Invoiced"}),
+                                        ("bi-check-circle",     "Complete",  new[]{"Job Completed","Paid","Closed"})
+                                    };
+                                    int vwoActiveStep = 0;
+                                    for (int si = vwoSteps.Length - 1; si >= 0; si--)
+                                    {
+                                        if (!string.IsNullOrEmpty(task.Status) && vwoSteps[si].Item3.Contains(task.Status))
+                                        { vwoActiveStep = si; break; }
+                                    }
+                                }
+                                <div class="vwo-stepper">
+                                    @for (int si = 0; si < vwoSteps.Length; si++)
+                                    {
+                                        var step = vwoSteps[si];
+                                        string stepCls = si < vwoActiveStep ? "done" : si == vwoActiveStep ? "active" : "pending";
+                                        <div class="vwo-step @stepCls">
+                                            <div class="vwo-step-circle">
+                                                @if (si < vwoActiveStep)
+                                                { <i class="bi bi-check-lg"></i> }
+                                                else
+                                                { <i class="bi @step.Item1"></i> }
                                             </div>
-                                            <div class="card-body">
-                                                <div class="row g-3">
-                                                    <div class="col-md-3"><label class="small text-muted">Date</label><div class="fw-bold small">@(task.ReportedDate?.ToString("dd/MM/yyyy") ?? "—")</div></div>
-                                                    <div class="col-md-3"><label class="small text-muted">Emirate</label><div class="fw-bold small">@(locations.FirstOrDefault(l => l.Id == task.LocationId)?.Name ?? "—")</div></div>
-                                                    <div class="col-md-3"><label class="small text-muted">Client Details</label><div class="fw-bold small">@(string.IsNullOrEmpty(task.ReportedByName) ? "—" : task.ReportedByName)</div></div>
-                                                    <div class="col-md-3"><label class="small text-muted">Asset / Location</label><div class="fw-bold small">@(buildings.FirstOrDefault(b => b.Id == task.BuildingId)?.Name ?? "—")</div></div>
-                                                    <div class="col-12"><label class="small text-muted">Issue Description</label><div class="p-2 bg-light rounded small border">@task.Problem</div></div>
+                                            <span class="vwo-step-label">@step.Item2</span>
+                                        </div>
+                                        @if (si < vwoSteps.Length - 1)
+                                        {
+                                            <div class="vwo-step-line @(si < vwoActiveStep ? "done" : "")"></div>
+                                        }
+                                    }
+                                </div>
+
+                                <div class="vwo-body">
+                                    <!-- ── ROW 1: BASIC INFO (full width) ── -->
+                                    <div class="vwo-card vwo-card-info mb-3">
+                                        <div class="vwo-card-head">
+                                            <i class="bi bi-info-circle-fill"></i>
+                                            <span>Basic Information</span>
+                                        </div>
+                                        <div class="vwo-card-content">
+                                            <div class="row g-3">
+                                                <div class="col-md-3">
+                                                    <div class="vwo-field">
+                                                        <span class="vwo-field-label">Date</span>
+                                                        <span class="vwo-field-value">@(task.ReportedDate?.ToString("dd/MM/yyyy") ?? "—")</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="vwo-field">
+                                                        <span class="vwo-field-label">Emirate</span>
+                                                        <span class="vwo-field-value">@(locations.FirstOrDefault(l => l.Id == task.LocationId)?.Name ?? "—")</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="vwo-field">
+                                                        <span class="vwo-field-label">Client</span>
+                                                        <span class="vwo-field-value">@(string.IsNullOrEmpty(task.ReportedByName) ? "—" : task.ReportedByName)</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="vwo-field">
+                                                        <span class="vwo-field-label">Asset / Location</span>
+                                                        <span class="vwo-field-value">@(buildings.FirstOrDefault(b => b.Id == task.BuildingId)?.Name ?? "—")</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="vwo-field">
+                                                        <span class="vwo-field-label">Issue Description</span>
+                                                        <div class="vwo-desc-box">@task.Problem</div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <!-- 2. QUOTE SECTION -->
-                                    <div class="col-md-6">
-                                        <div class="card shadow-sm border-0 h-100">
-                                            <div class="card-header bg-white border-bottom fw-bold text-success">
-                                                <i class="bi bi-cash me-1"></i> 2. QUOTE SECTION 💰
+                                    <!-- ── ROW 2: QUOTE + JOB side by side ── -->
+                                    <div class="row g-3 mb-3">
+                                        <!-- QUOTE -->
+                                        <div class="col-md-6">
+                                            <div class="vwo-card vwo-card-quote h-100">
+                                                <div class="vwo-card-head">
+                                                    <i class="bi bi-cash-coin"></i>
+                                                    <span>Quote</span>
+                                                    @if (!string.IsNullOrEmpty(task.QuoteStatus))
+                                                    {
+                                                        <span class="vwo-status-pill vwo-pill-@(task.QuoteStatus?.ToLower().Replace(" ","-"))">@task.QuoteStatus</span>
+                                                    }
+                                                </div>
+                                                <div class="vwo-card-content">
+                                                    <div class="row g-3">
+                                                        <div class="col-6">
+                                                            <label class="vwo-label">Quote No</label>
+                                                            <InputText @bind-Value="task.QuoteNo" class="form-control form-control-sm vwo-input" placeholder="e.g. QT-2024-001" />
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label class="vwo-label">Quote Date</label>
+                                                            <InputDate @bind-Value="task.QuoteDate" class="form-control form-control-sm vwo-input" />
+                                                        </div>
+                                                        <div class="col-12">
+                                                            <label class="vwo-label">Quote Description</label>
+                                                            <InputTextArea @bind-Value="task.QuoteDescription" class="form-control form-control-sm vwo-input" rows="2" placeholder="Describe the scope of work..." />
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label class="vwo-label">Quote Amount</label>
+                                                            <div class="input-group input-group-sm">
+                                                                <span class="input-group-text vwo-input-prefix">AED</span>
+                                                                <InputNumber @bind-Value="task.QuoteAmount" class="form-control form-control-sm vwo-input" placeholder="0.00" />
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label class="vwo-label">Quote Status</label>
+                                                            <InputSelect @bind-Value="task.QuoteStatus" class="form-select form-select-sm vwo-input">
+                                                                <option value="">-- Select --</option>
+                                                                <option value="Draft">Draft</option>
+                                                                <option value="Sent">Sent</option>
+                                                                <option value="Approved">✅ Approved</option>
+                                                                <option value="Rejected">❌ Rejected</option>
+                                                            </InputSelect>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label class="vwo-label">Approval Date</label>
+                                                            <InputDate @bind-Value="task.ApprovalDate" class="form-control form-control-sm vwo-input" />
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </div>
-                                            <div class="card-body">
-                                                <div class="row g-3">
-                                                    <div class="col-6">
-                                                        <label class="small text-muted">Quote No</label>
-                                                        <InputText @bind-Value="task.QuoteNo" class="form-control form-control-sm" />
-                                                    </div>
-                                                    <div class="col-6">
-                                                        <label class="small text-muted">Quote Date</label>
-                                                        <InputDate @bind-Value="task.QuoteDate" class="form-control form-control-sm" />
-                                                    </div>
-                                                    <div class="col-12">
-                                                        <label class="small text-muted">Quote Description</label>
-                                                        <InputTextArea @bind-Value="task.QuoteDescription" class="form-control form-control-sm" rows="2" />
-                                                    </div>
-                                                    <div class="col-6">
-                                                        <label class="small text-muted">Quote Amount</label>
-                                                        <InputNumber @bind-Value="task.QuoteAmount" class="form-control form-control-sm" />
-                                                    </div>
-                                                    <div class="col-6">
-                                                        <label class="small text-muted">Quote Status</label>
-                                                        <InputSelect @bind-Value="task.QuoteStatus" class="form-select form-select-sm">
-                                                            <option value="">-- Select --</option>
-                                                            <option value="Draft">Draft</option>
-                                                            <option value="Sent">Sent</option>
-                                                            <option value="Approved">Approved</option>
-                                                            <option value="Rejected">Rejected</option>
-                                                        </InputSelect>
-                                                    </div>
-                                                    <div class="col-6">
-                                                        <label class="small text-muted">Approval Date</label>
-                                                        <InputDate @bind-Value="task.ApprovalDate" class="form-control form-control-sm" />
+                                        </div>
+
+                                        <!-- JOB -->
+                                        <div class="col-md-6">
+                                            <div class="vwo-card vwo-card-job h-100">
+                                                <div class="vwo-card-head">
+                                                    <i class="bi bi-tools"></i>
+                                                    <span>Job Execution</span>
+                                                    @if (!string.IsNullOrEmpty(task.JobStatus))
+                                                    {
+                                                        <span class="vwo-status-pill vwo-pill-job">@task.JobStatus</span>
+                                                    }
+                                                </div>
+                                                <div class="vwo-card-content">
+                                                    <div class="row g-3">
+                                                        <div class="col-6">
+                                                            <label class="vwo-label">Resource Type</label>
+                                                            <InputSelect @bind-Value="task.ResourceType" class="form-select form-select-sm vwo-input" disabled="@(task.QuoteStatus != "Approved")">
+                                                                <option value="">-- Select --</option>
+                                                                <option value="InHouse">🏢 InHouse</option>
+                                                                <option value="SubCon">🔧 SubCon</option>
+                                                            </InputSelect>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label class="vwo-label">Job Status</label>
+                                                            <InputSelect @bind-Value="task.JobStatus" class="form-select form-select-sm vwo-input" disabled="@(task.QuoteStatus != "Approved")">
+                                                                <option value="">-- Select --</option>
+                                                                <option value="Pending">Pending</option>
+                                                                <option value="In Progress">In Progress</option>
+                                                                <option value="Completed">Completed</option>
+                                                            </InputSelect>
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label class="vwo-label">Completion Date</label>
+                                                            <InputDate @bind-Value="task.JobCompletionDate" class="form-control form-control-sm vwo-input" disabled="@(task.QuoteStatus != "Approved")" />
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label class="vwo-label">JCR Status</label>
+                                                            <InputSelect @bind-Value="task.JcrStatus" class="form-select form-select-sm vwo-input" disabled="@(task.QuoteStatus != "Approved")">
+                                                                <option value="">-- Select --</option>
+                                                                <option value="Pending">Pending</option>
+                                                                <option value="Signed">✅ Signed</option>
+                                                            </InputSelect>
+                                                        </div>
+                                                        @if (task.QuoteStatus != "Approved")
+                                                        {
+                                                            <div class="col-12">
+                                                                <div class="vwo-lock-notice">
+                                                                    <i class="bi bi-lock-fill me-1"></i> Job fields unlock after Quote is <strong>Approved</strong>
+                                                                </div>
+                                                            </div>
+                                                        }
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <!-- 3, 4, 5 SECTIONS -->
-                                    <div class="col-md-6">
-                                        <div class="card shadow-sm border-0 mb-4">
-                                            <div class="card-header bg-white border-bottom fw-bold text-danger">
-                                                <i class="bi bi-wrench me-1"></i> 3. JOB SECTION 🔧
-                                            </div>
-                                            <div class="card-body">
-                                                <div class="row g-3">
-                                                    <div class="col-6">
-                                                        <label class="small text-muted">Resource</label>
-                                                        <InputSelect @bind-Value="task.ResourceType" class="form-select form-select-sm">
-                                                            <option value="">-- Select --</option>
-                                                            <option value="InHouse">InHouse</option>
-                                                            <option value="SubCon">SubCon</option>
-                                                        </InputSelect>
-                                                    </div>
-                                                    <div class="col-6">
-                                                        <label class="small text-muted">Job Status</label>
-                                                        <InputSelect @bind-Value="task.JobStatus" class="form-select form-select-sm">
-                                                            <option value="">-- Select --</option>
-                                                            <option value="Pending">Pending</option>
-                                                            <option value="In Progress">In Progress</option>
-                                                            <option value="Completed">Completed</option>
-                                                        </InputSelect>
-                                                    </div>
-                                                    <div class="col-6">
-                                                        <label class="small text-muted">Job Completion Date</label>
-                                                        <InputDate @bind-Value="task.JobCompletionDate" class="form-control form-control-sm" />
-                                                    </div>
-                                                    <div class="col-6">
-                                                        <label class="small text-muted">JCR Status</label>
-                                                        <InputSelect @bind-Value="task.JcrStatus" class="form-select form-select-sm">
-                                                            <option value="">-- Select --</option>
-                                                            <option value="Pending">Pending</option>
-                                                            <option value="Signed">Signed</option>
-                                                        </InputSelect>
+                                    <!-- ── ROW 3: BILLING + FINAL STATUS side by side ── -->
+                                    <div class="row g-3">
+                                        <!-- BILLING -->
+                                        <div class="col-md-6">
+                                            <div class="vwo-card vwo-card-billing h-100">
+                                                <div class="vwo-card-head">
+                                                    <i class="bi bi-receipt-cutoff"></i>
+                                                    <span>Billing</span>
+                                                    @if (!string.IsNullOrEmpty(task.PaymentStatus))
+                                                    {
+                                                        <span class="vwo-status-pill vwo-pill-payment-@(task.PaymentStatus?.ToLower())">@task.PaymentStatus</span>
+                                                    }
+                                                </div>
+                                                <div class="vwo-card-content">
+                                                    <div class="row g-3">
+                                                        <div class="col-6">
+                                                            <label class="vwo-label">Invoice No</label>
+                                                            <InputText @bind-Value="task.InvoiceNo" class="form-control form-control-sm vwo-input" placeholder="e.g. INV-2024-001" disabled="@(task.JobStatus != "Completed")" />
+                                                        </div>
+                                                        <div class="col-6">
+                                                            <label class="vwo-label">Payment Status</label>
+                                                            <InputSelect @bind-Value="task.PaymentStatus" class="form-select form-select-sm vwo-input" disabled="@(string.IsNullOrEmpty(task.InvoiceNo))">
+                                                                <option value="">-- Select --</option>
+                                                                <option value="Unpaid">Unpaid</option>
+                                                                <option value="Partial">Partial</option>
+                                                                <option value="Paid">✅ Paid</option>
+                                                            </InputSelect>
+                                                        </div>
+                                                        @if (task.JobStatus != "Completed")
+                                                        {
+                                                            <div class="col-12">
+                                                                <div class="vwo-lock-notice">
+                                                                    <i class="bi bi-lock-fill me-1"></i> Invoice unlocks after Job is <strong>Completed</strong>
+                                                                </div>
+                                                            </div>
+                                                        }
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <div class="card shadow-sm border-0 mb-4">
-                                            <div class="card-header bg-white border-bottom fw-bold text-info">
-                                                <i class="bi bi-receipt me-1"></i> 4. BILLING SECTION 🧾
-                                            </div>
-                                            <div class="card-body">
-                                                <div class="row g-3">
-                                                    <div class="col-6">
-                                                        <label class="small text-muted">Invoice No</label>
-                                                        <InputText @bind-Value="task.InvoiceNo" class="form-control form-control-sm" />
-                                                    </div>
-                                                    <div class="col-6">
-                                                        <label class="small text-muted">Payment Status</label>
-                                                        <InputSelect @bind-Value="task.PaymentStatus" class="form-select form-select-sm">
-                                                            <option value="">-- Select --</option>
-                                                            <option value="Unpaid">Unpaid</option>
-                                                            <option value="Partial">Partial</option>
-                                                            <option value="Paid">Paid</option>
-                                                        </InputSelect>
+                                        <!-- FINAL STATUS -->
+                                        <div class="col-md-6">
+                                            <div class="vwo-card vwo-card-status h-100">
+                                                <div class="vwo-card-head">
+                                                    <i class="bi bi-flag-fill"></i>
+                                                    <span>Work Order Status</span>
+                                                </div>
+                                                <div class="vwo-card-content">
+                                                    <label class="vwo-label">Current Status</label>
+                                                    <InputSelect @bind-Value="task.Status" class="form-select form-select-sm vwo-input vwo-status-select fw-bold">
+                                                        <option value="Quote to be shared">📋 Quote to be shared</option>
+                                                        <option value="Quote Shared">📤 Quote Shared</option>
+                                                        <option value="Quote Approved">✅ Quote Approved</option>
+                                                        <option value="Quote Rejected">❌ Quote Rejected</option>
+                                                        <option value="Job Started">🔧 Job Started</option>
+                                                        <option value="Job Completed">✔️ Job Completed</option>
+                                                        <option value="Closed" disabled="@(task.PaymentStatus != "Paid")">🔒 Closed</option>
+                                                    </InputSelect>
+                                                    @if (task.PaymentStatus != "Paid")
+                                                    {
+                                                        <div class="vwo-lock-notice mt-2">
+                                                            <i class="bi bi-lock-fill me-1"></i> <strong>Closed</strong> status requires Payment to be <strong>Paid</strong>
+                                                        </div>
+                                                    }
+                                                    <!-- Status summary chips -->
+                                                    <div class="vwo-summary-chips mt-3">
+                                                        <div class="vwo-chip @(task.QuoteStatus == "Approved" ? "chip-ok" : "chip-pending")">
+                                                            <i class="bi @(task.QuoteStatus == "Approved" ? "bi-check-circle-fill" : "bi-circle")"></i> Quote
+                                                        </div>
+                                                        <div class="vwo-chip @(task.JobStatus == "Completed" ? "chip-ok" : "chip-pending")">
+                                                            <i class="bi @(task.JobStatus == "Completed" ? "bi-check-circle-fill" : "bi-circle")"></i> Job
+                                                        </div>
+                                                        <div class="vwo-chip @(!string.IsNullOrEmpty(task.InvoiceNo) ? "chip-ok" : "chip-pending")">
+                                                            <i class="bi @(!string.IsNullOrEmpty(task.InvoiceNo) ? "bi-check-circle-fill" : "bi-circle")"></i> Invoice
+                                                        </div>
+                                                        <div class="vwo-chip @(task.PaymentStatus == "Paid" ? "chip-ok" : "chip-pending")">
+                                                            <i class="bi @(task.PaymentStatus == "Paid" ? "bi-check-circle-fill" : "bi-circle")"></i> Paid
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="card shadow-sm border-0">
-                                            <div class="card-header bg-white border-bottom fw-bold text-secondary">
-                                                <i class="bi bi-flag me-1"></i> 5. FINAL STATUS
-                                            </div>
-                                            <div class="card-body">
-                                                <label class="small text-muted">Work Order Status</label>
-                                                <InputSelect @bind-Value="task.Status" class="form-select form-select-sm border-secondary fw-bold">
-                                                    <option value="Quote to be shared">Quote to be shared</option>
-                                                    <option value="Quote Shared">Quote Shared</option>
-                                                    <option value="Quote Approved">Quote Approved</option>
-                                                    <option value="Quote Rejected">Quote Rejected</option>
-                                                    <option value="Job Started">Job Started</option>
-                                                    <option value="Job Completed">Job Completed</option>
-                                                    <option value="Closed">Closed</option>
-                                                </InputSelect>
                                             </div>
                                         </div>
                                     </div>
@@ -997,7 +1127,45 @@
                     <div class="p-3 flex-grow-1 overflow-auto">
                         @if (task.IsVariation)
                         {
-                            <div class="alert alert-warning shadow-sm"><i class="bi bi-info-circle me-1"></i> <b>Variation Work Order</b><br/>Quote: @task.QuoteNo | Status: @task.QuoteStatus | Amount: @task.QuoteAmount<br/>Job Status: @task.JobStatus | Resource: @task.ResourceType | JCR: @task.JcrStatus<br/>Invoice: @task.InvoiceNo | Payment: @task.PaymentStatus</div>
+                            <div class="vwo-readonly-banner mb-3">
+                                <div class="vwo-readonly-title">
+                                    <i class="bi bi-diagram-2-fill me-2"></i> Variation Work Order — Read Only
+                                </div>
+                                <div class="vwo-readonly-grid">
+                                    <div class="vwo-ro-item">
+                                        <span class="vwo-ro-label">Quote No</span>
+                                        <span class="vwo-ro-value">@(task.QuoteNo ?? "—")</span>
+                                    </div>
+                                    <div class="vwo-ro-item">
+                                        <span class="vwo-ro-label">Quote Status</span>
+                                        <span class="vwo-status-pill vwo-pill-@(task.QuoteStatus?.ToLower().Replace(" ","-"))">@(task.QuoteStatus ?? "—")</span>
+                                    </div>
+                                    <div class="vwo-ro-item">
+                                        <span class="vwo-ro-label">Quote Amount</span>
+                                        <span class="vwo-ro-value fw-bold">@(task.QuoteAmount.HasValue ? $"AED {task.QuoteAmount:N2}" : "—")</span>
+                                    </div>
+                                    <div class="vwo-ro-item">
+                                        <span class="vwo-ro-label">Job Status</span>
+                                        <span class="vwo-status-pill vwo-pill-job">@(task.JobStatus ?? "—")</span>
+                                    </div>
+                                    <div class="vwo-ro-item">
+                                        <span class="vwo-ro-label">Resource</span>
+                                        <span class="vwo-ro-value">@(task.ResourceType ?? "—")</span>
+                                    </div>
+                                    <div class="vwo-ro-item">
+                                        <span class="vwo-ro-label">JCR</span>
+                                        <span class="vwo-ro-value">@(task.JcrStatus ?? "—")</span>
+                                    </div>
+                                    <div class="vwo-ro-item">
+                                        <span class="vwo-ro-label">Invoice No</span>
+                                        <span class="vwo-ro-value">@(task.InvoiceNo ?? "—")</span>
+                                    </div>
+                                    <div class="vwo-ro-item">
+                                        <span class="vwo-ro-label">Payment</span>
+                                        <span class="vwo-status-pill vwo-pill-payment-@(task.PaymentStatus?.ToLower())">@(task.PaymentStatus ?? "—")</span>
+                                    </div>
+                                </div>
+                            </div>
                         }
                         <div class="row g-2 mb-3">
                             <div class="col-md-6 border-end pe-3">
@@ -1910,7 +2078,266 @@
     [data-theme="dark"] .btn-save-primary:hover:not(:disabled) {
         background: var(--primary-dark, #5f89b0);
     }
+
+    /* ═══════════════════════════════════════════════════════
+       VARIATION WORK ORDER — MODERN UI
+    ═══════════════════════════════════════════════════════ */
+
+    .vwo-shell {
+        background: linear-gradient(135deg, #f8faff 0%, #fff7ed 100%);
+        min-height: 100%;
+        padding: 1.25rem 1.5rem;
+    }
+
+    /* ── STEPPER ── */
+    .vwo-stepper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        margin-bottom: 1.5rem;
+        padding: 1rem 1.5rem;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+    }
+    .vwo-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+    .vwo-step-circle {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        font-weight: 700;
+        transition: all 0.2s;
+    }
+    .vwo-step.done .vwo-step-circle {
+        background: #10b981;
+        color: #fff;
+        box-shadow: 0 0 0 3px #d1fae5;
+    }
+    .vwo-step.active .vwo-step-circle {
+        background: #2563eb;
+        color: #fff;
+        box-shadow: 0 0 0 3px #dbeafe;
+    }
+    .vwo-step.pending .vwo-step-circle {
+        background: #f1f5f9;
+        color: #94a3b8;
+        border: 2px solid #e2e8f0;
+    }
+    .vwo-step-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+    }
+    .vwo-step.done .vwo-step-label   { color: #10b981; }
+    .vwo-step.active .vwo-step-label  { color: #2563eb; }
+    .vwo-step.pending .vwo-step-label { color: #94a3b8; }
+    .vwo-step-line {
+        flex: 1;
+        height: 2px;
+        background: #e2e8f0;
+        margin: 0 4px;
+        margin-bottom: 22px;
+        min-width: 24px;
+        transition: background 0.3s;
+    }
+    .vwo-step-line.done { background: #10b981; }
+
+    /* ── CARDS ── */
+    .vwo-body { }
+    .vwo-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 1px 8px rgba(0,0,0,0.07);
+        overflow: hidden;
+        border-left: 4px solid transparent;
+    }
+    .vwo-card-info    { border-left-color: #6366f1; }
+    .vwo-card-quote   { border-left-color: #10b981; }
+    .vwo-card-job     { border-left-color: #f59e0b; }
+    .vwo-card-billing { border-left-color: #3b82f6; }
+    .vwo-card-status  { border-left-color: #8b5cf6; }
+
+    .vwo-card-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid #f1f5f9;
+        background: #fafbff;
+    }
+    .vwo-card-info    .vwo-card-head { color: #6366f1; }
+    .vwo-card-quote   .vwo-card-head { color: #059669; }
+    .vwo-card-job     .vwo-card-head { color: #d97706; }
+    .vwo-card-billing .vwo-card-head { color: #2563eb; }
+    .vwo-card-status  .vwo-card-head { color: #7c3aed; }
+
+    .vwo-card-content { padding: 14px 16px; }
+
+    /* ── FIELDS ── */
+    .vwo-label {
+        display: block;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 4px;
+    }
+    .vwo-input {
+        border-radius: 7px !important;
+        border-color: #e2e8f0 !important;
+        font-size: 0.82rem !important;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .vwo-input:focus {
+        border-color: #6366f1 !important;
+        box-shadow: 0 0 0 3px rgba(99,102,241,0.12) !important;
+    }
+    .vwo-input:disabled {
+        background: #f8fafc !important;
+        color: #94a3b8 !important;
+        cursor: not-allowed;
+    }
+    .vwo-input-prefix {
+        background: #f1f5f9;
+        border-color: #e2e8f0;
+        color: #64748b;
+        font-size: 0.78rem;
+        font-weight: 600;
+        border-radius: 7px 0 0 7px !important;
+    }
+
+    /* read-only field display */
+    .vwo-field { display: flex; flex-direction: column; gap: 2px; }
+    .vwo-field-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+    .vwo-field-value { font-size: 0.82rem; font-weight: 600; color: #1e293b; }
+    .vwo-desc-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+        padding: 8px 12px;
+        font-size: 0.82rem;
+        color: #334155;
+        line-height: 1.5;
+    }
+
+    /* ── STATUS PILLS ── */
+    .vwo-status-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        margin-left: auto;
+    }
+    .vwo-pill-draft        { background: #f1f5f9; color: #64748b; }
+    .vwo-pill-sent         { background: #dbeafe; color: #1d4ed8; }
+    .vwo-pill-approved     { background: #d1fae5; color: #065f46; }
+    .vwo-pill-rejected     { background: #fee2e2; color: #991b1b; }
+    .vwo-pill-job          { background: #fef3c7; color: #92400e; }
+    .vwo-pill-payment-unpaid  { background: #fee2e2; color: #991b1b; }
+    .vwo-pill-payment-partial { background: #fef3c7; color: #92400e; }
+    .vwo-pill-payment-paid    { background: #d1fae5; color: #065f46; }
+
+    /* ── LOCK NOTICE ── */
+    .vwo-lock-notice {
+        background: #fef9ec;
+        border: 1px solid #fde68a;
+        border-radius: 7px;
+        padding: 6px 12px;
+        font-size: 0.75rem;
+        color: #92400e;
+    }
+
+    /* ── STATUS SELECT ── */
+    .vwo-status-select {
+        background: linear-gradient(135deg, #f8faff, #fff) !important;
+        font-size: 0.85rem !important;
+    }
+
+    /* ── SUMMARY CHIPS ── */
+    .vwo-summary-chips {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .vwo-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
+    .chip-ok      { background: #d1fae5; color: #065f46; }
+    .chip-pending { background: #f1f5f9; color: #94a3b8; }
+
+    /* ── READ-ONLY BANNER ── */
+    .vwo-readonly-banner {
+        background: linear-gradient(135deg, #fffbeb, #fff7ed);
+        border: 1px solid #fde68a;
+        border-left: 4px solid #f59e0b;
+        border-radius: 10px;
+        padding: 14px 18px;
+    }
+    .vwo-readonly-title {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #92400e;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 12px;
+    }
+    .vwo-readonly-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 10px;
+    }
+    .vwo-ro-item {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+    .vwo-ro-label {
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: #a16207;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+    .vwo-ro-value {
+        font-size: 0.8rem;
+        color: #1e293b;
+        font-weight: 500;
+    }
 </style>
+
 
 @code {
     [Parameter] public int? Id { get; set; }
