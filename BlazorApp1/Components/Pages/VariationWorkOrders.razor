@@ -1,0 +1,449 @@
+@page "/variation-work-orders"
+@inject BlazorApp1.Services.AuthService AuthService
+@using BlazorApp1.Models
+@using BlazorApp1.Data
+@using Microsoft.EntityFrameworkCore
+@using System.Text
+@inject IDbContextFactory<CafmDbContext> DbFactory
+@inject IJSRuntime JS
+@inject NavigationManager NavigationManager
+@rendermode InteractiveServer
+
+<PageTitle>Variation Work Orders - Advanced CAFM</PageTitle>
+
+<div class="vwo-list-page-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 style="font-weight: 700; color: var(--text-main); margin: 0; font-size: 1.5rem;">
+                <i class="bi bi-diagram-2-fill me-2 text-warning"></i>Variation Work Orders
+            </h2>
+            <p class="text-muted mb-0 small">Financial visibility of all variation work orders</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1" @onclick="ExportToCsv">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
+            </button>
+        </div>
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="d-flex justify-content-center align-items-center" style="height: 200px;">
+            <div class="spinner-border text-warning" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Summary Metrics -->
+        <section class="mb-4">
+            <div class="vwo-metrics-grid">
+                <div class="vwo-metric-card">
+                    <span class="vwo-metric-label">Total Variation WOs</span>
+                    <span class="vwo-metric-value text-warning">@filteredVariations.Count</span>
+                </div>
+                <div class="vwo-metric-card">
+                    <span class="vwo-metric-label">Total Revenue (Quoted)</span>
+                    <span class="vwo-metric-value text-primary">AED @filteredVariations.Sum(v => v.QuoteAmount ?? 0).ToString("N2")</span>
+                </div>
+                <div class="vwo-metric-card">
+                    <span class="vwo-metric-label">Total Approved</span>
+                    <span class="vwo-metric-value text-success">AED @filteredVariations.Where(v => v.QuoteStatus == "Approved").Sum(v => v.QuoteAmount ?? 0).ToString("N2")</span>
+                </div>
+                <div class="vwo-metric-card">
+                    <span class="vwo-metric-label">Total Collected (Paid)</span>
+                    <span class="vwo-metric-value text-success">AED @filteredVariations.Where(v => v.PaymentStatus == "Paid").Sum(v => v.QuoteAmount ?? 0).ToString("N2")</span>
+                </div>
+                <div class="vwo-metric-card vwo-metric-pending">
+                    <span class="vwo-metric-label">Pending Payments</span>
+                    <span class="vwo-metric-value text-warning">AED @filteredVariations.Where(v => v.PaymentStatus != "Paid").Sum(v => v.QuoteAmount ?? 0).ToString("N2")</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filters -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-3">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold text-muted mb-1">From Date</label>
+                        <input type="date" class="form-control form-control-sm" value="@filterFromDate?.ToString("yyyy-MM-dd")"
+                               @onchange="@(e => { filterFromDate = e.Value is string s && !string.IsNullOrEmpty(s) ? DateTime.Parse(s) : (DateTime?)null; ApplyFilters(); })" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold text-muted mb-1">To Date</label>
+                        <input type="date" class="form-control form-control-sm" value="@filterToDate?.ToString("yyyy-MM-dd")"
+                               @onchange="@(e => { filterToDate = e.Value is string s && !string.IsNullOrEmpty(s) ? DateTime.Parse(s) : (DateTime?)null; ApplyFilters(); })" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold text-muted mb-1">Client</label>
+                        <input type="text" class="form-control form-control-sm" placeholder="Filter by client..."
+                               value="@filterClient" @oninput="@(e => { filterClient = e.Value?.ToString() ?? ""; ApplyFilters(); })" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold text-muted mb-1">Asset</label>
+                        <input type="text" class="form-control form-control-sm" placeholder="Filter by asset..."
+                               value="@filterAsset" @oninput="@(e => { filterAsset = e.Value?.ToString() ?? ""; ApplyFilters(); })" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold text-muted mb-1">Quote Status</label>
+                        <select class="form-select form-select-sm" @bind="filterQuoteStatus" @bind:after="ApplyFilters">
+                            <option value="">All</option>
+                            <option value="Draft">Draft</option>
+                            <option value="Sent">Sent</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold text-muted mb-1">Payment Status</label>
+                        <select class="form-select form-select-sm" @bind="filterPaymentStatus" @bind:after="ApplyFilters">
+                            <option value="">All</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Invoiced">Invoiced</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-outline-secondary btn-sm w-100" @onclick="ClearFilters">
+                            <i class="bi bi-x-circle me-1"></i> Clear Filters
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="cafm-table-container shadow-sm border rounded bg-white overflow-hidden">
+            <div class="table-responsive" style="max-height: calc(100vh - 420px); overflow-y: auto;">
+                <table class="table table-bordered enterprise-table mb-0">
+                    <thead>
+                        <tr class="header-row">
+                            <th style="min-width: 160px;" class="ps-3">Parent WO</th>
+                            <th style="min-width: 160px;">Variation WO</th>
+                            <th style="min-width: 180px;">Client</th>
+                            <th style="min-width: 180px;">Asset</th>
+                            <th style="min-width: 140px;" class="text-end pe-3">Quote Amount</th>
+                            <th style="min-width: 130px;">Quote Status</th>
+                            <th style="min-width: 130px;">Job Status</th>
+                            <th style="min-width: 130px;">Payment Status</th>
+                            <th style="min-width: 130px;">Created Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!filteredVariations.Any())
+                        {
+                            <tr>
+                                <td colspan="9" class="text-center py-5 text-muted">
+                                    <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                                    No variation work orders found.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var v in filteredVariations)
+                            {
+                                <tr style="cursor: pointer;" @onclick="() => OpenVariation(v.VariationId)">
+                                    <td class="ps-3 fw-bold text-secondary">
+                                        <span class="badge bg-light text-dark border me-1">Parent</span>
+                                        @v.ParentTaskNumber
+                                    </td>
+                                    <td class="fw-bold text-primary">
+                                        <span class="badge bg-warning text-dark border border-warning-subtle me-1">Variation</span>
+                                        @v.VariationTaskNumber
+                                    </td>
+                                    <td>@(string.IsNullOrWhiteSpace(v.Client) ? "—" : v.Client)</td>
+                                    <td>@(string.IsNullOrWhiteSpace(v.AssetName) ? "—" : v.AssetName)</td>
+                                    <td class="text-end pe-3 font-monospace small fw-bold">
+                                        @(v.QuoteAmount.HasValue ? $"AED {v.QuoteAmount.Value:N2}" : "—")
+                                    </td>
+                                    <td>
+                                        @{
+                                            var qsBadge = v.QuoteStatus switch {
+                                                "Approved" => "bg-success-subtle text-success border-success-subtle",
+                                                "Rejected" => "bg-danger-subtle text-danger border-danger-subtle",
+                                                "Sent"     => "bg-info-subtle text-info border-info-subtle",
+                                                _          => "bg-secondary-subtle text-secondary border-secondary-subtle"
+                                            };
+                                        }
+                                        <span class="badge @qsBadge border px-2 py-1">@(string.IsNullOrWhiteSpace(v.QuoteStatus) ? "—" : v.QuoteStatus)</span>
+                                    </td>
+                                    <td>@(string.IsNullOrWhiteSpace(v.JobStatus) ? "—" : v.JobStatus)</td>
+                                    <td>
+                                        @{
+                                            var psBadge = v.PaymentStatus switch {
+                                                "Paid"     => "bg-success-subtle text-success border-success-subtle",
+                                                "Pending"  => "bg-warning-subtle text-warning border-warning-subtle",
+                                                "Invoiced" => "bg-info-subtle text-info border-info-subtle",
+                                                _          => "bg-secondary-subtle text-secondary border-secondary-subtle"
+                                            };
+                                        }
+                                        <span class="badge @psBadge border px-2 py-1">@(string.IsNullOrWhiteSpace(v.PaymentStatus) ? "—" : v.PaymentStatus)</span>
+                                    </td>
+                                    <td class="text-muted small">@(v.CreatedDate?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private bool isLoading = true;
+    private List<VariationReportRow> allVariations = new();
+    private List<VariationReportRow> filteredVariations = new();
+
+    // Filters
+    private DateTime? filterFromDate;
+    private DateTime? filterToDate;
+    private string filterClient = "";
+    private string filterAsset = "";
+    private string filterQuoteStatus = "";
+    private string filterPaymentStatus = "";
+
+    // Optional: pre-filter by status passed via query param (for dashboard drill-down)
+    [SupplyParameterFromQuery(Name = "paymentStatus")]
+    public string? QueryPaymentStatus { get; set; }
+
+    [SupplyParameterFromQuery(Name = "quoteStatus")]
+    public string? QueryQuoteStatus { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await AuthService.EnsureInitializedAsync();
+
+        if (!AuthService.IsAuthenticated || !AuthService.IsAdmin)
+        {
+            NavigationManager.NavigateTo("/login", replace: true);
+            return;
+        }
+
+        // Apply query-string pre-filters (drill-down from dashboard)
+        if (!string.IsNullOrWhiteSpace(QueryPaymentStatus))
+            filterPaymentStatus = QueryPaymentStatus;
+        if (!string.IsNullOrWhiteSpace(QueryQuoteStatus))
+            filterQuoteStatus = QueryQuoteStatus;
+
+        await LoadDataAsync();
+    }
+
+    private async Task LoadDataAsync()
+    {
+        isLoading = true;
+        try
+        {
+            using var db = DbFactory.CreateDbContext();
+
+            allVariations = await db.WorkOrders
+                .AsNoTracking()
+                .Where(w => w.IsVariation && w.ParentWorkOrderId != null)
+                .Select(w => new VariationReportRow
+                {
+                    VariationId          = w.Id,
+                    VariationTaskNumber  = w.TaskNumber,
+                    ParentWorkOrderId    = w.ParentWorkOrderId!.Value,
+                    ParentTaskNumber     = w.ParentWorkOrder != null ? w.ParentWorkOrder.TaskNumber : "—",
+                    Client               = w.ReportedByName != null && w.ReportedByName != "" ? w.ReportedByName : w.Reporter,
+                    AssetName            = w.Asset != null ? w.Asset.AssetName : w.AssetName,
+                    QuoteAmount          = w.QuoteAmount,
+                    QuoteStatus          = w.QuoteStatus,
+                    JobStatus            = w.JobStatus,
+                    PaymentStatus        = w.PaymentStatus,
+                    CreatedDate          = w.CreatedTime ?? w.ReportedTime ?? w.ReportedDate
+                })
+                .OrderByDescending(v => v.CreatedDate)
+                .ToListAsync();
+
+            ApplyFilters();
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ApplyFilters()
+    {
+        IEnumerable<VariationReportRow> query = allVariations;
+
+        if (filterFromDate.HasValue)
+            query = query.Where(v => v.CreatedDate >= filterFromDate.Value);
+
+        if (filterToDate.HasValue)
+            query = query.Where(v => v.CreatedDate <= filterToDate.Value.AddDays(1));
+
+        if (!string.IsNullOrWhiteSpace(filterClient))
+            query = query.Where(v => (v.Client ?? "").Contains(filterClient, StringComparison.OrdinalIgnoreCase));
+
+        if (!string.IsNullOrWhiteSpace(filterAsset))
+            query = query.Where(v => (v.AssetName ?? "").Contains(filterAsset, StringComparison.OrdinalIgnoreCase));
+
+        if (!string.IsNullOrWhiteSpace(filterQuoteStatus))
+            query = query.Where(v => v.QuoteStatus == filterQuoteStatus);
+
+        if (!string.IsNullOrWhiteSpace(filterPaymentStatus))
+            query = query.Where(v => v.PaymentStatus == filterPaymentStatus);
+
+        filteredVariations = query.ToList();
+        StateHasChanged();
+    }
+
+    private void ClearFilters()
+    {
+        filterFromDate = null;
+        filterToDate = null;
+        filterClient = "";
+        filterAsset = "";
+        filterQuoteStatus = "";
+        filterPaymentStatus = "";
+        ApplyFilters();
+    }
+
+    private async Task OpenVariation(int id)
+    {
+        await JS.InvokeVoidAsync("open", $"/workorders/{id}", "_blank");
+    }
+
+    private async Task ExportToCsv()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("Parent WO,Variation WO,Client,Asset,Quote Amount,Quote Status,Job Status,Payment Status,Created Date");
+
+        foreach (var v in filteredVariations)
+        {
+            sb.AppendLine(string.Join(",",
+                CsvEscape(v.ParentTaskNumber),
+                CsvEscape(v.VariationTaskNumber),
+                CsvEscape(v.Client ?? ""),
+                CsvEscape(v.AssetName ?? ""),
+                v.QuoteAmount.HasValue ? v.QuoteAmount.Value.ToString("N2") : "",
+                CsvEscape(v.QuoteStatus ?? ""),
+                CsvEscape(v.JobStatus ?? ""),
+                CsvEscape(v.PaymentStatus ?? ""),
+                v.CreatedDate?.ToString("dd/MM/yyyy") ?? ""
+            ));
+        }
+
+        var bytes = Encoding.UTF8.GetBytes(sb.ToString());
+        var base64 = Convert.ToBase64String(bytes);
+        var fileName = $"VariationWorkOrders_{DateTime.Now:yyyyMMdd_HHmm}.csv";
+        await JS.InvokeVoidAsync("downloadFile", fileName, "text/csv", base64);
+    }
+
+    private static string CsvEscape(string value)
+    {
+        if (value.Contains(',') || value.Contains('"') || value.Contains('\n'))
+            return $"\"{value.Replace("\"", "\"\"")}\"";
+        return value;
+    }
+
+    private class VariationReportRow
+    {
+        public int VariationId { get; set; }
+        public string VariationTaskNumber { get; set; } = "";
+        public int ParentWorkOrderId { get; set; }
+        public string ParentTaskNumber { get; set; } = "";
+        public string? Client { get; set; }
+        public string? AssetName { get; set; }
+        public decimal? QuoteAmount { get; set; }
+        public string? QuoteStatus { get; set; }
+        public string? JobStatus { get; set; }
+        public string? PaymentStatus { get; set; }
+        public DateTime? CreatedDate { get; set; }
+    }
+}
+
+<style>
+    .vwo-list-page-wrapper {
+        background-color: #f8fafc;
+        height: 100%;
+        padding: 1.5rem;
+        overflow-y: auto;
+    }
+
+    .vwo-metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+    }
+
+    .vwo-metric-card {
+        background: white;
+        padding: 1.25rem 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #e2e8f0;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .vwo-metric-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+
+    .vwo-metric-card.vwo-metric-pending {
+        background: #fffbeb;
+        border-color: #fde68a;
+    }
+
+    .vwo-metric-label {
+        font-size: 0.8rem;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.4rem;
+    }
+
+    .vwo-metric-value {
+        font-size: 1.4rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .cafm-table-container {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .enterprise-table {
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .enterprise-table th {
+        background: #f8fafc;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: #64748b;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        border-bottom: 1px solid #e2e8f0 !important;
+        border-top: none;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        padding: 0.75rem 0.75rem;
+    }
+
+    .enterprise-table td {
+        font-size: 0.875rem;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+        color: #334155;
+        padding: 0.6rem 0.75rem;
+    }
+
+    .enterprise-table tbody tr:hover {
+        background-color: #f8fafc !important;
+    }
+</style>

@@ -51,6 +51,36 @@
             </div>
         </section>
 
+        <!-- Variation Metrics (V6 Step 2 + Step 7) -->
+        <section class="mb-5">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="fw-bold mb-0" style="color: var(--text-main);">
+                    <i class="bi bi-diagram-2-fill me-2 text-warning"></i>Variation Metrics
+                </h5>
+                <a href="/variation-work-orders" class="btn btn-sm btn-outline-warning fw-semibold">
+                    <i class="bi bi-arrow-right-circle me-1"></i> View All Variations
+                </a>
+            </div>
+            <div class="dashboard-grid">
+                <div class="stat-card" style="cursor:pointer;" @onclick='() => NavigationManager.NavigateTo("/variation-work-orders")'>
+                    <span class="label">Total Variation WOs</span>
+                    <span class="value text-warning">@variationMetrics.TotalVariations</span>
+                </div>
+                <div class="stat-card" style="cursor:pointer;" @onclick='() => NavigationManager.NavigateTo("/variation-work-orders")'>
+                    <span class="label">Total Revenue (Quoted)</span>
+                    <span class="value text-primary" style="font-size:1.4rem;">AED @variationMetrics.TotalRevenue.ToString("N0")</span>
+                </div>
+                <div class="stat-card" style="cursor:pointer;" @onclick='() => NavigationManager.NavigateTo("/variation-work-orders?paymentStatus=Paid")'>
+                    <span class="label">Total Collected (Paid)</span>
+                    <span class="value text-success" style="font-size:1.4rem;">AED @variationMetrics.TotalCollected.ToString("N0")</span>
+                </div>
+                <div class="stat-card" style="background:#fffbeb; border-color:#fde68a; cursor:pointer;" @onclick='() => NavigationManager.NavigateTo("/variation-work-orders?paymentStatus=Pending")'>
+                    <span class="label text-warning">Pending Payments</span>
+                    <span class="value text-warning" style="font-size:1.4rem;">AED @variationMetrics.PendingPayments.ToString("N0")</span>
+                </div>
+            </div>
+        </section>
+
         <!-- Phase 3 & 4 Tables -->
         <div class="row g-4">
             <!-- Phase 3: Overdue Tasks Table -->
@@ -261,6 +291,7 @@
     private bool isLoading = true;
     private bool isResetting = false;
     private DashboardMetrics metrics = new();
+    private VariationDashboardMetrics variationMetrics = new();
     private List<OverdueTaskDto> allOverdueTasks = new();
     private List<OverdueTaskDto> filteredOverdueTasks = new();
     private string _taskSearchTerm = "";
@@ -321,6 +352,22 @@
                 .FirstOrDefaultAsync() ?? new DashboardMetrics();
                 
             metrics = counts;
+
+            // Variation Metrics (V6 Step 2)
+            var variationData = await context.WorkOrders
+                .AsNoTracking()
+                .Where(w => w.IsVariation)
+                .GroupBy(w => 1)
+                .Select(g => new VariationDashboardMetrics
+                {
+                    TotalVariations  = g.Count(),
+                    TotalRevenue     = g.Sum(w => w.QuoteAmount ?? 0m),
+                    TotalCollected   = g.Where(w => w.PaymentStatus == "Paid").Sum(w => w.QuoteAmount ?? 0m),
+                    PendingPayments  = g.Where(w => w.PaymentStatus != "Paid").Sum(w => w.QuoteAmount ?? 0m)
+                })
+                .FirstOrDefaultAsync() ?? new VariationDashboardMetrics();
+
+            variationMetrics = variationData;
 
             // Phase 3: Overdue Tasks Query (Optimized projection)
             allOverdueTasks = await context.WorkOrders
@@ -458,6 +505,14 @@
         public int InProgressWorkOrders { get; set; }
         public int CompletedWorkOrders { get; set; }
         public int SlaBreached { get; set; }
+    }
+
+    private class VariationDashboardMetrics
+    {
+        public int TotalVariations { get; set; }
+        public decimal TotalRevenue { get; set; }
+        public decimal TotalCollected { get; set; }
+        public decimal PendingPayments { get; set; }
     }
 
     private class OverdueTaskDto

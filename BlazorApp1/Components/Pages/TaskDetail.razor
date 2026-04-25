@@ -262,37 +262,82 @@
                                         <div class="vwo-card-head">
                                             <i class="bi bi-info-circle-fill"></i>
                                             <span>Basic Information</span>
+                                            <span class="ms-auto text-muted fw-normal" style="font-size:0.7rem; text-transform:none; letter-spacing:0;">
+                                                Parent WO: <strong>@ParentTask.TaskNumber</strong>
+                                            </span>
                                         </div>
                                         <div class="vwo-card-content">
                                             <div class="row g-3">
                                                 <div class="col-md-3">
                                                     <div class="vwo-field">
-                                                        <span class="vwo-field-label">Date</span>
-                                                        <span class="vwo-field-value">@(task.ReportedDate?.ToString("dd/MM/yyyy") ?? "—")</span>
+                                                        <span class="vwo-field-label">Date Reported</span>
+                                                        <span class="vwo-field-value">@(ParentTask.ReportedDate?.ToString("dd/MM/yyyy") ?? "—")</span>
                                                     </div>
                                                 </div>
                                                 <div class="col-md-3">
                                                     <div class="vwo-field">
-                                                        <span class="vwo-field-label">Emirate</span>
-                                                        <span class="vwo-field-value">@(locations.FirstOrDefault(l => l.Id == task.LocationId)?.Name ?? "—")</span>
+                                                        <span class="vwo-field-label">Emirate / Site</span>
+                                                        <span class="vwo-field-value">@(locations.FirstOrDefault(l => l.Id == ParentTask.LocationId)?.Name ?? "—")</span>
                                                     </div>
                                                 </div>
                                                 <div class="col-md-3">
                                                     <div class="vwo-field">
-                                                        <span class="vwo-field-label">Client</span>
-                                                        <span class="vwo-field-value">@(string.IsNullOrEmpty(task.ReportedByName) ? "—" : task.ReportedByName)</span>
+                                                        <span class="vwo-field-label">Client / Reported By</span>
+                                                        <span class="vwo-field-value">@(string.IsNullOrEmpty(ParentTask.ReportedByName) ? (string.IsNullOrEmpty(ParentTask.Reporter) ? "—" : ParentTask.Reporter) : ParentTask.ReportedByName)</span>
                                                     </div>
                                                 </div>
                                                 <div class="col-md-3">
                                                     <div class="vwo-field">
-                                                        <span class="vwo-field-label">Asset / Location</span>
-                                                        <span class="vwo-field-value">@(buildings.FirstOrDefault(b => b.Id == task.BuildingId)?.Name ?? "—")</span>
+                                                        <span class="vwo-field-label">Building / Asset</span>
+                                                        <span class="vwo-field-value">@(ParentTask.Building?.Name ?? buildings.FirstOrDefault(b => b.Id == ParentTask.BuildingId)?.Name ?? "—")</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="vwo-field">
+                                                        <span class="vwo-field-label">Floor</span>
+                                                        <span class="vwo-field-value">@(ParentTask.Floor?.Name ?? "—")</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="vwo-field">
+                                                        <span class="vwo-field-label">Room</span>
+                                                        <span class="vwo-field-value">@(ParentTask.Room?.Name ?? "—")</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="vwo-field">
+                                                        <span class="vwo-field-label">Asset</span>
+                                                        <span class="vwo-field-value">@(ParentTask.Asset?.AssetName ?? (string.IsNullOrEmpty(ParentTask.AssetName) ? "—" : ParentTask.AssetName))</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <div class="vwo-field">
+                                                        <span class="vwo-field-label">Priority</span>
+                                                        <span class="vwo-field-value">@(string.IsNullOrEmpty(ParentTask.Priority) ? "—" : ParentTask.Priority)</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="vwo-field">
+                                                        <span class="vwo-field-label">Raised By (Reporter)</span>
+                                                        <span class="vwo-field-value">@(string.IsNullOrEmpty(ParentTask.Reporter) ? "—" : ParentTask.Reporter)</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="vwo-field">
+                                                        <span class="vwo-field-label">Email</span>
+                                                        <span class="vwo-field-value">@(string.IsNullOrEmpty(ParentTask.Email) ? "—" : ParentTask.Email)</span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <div class="vwo-field">
+                                                        <span class="vwo-field-label">Phone</span>
+                                                        <span class="vwo-field-value">@(string.IsNullOrEmpty(ParentTask.PhoneNo) ? "—" : ParentTask.PhoneNo)</span>
                                                     </div>
                                                 </div>
                                                 <div class="col-12">
                                                     <div class="vwo-field">
-                                                        <span class="vwo-field-label">Issue Description</span>
-                                                        <div class="vwo-desc-box">@task.Problem</div>
+                                                        <span class="vwo-field-label">Issue Description (from Parent WO)</span>
+                                                        <div class="vwo-desc-box">@(string.IsNullOrEmpty(ParentTask.Problem) ? "—" : ParentTask.Problem)</div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -965,14 +1010,38 @@
                                 @if (ShouldShowVariations)
                                 {
                                     <div class="mt-4 border-top pt-3">
-                                        <div class="d-flex align-items-center justify-content-between mb-2">
-                                            <div class="fw-bold text-primary">
+                                        <!-- ── VARIATION SUMMARY (V6 Step 1) ── -->
+                                        <div class="d-flex align-items-center justify-content-between mb-3">
+                                            <div class="fw-bold text-primary fs-6">
                                                 <i class="bi bi-diagram-2-fill me-2"></i>Variation Work Orders
                                             </div>
-                                            <div class="small text-muted">
-                                                Total Variations: @TotalVariations &nbsp;|&nbsp; Total Variation Amount: @FormatVariationCurrencyDisplay(TotalVariationAmount)
-                                            </div>
                                         </div>
+
+                                        @if (!isVariationWorkOrdersLoading && variationWorkOrders.Count > 0)
+                                        {
+                                            <div class="variation-summary-grid mb-3">
+                                                <div class="variation-summary-card">
+                                                    <span class="vs-label">Total Variations</span>
+                                                    <span class="vs-value text-warning fw-bold">@TotalVariations</span>
+                                                </div>
+                                                <div class="variation-summary-card">
+                                                    <span class="vs-label">Total Quoted</span>
+                                                    <span class="vs-value text-primary">@FormatVariationCurrencyDisplay(TotalVariationAmount)</span>
+                                                </div>
+                                                <div class="variation-summary-card">
+                                                    <span class="vs-label">Total Approved</span>
+                                                    <span class="vs-value text-success">@FormatVariationCurrencyDisplay(variationWorkOrders.Where(v => v.QuoteStatus == "Approved").Sum(v => v.QuoteAmount ?? 0m))</span>
+                                                </div>
+                                                <div class="variation-summary-card">
+                                                    <span class="vs-label">Total Paid</span>
+                                                    <span class="vs-value text-success">@FormatVariationCurrencyDisplay(variationWorkOrders.Where(v => v.PaymentStatus == "Paid").Sum(v => v.QuoteAmount ?? 0m))</span>
+                                                </div>
+                                                <div class="variation-summary-card vs-pending">
+                                                    <span class="vs-label">Pending Amount</span>
+                                                    <span class="vs-value text-warning">@FormatVariationCurrencyDisplay(variationWorkOrders.Where(v => v.PaymentStatus != "Paid").Sum(v => v.QuoteAmount ?? 0m))</span>
+                                                </div>
+                                            </div>
+                                        }
 
                                         @if (isVariationWorkOrdersLoading)
                                         {
@@ -1011,16 +1080,36 @@
                                                     <tbody>
                                                         @foreach (var v in variationWorkOrders)
                                                         {
-                                                            <tr @onclick="() => OpenWorkOrderInNewWindow(v.Id)">
+                                                            <tr @onclick="() => OpenWorkOrderInNewWindow(v.Id)" style="cursor:pointer;">
                                                                 <td class="px-3 fw-bold text-primary">
                                                                     <span class="badge bg-warning text-dark border border-warning-subtle me-2 variation-wo-badge">Variation</span>
                                                                     @v.TaskNumber
                                                                 </td>
                                                                 <td class="px-3">@v.Status</td>
                                                                 <td class="px-3 text-end font-monospace small">@FormatVariationCurrencyDisplay(v.QuoteAmount)</td>
-                                                                <td class="px-3">@(!string.IsNullOrWhiteSpace(v.QuoteStatus) ? v.QuoteStatus : "—")</td>
+                                                                <td class="px-3">
+                                                                    @{
+                                                                        var qsBadge = v.QuoteStatus switch {
+                                                                            "Approved" => "bg-success-subtle text-success border-success-subtle",
+                                                                            "Rejected" => "bg-danger-subtle text-danger border-danger-subtle",
+                                                                            "Sent"     => "bg-info-subtle text-info border-info-subtle",
+                                                                            _          => "bg-secondary-subtle text-secondary border-secondary-subtle"
+                                                                        };
+                                                                    }
+                                                                    <span class="badge @qsBadge border px-2">@(!string.IsNullOrWhiteSpace(v.QuoteStatus) ? v.QuoteStatus : "—")</span>
+                                                                </td>
                                                                 <td class="px-3">@(!string.IsNullOrWhiteSpace(v.JobStatus) ? v.JobStatus : "—")</td>
-                                                                <td class="px-3">@(!string.IsNullOrWhiteSpace(v.PaymentStatus) ? v.PaymentStatus : "—")</td>
+                                                                <td class="px-3">
+                                                                    @{
+                                                                        var psBadge = v.PaymentStatus switch {
+                                                                            "Paid"     => "bg-success-subtle text-success border-success-subtle",
+                                                                            "Pending"  => "bg-warning-subtle text-warning border-warning-subtle",
+                                                                            "Invoiced" => "bg-info-subtle text-info border-info-subtle",
+                                                                            _          => "bg-secondary-subtle text-secondary border-secondary-subtle"
+                                                                        };
+                                                                    }
+                                                                    <span class="badge @psBadge border px-2">@(!string.IsNullOrWhiteSpace(v.PaymentStatus) ? v.PaymentStatus : "—")</span>
+                                                                </td>
                                                                 <td class="px-3 text-end text-muted small">@((v.CreatedDate?.ToString("dd/MM/yyyy")) ?? "—")</td>
                                                             </tr>
                                                         }
@@ -1169,28 +1258,28 @@
                         }
                         <div class="row g-2 mb-3">
                             <div class="col-md-6 border-end pe-3">
-                                <div class="row mb-2 align-items-center border-top pt-2"><label class="col-4 small text-muted">Raised By</label><div class="col-8 small fw-bold">@task.Reporter</div></div>
-                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Email</label><div class="col-8 small">@(string.IsNullOrEmpty(task.Email) ? "—" : task.Email)</div></div>
-                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Phone</label><div class="col-8 small">@(string.IsNullOrEmpty(task.PhoneNo) ? "—" : task.PhoneNo)</div></div>
+                                <div class="row mb-2 align-items-center border-top pt-2"><label class="col-4 small text-muted">Raised By</label><div class="col-8 small fw-bold">@ParentTask.Reporter</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Email</label><div class="col-8 small">@(string.IsNullOrEmpty(ParentTask.Email) ? "—" : ParentTask.Email)</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Phone</label><div class="col-8 small">@(string.IsNullOrEmpty(ParentTask.PhoneNo) ? "—" : ParentTask.PhoneNo)</div></div>
 
-                                <div class="row mb-2 align-items-center border-top pt-2"><label class="col-4 small text-muted text-primary fw-bold">Reported By</label><div class="col-8 small">@task.ReportedByName / @(task.ReportedByEmail ?? "—") / @(task.ReportedByPhone ?? "—")</div></div>
+                                <div class="row mb-2 align-items-center border-top pt-2"><label class="col-4 small text-muted text-primary fw-bold">Reported By</label><div class="col-8 small">@ParentTask.ReportedByName / @(ParentTask.ReportedByEmail ?? "—") / @(ParentTask.ReportedByPhone ?? "—")</div></div>
                                 @* <div class="row mb-2 align-items-center border-top pt-2"><label class="col-4 small text-muted text-warning fw-bold">Affected Person</label><div class="col-8 small">@task.AffectedPersonName / @(task.AffectedPersonEmail ?? "—") / @(task.AffectedPersonPhone ?? "—")</div></div> *@
-                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Building</label><div class="col-8 small">@buildings.FirstOrDefault(b => b.Id == task.BuildingId)?.Name</div></div>
-                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Location</label><div class="col-8 small">@locations.FirstOrDefault(l => l.Id == task.LocationId)?.Name</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Building</label><div class="col-8 small">@(ParentTask.Building?.Name ?? buildings.FirstOrDefault(b => b.Id == ParentTask.BuildingId)?.Name)</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Location</label><div class="col-8 small">@(ParentTask.Location?.Name ?? locations.FirstOrDefault(l => l.Id == ParentTask.LocationId)?.Name)</div></div>
                             </div>
                             <div class="col-md-6 ps-3">
-                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Department</label><div class="col-8 small">@task.Department</div></div>
-                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Discipline</label><div class="col-8 small">@task.Category</div></div>
-                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Priority</label><div class="col-8 small fw-bold">@task.Priority</div></div>
-                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Service Type</label><div class="col-8 small">@task.ServiceType</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Department</label><div class="col-8 small">@ParentTask.Department</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Discipline</label><div class="col-8 small">@ParentTask.Category</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Priority</label><div class="col-8 small fw-bold">@ParentTask.Priority</div></div>
+                                <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Service Type</label><div class="col-8 small">@ParentTask.ServiceType</div></div>
                                 <div class="row mb-2 align-items-center"><label class="col-4 small text-muted">Progress</label><div class="col-8 small">@task.LevelOfCompletion</div></div>
                             </div>
                         </div>
                         @if (!IsPpmWorkOrder)
                         {
                             <div class="border-top pt-2">
-                                <label class="small text-muted mb-1 d-block">Issue Description</label><div class="p-2 bg-light rounded small mb-2">@task.Problem</div>
-                                <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small mb-2">@task.Description</div>
+                                <label class="small text-muted mb-1 d-block">Issue Description</label><div class="p-2 bg-light rounded small mb-2">@ParentTask.Problem</div>
+                                <label class="small text-muted mb-1 d-block">Description</label><div class="p-2 bg-light rounded small mb-2">@ParentTask.Description</div>
                                 @if (!string.IsNullOrWhiteSpace(task.CustomerReview))
                                 {
                                     <label class="small text-muted mb-1 d-block">Customer Special Request</label>
@@ -1339,14 +1428,36 @@
                                     @if (ShouldShowVariations)
                                     {
                                         <div class="mt-4 border-top pt-3">
-                                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                                <div class="fw-bold text-primary">
-                                                    <i class="bi bi-diagram-2-fill me-2"></i>Variation Work Orders
-                                                </div>
-                                                <div class="small text-muted">
-                                                    Total Variations: @TotalVariations &nbsp;|&nbsp; Total Variation Amount: @FormatVariationCurrencyDisplay(TotalVariationAmount)
-                                                </div>
+                                            <!-- ── VARIATION SUMMARY (V6 Step 1) ── -->
+                                            <div class="fw-bold text-primary fs-6 mb-3">
+                                                <i class="bi bi-diagram-2-fill me-2"></i>Variation Work Orders
                                             </div>
+
+                                            @if (!isVariationWorkOrdersLoading && variationWorkOrders.Count > 0)
+                                            {
+                                                <div class="variation-summary-grid mb-3">
+                                                    <div class="variation-summary-card">
+                                                        <span class="vs-label">Total Variations</span>
+                                                        <span class="vs-value text-warning fw-bold">@TotalVariations</span>
+                                                    </div>
+                                                    <div class="variation-summary-card">
+                                                        <span class="vs-label">Total Quoted</span>
+                                                        <span class="vs-value text-primary">@FormatVariationCurrencyDisplay(TotalVariationAmount)</span>
+                                                    </div>
+                                                    <div class="variation-summary-card">
+                                                        <span class="vs-label">Total Approved</span>
+                                                        <span class="vs-value text-success">@FormatVariationCurrencyDisplay(variationWorkOrders.Where(v => v.QuoteStatus == "Approved").Sum(v => v.QuoteAmount ?? 0m))</span>
+                                                    </div>
+                                                    <div class="variation-summary-card">
+                                                        <span class="vs-label">Total Paid</span>
+                                                        <span class="vs-value text-success">@FormatVariationCurrencyDisplay(variationWorkOrders.Where(v => v.PaymentStatus == "Paid").Sum(v => v.QuoteAmount ?? 0m))</span>
+                                                    </div>
+                                                    <div class="variation-summary-card vs-pending">
+                                                        <span class="vs-label">Pending Amount</span>
+                                                        <span class="vs-value text-warning">@FormatVariationCurrencyDisplay(variationWorkOrders.Where(v => v.PaymentStatus != "Paid").Sum(v => v.QuoteAmount ?? 0m))</span>
+                                                    </div>
+                                                </div>
+                                            }
 
                                             @if (isVariationWorkOrdersLoading)
                                             {
@@ -1385,16 +1496,36 @@
                                                         <tbody>
                                                             @foreach (var v in variationWorkOrders)
                                                             {
-                                                                <tr @onclick="() => OpenWorkOrderInNewWindow(v.Id)">
+                                                                <tr @onclick="() => OpenWorkOrderInNewWindow(v.Id)" style="cursor:pointer;">
                                                                     <td class="px-3 fw-bold text-primary">
                                                                         <span class="badge bg-warning text-dark border border-warning-subtle me-2 variation-wo-badge">Variation</span>
                                                                         @v.TaskNumber
                                                                     </td>
                                                                     <td class="px-3">@v.Status</td>
                                                                     <td class="px-3 text-end font-monospace small">@FormatVariationCurrencyDisplay(v.QuoteAmount)</td>
-                                                                    <td class="px-3">@(!string.IsNullOrWhiteSpace(v.QuoteStatus) ? v.QuoteStatus : "—")</td>
+                                                                    <td class="px-3">
+                                                                        @{
+                                                                            var qsBadge2 = v.QuoteStatus switch {
+                                                                                "Approved" => "bg-success-subtle text-success border-success-subtle",
+                                                                                "Rejected" => "bg-danger-subtle text-danger border-danger-subtle",
+                                                                                "Sent"     => "bg-info-subtle text-info border-info-subtle",
+                                                                                _          => "bg-secondary-subtle text-secondary border-secondary-subtle"
+                                                                            };
+                                                                        }
+                                                                        <span class="badge @qsBadge2 border px-2">@(!string.IsNullOrWhiteSpace(v.QuoteStatus) ? v.QuoteStatus : "—")</span>
+                                                                    </td>
                                                                     <td class="px-3">@(!string.IsNullOrWhiteSpace(v.JobStatus) ? v.JobStatus : "—")</td>
-                                                                    <td class="px-3">@(!string.IsNullOrWhiteSpace(v.PaymentStatus) ? v.PaymentStatus : "—")</td>
+                                                                    <td class="px-3">
+                                                                        @{
+                                                                            var psBadge2 = v.PaymentStatus switch {
+                                                                                "Paid"     => "bg-success-subtle text-success border-success-subtle",
+                                                                                "Pending"  => "bg-warning-subtle text-warning border-warning-subtle",
+                                                                                "Invoiced" => "bg-info-subtle text-info border-info-subtle",
+                                                                                _          => "bg-secondary-subtle text-secondary border-secondary-subtle"
+                                                                            };
+                                                                        }
+                                                                        <span class="badge @psBadge2 border px-2">@(!string.IsNullOrWhiteSpace(v.PaymentStatus) ? v.PaymentStatus : "—")</span>
+                                                                    </td>
                                                                     <td class="px-3 text-end text-muted small">@((v.CreatedDate?.ToString("dd/MM/yyyy")) ?? "—")</td>
                                                                 </tr>
                                                             }
@@ -2336,12 +2467,47 @@
         color: #1e293b;
         font-weight: 500;
     }
+
+    /* ── VARIATION SUMMARY CARDS (V6) ── */
+    .variation-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+    }
+    .variation-summary-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .variation-summary-card.vs-pending {
+        background: #fffbeb;
+        border-color: #fde68a;
+    }
+    .vs-label {
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+    .vs-value {
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
 </style>
 
 
 @code {
     [Parameter] public int? Id { get; set; }
     private WorkOrder task = new();
+    // Convenience accessor: for a variation WO, returns the parent; otherwise returns the task itself
+    private WorkOrder ParentTask => (task.IsVariation && task.ParentWorkOrder != null) ? task.ParentWorkOrder : task;
     private EditContext? editContext;
     private string activeMainTab = "General";
     private string activeSubTab = "Details";
@@ -2618,6 +2784,16 @@
                 .Include(w => w.Materials)
                     .ThenInclude(m => m.AssignedToUser)
                 .Include(w => w.WorkOrderSteps)
+                .Include(w => w.ParentWorkOrder)
+                    .ThenInclude(p => p!.Building)
+                .Include(w => w.ParentWorkOrder)
+                    .ThenInclude(p => p!.Location)
+                .Include(w => w.ParentWorkOrder)
+                    .ThenInclude(p => p!.Floor)
+                .Include(w => w.ParentWorkOrder)
+                    .ThenInclude(p => p!.Room)
+                .Include(w => w.ParentWorkOrder)
+                    .ThenInclude(p => p!.Asset)
                 .FirstOrDefaultAsync(w => w.Id == Id) ?? new WorkOrder();
             
             // Re-initialize EditContext with the loaded task
@@ -3631,6 +3807,16 @@
             .Include(w => w.Materials)
                 .ThenInclude(m => m.AssignedToUser)
             .Include(w => w.WorkOrderSteps)
+            .Include(w => w.ParentWorkOrder)
+                .ThenInclude(p => p!.Building)
+            .Include(w => w.ParentWorkOrder)
+                .ThenInclude(p => p!.Location)
+            .Include(w => w.ParentWorkOrder)
+                .ThenInclude(p => p!.Floor)
+            .Include(w => w.ParentWorkOrder)
+                .ThenInclude(p => p!.Room)
+            .Include(w => w.ParentWorkOrder)
+                .ThenInclude(p => p!.Asset)
             .FirstOrDefaultAsync(w => w.Id == id);
 
         if (loaded == null) return;
