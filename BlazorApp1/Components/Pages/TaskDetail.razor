@@ -84,54 +84,57 @@
         </div>
     </div>
 
-    <div class="sla-header-banner bg-white border-bottom px-3 py-2 d-flex align-items-center gap-4">
-        <div class="d-flex align-items-center gap-2">
-            <span class="text-muted small fw-bold">RESPONSE SLA:</span>
-            @{
-                var responseColor = GetSlaColor(task.AssignedTime, task.RespondDueTime, task.RespondStatus);
-                var responseTimeLeft = GetTimeLeft(task.RespondDueTime, task.RespondStatus);
-            }
-            <div class="d-flex flex-column align-items-start">
-                <div class="d-flex align-items-center gap-1">
-                    <span class="badge @responseColor" style="min-width: 80px;">@responseTimeLeft</span>
-                    <span class="font-monospace x-small text-muted">(@(task.RespondDueTime?.ToString("h:mm tt") ?? "N/A"))</span>
-                </div>
-                @if (task.RespondDueTime.HasValue)
-                {
-                    <span class="x-small text-muted" style="font-size: 0.7rem;">Due: @task.RespondDueTime.Value.ToString("dd/MM/yyyy")</span>
+    @if (!task.IsVariation)
+    {
+        <div class="sla-header-banner bg-white border-bottom px-3 py-2 d-flex align-items-center gap-4">
+            <div class="d-flex align-items-center gap-2">
+                <span class="text-muted small fw-bold">RESPONSE SLA:</span>
+                @{
+                    var responseColor = GetSlaColor(task.AssignedTime, task.RespondDueTime, task.RespondStatus);
+                    var responseTimeLeft = GetTimeLeft(task.RespondDueTime, task.RespondStatus);
                 }
+                <div class="d-flex flex-column align-items-start">
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="badge @responseColor" style="min-width: 80px;">@responseTimeLeft</span>
+                        <span class="font-monospace x-small text-muted">(@(task.RespondDueTime?.ToString("h:mm tt") ?? "N/A"))</span>
+                    </div>
+                    @if (task.RespondDueTime.HasValue)
+                    {
+                        <span class="x-small text-muted" style="font-size: 0.7rem;">Due: @task.RespondDueTime.Value.ToString("dd/MM/yyyy")</span>
+                    }
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 border-start ps-4">
+                <span class="text-muted small fw-bold">RESOLUTION SLA:</span>
+                @{
+                    var resolutionColor = GetSlaColor(task.AssignedTime, task.ResolveDueTime, task.ResolveStatus);
+                    var resolutionTimeLeft = GetTimeLeft(task.ResolveDueTime, task.ResolveStatus);
+                }
+                <div class="d-flex flex-column align-items-start">
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="badge @resolutionColor" style="min-width: 80px;">@resolutionTimeLeft</span>
+                        <span class="font-monospace x-small text-muted">(@(task.ResolveDueTime?.ToString("h:mm tt") ?? "N/A"))</span>
+                    </div>
+                    @if (task.ResolveDueTime.HasValue)
+                    {
+                        <span class="x-small text-muted" style="font-size: 0.7rem;">Due: @task.ResolveDueTime.Value.ToString("dd/MM/yyyy")</span>
+                    }
+                </div>
+            </div>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <span class="text-muted small fw-bold">OVERALL:</span>
+                @{
+                    var slaBadgeClass = task.SLAStatus switch {
+                        "Within SLA" => "bg-success",
+                        "Response Breached" => "bg-danger",
+                        "Resolution Breached" => "bg-danger",
+                        _ => "bg-secondary"
+                    };
+                }
+                <span class="badge @slaBadgeClass shadow-sm">@task.SLAStatus.ToUpper()</span>
             </div>
         </div>
-        <div class="d-flex align-items-center gap-2 border-start ps-4">
-            <span class="text-muted small fw-bold">RESOLUTION SLA:</span>
-            @{
-                var resolutionColor = GetSlaColor(task.AssignedTime, task.ResolveDueTime, task.ResolveStatus);
-                var resolutionTimeLeft = GetTimeLeft(task.ResolveDueTime, task.ResolveStatus);
-            }
-            <div class="d-flex flex-column align-items-start">
-                <div class="d-flex align-items-center gap-1">
-                    <span class="badge @resolutionColor" style="min-width: 80px;">@resolutionTimeLeft</span>
-                    <span class="font-monospace x-small text-muted">(@(task.ResolveDueTime?.ToString("h:mm tt") ?? "N/A"))</span>
-                </div>
-                @if (task.ResolveDueTime.HasValue)
-                {
-                    <span class="x-small text-muted" style="font-size: 0.7rem;">Due: @task.ResolveDueTime.Value.ToString("dd/MM/yyyy")</span>
-                }
-            </div>
-        </div>
-        <div class="ms-auto d-flex align-items-center gap-2">
-            <span class="text-muted small fw-bold">OVERALL:</span>
-            @{
-                var slaBadgeClass = task.SLAStatus switch {
-                    "Within SLA" => "bg-success",
-                    "Response Breached" => "bg-danger",
-                    "Resolution Breached" => "bg-danger",
-                    _ => "bg-secondary"
-                };
-            }
-            <span class="badge @slaBadgeClass shadow-sm">@task.SLAStatus.ToUpper()</span>
-        </div>
-    </div>
+    }
     <!-- Header Info -->
     <div class="header-banner p-3 border-bottom shadow-sm @(task.IsVariation ? "bg-warning-subtle" : "bg-white")">
         <div class="d-flex align-items-center justify-content-between">
@@ -1321,7 +1324,7 @@
                         {
                             <div class="vwo-readonly-banner mb-3">
                                 <div class="vwo-readonly-title">
-                                    <i class="bi bi-diagram-2-fill me-2"></i> Variation Work Order — Read Only
+                                    <i class="bi bi-diagram-2-fill me-2"></i>Variation Work Order
                                 </div>
                                 <div class="vwo-readonly-grid">
                                     <div class="vwo-ro-item">
@@ -2105,8 +2108,11 @@
             }
         </div>
 
-        <!-- SLA SIDEBAR -->
-        <SLASidebar WorkOrder="@task" SLAConfig="@currentSLAConfig" />
+        <!-- SLA SIDEBAR - Only show for parent work orders, not variation work orders -->
+        @if (!task.IsVariation)
+        {
+            <SLASidebar WorkOrder="@task" SLAConfig="@currentSLAConfig" />
+        }
     </div>
 
     <!-- Sticky Bottom Action Bar -->
@@ -2609,43 +2615,58 @@
         padding: 4px 8px;
     }
 
-    /* ── READ-ONLY BANNER ── */
+    /* ── READ-ONLY BANNER - Modern Professional Design ── */
     .vwo-readonly-banner {
-        background: linear-gradient(135deg, #fffbeb, #fff7ed);
-        border: 1px solid #fde68a;
-        border-left: 4px solid #f59e0b;
-        border-radius: 10px;
-        padding: 14px 18px;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        border: 1px solid #cbd5e1;
+        border-left: 4px solid #3b82f6;
+        border-radius: 12px;
+        padding: 20px 24px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
     .vwo-readonly-title {
-        font-size: 0.82rem;
-        font-weight: 700;
-        color: #92400e;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 12px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #1e293b;
+        letter-spacing: 0.3px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+    }
+    .vwo-readonly-title i {
+        color: #3b82f6;
     }
     .vwo-readonly-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-        gap: 10px;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 16px;
     }
     .vwo-ro-item {
         display: flex;
         flex-direction: column;
-        gap: 3px;
+        gap: 6px;
+        padding: 12px;
+        background: #ffffff;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s ease;
+    }
+    .vwo-ro-item:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
     }
     .vwo-ro-label {
-        font-size: 0.68rem;
+        font-size: 0.7rem;
         font-weight: 600;
-        color: #a16207;
+        color: #64748b;
         text-transform: uppercase;
-        letter-spacing: 0.4px;
+        letter-spacing: 0.5px;
     }
     .vwo-ro-value {
-        font-size: 0.8rem;
-        color: #1e293b;
+        font-size: 0.875rem;
+        color: #0f172a;
         font-weight: 500;
+        line-height: 1.4;
     }
 
     /* ── VARIATION SUMMARY CARDS (V6) ── */
