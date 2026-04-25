@@ -43,6 +43,7 @@ namespace BlazorApp1.Services
         public void ShowSuccess(string message, string title = "Success") => ShowNotification(title, message, NotificationType.Success);
         public void ShowError(string message, string title = "Error") => ShowNotification(title, message, NotificationType.Danger);
         public void ShowWarning(string message, string title = "Warning") => ShowNotification(title, message, NotificationType.Warning);
+        public void ShowInfo(string message, string title = "Info") => ShowNotification(title, message, NotificationType.Info);
 
         // --- NEW DB-BACKED NOTIFICATIONS ---
 

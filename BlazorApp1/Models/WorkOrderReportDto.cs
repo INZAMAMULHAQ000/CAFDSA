@@ -84,6 +84,21 @@ public class WorkOrderReportDto
     // Closure
     public DateTime? ClosedDateTime { get; set; }
     public string VerifiedBy { get; set; } = string.Empty;
+
+    // Variations (VWO)
+    public List<WorkOrderReportVariationDto> Variations { get; set; } = new();
+    public decimal TotalVariationAmount => Variations.Sum(v => v.Amount);
+}
+
+public class WorkOrderReportVariationDto
+{
+    public string WorkOrderNumber { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public string QuoteStatus { get; set; } = string.Empty;
+    public string PaymentStatus { get; set; } = string.Empty;
+    public DateTime? CreatedDate { get; set; }
 }
 
 public class WorkOrderReportResourceDto

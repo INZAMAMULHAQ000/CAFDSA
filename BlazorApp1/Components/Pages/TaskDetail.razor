@@ -216,10 +216,18 @@
                 <!-- SUPPORT -->
                 @if (isAdmin)
                 {
-                <div class="sidebar-group-label">SUPPORT</div>
-                <ul class="nav flex-column p-0 mb-3">
-                    <li class="nav-item"><a class="nav-link @(activeMainTab == "Documents" ? "active" : "")" @onclick='() => activeMainTab = "Documents"' href="javascript:void(0)"><i class="bi bi-file-earmark-text"></i> Documents</a></li>
-                </ul>
+                    <div class="sidebar-group-label">SUPPORT</div>
+                    <ul class="nav flex-column p-0 mb-3">
+                        <li class="nav-item"><a class="nav-link @(activeMainTab == "Documents" ? "active" : "")" @onclick='() => activeMainTab = "Documents"' href="javascript:void(0)"><i class="bi bi-file-earmark-text"></i> Documents</a></li>
+                    </ul>
+                }
+
+                @if (task.IsVariation)
+                {
+                    <div class="sidebar-group-label">VARIATION</div>
+                    <ul class="nav flex-column p-0 mb-3">
+                        <li class="nav-item"><a class="nav-link @(activeMainTab == "Variation History" ? "active" : "")" @onclick='() => SelectMainTab("Variation History")' href="javascript:void(0)"><i class="bi bi-clock-history"></i> Variation History</a></li>
+                    </ul>
                 }
             </div>
         </div>
@@ -310,11 +318,19 @@
                                     <!-- ── ROW 1: BASIC INFO (full width) ── -->
                                     <div class="vwo-card vwo-card-info mb-3">
                                         <div class="vwo-card-head">
-                                            <i class="bi bi-info-circle-fill"></i>
                                             <span>Basic Information</span>
-                                            <span class="ms-auto text-muted fw-normal" style="font-size:0.7rem; text-transform:none; letter-spacing:0;">
-                                                Parent WO: <strong>@ParentTask.TaskNumber</strong>
-                                            </span>
+                                            <div class="ms-auto d-flex align-items-center gap-3">
+                                                <span class="text-muted fw-normal" style="font-size:0.7rem; text-transform:none; letter-spacing:0;">
+                                                    Parent WO: <strong>@ParentTask.TaskNumber</strong>
+                                                </span>
+                                                @if (isAdmin && !vwoReadOnly && !vwoPaid)
+                                                {
+                                                    <button type="button" class="btn btn-xs btn-outline-primary py-0 px-2 rounded-pill" style="font-size: 0.65rem; height: 18px;" 
+                                                            title="Sync hierarchy (Site, Building, Floor, Room, Asset) from Parent WO" @onclick="SyncHierarchyFromParent">
+                                                        <i class="bi bi-arrow-repeat me-1"></i>Re-Sync Hierarchy
+                                                    </button>
+                                                }
+                                            </div>
                                         </div>
                                         <div class="vwo-card-content">
                                             <div class="row g-3">
@@ -446,9 +462,16 @@
                                                             </label>
                                                             <div class="input-group input-group-sm">
                                                                 <span class="input-group-text vwo-input-prefix">AED</span>
-                                                                <InputNumber @bind-Value="task.QuoteAmount" class="@vwoFinancialInputCss" placeholder="0.00" disabled="@(vwoReadOnly || vwoFinancialLocked || vwoPaid)" />
+                                                                @if (vwoFinancialLocked)
+                                                                {
+                                                                    <div class="form-control form-control-sm vwo-input vwo-financial-field text-muted">********</div>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <InputNumber @bind-Value="task.QuoteAmount" class="@vwoFinancialInputCss" placeholder="0.00" disabled="@(vwoReadOnly || vwoFinancialLocked || vwoPaid)" />
+                                                                }
                                                             </div>
-                                                            @if (task.QuoteAmount == null && task.QuoteStatus is "Approved" or "Sent")
+                                                            @if (task.QuoteAmount == null && task.QuoteStatus is "Approved" or "Sent" && !vwoFinancialLocked)
                                                             {
                                                                 <div class="vwo-validation-msg"><i class="bi bi-exclamation-triangle-fill me-1"></i>Please enter a Quote Amount before changing the status.</div>
                                                             }
@@ -560,8 +583,15 @@
                                                                 Invoice No
                                                                 @if (vwoFinancialLocked) { <i class="bi bi-lock-fill ms-1 text-secondary" style="font-size:0.65rem;"></i> }
                                                             </label>
-                                                            <InputText @bind-Value="task.InvoiceNo" class="@vwoFinancialInputCss" placeholder="e.g. INV-2024-001" disabled="@(vwoReadOnly || vwoFinancialLocked || task.JobStatus != "Completed" || vwoPaid)" />
-                                                            @if (task.JobStatus != "Completed" && !vwoReadOnly)
+                                                            @if (vwoFinancialLocked)
+                                                            {
+                                                                <div class="form-control form-control-sm vwo-input vwo-financial-field text-muted">********</div>
+                                                            }
+                                                            else
+                                                            {
+                                                                <InputText @bind-Value="task.InvoiceNo" class="@vwoFinancialInputCss" placeholder="e.g. INV-2024-001" disabled="@(vwoReadOnly || vwoFinancialLocked || task.JobStatus != "Completed" || vwoPaid)" />
+                                                            }
+                                                            @if (task.JobStatus != "Completed" && !vwoReadOnly && !vwoFinancialLocked)
                                                             {
                                                                 <div class="vwo-lock-notice mt-1"><i class="bi bi-lock-fill me-1"></i>You can only raise an invoice after the job is completed</div>
                                                             }
@@ -571,13 +601,20 @@
                                                                 Payment Status
                                                                 @if (vwoFinancialLocked) { <i class="bi bi-lock-fill ms-1 text-secondary" style="font-size:0.65rem;"></i> }
                                                             </label>
-                                                            <InputSelect @bind-Value="task.PaymentStatus" class="@vwoFinancialSelectCss" disabled="@(vwoReadOnly || vwoFinancialLocked || string.IsNullOrEmpty(task.InvoiceNo) || vwoPaid)">
-                                                                <option value="">-- Select --</option>
-                                                                <option value="Unpaid">Unpaid</option>
-                                                                <option value="Partial">⚠️ Partial</option>
-                                                                <option value="Paid">✅ Paid</option>
-                                                            </InputSelect>
-                                                            @if (string.IsNullOrEmpty(task.InvoiceNo) && !vwoReadOnly)
+                                                            @if (vwoFinancialLocked)
+                                                            {
+                                                                <div class="form-control form-control-sm vwo-input vwo-financial-field text-muted">********</div>
+                                                            }
+                                                            else
+                                                            {
+                                                                <InputSelect @bind-Value="task.PaymentStatus" class="@vwoFinancialSelectCss" disabled="@(vwoReadOnly || vwoFinancialLocked || string.IsNullOrEmpty(task.InvoiceNo) || vwoPaid)">
+                                                                    <option value="">-- Select --</option>
+                                                                    <option value="Unpaid">Unpaid</option>
+                                                                    <option value="Partial">⚠️ Partial</option>
+                                                                    <option value="Paid">✅ Paid</option>
+                                                                </InputSelect>
+                                                            }
+                                                            @if (string.IsNullOrEmpty(task.InvoiceNo) && !vwoReadOnly && !vwoFinancialLocked)
                                                             {
                                                                 <div class="vwo-lock-notice mt-1"><i class="bi bi-lock-fill me-1"></i>Please enter an Invoice Number before updating payment</div>
                                                             }
@@ -1130,22 +1167,25 @@
                                                     <span class="vs-label">Total Variations</span>
                                                     <span class="vs-value text-warning fw-bold">@TotalVariations</span>
                                                 </div>
-                                                <div class="variation-summary-card">
-                                                    <span class="vs-label">Total Quoted</span>
-                                                    <span class="vs-value text-primary">@FormatVariationCurrencyDisplay(TotalVariationAmount)</span>
-                                                </div>
-                                                <div class="variation-summary-card">
-                                                    <span class="vs-label">Total Approved</span>
-                                                    <span class="vs-value text-success">@FormatVariationCurrencyDisplay(variationWorkOrders.Where(v => v.QuoteStatus == "Approved").Sum(v => v.QuoteAmount ?? 0m))</span>
-                                                </div>
-                                                <div class="variation-summary-card">
-                                                    <span class="vs-label">Total Paid</span>
-                                                    <span class="vs-value text-success">@FormatVariationCurrencyDisplay(variationWorkOrders.Where(v => v.PaymentStatus == "Paid").Sum(v => v.QuoteAmount ?? 0m))</span>
-                                                </div>
-                                                <div class="variation-summary-card vs-pending">
-                                                    <span class="vs-label">Pending Amount</span>
-                                                    <span class="vs-value text-warning">@FormatVariationCurrencyDisplay(variationWorkOrders.Where(v => v.PaymentStatus != "Paid").Sum(v => v.QuoteAmount ?? 0m))</span>
-                                                </div>
+                                                @if (AuthService.CanEditVariationFinancials)
+                                                {
+                                                    <div class="variation-summary-card">
+                                                        <span class="vs-label">Total Quoted</span>
+                                                        <span class="vs-value text-primary">@FormatVariationCurrencyDisplay(TotalVariationAmount)</span>
+                                                    </div>
+                                                    <div class="variation-summary-card">
+                                                        <span class="vs-label">Total Approved</span>
+                                                        <span class="vs-value text-success">@FormatVariationCurrencyDisplay(variationWorkOrders.Where(v => v.QuoteStatus == "Approved").Sum(v => v.QuoteAmount ?? 0m))</span>
+                                                    </div>
+                                                    <div class="variation-summary-card">
+                                                        <span class="vs-label">Total Paid</span>
+                                                        <span class="vs-value text-success">@FormatVariationCurrencyDisplay(variationWorkOrders.Where(v => v.PaymentStatus == "Paid").Sum(v => v.QuoteAmount ?? 0m))</span>
+                                                    </div>
+                                                    <div class="variation-summary-card vs-pending">
+                                                        <span class="vs-label">Pending Amount</span>
+                                                        <span class="vs-value text-warning">@FormatVariationCurrencyDisplay(variationWorkOrders.Where(v => v.PaymentStatus != "Paid").Sum(v => v.QuoteAmount ?? 0m))</span>
+                                                    </div>
+                                                }
                                             </div>
                                         }
 
@@ -1176,10 +1216,16 @@
                                                         <tr class="small text-uppercase fw-bold text-muted border-bottom">
                                                             <th class="px-3">WO Number</th>
                                                             <th class="px-3">Status</th>
-                                                            <th class="px-3 text-end">Quote Amount</th>
-                                                            <th class="px-3">Quote Status</th>
+                                                            @if (AuthService.CanEditVariationFinancials)
+                                                            {
+                                                                <th class="px-3 text-end">Quote Amount</th>
+                                                                <th class="px-3">Quote Status</th>
+                                                            }
                                                             <th class="px-3">Job Status</th>
-                                                            <th class="px-3">Payment Status</th>
+                                                            @if (AuthService.CanEditVariationFinancials)
+                                                            {
+                                                                <th class="px-3">Payment Status</th>
+                                                            }
                                                             <th class="px-3 text-end">Created Date</th>
                                                         </tr>
                                                     </thead>
@@ -1192,30 +1238,36 @@
                                                                     @v.TaskNumber
                                                                 </td>
                                                                 <td class="px-3">@v.Status</td>
-                                                                <td class="px-3 text-end font-monospace small">@FormatVariationCurrencyDisplay(v.QuoteAmount)</td>
-                                                                <td class="px-3">
-                                                                    @{
-                                                                        var qsBadge = v.QuoteStatus switch {
-                                                                            "Approved" => "bg-success-subtle text-success border-success-subtle",
-                                                                            "Rejected" => "bg-danger-subtle text-danger border-danger-subtle",
-                                                                            "Sent"     => "bg-info-subtle text-info border-info-subtle",
-                                                                            _          => "bg-secondary-subtle text-secondary border-secondary-subtle"
-                                                                        };
-                                                                    }
-                                                                    <span class="badge @qsBadge border px-2">@(!string.IsNullOrWhiteSpace(v.QuoteStatus) ? v.QuoteStatus : "—")</span>
-                                                                </td>
+                                                                @if (AuthService.CanEditVariationFinancials)
+                                                                {
+                                                                    <td class="px-3 text-end font-monospace small">@FormatVariationCurrencyDisplay(v.QuoteAmount)</td>
+                                                                    <td class="px-3">
+                                                                        @{
+                                                                            var qsBadge = v.QuoteStatus switch {
+                                                                                "Approved" => "bg-success-subtle text-success border-success-subtle",
+                                                                                "Rejected" => "bg-danger-subtle text-danger border-danger-subtle",
+                                                                                "Sent"     => "bg-info-subtle text-info border-info-subtle",
+                                                                                _          => "bg-secondary-subtle text-secondary border-secondary-subtle"
+                                                                            };
+                                                                        }
+                                                                        <span class="badge @qsBadge border px-2">@(!string.IsNullOrWhiteSpace(v.QuoteStatus) ? v.QuoteStatus : "—")</span>
+                                                                    </td>
+                                                                }
                                                                 <td class="px-3">@(!string.IsNullOrWhiteSpace(v.JobStatus) ? v.JobStatus : "—")</td>
-                                                                <td class="px-3">
-                                                                    @{
-                                                                        var psBadge = v.PaymentStatus switch {
-                                                                            "Paid"     => "bg-success-subtle text-success border-success-subtle",
-                                                                            "Pending"  => "bg-warning-subtle text-warning border-warning-subtle",
-                                                                            "Invoiced" => "bg-info-subtle text-info border-info-subtle",
-                                                                            _          => "bg-secondary-subtle text-secondary border-secondary-subtle"
-                                                                        };
-                                                                    }
-                                                                    <span class="badge @psBadge border px-2">@(!string.IsNullOrWhiteSpace(v.PaymentStatus) ? v.PaymentStatus : "—")</span>
-                                                                </td>
+                                                                @if (AuthService.CanEditVariationFinancials)
+                                                                {
+                                                                    <td class="px-3">
+                                                                        @{
+                                                                            var psBadge = v.PaymentStatus switch {
+                                                                                "Paid"     => "bg-success-subtle text-success border-success-subtle",
+                                                                                "Pending"  => "bg-warning-subtle text-warning border-warning-subtle",
+                                                                                "Invoiced" => "bg-info-subtle text-info border-info-subtle",
+                                                                                _          => "bg-secondary-subtle text-secondary border-secondary-subtle"
+                                                                            };
+                                                                        }
+                                                                        <span class="badge @psBadge border px-2">@(!string.IsNullOrWhiteSpace(v.PaymentStatus) ? v.PaymentStatus : "—")</span>
+                                                                    </td>
+                                                                }
                                                                 <td class="px-3 text-end text-muted small">@((v.CreatedDate?.ToString("dd/MM/yyyy")) ?? "—")</td>
                                                             </tr>
                                                         }
@@ -1814,6 +1866,90 @@
             {
                 <WorkOrderDocuments WorkOrderId="@task.Id" TaskNumber="@task.TaskNumber" IsReadOnly="@(task.Status == "Closed")" />
             }
+            else if (activeMainTab == "Variation History" && task.Id != 0 && task.IsVariation)
+            {
+                <div class="p-4 flex-grow-1 overflow-auto bg-light" style="min-height: 100%;">
+                    <!-- ── HEADER ── -->
+                    <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="icon-orb bg-primary shadow-sm" style="width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center;">
+                                <i class="bi bi-clock-history text-white fs-4"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-0 fw-bold text-dark">Variation Audit Trail</h4>
+                                <p class="text-muted small mb-0">Complete history of financial and status changes</p>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                           <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" @onclick="LoadVariationAuditLogs">
+                               <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                           </button>
+                        </div>
+                    </div>
+
+                    @if (variationAuditLogs == null || isVariationAuditLoading)
+                    {
+                        <div class="d-flex flex-column align-items-center justify-content-center p-5 mt-5">
+                            <div class="spinner-grow text-primary mb-3" role="status"></div>
+                            <span class="text-muted animate-pulse">Loading history logs...</span>
+                        </div>
+                    }
+                    else if (!variationAuditLogs.Any())
+                    {
+                        <div class="p-5 text-center bg-white rounded-4 shadow-sm border mx-auto mt-5" style="max-width: 500px;">
+                            <div class="mb-3 text-muted opacity-25">
+                                <i class="bi bi-journal-x" style="font-size: 5rem;"></i>
+                            </div>
+                            <h5 class="fw-bold">No History Found</h5>
+                            <p class="text-muted">No audit entries have been recorded for this variation yet.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="variation-timeline-container px-3">
+                            @foreach (var log in variationAuditLogs.OrderByDescending(l => l.Timestamp))
+                            {
+                                <div class="vwo-audit-log-item mb-4 ps-4 position-relative border-start border-2 border-primary-subtle">
+                                    <!-- Marker -->
+                                    <div class="position-absolute translate-middle-x bg-white border border-primary border-3 rounded-circle" 
+                                         style="left: -1px; top: 0; width: 14px; height: 14px; z-index: 2;"></div>
+                                    
+                                    <div class="vwo-audit-card card border-0 shadow-sm rounded-3 overflow-hidden">
+                                        <div class="card-header bg-white border-bottom-0 py-2 d-flex justify-content-between align-items-center">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="badge bg-primary-subtle text-primary rounded-pill px-2" style="font-size:0.65rem; font-weight:600; text-transform:uppercase;">@log.Action</span>
+                                                <span class="text-dark fw-bold small">@log.UserName</span>
+                                            </div>
+                                            <div class="text-muted" style="font-size:0.75rem;">
+                                                <i class="bi bi-calendar3 me-1"></i> @log.Timestamp.ToString("MMM dd, yyyy HH:mm:ss")
+                                            </div>
+                                        </div>
+                                        <div class="card-body py-2 px-3 bg-white">
+                                            <div class="d-flex align-items-baseline gap-2">
+                                                <div class="text-muted small fw-semibold" style="min-width: 80px;">@log.FieldName:</div>
+                                                <div class="d-flex align-items-center flex-wrap gap-2 flex-grow-1">
+                                                    @if (log.FieldName != null && (log.FieldName.Contains("Amount") || log.FieldName.Contains("Total")))
+                                                    {
+                                                        <span class="vwo-audit-val old">@FormatVariationCurrencyDisplay(decimal.TryParse(log.OldValue, out var ov) ? ov : null)</span>
+                                                        <i class="bi bi-arrow-right text-muted mx-1"></i>
+                                                        <span class="vwo-audit-val new fw-bold text-success">@FormatVariationCurrencyDisplay(decimal.TryParse(log.NewValue, out var nv) ? nv : null)</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="vwo-audit-val old text-muted">@(string.IsNullOrEmpty(log.OldValue) ? "—" : log.OldValue)</span>
+                                                        <i class="bi bi-arrow-right text-muted mx-1"></i>
+                                                        <span class="vwo-audit-val new fw-bold text-dark">@(string.IsNullOrEmpty(log.NewValue) ? "—" : log.NewValue)</span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
             else if (activeMainTab == "Materials Used" && task.Id != 0)
             {
                 <div class="p-3">
@@ -2093,6 +2229,57 @@
                                         <span>Load Job Plan Steps</span>
                                     }
                                 </button>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            else if (activeMainTab == "Variation History" && task.Id != 0 && task.IsVariation)
+            {
+                <div class="p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h4 class="text-primary fw-bold mb-1"><i class="bi bi-clock-history me-2"></i>Variation Audit History</h4>
+                            <p class="text-muted small mb-0">Transparent trail of all financial and status changes for this variation.</p>
+                        </div>
+                    </div>
+                    @if (isVariationAuditLoading)
+                    {
+                        <div class="p-5 text-center text-muted">
+                            <span class="spinner-border spinner-border-sm me-2"></span> Loading audit logs...
+                        </div>
+                    }
+                    else if (variationAuditLogs.Count == 0)
+                    {
+                        <div class="p-5 text-center text-muted border rounded bg-light shadow-sm">
+                            <i class="bi bi-info-circle fs-2 d-block mb-2" style="opacity:0.3;"></i>
+                            <p class="mb-0">No audit movements recorded yet.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="vwo-timeline">
+                            @foreach (var log in variationAuditLogs.OrderByDescending(l => l.Timestamp))
+                            {
+                                <div class="vwo-timeline-item">
+                                    <div class="vwo-timeline-marker"></div>
+                                    <div class="vwo-timeline-content card border-0 shadow-sm">
+                                        <div class="card-body p-3">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="badge bg-primary-subtle text-primary text-uppercase" style="font-size:0.65rem; letter-spacing:0.5px;">@log.Action</span>
+                                                <span class="text-muted" style="font-size:0.75rem;"><i class="bi bi-calendar3 me-1"></i> @log.Timestamp.ToString("dd MMM yyyy, h:mm tt")</span>
+                                            </div>
+                                            <div class="vwo-timeline-detail mb-2">
+                                                <span class="fw-bold text-dark">@log.FieldName</span> changed from 
+                                                <span class="text-muted px-1 rounded bg-light border mx-1">@(string.IsNullOrWhiteSpace(log.OldValue) ? "None" : log.OldValue)</span>
+                                                to <span class="fw-bold text-success px-1 rounded bg-success-subtle border border-success-subtle">@(string.IsNullOrWhiteSpace(log.NewValue) ? "None" : log.NewValue)</span>
+                                            </div>
+                                            <div class="small text-muted border-top pt-2 mt-2 d-flex align-items-center">
+                                                <i class="bi bi-person-circle me-1"></i> <span>Updated by <strong>@log.UserName</strong></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             }
                         </div>
                     }
@@ -2701,6 +2888,49 @@
         font-weight: 700;
         line-height: 1.2;
     }
+
+    /* ── VWO TIMELINE STYLES ── */
+    .vwo-timeline {
+        position: relative;
+        padding-left: 2rem;
+        margin-top: 1rem;
+    }
+    .vwo-timeline::before {
+        content: '';
+        position: absolute;
+        left: 7px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #e2e8f0;
+    }
+    .vwo-timeline-item {
+        position: relative;
+        margin-bottom: 2rem;
+    }
+    .vwo-timeline-marker {
+        position: absolute;
+        left: -2rem;
+        top: 12px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+        border: 3px solid #2563eb;
+        z-index: 2;
+    }
+    .vwo-timeline-content {
+        background: #fff;
+        border-radius: 12px;
+        transition: transform 0.2s ease;
+    }
+    .vwo-timeline-content:hover {
+        transform: translateX(5px);
+    }
+    .vwo-timeline-detail {
+        font-size: 0.85rem;
+        line-height: 1.6;
+    }
 </style>
 
 
@@ -2811,11 +3041,14 @@
     private string FormatVariationCurrency(decimal? amount)
     {
         if (!amount.HasValue) return "—";
-        return $"₹{amount.Value:N2}";
+        return $"AED {amount.Value:N2}";
     }
 
+    private List<VariationAuditLog> variationAuditLogs = new();
+    private bool isVariationAuditLoading = false;
+
     private const string VariationEmptyDisplay = "\u2014";
-    private const string VariationCurrencySymbol = "\u20B9";
+    private const string VariationCurrencySymbol = "AED ";
 
     private string FormatVariationCurrencyDisplay(decimal? amount)
     {
@@ -3420,8 +3653,8 @@
         else
         {
             departmentSuggestions = allDepartments
-                .Where(d => d.Code.Contains(val, StringComparison.OrdinalIgnoreCase) || 
-                            d.Name.Contains(val, StringComparison.OrdinalIgnoreCase))
+                .Where(d => (d.Code != null && d.Code.Contains(val, StringComparison.OrdinalIgnoreCase)) || 
+                            (d.Name != null && d.Name.Contains(val, StringComparison.OrdinalIgnoreCase)))
                 .Take(10)
                 .ToList();
             showDepartmentSuggestions = departmentSuggestions.Any();
@@ -4405,16 +4638,64 @@
                 return;
             }
 
+            // --- V7: VWO SPECIFIC VALIDATIONS ---
+            if (task.IsVariation)
+            {
+                // 1. Quote Amount check
+                if ((task.QuoteStatus == "Approved" || task.QuoteStatus == "Sent") && (task.QuoteAmount == null || task.QuoteAmount <= 0))
+                {
+                    NotificationService.ShowWarning("Please enter a Quote Amount before changing the Quote Status.");
+                    isSaving = false;
+                    return;
+                }
+
+                // 2. Job pre-requisite check
+                if ((!string.IsNullOrEmpty(task.JobStatus) && task.JobStatus != "Pending") && task.QuoteStatus != "Approved")
+                {
+                    NotificationService.ShowWarning("You must approve the quote before starting the job.");
+                    isSaving = false;
+                    return;
+                }
+
+                // 3. Invoice pre-requisite check
+                if (!string.IsNullOrEmpty(task.InvoiceNo) && task.JobStatus != "Completed")
+                {
+                    NotificationService.ShowWarning("You can only raise an invoice after the job is completed.");
+                    isSaving = false;
+                    return;
+                }
+
+                // 4. Payment pre-requisite check
+                if (!string.IsNullOrEmpty(task.PaymentStatus) && string.IsNullOrEmpty(task.InvoiceNo))
+                {
+                    NotificationService.ShowWarning("Please enter an Invoice Number before updating the payment status.");
+                    isSaving = false;
+                    return;
+                }
+
+                // 5. Closure pre-requisite check
+                if (task.Status == "Closed" && task.PaymentStatus != "Paid")
+                {
+                    NotificationService.ShowWarning("The work order can only be closed after payment is marked as Paid.");
+                    isSaving = false;
+                    return;
+                }
+            }
+
         using var context = DbFactory.CreateDbContext();
         
         // --- PHASE 2: STANDARDIZE STATUS + LOC ---
         // "Closed" is a final admin-driven state — never override it via LOC logic
-        int currentLocVal = GetLocValue(task.LevelOfCompletion);
-        if (task.Status != "Closed")
+        // V7: Variations have their own workflow status, skip this for variations
+        if (!task.IsVariation)
         {
-            if (currentLocVal == 0) task.Status = "New";
-            else if (currentLocVal == 100) task.Status = "Completed";
-            else task.Status = "In Progress";
+            int currentLocVal = GetLocValue(task.LevelOfCompletion);
+            if (task.Status != "Closed")
+            {
+                if (currentLocVal == 0) task.Status = "New";
+                else if (currentLocVal == 100) task.Status = "Completed";
+                else task.Status = "In Progress";
+            }
         }
 
         // --- NEW RECORD FLOW ---
@@ -4501,6 +4782,88 @@
         int oldLocVal = GetLocValue(oldLOC);
         int newLocVal = GetLocValue(newLOC);
         string oldStatus = existing.Status;
+
+        // V7 Audit Trail for Variations
+        List<VariationAuditLog> vAuditLogs = new();
+        if (task.IsVariation)
+        {
+            // --- HIERARCHY CONSISTENCY CHECK (V6 Step 8) ---
+            if (task.ParentWorkOrder != null)
+            {
+                bool hSynced = false;
+                if (task.LocationId != task.ParentWorkOrder.LocationId) { task.LocationId = task.ParentWorkOrder.LocationId; hSynced = true; }
+                if (task.BuildingId != task.ParentWorkOrder.BuildingId) { task.BuildingId = task.ParentWorkOrder.BuildingId; hSynced = true; }
+                if (task.FloorId != task.ParentWorkOrder.FloorId) { task.FloorId = task.ParentWorkOrder.FloorId; hSynced = true; }
+                if (task.RoomId != task.ParentWorkOrder.RoomId) { task.RoomId = task.ParentWorkOrder.RoomId; hSynced = true; }
+                if (task.AssetId != task.ParentWorkOrder.AssetId) { task.AssetId = task.ParentWorkOrder.AssetId; hSynced = true; }
+
+                if (hSynced)
+                {
+                    vAuditLogs.Add(new VariationAuditLog {
+                        VariationWorkOrderId = task.Id,
+                        Action = "HierarchySync",
+                        FieldName = "Hierarchy",
+                        OldValue = "Inconsistent",
+                        NewValue = "Synced with Parent",
+                        Timestamp = DateTime.UtcNow,
+                        UserId = AuthService.CurrentUser?.UserID,
+                        UserName = "System (Auto-Sync)"
+                    });
+                    NotificationService.ShowInfo("Asset hierarchy auto-synced with Parent Work Order.");
+                }
+            }
+
+            void TrackVChange(string field, string? oldV, string? newV)
+            {
+                if (string.Equals(oldV ?? "", newV ?? "", StringComparison.Ordinal)) return;
+                vAuditLogs.Add(new VariationAuditLog {
+                    VariationWorkOrderId = task.Id,
+                    Action = field switch {
+                        "Status" => "StatusChanged",
+                        "QuoteStatus" or "QuoteAmount" or "QuoteNo" or "QuoteDescription" => "QuoteUpdated",
+                        "PaymentStatus" or "InvoiceNo" => "PaymentUpdated",
+                        _ => "Updated"
+                    },
+                    UserId = AuthService.CurrentUser?.UserID,
+                    UserName = AuthService.CurrentUser?.FullName ?? "System",
+                    Timestamp = DateTime.UtcNow,
+                    FieldName = field,
+                    OldValue = oldV,
+                    NewValue = newV
+                });
+            }
+
+            TrackVChange("Status", existing.Status, task.Status);
+            TrackVChange("QuoteNo", existing.QuoteNo, task.QuoteNo);
+            TrackVChange("QuoteDate", existing.QuoteDate?.ToString("O"), task.QuoteDate?.ToString("O"));
+            TrackVChange("QuoteDescription", existing.QuoteDescription, task.QuoteDescription);
+            TrackVChange("QuoteAmount", existing.QuoteAmount?.ToString(), task.QuoteAmount?.ToString());
+            TrackVChange("QuoteStatus", existing.QuoteStatus, task.QuoteStatus);
+            TrackVChange("ApprovalDate", existing.ApprovalDate?.ToString("O"), task.ApprovalDate?.ToString("O"));
+            TrackVChange("ResourceType", existing.ResourceType, task.ResourceType);
+            TrackVChange("JobStatus", existing.JobStatus, task.JobStatus);
+            TrackVChange("JobCompletionDate", existing.JobCompletionDate?.ToString("O"), task.JobCompletionDate?.ToString("O"));
+            TrackVChange("JcrStatus", existing.JcrStatus, task.JcrStatus);
+            TrackVChange("InvoiceNo", existing.InvoiceNo, task.InvoiceNo);
+            TrackVChange("PaymentStatus", existing.PaymentStatus, task.PaymentStatus);
+
+            // --- V7: MILESTONE NOTIFICATION TRIGGERS ---
+            if (existing.QuoteStatus != task.QuoteStatus)
+            {
+                if (task.QuoteStatus == "Approved")
+                    await Dispatcher.NotifyVwoMilestone(task.Id, task.TaskNumber, "Quote Approved", AuthService.CurrentUser?.UserID ?? 0);
+                else if (task.QuoteStatus == "Rejected")
+                    await Dispatcher.NotifyVwoMilestone(task.Id, task.TaskNumber, "Quote Rejected", AuthService.CurrentUser?.UserID ?? 0);
+            }
+            if (existing.JobStatus != task.JobStatus && task.JobStatus == "Completed")
+            {
+                await Dispatcher.NotifyVwoMilestone(task.Id, task.TaskNumber, "Job Completed", AuthService.CurrentUser?.UserID ?? 0);
+            }
+            if (existing.PaymentStatus != task.PaymentStatus && task.PaymentStatus == "Paid")
+            {
+                await Dispatcher.NotifyVwoMilestone(task.Id, task.TaskNumber, "Payment Received", AuthService.CurrentUser?.UserID ?? 0);
+            }
+        }
 
         // 2. STATUS IS CONTROLLED BY LOC (Calculated above)
         // Values were already mapped at start of method.
@@ -4818,6 +5181,13 @@
 
         // Sync leader with resources before saving changes
         await SyncLeaderWithResources(context, task);
+
+        // V7: Add variation audit logs if any
+        if (vAuditLogs.Any())
+        {
+            context.VariationAuditLogs.AddRange(vAuditLogs);
+        }
+
         await context.SaveChangesAsync();
         hasUnsavedChanges = false;
         NotificationService.ShowSuccess("Task saved successfully");
@@ -4948,6 +5318,21 @@
         }
     }
 
+    private void SyncHierarchyFromParent()
+    {
+        if (task.ParentWorkOrder != null)
+        {
+            task.LocationId = task.ParentWorkOrder.LocationId;
+            task.BuildingId = task.ParentWorkOrder.BuildingId;
+            task.FloorId = task.ParentWorkOrder.FloorId;
+            task.RoomId = task.ParentWorkOrder.RoomId;
+            task.AssetId = task.ParentWorkOrder.AssetId;
+            
+            NotificationService.ShowSuccess("Site hierarchy re-synced from Parent Work Order.");
+            hasUnsavedChanges = true;
+        }
+    }
+
     private async Task SelectMainTab(string tabName)
     {
         activeMainTab = tabName;
@@ -4966,6 +5351,32 @@
         else if (tabName == "Actions")
         {
             await LoadActions();
+        }
+        else if (tabName == "Variation History")
+        {
+            await LoadVariationAuditLogs();
+        }
+    }
+
+    private async Task LoadVariationAuditLogs()
+    {
+        if (task.Id != 0 && task.IsVariation)
+        {
+            isVariationAuditLoading = true;
+            StateHasChanged();
+            try
+            {
+                using var context = await DbFactory.CreateDbContextAsync();
+                variationAuditLogs = await context.VariationAuditLogs
+                    .Where(l => l.VariationWorkOrderId == task.Id)
+                    .OrderByDescending(l => l.Timestamp)
+                    .ToListAsync();
+            }
+            finally
+            {
+                isVariationAuditLoading = false;
+                StateHasChanged();
+            }
         }
     }
 

@@ -421,11 +421,50 @@ else if (report != null)
             </table>
         </div>
 
-        <!-- ── SECTION 11: ACTION IMAGES (BEFORE & AFTER) ── -->
+        <!-- ── SECTION 11: VARIATION WORK ORDERS (AGGREGATED) ── -->
+        @if (report.Variations.Any())
+        {
+            <div class="report-section">
+                <div class="section-heading">11. Variation Work Orders</div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>WO Number</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Quote Status</th>
+                            <th>Payment</th>
+                            <th class="text-end">Amount (AED)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var v in report.Variations)
+                        {
+                            <tr>
+                                <td class="fw-bold">@v.WorkOrderNumber</td>
+                                <td>@v.Description</td>
+                                <td>@v.Status</td>
+                                <td>@v.QuoteStatus</td>
+                                <td>@v.PaymentStatus</td>
+                                <td class="text-end">@v.Amount.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr style="background: #f1f5f9; font-weight: 700;">
+                            <td colspan="5" class="text-end">Total Variation Amount:</td>
+                            <td class="text-end">@report.TotalVariationAmount.ToString("N2")</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+
+        <!-- ── SECTION 12: ACTION IMAGES (BEFORE & AFTER) ── -->
         @if (report.ActionImages.Any())
         {
             <div class="report-section images-page" style="page-break-before: always;">
-                <div class="section-heading">11. Action Proof (Before & After Images)</div>
+                <div class="section-heading">12. Action Proof (Before & After Images)</div>
                 
                 <div class="image-gallery">
                     @foreach (var group in report.ActionImages.GroupBy(i => i.ImageType))
@@ -1003,7 +1042,21 @@ else if (report != null)
 
                 // Closure
                 ClosedDateTime = wo.FinishedDate,
-                VerifiedBy = wo.AssignedUser?.FullName ?? "-"
+                VerifiedBy = wo.AssignedUser?.FullName ?? "-",
+
+                // Variations
+                Variations = await db.WorkOrders
+                    .Where(v => v.ParentWorkOrderId == wo.Id && v.IsVariation)
+                    .Select(v => new WorkOrderReportVariationDto
+                    {
+                        WorkOrderNumber = v.TaskNumber,
+                        Description = v.Description,
+                        Amount = v.QuoteAmount ?? 0m,
+                        Status = v.Status,
+                        QuoteStatus = v.QuoteStatus ?? "-",
+                        PaymentStatus = v.PaymentStatus ?? "-",
+                        CreatedDate = v.CreatedTime
+                    }).ToListAsync()
             };
         }
         catch (Exception ex)

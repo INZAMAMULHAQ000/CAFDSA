@@ -351,4 +351,39 @@ public class NotificationDispatcher
             }
         }
     }
+
+    public async Task NotifyVwoMilestone(int workOrderId, string taskNumber, string milestone, int actorUserId)
+    {
+        string title = "";
+        string message = "";
+        string type = "Status";
+
+        switch (milestone)
+        {
+            case "Quote Approved":
+                title = "VWO Quote Approved";
+                message = $"The quote for Variation Work Order {taskNumber} has been officially approved.";
+                type = "Approval";
+                break;
+            case "Quote Rejected":
+                title = "VWO Quote Rejected";
+                message = $"The quote for Variation Work Order {taskNumber} has been rejected.";
+                type = "Approval";
+                break;
+            case "Job Completed":
+                title = "VWO Job Completed";
+                message = $"The work for Variation Work Order {taskNumber} is now marked as Completed.";
+                break;
+            case "Payment Received":
+                title = "VWO Payment Received";
+                message = $"Payment for Variation Work Order {taskNumber} has been confirmed (Paid).";
+                type = "Payment";
+                break;
+        }
+
+        if (!string.IsNullOrEmpty(title))
+        {
+            await NotifyAllInvolved(workOrderId, title, message, type, actorUserId);
+        }
+    }
 }
