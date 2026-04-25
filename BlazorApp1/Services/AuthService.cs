@@ -27,6 +27,21 @@ public class AuthService
 
     public bool IsResource => IsAuthenticated && (CurrentUser!.AccountProfile == "Resource" || CurrentUser!.IntuitiveUserRole == "Resource");
 
+    /// <summary>Manager can create + approve + view Variation WOs.</summary>
+    public bool IsManager => IsAuthenticated && (CurrentUser!.AccountProfile == "Manager" || CurrentUser!.IntuitiveUserRole == "Manager");
+
+    /// <summary>Technician can only view Variation WOs — no financial field edits.</summary>
+    public bool IsTechnician => IsAuthenticated && (CurrentUser!.AccountProfile == "Technician" || CurrentUser!.IntuitiveUserRole == "Technician");
+
+    /// <summary>Can create or edit Variation WOs (Admin or Manager).</summary>
+    public bool CanManageVariations => IsAdmin || IsManager;
+
+    /// <summary>Can approve quotes on Variation WOs (Admin or Manager).</summary>
+    public bool CanApproveVariationQuote => IsAdmin || IsManager;
+
+    /// <summary>Can edit financial fields (Quote Amount, Invoice, Payment). Technicians cannot.</summary>
+    public bool CanEditVariationFinancials => IsAdmin || IsManager;
+
     private bool _isInitialized = false;
 
     public async Task EnsureInitializedAsync()

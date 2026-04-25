@@ -20,6 +20,14 @@
             <p class="text-muted mb-0 small">Financial visibility of all variation work orders</p>
         </div>
         <div class="d-flex gap-2">
+            @if (AuthService.IsAdmin)
+            {
+                <button class="btn @(showDeleted ? "btn-warning" : "btn-outline-secondary") btn-sm d-flex align-items-center gap-1"
+                        @onclick="async () => { showDeleted = !showDeleted; await LoadDataAsync(); }">
+                    <i class="bi @(showDeleted ? "bi-eye-slash" : "bi-eye") "></i>
+                    @(showDeleted ? "Hide Removed" : "Show Removed")
+                </button>
+            }
             <button class="btn btn-outline-success btn-sm d-flex align-items-center gap-1" @onclick="ExportToCsv">
                 <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
             </button>
@@ -145,7 +153,7 @@
                         {
                             @foreach (var v in filteredVariations)
                             {
-                                <tr style="cursor: pointer;" @onclick="() => OpenVariation(v.VariationId)">
+                                <tr style="cursor: pointer; @(v.IsDeleted ? "opacity:0.55;" : "")" @onclick="() => OpenVariation(v.VariationId)">
                                     <td class="ps-3 fw-bold text-secondary">
                                         <span class="badge bg-light text-dark border me-1">Parent</span>
                                         @v.ParentTaskNumber
@@ -153,6 +161,10 @@
                                     <td class="fw-bold text-primary">
                                         <span class="badge bg-warning text-dark border border-warning-subtle me-1">Variation</span>
                                         @v.VariationTaskNumber
+                                        @if (v.IsDeleted)
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1" style="font-size:0.65rem;"><i class="bi bi-trash3 me-1"></i>Removed</span>
+                                        }
                                     </td>
                                     <td>@(string.IsNullOrWhiteSpace(v.Client) ? "—" : v.Client)</td>
                                     <td>@(string.IsNullOrWhiteSpace(v.AssetName) ? "—" : v.AssetName)</td>
@@ -206,6 +218,9 @@
     private string filterQuoteStatus = "";
     private string filterPaymentStatus = "";
 
+    // Admin-only: show soft-deleted records
+    private bool showDeleted = false;
+
     // Optional: pre-filter by status passed via query param (for dashboard drill-down)
     [SupplyParameterFromQuery(Name = "paymentStatus")]
     public string? QueryPaymentStatus { get; set; }
@@ -217,7 +232,7 @@
     {
         await AuthService.EnsureInitializedAsync();
 
-        if (!AuthService.IsAuthenticated || !AuthService.IsAdmin)
+        if (!AuthService.IsAuthenticated || (!AuthService.IsAdmin && !AuthService.IsManager))
         {
             NavigationManager.NavigateTo("/login", replace: true);
             return;
@@ -239,9 +254,15 @@
         {
             using var db = DbFactory.CreateDbContext();
 
-            allVariations = await db.WorkOrders
+            // Admins can see soft-deleted records; Managers see only active ones
+            var query = db.WorkOrders
                 .AsNoTracking()
-                .Where(w => w.IsVariation && w.ParentWorkOrderId != null)
+                .Where(w => w.IsVariation && w.ParentWorkOrderId != null);
+
+            if (!AuthService.IsAdmin || !showDeleted)
+                query = query.Where(w => !w.IsDeleted);
+
+            allVariations = await query
                 .Select(w => new VariationReportRow
                 {
                     VariationId          = w.Id,
@@ -254,7 +275,8 @@
                     QuoteStatus          = w.QuoteStatus,
                     JobStatus            = w.JobStatus,
                     PaymentStatus        = w.PaymentStatus,
-                    CreatedDate          = w.CreatedTime ?? w.ReportedTime ?? w.ReportedDate
+                    CreatedDate          = w.CreatedTime ?? w.ReportedTime ?? w.ReportedDate,
+                    IsDeleted            = w.IsDeleted
                 })
                 .OrderByDescending(v => v.CreatedDate)
                 .ToListAsync();
@@ -355,6 +377,7 @@
         public string? JobStatus { get; set; }
         public string? PaymentStatus { get; set; }
         public DateTime? CreatedDate { get; set; }
+        public bool IsDeleted { get; set; }
     }
 }
 

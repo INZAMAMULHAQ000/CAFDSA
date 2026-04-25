@@ -144,17 +144,32 @@
             </h4>
             @if (IsRmWorkOrder && !task.IsVariation && !IsPpmWorkOrder && task.Status != "Closed")
             {
-                <button type="button" class="btn btn-sm btn-outline-warning fw-bold shadow-sm" @onclick="CreateVariationWorkOrder" disabled="@isCreatingVariation">
-                    @if (isCreatingVariation)
+                @if (AuthService.CanManageVariations)
+                {
+                    <button type="button" class="btn btn-sm btn-outline-warning fw-bold shadow-sm" @onclick="CreateVariationWorkOrder" disabled="@isCreatingVariation">
+                        @if (isCreatingVariation)
+                        {
+                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            <span>Creating...</span>
+                        }
+                        else
+                        {
+                            <i class="bi bi-diagram-2-fill me-1"></i> <span>Create Variation Work Order</span>
+                        }
+                    </button>
+                    @if (!string.IsNullOrEmpty(variationCreateError))
                     {
-                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                        <span>Creating...</span>
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-2 px-2 py-1" style="font-size:0.75rem;">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>@variationCreateError
+                        </span>
                     }
-                    else
-                    {
-                        <i class="bi bi-diagram-2-fill me-1"></i> <span>Create Variation Work Order</span>
-                    }
-                </button>
+                }
+                else
+                {
+                    <span class="badge bg-secondary-subtle text-secondary border ms-2 px-2 py-1" style="font-size:0.75rem;">
+                        <i class="bi bi-lock-fill me-1"></i> View only — contact a Manager to raise a variation
+                    </span>
+                }
             }
         </div>
     </div>
@@ -219,6 +234,22 @@
                         {
                             <div class="vwo-shell">
 
+                                <!-- ── ROLE BANNER (V7 Step 1) ── -->
+                                @if (AuthService.IsTechnician)
+                                {
+                                    <div class="alert alert-info d-flex align-items-center gap-2 mb-3 py-2 px-3 rounded-3 border-0" style="background:#eff6ff;">
+                                        <i class="bi bi-eye-fill text-info"></i>
+                                        <span class="small">You have <strong>view-only</strong> access to this Variation Work Order. Contact a Manager to make changes.</span>
+                                    </div>
+                                }
+                                else if (!AuthService.CanManageVariations)
+                                {
+                                    <div class="alert alert-warning d-flex align-items-center gap-2 mb-3 py-2 px-3 rounded-3 border-0" style="background:#fffbeb;">
+                                        <i class="bi bi-shield-exclamation text-warning"></i>
+                                        <span class="small">Only <strong>Admins</strong> and <strong>Managers</strong> can edit Variation Work Orders.</span>
+                                    </div>
+                                }
+
                                 <!-- ── WORKFLOW PROGRESS STEPPER ── -->
                                 @{
                                     var vwoSteps = new[] {
@@ -234,6 +265,14 @@
                                         if (!string.IsNullOrEmpty(task.Status) && vwoSteps[si].Item3.Contains(task.Status))
                                         { vwoActiveStep = si; break; }
                                     }
+                                    // Role-based field locks (V7 Step 1)
+                                    bool vwoReadOnly = AuthService.IsTechnician || !AuthService.CanManageVariations;
+                                    bool vwoFinancialLocked = !AuthService.CanEditVariationFinancials;
+                                    bool vwoApprovalLocked = !AuthService.CanApproveVariationQuote;
+                                    bool vwoPaid = task.Status is "Paid" or "Closed";
+                                    // Pre-computed CSS classes (avoids nested quotes in class attribute)
+                                    string vwoFinancialInputCss = vwoFinancialLocked ? "form-control form-control-sm vwo-input vwo-financial-field" : "form-control form-control-sm vwo-input";
+                                    string vwoFinancialSelectCss = vwoFinancialLocked ? "form-select form-select-sm vwo-input vwo-financial-field" : "form-select form-select-sm vwo-input";
                                 }
                                 <div class="vwo-stepper">
                                     @for (int si = 0; si < vwoSteps.Length; si++)
@@ -255,6 +294,14 @@
                                         }
                                     }
                                 </div>
+
+                                @if (vwoPaid)
+                                {
+                                    <div class="alert alert-secondary d-flex align-items-center gap-2 mb-3 py-2 px-3 rounded-3 border-0" style="background:#f3f4f6;">
+                                        <i class="bi bi-lock-fill text-secondary"></i>
+                                        <span class="small fw-bold">This Variation Work Order is <strong>@task.Status</strong> and locked. No further changes are allowed.</span>
+                                    </div>
+                                }
 
                                 <div class="vwo-body">
                                     <!-- ── ROW 1: BASIC INFO (full width) ── -->
@@ -348,7 +395,7 @@
                                     <div class="row g-3 mb-3">
                                         <!-- QUOTE -->
                                         <div class="col-md-6">
-                                            <div class="vwo-card vwo-card-quote h-100">
+                                            <div class="vwo-card vwo-card-quote h-100 @(vwoFinancialLocked ? "vwo-card-locked" : "")">
                                                 <div class="vwo-card-head">
                                                     <i class="bi bi-cash-coin"></i>
                                                     <span>Quote</span>
@@ -356,41 +403,60 @@
                                                     {
                                                         <span class="vwo-status-pill vwo-pill-@(task.QuoteStatus?.ToLower().Replace(" ","-"))">@task.QuoteStatus</span>
                                                     }
+                                                    @if (vwoFinancialLocked)
+                                                    {
+                                                        <span class="ms-auto badge bg-secondary-subtle text-secondary border" style="font-size:0.65rem;"><i class="bi bi-lock-fill me-1"></i>Financial</span>
+                                                    }
                                                 </div>
                                                 <div class="vwo-card-content">
                                                     <div class="row g-3">
                                                         <div class="col-6">
                                                             <label class="vwo-label">Quote No</label>
-                                                            <InputText @bind-Value="task.QuoteNo" class="form-control form-control-sm vwo-input" placeholder="e.g. QT-2024-001" />
+                                                            <InputText @bind-Value="task.QuoteNo" class="form-control form-control-sm vwo-input" placeholder="e.g. QT-2024-001" disabled="@(vwoReadOnly || vwoPaid)" />
                                                         </div>
                                                         <div class="col-6">
                                                             <label class="vwo-label">Quote Date</label>
-                                                            <InputDate @bind-Value="task.QuoteDate" class="form-control form-control-sm vwo-input" />
+                                                            <InputDate @bind-Value="task.QuoteDate" class="form-control form-control-sm vwo-input" disabled="@(vwoReadOnly || vwoPaid)" />
                                                         </div>
                                                         <div class="col-12">
                                                             <label class="vwo-label">Quote Description</label>
-                                                            <InputTextArea @bind-Value="task.QuoteDescription" class="form-control form-control-sm vwo-input" rows="2" placeholder="Describe the scope of work..." />
+                                                            <InputTextArea @bind-Value="task.QuoteDescription" class="form-control form-control-sm vwo-input" rows="2" placeholder="Describe the scope of work..." disabled="@(vwoReadOnly || vwoPaid)" />
                                                         </div>
                                                         <div class="col-6">
-                                                            <label class="vwo-label">Quote Amount</label>
+                                                            <label class="vwo-label vwo-financial-label">
+                                                                Quote Amount
+                                                                @if (vwoFinancialLocked) { <i class="bi bi-lock-fill ms-1 text-secondary" style="font-size:0.65rem;"></i> }
+                                                            </label>
                                                             <div class="input-group input-group-sm">
                                                                 <span class="input-group-text vwo-input-prefix">AED</span>
-                                                                <InputNumber @bind-Value="task.QuoteAmount" class="form-control form-control-sm vwo-input" placeholder="0.00" />
+                                                                <InputNumber @bind-Value="task.QuoteAmount" class="@vwoFinancialInputCss" placeholder="0.00" disabled="@(vwoReadOnly || vwoFinancialLocked || vwoPaid)" />
                                                             </div>
+                                                            @if (task.QuoteAmount == null && task.QuoteStatus is "Approved" or "Sent")
+                                                            {
+                                                                <div class="vwo-validation-msg"><i class="bi bi-exclamation-triangle-fill me-1"></i>Please enter a Quote Amount before changing the status.</div>
+                                                            }
                                                         </div>
                                                         <div class="col-6">
                                                             <label class="vwo-label">Quote Status</label>
-                                                            <InputSelect @bind-Value="task.QuoteStatus" class="form-select form-select-sm vwo-input">
-                                                                <option value="">-- Select --</option>
-                                                                <option value="Draft">Draft</option>
-                                                                <option value="Sent">Sent</option>
-                                                                <option value="Approved">✅ Approved</option>
-                                                                <option value="Rejected">❌ Rejected</option>
-                                                            </InputSelect>
+                                                            @if (vwoApprovalLocked && task.QuoteStatus == "Approved")
+                                                            {
+                                                                <div class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 d-block">✅ Approved</div>
+                                                                <div class="vwo-lock-notice mt-1" style="font-size:0.7rem;"><i class="bi bi-lock-fill me-1"></i>Only Managers can change approval status</div>
+                                                            }
+                                                            else
+                                                            {
+                                                                <InputSelect @bind-Value="task.QuoteStatus" class="form-select form-select-sm vwo-input" disabled="@(vwoReadOnly || vwoApprovalLocked || vwoPaid)">
+                                                                    <option value="">-- Select --</option>
+                                                                    <option value="Draft">Draft</option>
+                                                                    <option value="Sent">Sent</option>
+                                                                    <option value="Approved">✅ Approved</option>
+                                                                    <option value="Rejected">❌ Rejected</option>
+                                                                </InputSelect>
+                                                            }
                                                         </div>
                                                         <div class="col-6">
                                                             <label class="vwo-label">Approval Date</label>
-                                                            <InputDate @bind-Value="task.ApprovalDate" class="form-control form-control-sm vwo-input" />
+                                                            <InputDate @bind-Value="task.ApprovalDate" class="form-control form-control-sm vwo-input" disabled="@(vwoReadOnly || vwoApprovalLocked || vwoPaid)" />
                                                         </div>
                                                     </div>
                                                 </div>
@@ -412,7 +478,7 @@
                                                     <div class="row g-3">
                                                         <div class="col-6">
                                                             <label class="vwo-label">Resource Type</label>
-                                                            <InputSelect @bind-Value="task.ResourceType" class="form-select form-select-sm vwo-input" disabled="@(task.QuoteStatus != "Approved")">
+                                                            <InputSelect @bind-Value="task.ResourceType" class="form-select form-select-sm vwo-input" disabled="@(vwoReadOnly || task.QuoteStatus != "Approved" || vwoPaid)">
                                                                 <option value="">-- Select --</option>
                                                                 <option value="InHouse">🏢 InHouse</option>
                                                                 <option value="SubCon">🔧 SubCon</option>
@@ -420,7 +486,7 @@
                                                         </div>
                                                         <div class="col-6">
                                                             <label class="vwo-label">Job Status</label>
-                                                            <InputSelect @bind-Value="task.JobStatus" class="form-select form-select-sm vwo-input" disabled="@(task.QuoteStatus != "Approved")">
+                                                            <InputSelect @bind-Value="task.JobStatus" class="form-select form-select-sm vwo-input" disabled="@(vwoReadOnly || task.QuoteStatus != "Approved" || vwoPaid)">
                                                                 <option value="">-- Select --</option>
                                                                 <option value="Pending">Pending</option>
                                                                 <option value="In Progress">In Progress</option>
@@ -429,21 +495,21 @@
                                                         </div>
                                                         <div class="col-6">
                                                             <label class="vwo-label">Completion Date</label>
-                                                            <InputDate @bind-Value="task.JobCompletionDate" class="form-control form-control-sm vwo-input" disabled="@(task.QuoteStatus != "Approved")" />
+                                                            <InputDate @bind-Value="task.JobCompletionDate" class="form-control form-control-sm vwo-input" disabled="@(vwoReadOnly || task.QuoteStatus != "Approved" || vwoPaid)" />
                                                         </div>
                                                         <div class="col-6">
                                                             <label class="vwo-label">JCR Status</label>
-                                                            <InputSelect @bind-Value="task.JcrStatus" class="form-select form-select-sm vwo-input" disabled="@(task.QuoteStatus != "Approved")">
+                                                            <InputSelect @bind-Value="task.JcrStatus" class="form-select form-select-sm vwo-input" disabled="@(vwoReadOnly || task.QuoteStatus != "Approved" || vwoPaid)">
                                                                 <option value="">-- Select --</option>
                                                                 <option value="Pending">Pending</option>
                                                                 <option value="Signed">✅ Signed</option>
                                                             </InputSelect>
                                                         </div>
-                                                        @if (task.QuoteStatus != "Approved")
+                                                        @if (task.QuoteStatus != "Approved" && !vwoReadOnly)
                                                         {
                                                             <div class="col-12">
                                                                 <div class="vwo-lock-notice">
-                                                                    <i class="bi bi-lock-fill me-1"></i> Job fields unlock after Quote is <strong>Approved</strong>
+                                                                    <i class="bi bi-lock-fill me-1"></i> You must approve the quote before starting the job
                                                                 </div>
                                                             </div>
                                                         }
@@ -457,7 +523,7 @@
                                     <div class="row g-3">
                                         <!-- BILLING -->
                                         <div class="col-md-6">
-                                            <div class="vwo-card vwo-card-billing h-100">
+                                            <div class="vwo-card vwo-card-billing h-100 @(vwoFinancialLocked ? "vwo-card-locked" : "")">
                                                 <div class="vwo-card-head">
                                                     <i class="bi bi-receipt-cutoff"></i>
                                                     <span>Billing</span>
@@ -465,27 +531,46 @@
                                                     {
                                                         <span class="vwo-status-pill vwo-pill-payment-@(task.PaymentStatus?.ToLower())">@task.PaymentStatus</span>
                                                     }
+                                                    @if (vwoFinancialLocked)
+                                                    {
+                                                        <span class="ms-auto badge bg-secondary-subtle text-secondary border" style="font-size:0.65rem;"><i class="bi bi-lock-fill me-1"></i>Financial</span>
+                                                    }
                                                 </div>
                                                 <div class="vwo-card-content">
                                                     <div class="row g-3">
                                                         <div class="col-6">
-                                                            <label class="vwo-label">Invoice No</label>
-                                                            <InputText @bind-Value="task.InvoiceNo" class="form-control form-control-sm vwo-input" placeholder="e.g. INV-2024-001" disabled="@(task.JobStatus != "Completed")" />
+                                                            <label class="vwo-label vwo-financial-label">
+                                                                Invoice No
+                                                                @if (vwoFinancialLocked) { <i class="bi bi-lock-fill ms-1 text-secondary" style="font-size:0.65rem;"></i> }
+                                                            </label>
+                                                            <InputText @bind-Value="task.InvoiceNo" class="@vwoFinancialInputCss" placeholder="e.g. INV-2024-001" disabled="@(vwoReadOnly || vwoFinancialLocked || task.JobStatus != "Completed" || vwoPaid)" />
+                                                            @if (task.JobStatus != "Completed" && !vwoReadOnly)
+                                                            {
+                                                                <div class="vwo-lock-notice mt-1"><i class="bi bi-lock-fill me-1"></i>You can only raise an invoice after the job is completed</div>
+                                                            }
                                                         </div>
                                                         <div class="col-6">
-                                                            <label class="vwo-label">Payment Status</label>
-                                                            <InputSelect @bind-Value="task.PaymentStatus" class="form-select form-select-sm vwo-input" disabled="@(string.IsNullOrEmpty(task.InvoiceNo))">
+                                                            <label class="vwo-label vwo-financial-label">
+                                                                Payment Status
+                                                                @if (vwoFinancialLocked) { <i class="bi bi-lock-fill ms-1 text-secondary" style="font-size:0.65rem;"></i> }
+                                                            </label>
+                                                            <InputSelect @bind-Value="task.PaymentStatus" class="@vwoFinancialSelectCss" disabled="@(vwoReadOnly || vwoFinancialLocked || string.IsNullOrEmpty(task.InvoiceNo) || vwoPaid)">
                                                                 <option value="">-- Select --</option>
                                                                 <option value="Unpaid">Unpaid</option>
-                                                                <option value="Partial">Partial</option>
+                                                                <option value="Partial">⚠️ Partial</option>
                                                                 <option value="Paid">✅ Paid</option>
                                                             </InputSelect>
+                                                            @if (string.IsNullOrEmpty(task.InvoiceNo) && !vwoReadOnly)
+                                                            {
+                                                                <div class="vwo-lock-notice mt-1"><i class="bi bi-lock-fill me-1"></i>Please enter an Invoice Number before updating payment</div>
+                                                            }
                                                         </div>
-                                                        @if (task.JobStatus != "Completed")
+                                                        @if (task.PaymentStatus == "Partial")
                                                         {
                                                             <div class="col-12">
-                                                                <div class="vwo-lock-notice">
-                                                                    <i class="bi bi-lock-fill me-1"></i> Invoice unlocks after Job is <strong>Completed</strong>
+                                                                <div class="alert alert-warning py-2 px-3 mb-0 rounded-3 border-0" style="background:#fffbeb; font-size:0.8rem;">
+                                                                    <i class="bi bi-info-circle-fill me-1 text-warning"></i>
+                                                                    <strong>Partial payment recorded.</strong> The remaining balance is outstanding. Update to <strong>Paid</strong> once full payment is received.
                                                                 </div>
                                                             </div>
                                                         }
@@ -503,7 +588,7 @@
                                                 </div>
                                                 <div class="vwo-card-content">
                                                     <label class="vwo-label">Current Status</label>
-                                                    <InputSelect @bind-Value="task.Status" class="form-select form-select-sm vwo-input vwo-status-select fw-bold">
+                                                    <InputSelect @bind-Value="task.Status" class="form-select form-select-sm vwo-input vwo-status-select fw-bold" disabled="@(vwoReadOnly || vwoPaid)">
                                                         <option value="Quote to be shared">📋 Quote to be shared</option>
                                                         <option value="Quote Shared">📤 Quote Shared</option>
                                                         <option value="Quote Approved">✅ Quote Approved</option>
@@ -512,10 +597,10 @@
                                                         <option value="Job Completed">✔️ Job Completed</option>
                                                         <option value="Closed" disabled="@(task.PaymentStatus != "Paid")">🔒 Closed</option>
                                                     </InputSelect>
-                                                    @if (task.PaymentStatus != "Paid")
+                                                    @if (task.PaymentStatus != "Paid" && !vwoReadOnly)
                                                     {
                                                         <div class="vwo-lock-notice mt-2">
-                                                            <i class="bi bi-lock-fill me-1"></i> <strong>Closed</strong> status requires Payment to be <strong>Paid</strong>
+                                                            <i class="bi bi-lock-fill me-1"></i> The work order can only be closed after payment is marked as <strong>Paid</strong>
                                                         </div>
                                                     }
                                                     <!-- Status summary chips -->
@@ -2429,6 +2514,43 @@
     .chip-ok      { background: #d1fae5; color: #065f46; }
     .chip-pending { background: #f1f5f9; color: #94a3b8; }
 
+    /* ── V7: FINANCIAL FIELD HIGHLIGHT ── */
+    .vwo-financial-label {
+        color: #1d4ed8;
+        font-weight: 700;
+    }
+    .vwo-financial-field {
+        background: #eff6ff !important;
+        border-color: #bfdbfe !important;
+        color: #1e40af !important;
+    }
+    .vwo-financial-field:disabled {
+        background: #f0f4ff !important;
+        color: #6b7280 !important;
+        cursor: not-allowed;
+    }
+
+    /* ── V7: LOCKED CARD ── */
+    .vwo-card-locked {
+        opacity: 0.85;
+        border-left-color: #94a3b8 !important;
+    }
+    .vwo-card-locked .vwo-card-head {
+        background: #f8fafc !important;
+        color: #64748b !important;
+    }
+
+    /* ── V7: VALIDATION MESSAGE ── */
+    .vwo-validation-msg {
+        margin-top: 4px;
+        font-size: 0.72rem;
+        color: #b45309;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 5px;
+        padding: 4px 8px;
+    }
+
     /* ── READ-ONLY BANNER ── */
     .vwo-readonly-banner {
         background: linear-gradient(135deg, #fffbeb, #fff7ed);
@@ -4075,21 +4197,33 @@
     }
 
     private bool isCreatingVariation = false;
+    private string? variationCreateError = null;
 
     private async Task CreateVariationWorkOrder()
     {
         isCreatingVariation = true;
+        variationCreateError = null;
         StateHasChanged();
         try
         {
+            int userId = AuthService.CurrentUser?.UserID ?? 0;
             using var client = new HttpClient { BaseAddress = new Uri(NavManager.BaseUri) };
-            var response = await client.PostAsJsonAsync($"/api/workorders/{task.Id}/create-variation", new VariationWorkOrderCreateDto());
+            var response = await client.PostAsJsonAsync(
+                $"/api/workorders/{task.Id}/create-variation?userId={userId}",
+                new VariationWorkOrderCreateDto());
+
             if (response.IsSuccessStatusCode)
             {
                 var result = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
                 if (result.TryGetProperty("variationWorkOrderId", out var idProp))
                 {
                     int newId = idProp.GetInt32();
+                    // Show duplicate warning if present
+                    if (result.TryGetProperty("duplicateWarning", out var warnProp) &&
+                        warnProp.ValueKind != System.Text.Json.JsonValueKind.Null)
+                    {
+                        NotificationService.ShowWarning(warnProp.GetString() ?? "");
+                    }
                     NotificationService.ShowSuccess("Variation Work Order created successfully.");
                     await JS.InvokeVoidAsync("open", $"/workorders/{newId}", "_blank");
                     await LoadTask();
@@ -4098,12 +4232,15 @@
             }
             else
             {
-                var error = await response.Content.ReadAsStringAsync();
-                NotificationService.ShowError($"Error creating variation: {error}");
+                var body = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+                string msg = body.TryGetProperty("message", out var mp) ? mp.GetString() ?? "" : "An error occurred.";
+                variationCreateError = msg;
+                NotificationService.ShowError(msg);
             }
         }
         catch (Exception ex)
         {
+            variationCreateError = ex.Message;
             NotificationService.ShowError($"Error: {ex.Message}");
         }
         finally

@@ -33,6 +33,25 @@ public class WorkOrder
     public virtual ICollection<WorkOrder> VariationWorkOrders { get; set; } = new List<WorkOrder>();
 
     // ============================================
+    // SOFT DELETE (V7.md — financial audit trace)
+    // ============================================
+    
+    /// <summary>Soft-delete flag. Variation WOs are never hard-deleted.</summary>
+    public bool IsDeleted { get; set; } = false;
+    
+    /// <summary>UTC timestamp when the record was soft-deleted.</summary>
+    public DateTime? DeletedAt { get; set; }
+    
+    /// <summary>User who performed the soft-delete.</summary>
+    public int? DeletedByUserId { get; set; }
+    
+    [ForeignKey("DeletedByUserId")]
+    public UserAccount? DeletedByUser { get; set; }
+
+    // Audit log entries for this variation WO
+    public virtual ICollection<VariationAuditLog> VariationAuditLogs { get; set; } = new List<VariationAuditLog>();
+
+    // ============================================
     // VARIATION SPECIFIC FIELDS (V2.md)
     // ============================================
     // Quote Block

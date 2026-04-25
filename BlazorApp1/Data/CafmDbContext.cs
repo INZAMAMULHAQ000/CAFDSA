@@ -96,6 +96,9 @@ public class CafmDbContext : DbContext
     public DbSet<JobPlanStep> JobPlanSteps { get; set; }
     public DbSet<WorkOrderStep> WorkOrderSteps { get; set; }
 
+    /// <summary>Audit trail for Variation Work Order changes (V7.md).</summary>
+    public DbSet<VariationAuditLog> VariationAuditLogs { get; set; }
+
 
 
 
@@ -322,6 +325,36 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<WorkOrderActionImage>()
             .HasIndex(i => i.WorkOrderId)
             .HasDatabaseName("IX_action_images_WorkOrderId");
+
+        // ── Variation Audit Log (V7.md) ──────────────────────────────────────
+        modelBuilder.Entity<VariationAuditLog>().ToTable("variation_audit_logs");
+
+        modelBuilder.Entity<VariationAuditLog>()
+            .HasOne(a => a.VariationWorkOrder)
+            .WithMany(w => w.VariationAuditLogs)
+            .HasForeignKey(a => a.VariationWorkOrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<VariationAuditLog>()
+            .HasOne(a => a.User)
+            .WithMany()
+            .HasForeignKey(a => a.UserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<VariationAuditLog>()
+            .HasIndex(a => a.VariationWorkOrderId)
+            .HasDatabaseName("IX_variation_audit_logs_VariationWorkOrderId");
+
+        modelBuilder.Entity<VariationAuditLog>()
+            .HasIndex(a => a.Timestamp)
+            .HasDatabaseName("IX_variation_audit_logs_Timestamp");
+
+        // Soft-delete: DeletedByUser FK on WorkOrder (V7.md)
+        modelBuilder.Entity<WorkOrder>()
+            .HasOne(w => w.DeletedByUser)
+            .WithMany()
+            .HasForeignKey(w => w.DeletedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         // Configure Manager relationship (self-referencing via Employment)
         modelBuilder.Entity<ReporterProfileEmployment>()
