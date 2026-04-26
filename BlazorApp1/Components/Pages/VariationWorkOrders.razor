@@ -128,22 +128,24 @@
                 <table class="table table-bordered enterprise-table mb-0">
                     <thead>
                         <tr class="header-row">
-                            <th style="min-width: 160px;" class="ps-3">Parent WO</th>
-                            <th style="min-width: 160px;">Variation WO</th>
-                            <th style="min-width: 180px;">Client</th>
-                            <th style="min-width: 180px;">Asset</th>
-                            <th style="min-width: 140px;" class="text-end pe-3">Quote Amount</th>
-                            <th style="min-width: 130px;">Quote Status</th>
-                            <th style="min-width: 130px;">Job Status</th>
-                            <th style="min-width: 130px;">Payment Status</th>
-                            <th style="min-width: 130px;">Created Date</th>
+                            <th style="min-width: 140px;" class="ps-3">Parent WO</th>
+                            <th style="min-width: 140px;">Variation WO</th>
+                            <th style="min-width: 140px;">Contract</th>
+                            <th style="min-width: 160px;">Client</th>
+                            <th style="min-width: 180px;">Issue Description</th>
+                            <th style="min-width: 120px;">Quote No</th>
+                            <th style="min-width: 130px;" class="text-end pe-3">Quote Amount</th>
+                            <th style="min-width: 120px;">Quote Status</th>
+                            <th style="min-width: 120px;">Job Status</th>
+                            <th style="min-width: 120px;">Payment Status</th>
+                            <th style="min-width: 110px;">Date</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if (!filteredVariations.Any())
                         {
                             <tr>
-                                <td colspan="9" class="text-center py-5 text-muted">
+                                <td colspan="11" class="text-center py-5 text-muted">
                                     <i class="bi bi-inbox fs-1 d-block mb-3"></i>
                                     No variation work orders found.
                                 </td>
@@ -166,8 +168,10 @@
                                             <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-1" style="font-size:0.65rem;"><i class="bi bi-trash3 me-1"></i>Removed</span>
                                         }
                                     </td>
-                                    <td>@(string.IsNullOrWhiteSpace(v.Client) ? "—" : v.Client)</td>
-                                    <td>@(string.IsNullOrWhiteSpace(v.AssetName) ? "—" : v.AssetName)</td>
+                                    <td>@(string.IsNullOrWhiteSpace(v.ContractCode) ? "—" : v.ContractCode)</td>
+                                    <td>@(string.IsNullOrWhiteSpace(v.ClientName) ? "—" : v.ClientName)</td>
+                                    <td class="text-truncate" style="max-width: 180px;" title="@v.IssueDescription">@(string.IsNullOrWhiteSpace(v.IssueDescription) ? "—" : v.IssueDescription)</td>
+                                    <td>@(string.IsNullOrWhiteSpace(v.QuoteNo) ? "—" : v.QuoteNo)</td>
                                     <td class="text-end pe-3 font-monospace small fw-bold">
                                         @(v.QuoteAmount.HasValue ? $"AED {v.QuoteAmount.Value:N2}" : "—")
                                     </td>
@@ -194,7 +198,7 @@
                                         }
                                         <span class="badge @psBadge border px-2 py-1">@(string.IsNullOrWhiteSpace(v.PaymentStatus) ? "—" : v.PaymentStatus)</span>
                                     </td>
-                                    <td class="text-muted small">@(v.CreatedDate?.ToString("dd/MM/yyyy") ?? "—")</td>
+                                    <td class="text-muted small">@(v.Date?.ToString("dd/MM/yyyy") ?? "—")</td>
                                 </tr>
                             }
                         }
@@ -269,16 +273,57 @@
                     VariationTaskNumber  = w.TaskNumber,
                     ParentWorkOrderId    = w.ParentWorkOrderId!.Value,
                     ParentTaskNumber     = w.ParentWorkOrder != null ? w.ParentWorkOrder.TaskNumber : "—",
-                    Client               = w.ReportedByName != null && w.ReportedByName != "" ? w.ReportedByName : w.Reporter,
-                    AssetName            = w.Asset != null ? w.Asset.AssetName : w.AssetName,
-                    QuoteAmount          = w.QuoteAmount,
-                    QuoteStatus          = w.QuoteStatus,
-                    JobStatus            = w.JobStatus,
-                    PaymentStatus        = w.PaymentStatus,
-                    CreatedDate          = w.CreatedTime ?? w.ReportedTime ?? w.ReportedDate,
-                    IsDeleted            = w.IsDeleted
+                    
+                    // Date
+                    Date                = w.ReportedDate,
+                    
+                    // Contract
+                    ContractCode        = w.Contract != null ? w.Contract.Reference : "",
+                    
+                    // Reported By (Client details)
+                    ClientName          = w.ReportedByName != null && w.ReportedByName != "" ? w.ReportedByName : w.Reporter,
+                    ClientEmail         = w.ReportedByEmail,
+                    ClientPhone        = w.ReportedByPhone,
+                    
+                    // Issue Description
+                    IssueDescription   = w.Description,
+                    
+                    // Resource
+                    Resource          = w.ResourceType,
+                    
+                    // Status
+                    Status             = w.Status,
+                    
+                    // Quote
+                    QuoteNo            = w.QuoteNo,
+                    QuoteDate          = w.QuoteDate,
+                    QuoteDescription  = w.QuoteDescription,
+                    QuoteAmount       = w.QuoteAmount,
+                    QuoteStatus       = w.QuoteStatus,
+                    
+                    // Approval
+                    ApprovalDate      = w.ApprovalDate,
+                    
+                    // Job
+                    JobStatus          = w.JobStatus,
+                    JobCompletionDate = w.JobCompletionDate,
+                    
+                    // JCR
+                    JcrStatus         = w.JcrStatus,
+                    
+                    // Billing
+                    InvoiceNo         = w.InvoiceNo,
+                    PaymentStatus    = w.PaymentStatus,
+                    
+                    // Overall
+                    OverallStatus     = w.HistoryStatus,
+                    
+                    // Asset
+                    AssetName              = w.Asset != null ? w.Asset.AssetName : w.AssetName,
+                    
+                    IsDeleted          = w.IsDeleted
                 })
-                .OrderByDescending(v => v.CreatedDate)
+                .OrderByDescending(v => v.Date)
                 .ToListAsync();
 
             ApplyFilters();
@@ -294,13 +339,13 @@
         IEnumerable<VariationReportRow> query = allVariations;
 
         if (filterFromDate.HasValue)
-            query = query.Where(v => v.CreatedDate >= filterFromDate.Value);
+            query = query.Where(v => v.Date >= filterFromDate.Value);
 
         if (filterToDate.HasValue)
-            query = query.Where(v => v.CreatedDate <= filterToDate.Value.AddDays(1));
+            query = query.Where(v => v.Date <= filterToDate.Value.AddDays(1));
 
         if (!string.IsNullOrWhiteSpace(filterClient))
-            query = query.Where(v => (v.Client ?? "").Contains(filterClient, StringComparison.OrdinalIgnoreCase));
+            query = query.Where(v => (v.ClientName ?? "").Contains(filterClient, StringComparison.OrdinalIgnoreCase));
 
         if (!string.IsNullOrWhiteSpace(filterAsset))
             query = query.Where(v => (v.AssetName ?? "").Contains(filterAsset, StringComparison.OrdinalIgnoreCase));
@@ -344,7 +389,7 @@
         ws.PageSetup.CenterHorizontally = true;
         ws.PageSetup.FitToPages(1, 1);
 
-        var titleCell = ws.Range(1, 1, 1, 9);
+        var titleCell = ws.Range(1, 1, 1, 19);
         titleCell.Merge();
         titleCell.Value = "VARIATION WORK ORDERS REPORT";
         titleCell.Style.Font.FontSize = 16;
@@ -356,7 +401,7 @@
         ws.Row(1).Height = 30;
 
         var dateRange = $"Generated: {filterFromDate?.ToString("dd/MM/yyyy") ?? "All"} - {filterToDate?.ToString("dd/MM/yyyy") ?? "All"}";
-        var dateCell = ws.Range(2, 1, 2, 9);
+        var dateCell = ws.Range(2, 1, 2, 19);
         dateCell.Merge();
         dateCell.Value = dateRange;
         dateCell.Style.Font.FontSize = 10;
@@ -366,9 +411,14 @@
         ws.Row(2).Height = 18;
 
         var headerRow = 4;
-        var headers = new[] { "Parent WO", "Variation WO", "Client", "Asset", "Quote Amount (AED)", "Quote Status", "Job Status", "Payment Status", "Created Date" };
-        var headerRange = ws.Range(headerRow, 1, headerRow, 9);
-        headerRange.Style.Font.FontSize = 11;
+        var headers = new[] { 
+            "Date", "Contract Code", "Client Name", "Email", "Phone", "Issue Description",
+            "Resource", "Status", "Quote No", "Quote Date", "Quote Description", 
+            "Quote Amount", "Quote Status", "Approval Date", "Job Status", 
+            "Job Completion Date", "JCR Status", "Invoice No", "Payment Status", "Overall Status"
+        };
+        var headerRange = ws.Range(headerRow, 1, headerRow, 19);
+        headerRange.Style.Font.FontSize = 10;
         headerRange.Style.Font.Bold = true;
         headerRange.Style.Font.FontColor = XLColor.White;
         headerRange.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
@@ -393,8 +443,8 @@
             if (v.QuoteStatus == "Approved") approvedTotal += quoteAmt;
             if (v.PaymentStatus == "Paid") paidTotal += quoteAmt;
 
-            var rowRange = ws.Range(dataRow, 1, dataRow, 9);
-            rowRange.Style.Font.FontSize = 10;
+            var rowRange = ws.Range(dataRow, 1, dataRow, 19);
+            rowRange.Style.Font.FontSize = 9;
             rowRange.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
 
             if (v.IsDeleted)
@@ -407,32 +457,42 @@
                 rowRange.Style.Fill.BackgroundColor = XLColor.FromArgb(248, 250, 252);
             }
 
-            ws.Cell(dataRow, 1).Value = v.ParentTaskNumber;
-            ws.Cell(dataRow, 2).Value = v.VariationTaskNumber;
-            ws.Cell(dataRow, 3).Value = v.Client ?? "";
-            ws.Cell(dataRow, 4).Value = v.AssetName ?? "";
+            ws.Cell(dataRow, 1).Value = v.Date?.ToString("dd/MM/yyyy") ?? "";
+            ws.Cell(dataRow, 2).Value = v.ContractCode ?? "";
+            ws.Cell(dataRow, 3).Value = v.ClientName ?? "";
+            ws.Cell(dataRow, 4).Value = v.ClientEmail ?? "";
+            ws.Cell(dataRow, 5).Value = v.ClientPhone ?? "";
+            ws.Cell(dataRow, 6).Value = v.IssueDescription ?? "";
+            ws.Cell(dataRow, 7).Value = v.Resource ?? "";
+            ws.Cell(dataRow, 8).Value = v.Status ?? "";
+            ws.Cell(dataRow, 9).Value = v.QuoteNo ?? "";
+            ws.Cell(dataRow, 10).Value = v.QuoteDate?.ToString("dd/MM/yyyy") ?? "";
+            ws.Cell(dataRow, 11).Value = v.QuoteDescription ?? "";
             
-            var amountCell = ws.Cell(dataRow, 5);
+            var amountCell = ws.Cell(dataRow, 12);
             amountCell.Value = quoteAmt;
             amountCell.Style.NumberFormat.Format = "#,##0.00";
             amountCell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
             
-            ws.Cell(dataRow, 6).Value = v.QuoteStatus ?? "";
-            ws.Cell(dataRow, 7).Value = v.JobStatus ?? "";
-            ws.Cell(dataRow, 8).Value = v.PaymentStatus ?? "";
-            ws.Cell(dataRow, 9).Value = v.CreatedDate?.ToString("dd/MM/yyyy") ?? "";
-
+            ws.Cell(dataRow, 13).Value = v.QuoteStatus ?? "";
+            ws.Cell(dataRow, 14).Value = v.ApprovalDate?.ToString("dd/MM/yyyy") ?? "";
+            ws.Cell(dataRow, 15).Value = v.JobStatus ?? "";
+            ws.Cell(dataRow, 16).Value = v.JobCompletionDate?.ToString("dd/MM/yyyy") ?? "";
+            ws.Cell(dataRow, 17).Value = v.JcrStatus ?? "";
+            ws.Cell(dataRow, 18).Value = v.InvoiceNo ?? "";
+            ws.Cell(dataRow, 19).Value = v.PaymentStatus ?? "";
+            
             if (v.QuoteStatus == "Approved")
-                ws.Cell(dataRow, 6).Style.Font.FontColor = XLColor.FromArgb(34, 197, 94);
+                ws.Cell(dataRow, 13).Style.Font.FontColor = XLColor.FromArgb(34, 197, 94);
             else if (v.QuoteStatus == "Rejected")
-                ws.Cell(dataRow, 6).Style.Font.FontColor = XLColor.FromArgb(220, 38, 38);
+                ws.Cell(dataRow, 13).Style.Font.FontColor = XLColor.FromArgb(220, 38, 38);
 
             if (v.PaymentStatus == "Paid")
-                ws.Cell(dataRow, 8).Style.Font.FontColor = XLColor.FromArgb(34, 197, 94);
+                ws.Cell(dataRow, 19).Style.Font.FontColor = XLColor.FromArgb(34, 197, 94);
             else if (v.PaymentStatus == "Pending")
-                ws.Cell(dataRow, 8).Style.Font.FontColor = XLColor.FromArgb(255, 193, 7);
+                ws.Cell(dataRow, 19).Style.Font.FontColor = XLColor.FromArgb(255, 193, 7);
 
-            ws.Row(dataRow).Height = 18;
+            ws.Row(dataRow).Height = 40;
             dataRow++;
         }
 
@@ -476,15 +536,25 @@
             sumRow++;
         }
 
-        ws.Column(1).Width = 18;
-        ws.Column(2).Width = 18;
-        ws.Column(3).Width = 25;
-        ws.Column(4).Width = 22;
-        ws.Column(5).Width = 18;
-        ws.Column(6).Width = 14;
+        ws.Column(1).Width = 12;
+        ws.Column(2).Width = 14;
+        ws.Column(3).Width = 20;
+        ws.Column(4).Width = 25;
+        ws.Column(5).Width = 15;
+        ws.Column(6).Width = 35;
         ws.Column(7).Width = 14;
-        ws.Column(8).Width = 16;
+        ws.Column(8).Width = 12;
         ws.Column(9).Width = 14;
+        ws.Column(10).Width = 12;
+        ws.Column(11).Width = 25;
+        ws.Column(12).Width = 14;
+        ws.Column(13).Width = 14;
+        ws.Column(14).Width = 14;
+        ws.Column(15).Width = 14;
+        ws.Column(16).Width = 16;
+        ws.Column(17).Width = 12;
+        ws.Column(18).Width = 14;
+        ws.Column(19).Width = 14;
 
         using var stream = new MemoryStream();
         workbook.SaveAs(stream);
@@ -500,13 +570,54 @@
         public string VariationTaskNumber { get; set; } = "";
         public int ParentWorkOrderId { get; set; }
         public string ParentTaskNumber { get; set; } = "";
-        public string? Client { get; set; }
-        public string? AssetName { get; set; }
+        
+        // Date
+        public DateTime? Date { get; set; }
+        
+        // Contract
+        public string? ContractCode { get; set; }
+        
+        // Reported By (Client details)
+        public string? ClientName { get; set; }
+        public string? ClientEmail { get; set; }
+        public string? ClientPhone { get; set; }
+        
+        // Issue Description
+        public string? IssueDescription { get; set; }
+        
+        // Resource
+        public string? Resource { get; set; }
+        
+        // Status
+        public string? Status { get; set; }
+        
+        // Quote
+        public string? QuoteNo { get; set; }
+        public DateTime? QuoteDate { get; set; }
+        public string? QuoteDescription { get; set; }
         public decimal? QuoteAmount { get; set; }
         public string? QuoteStatus { get; set; }
+        
+        // Approval
+        public DateTime? ApprovalDate { get; set; }
+        
+        // Job
         public string? JobStatus { get; set; }
+        public DateTime? JobCompletionDate { get; set; }
+        
+        // JCR
+        public string? JcrStatus { get; set; }
+        
+        // Billing
+        public string? InvoiceNo { get; set; }
         public string? PaymentStatus { get; set; }
-        public DateTime? CreatedDate { get; set; }
+        
+        // Overall
+        public string? OverallStatus { get; set; }
+        
+        // Asset
+        public string? AssetName { get; set; }
+        
         public bool IsDeleted { get; set; }
     }
 }
