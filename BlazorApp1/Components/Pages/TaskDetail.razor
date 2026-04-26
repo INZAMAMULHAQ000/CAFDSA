@@ -1456,6 +1456,117 @@
                                 }
                             </div>
                         }
+
+                        @if (ShouldShowVariations)
+                        {
+                            <div class="mt-4 border-top pt-3">
+                                <!-- ── VARIATION SUMMARY (V6 Step 1) ── -->
+                                <div class="fw-bold text-primary fs-6 mb-3">
+                                    <i class="bi bi-diagram-2-fill me-2"></i>Variation Work Orders
+                                </div>
+
+                                @if (!isVariationWorkOrdersLoading && variationWorkOrders.Count > 0)
+                                {
+                                    <div class="variation-summary-grid mb-3">
+                                        <div class="variation-summary-card">
+                                            <span class="vs-label">Total Variations</span>
+                                            <span class="vs-value text-warning fw-bold">@TotalVariations</span>
+                                        </div>
+                                        <div class="variation-summary-card">
+                                            <span class="vs-label">Total Quoted</span>
+                                            <span class="vs-value text-primary">@FormatVariationCurrencyDisplay(TotalVariationAmount)</span>
+                                        </div>
+                                        <div class="variation-summary-card">
+                                            <span class="vs-label">Total Approved</span>
+                                            <span class="vs-value text-success">@FormatVariationCurrencyDisplay(variationWorkOrders.Where(v => v.QuoteStatus == "Approved").Sum(v => v.QuoteAmount ?? 0m))</span>
+                                        </div>
+                                        <div class="variation-summary-card">
+                                            <span class="vs-label">Total Paid</span>
+                                            <span class="vs-value text-success">@FormatVariationCurrencyDisplay(variationWorkOrders.Where(v => v.PaymentStatus == "Paid").Sum(v => v.QuoteAmount ?? 0m))</span>
+                                        </div>
+                                        <div class="variation-summary-card vs-pending">
+                                            <span class="vs-label">Pending Amount</span>
+                                            <span class="vs-value text-warning">@FormatVariationCurrencyDisplay(variationWorkOrders.Where(v => v.PaymentStatus != "Paid").Sum(v => v.QuoteAmount ?? 0m))</span>
+                                        </div>
+                                    </div>
+                                }
+
+                                @if (isVariationWorkOrdersLoading)
+                                {
+                                    <div class="p-3 border rounded bg-light text-muted small">
+                                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                        Loading variations...
+                                    </div>
+                                }
+                                else if (!string.IsNullOrWhiteSpace(variationWorkOrdersError))
+                                {
+                                    <div class="alert alert-warning py-2 small mb-0">
+                                        <i class="bi bi-exclamation-triangle me-1"></i> @variationWorkOrdersError
+                                    </div>
+                                }
+                                else if (variationWorkOrders.Count == 0)
+                                {
+                                    <div class="p-3 border rounded bg-light text-muted text-center small">
+                                        <i class="bi bi-info-circle me-1"></i> No Variation Work Orders created
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="table-responsive border rounded overflow-hidden bg-white shadow-sm">
+                                        <table class="table table-sm table-hover mb-0 align-middle variation-wo-table">
+                                            <thead class="bg-light">
+                                                <tr class="small text-uppercase fw-bold text-muted border-bottom">
+                                                    <th class="px-3">WO Number</th>
+                                                    <th class="px-3">Status</th>
+                                                    <th class="px-3 text-end">Quote Amount</th>
+                                                    <th class="px-3">Quote Status</th>
+                                                    <th class="px-3">Job Status</th>
+                                                    <th class="px-3">Payment Status</th>
+                                                    <th class="px-3 text-end">Created Date</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var v in variationWorkOrders)
+                                                {
+                                                    <tr @onclick="() => OpenWorkOrderInNewWindow(v.Id)" style="cursor:pointer;">
+                                                        <td class="px-3 fw-bold text-primary">
+                                                            <span class="badge bg-warning text-dark border border-warning-subtle me-2 variation-wo-badge">Variation</span>
+                                                            @v.TaskNumber
+                                                        </td>
+                                                        <td class="px-3">@v.Status</td>
+                                                        <td class="px-3 text-end font-monospace small">@FormatVariationCurrencyDisplay(v.QuoteAmount)</td>
+                                                        <td class="px-3">
+                                                            @{
+                                                                var qsBadge = v.QuoteStatus switch {
+                                                                    "Approved" => "bg-success-subtle text-success border-success-subtle",
+                                                                    "Rejected" => "bg-danger-subtle text-danger border-danger-subtle",
+                                                                    "Sent"     => "bg-info-subtle text-info border-info-subtle",
+                                                                    _          => "bg-secondary-subtle text-secondary border-secondary-subtle"
+                                                                };
+                                                            }
+                                                            <span class="badge @qsBadge border px-2">@(!string.IsNullOrWhiteSpace(v.QuoteStatus) ? v.QuoteStatus : "—")</span>
+                                                        </td>
+                                                        <td class="px-3">@(!string.IsNullOrWhiteSpace(v.JobStatus) ? v.JobStatus : "—")</td>
+                                                        <td class="px-3">
+                                                            @{
+                                                                var psBadge = v.PaymentStatus switch {
+                                                                    "Paid"     => "bg-success-subtle text-success border-success-subtle",
+                                                                    "Pending"  => "bg-warning-subtle text-warning border-warning-subtle",
+                                                                    "Invoiced" => "bg-info-subtle text-info border-info-subtle",
+                                                                    _          => "bg-secondary-subtle text-secondary border-secondary-subtle"
+                                                                };
+                                                            }
+                                                            <span class="badge @psBadge border px-2">@(!string.IsNullOrWhiteSpace(v.PaymentStatus) ? v.PaymentStatus : "—")</span>
+                                                        </td>
+                                                        <td class="px-3 text-end text-muted small">@((v.CreatedDate?.ToString("dd/MM/yyyy")) ?? "—")</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+                            </div>
+                        }
                     </div>
                 }
                 else if (isResource)
