@@ -88,10 +88,14 @@ public class WorkOrderReportDto
     // Variations (VWO)
     public List<WorkOrderReportVariationDto> Variations { get; set; } = new();
     public decimal TotalVariationAmount => Variations.Sum(v => v.Amount);
+
+    // Variation Audit Logs (Transactions/history)
+    public List<WorkOrderReportVariationAuditLogDto> AuditLogs { get; set; } = new();
 }
 
 public class WorkOrderReportVariationDto
 {
+    public int Id { get; set; }
     public string WorkOrderNumber { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public decimal Amount { get; set; }
@@ -99,6 +103,21 @@ public class WorkOrderReportVariationDto
     public string QuoteStatus { get; set; } = string.Empty;
     public string PaymentStatus { get; set; } = string.Empty;
     public DateTime? CreatedDate { get; set; }
+
+    // Nested details for parent report
+    public List<WorkOrderReportActionDto> Actions { get; set; } = new();
+    public List<WorkOrderReportVariationAuditLogDto> AuditLogs { get; set; } = new();
+}
+
+public class WorkOrderReportVariationAuditLogDto
+{
+    public string Action { get; set; } = string.Empty;
+    public string UserName { get; set; } = string.Empty;
+    public DateTime Timestamp { get; set; }
+    public string? FieldName { get; set; }
+    public string? OldValue { get; set; }
+    public string? NewValue { get; set; }
+    public string? Notes { get; set; }
 }
 
 public class WorkOrderReportResourceDto

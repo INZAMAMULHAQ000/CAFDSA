@@ -248,19 +248,38 @@
                 document.body.appendChild(container);
             }
 
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
             const toast = document.createElement('div');
             
-            let bgColor = '#fff';
-            let borderColor = '#ccc';
-            let textColor = '#1f2937';
-            let icon = 'bi-info-circle-fill';
+            let bgColor, borderColor, icon;
             
-            if (type === 'success') { bgColor = '#f0fdf4'; borderColor = '#16a34a'; icon = 'bi-check-circle-fill'; }
-            else if (type === 'danger' || type === 'error') { bgColor = '#fef2f2'; borderColor = '#dc2626'; icon = 'bi-x-circle-fill'; }
-            else if (type === 'warning') { bgColor = '#fffbeb'; borderColor = '#d97706'; icon = 'bi-exclamation-triangle-fill'; }
+            if (type === 'success') { 
+                bgColor = isDark ? '#0D2B22' : '#f0fdf4'; 
+                borderColor = isDark ? '#00D9A0' : '#16a34a'; 
+                icon = 'bi-check-circle-fill'; 
+            }
+            else if (type === 'danger' || type === 'error') { 
+                bgColor = isDark ? '#2B0F16' : '#fef2f2'; 
+                borderColor = isDark ? '#FF6B85' : '#dc2626'; 
+                icon = 'bi-x-circle-fill'; 
+            }
+            else if (type === 'warning') { 
+                bgColor = isDark ? '#2B1F0A' : '#fffbeb'; 
+                borderColor = isDark ? '#FFC040' : '#d97706'; 
+                icon = 'bi-exclamation-triangle-fill'; 
+            }
+            else { 
+                bgColor = isDark ? '#1E2340' : '#ffffff'; 
+                borderColor = isDark ? '#7B8BFF' : '#6366f1'; 
+                icon = 'bi-info-circle-fill'; 
+            }
+            
+            const textColor = isDark ? '#F1F5F9' : '#111';
+            const mutedColor = isDark ? '#64748B' : '#4b5563';
+            const closeColor = isDark ? '#64748B' : '#9ca3af';
             
             toast.style.cssText = `
-                background-color: #ffffff;
+                background-color: ${bgColor};
                 border-left: 6px solid ${borderColor};
                 padding: 16px 20px;
                 border-radius: 8px;
@@ -279,24 +298,22 @@
             toast.innerHTML = `
                 <i class="bi ${icon}" style="font-size: 1.5rem; color: ${borderColor}; margin-top: -2px;"></i>
                 <div style="flex-grow: 1;">
-                    <div style="font-weight: 700; color: #111; margin-bottom: 4px; font-size: 1rem;">${title}</div>
-                    <div style="color: #4b5563; font-size: 0.9rem; line-height: 1.4;">${message}</div>
+                    <div style="font-weight: 700; color: ${textColor}; margin-bottom: 4px; font-size: 1rem;">${title}</div>
+                    <div style="color: ${mutedColor}; font-size: 0.9rem; line-height: 1.4;">${message}</div>
                 </div>
                 <button onclick="this.parentElement.style.opacity='0'; setTimeout(()=>this.parentElement.remove(), 300);" 
-                        style="border: none; background: transparent; cursor: pointer; color: #9ca3af; padding: 0; font-size: 1.2rem; line-height: 1;">
+                        style="border: none; background: transparent; cursor: pointer; color: ${closeColor}; padding: 0; font-size: 1.2rem; line-height: 1;">
                     <i class="bi bi-x"></i>
                 </button>
             `;
 
             container.appendChild(toast);
 
-            // Animate in
             requestAnimationFrame(() => {
                 toast.style.transform = 'translateX(0)';
                 toast.style.opacity = '1';
             });
 
-            // Auto remove
             setTimeout(() => {
                 toast.style.transform = 'translateX(120%)';
                 toast.style.opacity = '0';

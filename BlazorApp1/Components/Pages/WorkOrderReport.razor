@@ -1,4 +1,4 @@
-@page "/workorder-report/{Id:int}"
+@page "/workorder-report/{WorkOrderId:int}"
 @using BlazorApp1.Models
 @using BlazorApp1.Data
 @using Microsoft.EntityFrameworkCore
@@ -421,50 +421,140 @@ else if (report != null)
             </table>
         </div>
 
-        <!-- ── SECTION 11: VARIATION WORK ORDERS (AGGREGATED) ── -->
-        @if (report.Variations.Any())
+        <!-- ── SECTION 11: TRANSACTION HISTORY (AUDIT LOG) ── -->
+        @if (report.AuditLogs.Any())
         {
             <div class="report-section">
-                <div class="section-heading">11. Variation Work Orders</div>
+                <div class="section-heading">11. Transaction & Status History</div>
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>WO Number</th>
-                            <th>Description</th>
-                            <th>Status</th>
-                            <th>Quote Status</th>
-                            <th>Payment</th>
-                            <th class="text-end">Amount (AED)</th>
+                            <th>Action</th>
+                            <th>Field</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Notes</th>
+                            <th>Performed By</th>
+                            <th>Timestamp</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var v in report.Variations)
+                        @foreach (var log in report.AuditLogs)
                         {
                             <tr>
-                                <td class="fw-bold">@v.WorkOrderNumber</td>
-                                <td>@v.Description</td>
-                                <td>@v.Status</td>
-                                <td>@v.QuoteStatus</td>
-                                <td>@v.PaymentStatus</td>
-                                <td class="text-end">@v.Amount.ToString("N2")</td>
+                                <td class="fw-bold">@log.Action</td>
+                                <td>@Val(log.FieldName)</td>
+                                <td class="text-muted">@Val(log.OldValue)</td>
+                                <td class="fw-semibold">@Val(log.NewValue)</td>
+                                <td><small>@Val(log.Notes)</small></td>
+                                <td>@log.UserName</td>
+                                <td class="text-nowrap">@log.Timestamp.ToString("dd/MM/yyyy h:mm tt")</td>
                             </tr>
                         }
                     </tbody>
-                    <tfoot>
-                        <tr style="background: #f1f5f9; font-weight: 700;">
-                            <td colspan="5" class="text-end">Total Variation Amount:</td>
-                            <td class="text-end">@report.TotalVariationAmount.ToString("N2")</td>
-                        </tr>
-                    </tfoot>
                 </table>
             </div>
         }
 
-        <!-- ── SECTION 12: ACTION IMAGES (BEFORE & AFTER) ── -->
+        <!-- ── SECTION 12: VARIATION WORK ORDERS (DETAILED) ── -->
+        @if (report.Variations.Any())
+        {
+            <div class="report-section">
+                <div class="section-heading">12. Variation Work Orders (Details)</div>
+                @foreach (var v in report.Variations)
+                {
+                    <div class="variation-detail-card mb-4" style="border: 1px solid #e2e8f0; margin-top: 10px; break-inside: avoid;">
+                        <div class="variation-header" style="background: #f8fafc; padding: 8px 12px; border-bottom: 2px solid #1e293b; display: flex; justify-content: space-between; align-items: center;">
+                            <span class="fw-bold" style="font-size: 11pt; color: #1e293b;">@v.WorkOrderNumber &mdash; @v.Description</span>
+                            <span class="badge bg-dark">Amount: @v.Amount.ToString("N2") AED</span>
+                        </div>
+                        <div style="padding: 10px;">
+                            <table class="info-table mb-3">
+                                <tr>
+                                    <td class="label">Status</td>
+                                    <td>@ActionStatusCell(v.Status)</td>
+                                    <td class="label">Quote Status</td>
+                                    <td>@v.QuoteStatus</td>
+                                    <td class="label">Payment</td>
+                                    <td>@v.PaymentStatus</td>
+                                </tr>
+                            </table>
+
+                            @if (v.Actions.Any())
+                            {
+                                <div class="mt-2 mb-1 fw-bold small text-uppercase text-muted" style="letter-spacing: 0.5px;">Actions Log for @v.WorkOrderNumber</div>
+                                <table class="data-table small mb-3">
+                                    <thead>
+                                        <tr>
+                                            <th>Action</th>
+                                            <th>Status</th>
+                                            <th>Completed By</th>
+                                            <th class="text-end">Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var a in v.Actions)
+                                        {
+                                            <tr>
+                                                <td>@a.Name</td>
+                                                <td>@ActionStatusCell(a.Status)</td>
+                                                <td>@Val(a.CompletedBy)</td>
+                                                <td class="text-end">@FmtDate(a.CompletedDate)</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+
+                            @if (v.AuditLogs.Any())
+                            {
+                                <div class="mt-2 mb-1 fw-bold small text-uppercase text-muted" style="letter-spacing: 0.5px;">Transaction History for @v.WorkOrderNumber</div>
+                                <table class="data-table small">
+                                    <thead>
+                                        <tr>
+                                            <th>Action</th>
+                                            <th>Change</th>
+                                            <th>By</th>
+                                            <th class="text-end">Timestamp</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var log in v.AuditLogs)
+                                        {
+                                            <tr>
+                                                <td class="fw-bold">@log.Action</td>
+                                                <td>
+                                                    @if (!string.IsNullOrEmpty(log.FieldName))
+                                                    {
+                                                        <span>@log.FieldName: <span class="text-muted">@Val(log.OldValue)</span> &rarr; <b>@Val(log.NewValue)</b></span>
+                                                    }
+                                                    else if (!string.IsNullOrEmpty(log.Notes))
+                                                    {
+                                                        <span>@log.Notes</span>
+                                                    }
+                                                </td>
+                                                <td>@log.UserName</td>
+                                                <td class="text-end text-nowrap">@log.Timestamp.ToString("dd/MM/yyyy h:mm tt")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            }
+                        </div>
+                    </div>
+                }
+                
+                <div class="variation-summary-total" style="background: #1e293b; color: white; padding: 10px 15px; text-align: right; font-weight: 700; margin-top: -10px;">
+                    Total Variation Commitment: AED @report.TotalVariationAmount.ToString("N2")
+                </div>
+            </div>
+        }
+
+        <!-- ── SECTION 13: ACTION IMAGES (BEFORE & AFTER) ── -->
         @if (report.ActionImages.Any())
         {
             <div class="report-section images-page" style="page-break-before: always;">
-                <div class="section-heading">12. Action Proof (Before & After Images)</div>
+                <div class="section-heading">13. Action Proof (Before & After Images)</div>
                 
                 <div class="image-gallery">
                     @foreach (var group in report.ActionImages.GroupBy(i => i.ImageType))
@@ -873,7 +963,7 @@ else if (report != null)
 </style>
 
 @code {
-    [Parameter] public int Id { get; set; }
+    [Parameter] public int WorkOrderId { get; set; }
 
     private WorkOrderReportDto? report;
     private bool isLoading = true;
@@ -901,7 +991,8 @@ else if (report != null)
                 .Include(w => w.Documents).ThenInclude(d => d.UploadedByUser)
                 .Include(w => w.ActionImages).ThenInclude(i => i.Action)
                 .Include(w => w.ActionImages).ThenInclude(i => i.UploadedByUser)
-                .FirstOrDefaultAsync(w => w.Id == Id);
+                .Include(w => w.VariationAuditLogs).ThenInclude(l => l.User)
+                .FirstOrDefaultAsync(w => w.Id == WorkOrderId);
 
             if (wo == null) { errorMessage = "Work order not found."; return; }
             if (wo.Status != "Closed") { errorMessage = "Report is only available for closed work orders."; return; }
@@ -916,6 +1007,13 @@ else if (report != null)
                 .ToList();
 
             var firstAssignment = wo.AssignmentHistories.OrderBy(h => h.ChangedDate).FirstOrDefault();
+
+            // Variations
+            var variationWOs = await db.WorkOrders
+                .Include(v => v.Actions).ThenInclude(a => a.CompletedByUser)
+                .Include(v => v.VariationAuditLogs).ThenInclude(l => l.User)
+                .Where(v => v.ParentWorkOrderId == wo.Id && v.IsVariation)
+                .ToListAsync();
 
             report = new WorkOrderReportDto
             {
@@ -1045,18 +1143,49 @@ else if (report != null)
                 VerifiedBy = wo.AssignedUser?.FullName ?? "-",
 
                 // Variations
-                Variations = await db.WorkOrders
-                    .Where(v => v.ParentWorkOrderId == wo.Id && v.IsVariation)
-                    .Select(v => new WorkOrderReportVariationDto
+                Variations = variationWOs.Select(v => new WorkOrderReportVariationDto
+                {
+                    Id = v.Id,
+                    WorkOrderNumber = v.TaskNumber,
+                    Description = v.Description,
+                    Amount = v.QuoteAmount ?? 0m,
+                    Status = v.Status,
+                    QuoteStatus = v.QuoteStatus ?? "-",
+                    PaymentStatus = v.PaymentStatus ?? "-",
+                    CreatedDate = v.CreatedTime,
+                    Actions = v.Actions.OrderBy(a => a.Actioned).Select(a => new WorkOrderReportActionDto
                     {
-                        WorkOrderNumber = v.TaskNumber,
-                        Description = v.Description,
-                        Amount = v.QuoteAmount ?? 0m,
-                        Status = v.Status,
-                        QuoteStatus = v.QuoteStatus ?? "-",
-                        PaymentStatus = v.PaymentStatus ?? "-",
-                        CreatedDate = v.CreatedTime
-                    }).ToListAsync()
+                        Name = a.Name,
+                        Status = a.Status,
+                        Actioned = a.Actioned,
+                        CompletedBy = a.CompletedByUser?.FullName,
+                        CompletedDate = a.CompletedDate,
+                        Comments = a.Comments,
+                        Remarks = a.Remarks
+                    }).ToList(),
+                    AuditLogs = v.VariationAuditLogs.OrderByDescending(l => l.Timestamp).Select(l => new WorkOrderReportVariationAuditLogDto
+                    {
+                        Action = l.Action,
+                        UserName = l.UserName ?? l.User?.FullName ?? "-",
+                        Timestamp = l.Timestamp,
+                        FieldName = l.FieldName,
+                        OldValue = l.OldValue,
+                        NewValue = l.NewValue,
+                        Notes = l.Notes
+                    }).ToList()
+                }).ToList(),
+
+                // Main WO Audit Logs
+                AuditLogs = wo.VariationAuditLogs.OrderByDescending(l => l.Timestamp).Select(l => new WorkOrderReportVariationAuditLogDto
+                {
+                    Action = l.Action,
+                    UserName = l.UserName ?? l.User?.FullName ?? "-",
+                    Timestamp = l.Timestamp,
+                    FieldName = l.FieldName,
+                    OldValue = l.OldValue,
+                    NewValue = l.NewValue,
+                    Notes = l.Notes
+                }).ToList()
             };
         }
         catch (Exception ex)
@@ -1081,9 +1210,9 @@ else if (report != null)
         if (string.IsNullOrEmpty(s) && actual.HasValue && due.HasValue)
             s = actual.Value <= due.Value ? "OK" : "BREACHED";
 
-        if (s == "OK") { <span class="sla-within">&#10003; Within SLA</span>; }
-        else if (s == "BREACHED") { <span class="sla-breached">&#10007; Breached</span>; }
-        else { <span>-</span>; }
+        if (s == "OK") { <span class="sla-within">&#10003; Within SLA</span> }
+        else if (s == "BREACHED") { <span class="sla-breached">&#10007; Breached</span> }
+        else { <span>-</span> }
     };
 
     private RenderFragment ActionStatusCell(string status) => __builder =>
@@ -1094,7 +1223,7 @@ else if (report != null)
             "failed"    => "status-failed",
             _           => "status-pending"
         };
-        <span class="@css">@(string.IsNullOrWhiteSpace(status) ? "-" : status)</span>;
+        <span class="@css">@(string.IsNullOrWhiteSpace(status) ? "-" : status)</span>
     };
 
     private async Task PrintReport()

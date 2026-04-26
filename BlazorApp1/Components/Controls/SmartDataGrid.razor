@@ -11,7 +11,7 @@
             @if (ShowGlobalSearch)
             {
                 <div class="input-group input-group-sm" style="max-width: 400px;">
-                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <span class="input-group-text border-end-0"><i class="bi bi-search"></i></span>
                     <input type="text" class="form-control border-start-0" placeholder="Global search..." 
                            @bind="GlobalSearchTerm" @bind:event="oninput" @onkeyup="HandleGlobalSearch" />
                 </div>
@@ -28,7 +28,7 @@
         </div>
     </div>
 
-    <div class="smart-grid-container flex-grow-1 @(IsLoading ? "loading" : "")" style="position: relative; overflow: auto; border: 1px solid #dee2e6; border-radius: 4px;">
+    <div class="smart-grid-container flex-grow-1 @(IsLoading ? "loading" : "")" style="position: relative; overflow: auto; border: 1px solid var(--border-color); border-radius: 4px;">
         <table id="@GridId" class="table table-hover table-sm mb-0 smart-table" style="table-layout: fixed; width: 100%;">
             <thead class="sticky-top bg-light shadow-sm">
                 <tr>
@@ -133,6 +133,19 @@
     }
     .column-resizer:hover, .column-resizer.resizing { background: var(--primary); opacity: 0.5; }
     
+    .input-group-text {
+        background-color: var(--card-bg);
+        border-color: var(--border-color);
+        color: var(--text-muted);
+    }
+    .smart-grid-container {
+        background-color: var(--card-bg);
+    }
+    .smart-grid-toolbar .input-group .form-control {
+        background-color: var(--card-bg);
+        color: var(--text-main);
+        border-color: var(--border-color);
+    }
     .cursor-pointer { cursor: pointer; }
     .cursor-pointer:hover { background-color: rgba(0,0,0,0.02); }
     

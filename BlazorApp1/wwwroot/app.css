@@ -1138,3 +1138,350 @@ h1, h2, h3, h4, h5, h6 {
     letter-spacing: 0.06em;
     text-transform: uppercase;
 }
+
+/* ============================================================
+   DARK MODE OVERRIDES FOR HARDCODED INLINE STYLES
+   ============================================================ */
+
+/* Alert backgrounds */
+[data-theme="dark"] .alert-info {
+    background-color: rgba(91, 106, 240, 0.1) !important;
+    border-color: var(--primary) !important;
+    color: var(--primary) !important;
+}
+[data-theme="dark"] .alert-warning {
+    background-color: rgba(255, 176, 32, 0.1) !important;
+    border-color: var(--warning) !important;
+    color: var(--warning) !important;
+}
+[data-theme="dark"] .alert-secondary {
+    background-color: var(--item-bg) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-muted) !important;
+}
+[data-theme="dark"] .alert-danger {
+    background-color: rgba(255, 77, 109, 0.1) !important;
+    border-color: var(--danger) !important;
+    color: var(--danger) !important;
+}
+[data-theme="dark"] .alert-success {
+    background-color: rgba(0, 196, 140, 0.1) !important;
+    border-color: var(--success) !important;
+    color: var(--success) !important;
+}
+
+/* Card background overrides */
+[data-theme="dark"] .card {
+    background-color: var(--card-bg) !important;
+    color: var(--text-main) !important;
+}
+
+/* Stat card values */
+[data-theme="dark"] .stat-card .value {
+    color: var(--text-main) !important;
+}
+
+/* Smart grid container */
+[data-theme="dark"] .smart-grid-container {
+    border-color: var(--border-color) !important;
+    background-color: var(--card-bg);
+}
+
+/* Badge overrides for hardcoded button styles */
+[data-theme="dark"] .badge.bg-primary {
+    background-color: var(--primary) !important;
+}
+[data-theme="dark"] .badge.bg-success {
+    background-color: var(--success) !important;
+}
+[data-theme="dark"] .badge.bg-danger {
+    background-color: var(--danger) !important;
+}
+[data-theme="dark"] .badge.bg-warning {
+    background-color: var(--warning) !important;
+    color: #111 !important;
+}
+[data-theme="dark"] .badge.bg-secondary {
+    background-color: var(--text-muted) !important;
+}
+
+/* Table overrides */
+[data-theme="dark"] .table {
+    color: var(--text-main);
+}
+[data-theme="dark"] .table-sub-header {
+    background-color: var(--surface-muted) !important;
+    color: var(--text-main) !important;
+}
+
+/* VWO pill styles */
+[data-theme="dark"] .vwo-pill-draft {
+    background-color: var(--surface-muted) !important;
+    color: var(--text-muted) !important;
+}
+[data-theme="dark"] .vwo-pill-sent {
+    background-color: rgba(91, 106, 240, 0.15) !important;
+    color: var(--primary) !important;
+}
+[data-theme="dark"] .vwo-pill-approved {
+    background-color: rgba(0, 196, 140, 0.15) !important;
+    color: var(--success) !important;
+}
+[data-theme="dark"] .vwo-pill-rejected {
+    background-color: rgba(255, 77, 109, 0.15) !important;
+    color: var(--danger) !important;
+}
+
+/* Dropdown toggle button */
+[data-theme="dark"] .dropdown-toggle {
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
+}
+
+/* Input fields with hardcoded backgrounds */
+[data-theme="dark"] input[type="text"].form-control,
+[data-theme="dark"] input.form-control {
+    background-color: var(--input-bg) !important;
+    border-color: var(--input-border) !important;
+    color: var(--input-text) !important;
+}
+
+/* Page headings */
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4 {
+    color: var(--text-main) !important;
+}
+
+/* Smart column headers */
+[data-theme="dark"] .smart-column-header {
+    background-color: var(--table-header-bg) !important;
+    color: var(--text-muted) !important;
+}
+
+/* Smart data row */
+[data-theme="dark"] .smart-data-row:hover {
+    background-color: var(--table-row-hover) !important;
+}
+
+/* Bottom action bar in TaskDetail */
+[data-theme="dark"] .bottom-action-bar {
+    background: var(--card-bg);
+    border-top-color: var(--border-color);
+}
+[data-theme="dark"] .btn-save-primary {
+    background: var(--primary);
+}
+[data-theme="dark"] .btn-save-primary:hover:not(:disabled) {
+    background: var(--primary-dark);
+}
+
+/* VWO timeline cards */
+[data-theme="dark"] .vwo-timeline-bg {
+    background: var(--card-bg) !important;
+}
+[data-theme="dark"] .vwo-card {
+    background: var(--card-bg) !important;
+}
+[data-theme="dark"] .vwo-field-value {
+    color: var(--text-main) !important;
+}
+[data-theme="dark"] .vwo-field-label {
+    color: var(--text-muted) !important;
+}
+[data-theme="dark"] .vwo-card-head {
+    color: var(--primary) !important;
+}
+
+/* Admin dashboard stat cards */
+[data-theme="dark"] .stat-card {
+    background-color: var(--card-bg) !important;
+    border-color: var(--border-color) !important;
+}
+
+/* Text utility classes */
+.text-danger {
+    color: var(--danger) !important;
+}
+.text-success {
+    color: var(--success) !important;
+}
+
+/* Stat card warning variant */
+.stat-card-warning {
+    background-color: rgba(255, 176, 32, 0.08) !important;
+    border-color: var(--warning) !important;
+}
+[data-theme="dark"] .stat-card-warning {
+    background-color: rgba(255, 176, 32, 0.1) !important;
+}
+
+/* Stat card text warning for dark mode */
+.text-warning {
+    color: var(--warning) !important;
+}
+
+/* Input group text in dark mode */
+[data-theme="dark"] .input-group-text {
+    background-color: var(--card-bg) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-muted) !important;
+}
+
+/* Search container in dark mode */
+[data-theme="dark"] .search-container {
+    background-color: var(--card-bg);
+}
+
+/* Table container in dark mode */
+[data-theme="dark"] .cafm-table-container {
+    background-color: var(--card-bg) !important;
+}
+
+/* Card header in dark mode */
+[data-theme="dark"] .card-header {
+    background-color: var(--surface-muted) !important;
+    border-bottom-color: var(--border-color) !important;
+}
+
+/* Background utilities */
+.bg-white {
+    background-color: var(--card-bg) !important;
+}
+.bg-light {
+    background-color: var(--surface-muted) !important;
+}
+.bg-light-blue {
+    background-color: var(--item-bg) !important;
+}
+
+/* Cursor pointer utility */
+.cursor-pointer {
+    cursor: pointer;
+}
+
+/* ============================================================
+   TASK DETAIL PAGE DARK MODE OVERRIDES
+   ============================================================ */
+
+/* Toolbar */
+[data-theme="dark"] .toolbar {
+    background-color: var(--surface-muted) !important;
+}
+
+/* Inner sidebar */
+[data-theme="dark"] .inner-sidebar {
+    background-color: var(--surface-muted) !important;
+}
+
+/* Inner sidebar nav links */
+[data-theme="dark"] .inner-sidebar .nav-link {
+    color: var(--text-muted);
+}
+[data-theme="dark"] .inner-sidebar .nav-link:hover {
+    background-color: var(--sidebar-hover);
+    color: #fff;
+}
+[data-theme="dark"] .inner-sidebar .nav-link.active {
+    background-color: var(--sidebar-active-bg);
+    color: var(--primary);
+}
+
+/* Sidebar group labels */
+[data-theme="dark"] .sidebar-group-label {
+    color: var(--text-muted);
+}
+
+/* Dropdown toggle (Assign button) */
+[data-theme="dark"] .dropdown-toggle {
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
+}
+
+/* Badge closed state */
+[data-theme="dark"] .badge-closed-state {
+    background-color: var(--text-muted) !important;
+    color: #fff !important;
+}
+
+/* SLA header banner */
+[data-theme="dark"] .sla-header-banner {
+    background-color: var(--card-bg) !important;
+}
+
+/* Closed ticket alert */
+[data-theme="dark"] .closed-ticket-alert {
+    background-color: var(--surface-muted) !important;
+}
+
+/* Card in task detail */
+[data-theme="dark"] .task-detail-card {
+    background-color: var(--card-bg) !important;
+}
+
+/* Task inner sidebar */
+[data-theme="dark"] #task-inner-sidebar {
+    background-color: var(--surface-muted);
+}
+
+/* Tab content area */
+[data-theme="dark"] .tab-content-area {
+    background-color: var(--body-bg);
+}
+
+/* Comment/notes section */
+[data-theme="dark"] .comment-section {
+    background-color: var(--card-bg);
+}
+
+/* Action button colors in TaskDetail */
+[data-theme="dark"] .btn-task-action {
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: #fff !important;
+}
+
+/* VWO badge */
+[data-theme="dark"] .vwo-badge {
+    background-color: var(--badge-bg);
+    color: var(--badge-text);
+}
+
+/* Assignee badge */
+[data-theme="dark"] .assignee-badge {
+    background-color: var(--primary-soft) !important;
+    color: var(--primary) !important;
+}
+
+/* Time picker */
+[data-theme="dark"] .time-picker {
+    background-color: var(--input-bg);
+    color: var(--input-text);
+    border-color: var(--input-border);
+}
+
+/* Action bar bottom */
+[data-theme="dark"] .action-bar-bottom {
+    background-color: var(--card-bg);
+    border-top-color: var(--border-color);
+}
+
+/* Status history */
+[data-theme="dark"] .status-history {
+    background-color: var(--card-bg);
+}
+
+/* Documents area */
+[data-theme="dark"] .documents-area {
+    background-color: var(--card-bg);
+}
+
+/* Requirements area */
+[data-theme="dark"] .requirements-area {
+    background-color: var(--card-bg);
+}
+
+/* Resources area */
+[data-theme="dark"] .resources-area {
+    background-color: var(--card-bg);
+}
