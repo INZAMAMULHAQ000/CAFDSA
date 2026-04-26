@@ -145,35 +145,6 @@
                 }
                 @task.TaskNumber - @task.Description
             </h4>
-            @if (IsRmWorkOrder && !task.IsVariation && !IsPpmWorkOrder && task.Status != "Closed")
-            {
-                @if (AuthService.CanManageVariations)
-                {
-                    <button type="button" class="btn btn-sm btn-outline-warning fw-bold shadow-sm" @onclick="CreateVariationWorkOrder" disabled="@isCreatingVariation">
-                        @if (isCreatingVariation)
-                        {
-                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                            <span>Creating...</span>
-                        }
-                        else
-                        {
-                            <i class="bi bi-diagram-2-fill me-1"></i> <span>Create Variation Work Order</span>
-                        }
-                    </button>
-                    @if (!string.IsNullOrEmpty(variationCreateError))
-                    {
-                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle ms-2 px-2 py-1" style="font-size:0.75rem;">
-                            <i class="bi bi-exclamation-triangle-fill me-1"></i>@variationCreateError
-                        </span>
-                    }
-                }
-                else
-                {
-                    <span class="badge bg-secondary-subtle text-secondary border ms-2 px-2 py-1" style="font-size:0.75rem;">
-                        <i class="bi bi-lock-fill me-1"></i> View only — contact a Manager to raise a variation
-                    </span>
-                }
-            }
         </div>
     </div>
 
@@ -2323,17 +2294,48 @@
                 }
                 @if (task.Status != "Closed")
                 {
-                <button class="btn btn-save-primary px-4 py-2 shadow-sm" @onclick="(() => HandleSave())" disabled="@isSaving">
-                    @if (isSaving)
-                    {
-                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                    }
-                    else
-                    {
-                        <i class="bi bi-save me-1"></i>
-                    }
-                    Save Task
-                </button>
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="btn btn-save-primary px-4 py-2 shadow-sm" @onclick="(() => HandleSave())" disabled="@isSaving">
+                            @if (isSaving)
+                            {
+                                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-save me-1"></i>
+                            }
+                            Save Task
+                        </button>
+                        
+                        @if (IsNcWorkOrder && !task.IsVariation && AuthService.CanManageVariations)
+                        {
+                            @if (variationWorkOrders.Any())
+                            {
+                                var firstVwo = variationWorkOrders.First();
+                                <button type="button" class="btn btn-outline-warning px-4 py-2 shadow-sm fw-bold" 
+                                        @onclick="() => OpenSpecificVariation(firstVwo.Id)" 
+                                        disabled="@isCreatingVariation">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i> Open Variation WO
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-warning px-4 py-2 shadow-sm fw-bold" 
+                                        @onclick="HandleCreateNewVariation" 
+                                        disabled="@(isSaving || isCreatingVariation)">
+                                    @if (isCreatingVariation)
+                                    {
+                                        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-diagram-2-fill me-1"></i>
+                                    }
+                                    Create Variation WO
+                                </button>
+                            }
+                        }
+                    </div>
                 }
             </div>
         </div>
@@ -3028,6 +3030,7 @@
     // PPM-specific variables
     private bool IsPpmWorkOrder => string.Equals((task.ServiceType ?? "").Trim(), "PPM", StringComparison.OrdinalIgnoreCase);
     private bool IsRmWorkOrder => string.Equals((task.ServiceType ?? "").Trim(), "RM", StringComparison.OrdinalIgnoreCase);
+    private bool IsNcWorkOrder => IsRmWorkOrder && (task.Problem?.Trim().StartsWith("NC", StringComparison.OrdinalIgnoreCase) ?? false);
 
     private bool ShouldShowVariations =>
         task.Id != 0 &&
@@ -4537,7 +4540,9 @@
                         NotificationService.ShowWarning(warnProp.GetString() ?? "");
                     }
                     NotificationService.ShowSuccess("Variation Work Order created successfully.");
-                    await JS.InvokeVoidAsync("open", $"/workorders/{newId}", "_blank");
+                    // V7: Force opening in a new window instead of a browser tab
+                    var windowFeatures = "width=1200,height=900,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes";
+                    await JS.InvokeVoidAsync("window.open", $"/workorders/{newId}", $"Variation_{newId}", windowFeatures);
                     await LoadTask();
                     await LoadVariationWorkOrders();
                 }
@@ -4559,6 +4564,34 @@
         {
             isCreatingVariation = false;
             StateHasChanged();
+        }
+    }
+
+    private async Task OpenSpecificVariation(int vwoId)
+    {
+        var windowFeatures = "width=1200,height=900,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes";
+        await JS.InvokeVoidAsync("window.open", $"/workorders/{vwoId}", $"Variation_{vwoId}", windowFeatures);
+    }
+
+    private async Task HandleCreateNewVariation()
+    {
+        if (isSaving) return;
+        
+        // 1. Save the parent ticket first
+        await HandleSave();
+        
+        // 2. Double check if one was added while saving (concurrency safety)
+        await LoadVariationWorkOrders();
+        if (variationWorkOrders.Any())
+        {
+            await OpenSpecificVariation(variationWorkOrders.First().Id);
+            return;
+        }
+
+        // 3. If save was successful and still no variation, create it
+        if (!isSaving && !hasUnsavedChanges)
+        {
+            await CreateVariationWorkOrder();
         }
     }
 
