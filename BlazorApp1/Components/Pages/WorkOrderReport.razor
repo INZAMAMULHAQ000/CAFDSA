@@ -74,7 +74,7 @@ else if (report != null)
                 </tr>
                 <tr>
                     <td class="label">Service Type</td>
-                    <td><span class="service-type-badge">@Val(report.ServiceType)</span></td>
+                    <td><span class="service-type-badge">@(report.IsVariation ? "RM/VM" : Val(report.ServiceType))</span></td>
                     <td class="label">Category</td>
                     <td>@Val(report.Category)</td>
                 </tr>
@@ -425,34 +425,8 @@ else if (report != null)
         @if (report.AuditLogs.Any())
         {
             <div class="report-section">
-                <div class="section-heading">11. Transaction & Status History</div>
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>Action</th>
-                            <th>Field</th>
-                            <th>From</th>
-                            <th>To</th>
-                            <th>Notes</th>
-                            <th>Performed By</th>
-                            <th>Timestamp</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var log in report.AuditLogs)
-                        {
-                            <tr>
-                                <td class="fw-bold">@log.Action</td>
-                                <td>@Val(log.FieldName)</td>
-                                <td class="text-muted">@Val(log.OldValue)</td>
-                                <td class="fw-semibold">@Val(log.NewValue)</td>
-                                <td><small>@Val(log.Notes)</small></td>
-                                <td>@log.UserName</td>
-                                <td class="text-nowrap">@log.Timestamp.ToString("dd/MM/yyyy h:mm tt")</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                <div class="section-heading">11. Transaction & Status History (Parent WO)</div>
+                @AuditLogTables(report.AuditLogs)
             </div>
         }
 
@@ -508,37 +482,7 @@ else if (report != null)
 
                             @if (v.AuditLogs.Any())
                             {
-                                <div class="mt-2 mb-1 fw-bold small text-uppercase text-muted" style="letter-spacing: 0.5px;">Transaction History for @v.WorkOrderNumber</div>
-                                <table class="data-table small">
-                                    <thead>
-                                        <tr>
-                                            <th>Action</th>
-                                            <th>Change</th>
-                                            <th>By</th>
-                                            <th class="text-end">Timestamp</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var log in v.AuditLogs)
-                                        {
-                                            <tr>
-                                                <td class="fw-bold">@log.Action</td>
-                                                <td>
-                                                    @if (!string.IsNullOrEmpty(log.FieldName))
-                                                    {
-                                                        <span>@log.FieldName: <span class="text-muted">@Val(log.OldValue)</span> &rarr; <b>@Val(log.NewValue)</b></span>
-                                                    }
-                                                    else if (!string.IsNullOrEmpty(log.Notes))
-                                                    {
-                                                        <span>@log.Notes</span>
-                                                    }
-                                                </td>
-                                                <td>@log.UserName</td>
-                                                <td class="text-end text-nowrap">@log.Timestamp.ToString("dd/MM/yyyy h:mm tt")</td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
+                                @AuditLogTables(v.AuditLogs, $"for {v.WorkOrderNumber}")
                             }
                         </div>
                     </div>
@@ -1030,6 +974,7 @@ else if (report != null)
                                ?? wo.ReporterProfile?.FullName
                                ?? wo.Reporter,
                 Priority = wo.Priority,
+                IsVariation = wo.IsVariation || wo.ParentWorkOrderId.HasValue || variationWOs.Any(),
                 ServiceType = wo.ServiceType,
                 Description = wo.Description,
                 Category = wo.Category,
@@ -1163,7 +1108,7 @@ else if (report != null)
                         Comments = a.Comments,
                         Remarks = a.Remarks
                     }).ToList(),
-                    AuditLogs = v.VariationAuditLogs.OrderByDescending(l => l.Timestamp).Select(l => new WorkOrderReportVariationAuditLogDto
+                    AuditLogs = v.VariationAuditLogs.OrderBy(l => l.Timestamp).Select(l => new WorkOrderReportVariationAuditLogDto
                     {
                         Action = l.Action,
                         UserName = l.UserName ?? l.User?.FullName ?? "-",
@@ -1176,7 +1121,7 @@ else if (report != null)
                 }).ToList(),
 
                 // Main WO Audit Logs
-                AuditLogs = wo.VariationAuditLogs.OrderByDescending(l => l.Timestamp).Select(l => new WorkOrderReportVariationAuditLogDto
+                AuditLogs = wo.VariationAuditLogs.OrderBy(l => l.Timestamp).Select(l => new WorkOrderReportVariationAuditLogDto
                 {
                     Action = l.Action,
                     UserName = l.UserName ?? l.User?.FullName ?? "-",
@@ -1224,6 +1169,74 @@ else if (report != null)
             _           => "status-pending"
         };
         <span class="@css">@(string.IsNullOrWhiteSpace(status) ? "-" : status)</span>
+    };
+
+    private RenderFragment AuditLogTables(List<WorkOrderReportVariationAuditLogDto> logs, string titleSuffix = "") => __builder =>
+    {
+        if (logs == null || !logs.Any()) return;
+
+        var quoteLogs = logs.Where(l => l.Action == "QuoteUpdated" || (l.FieldName?.Contains("Quote", StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
+        var jobLogs = logs.Where(l => (l.Action == "Updated" || l.Action == "JobUpdated") && 
+            (new[] { "ResourceType", "JobStatus", "JcrStatus", "ApprovalDate", "JobCompletionDate" }.Contains(l.FieldName) || 
+             (l.FieldName?.Contains("Job", StringComparison.OrdinalIgnoreCase) ?? false))).ToList();
+        var paymentLogs = logs.Where(l => l.Action == "PaymentUpdated" || 
+            (new[] { "InvoiceNo", "PaymentStatus" }.Contains(l.FieldName) || 
+             (l.FieldName?.Contains("Payment", StringComparison.OrdinalIgnoreCase) ?? false) ||
+             (l.FieldName?.Contains("Invoice", StringComparison.OrdinalIgnoreCase) ?? false))).ToList();
+        var statusLogs = logs.Where(l => l.Action == "StatusChanged" || l.FieldName == "Status").ToList();
+
+        if (quoteLogs.Any())
+        {
+            <div class="mt-3 mb-1 fw-bold small text-uppercase text-primary" style="letter-spacing: 0.5px; font-size: 8pt;">Quote Details @titleSuffix</div>
+            @RenderAuditTable(quoteLogs)
+        }
+        if (jobLogs.Any())
+        {
+            <div class="mt-3 mb-1 fw-bold small text-uppercase text-secondary" style="letter-spacing: 0.5px; font-size: 8pt;">Job Execution Details @titleSuffix</div>
+            @RenderAuditTable(jobLogs)
+        }
+        if (paymentLogs.Any())
+        {
+            <div class="mt-3 mb-1 fw-bold small text-uppercase text-success" style="letter-spacing: 0.5px; font-size: 8pt;">Financial & Payment Details @titleSuffix</div>
+            @RenderAuditTable(paymentLogs)
+        }
+        if (statusLogs.Any())
+        {
+            <div class="mt-3 mb-1 fw-bold small text-uppercase text-dark" style="letter-spacing: 0.5px; font-size: 8pt;">Completion & Status History @titleSuffix</div>
+            @RenderAuditTable(statusLogs)
+        }
+    };
+
+    private RenderFragment RenderAuditTable(List<WorkOrderReportVariationAuditLogDto> logs) => __builder =>
+    {
+        <table class="data-table small mb-3">
+            <thead>
+                <tr>
+                    <th style="width: 120px;">Action</th>
+                    <th>Change Details</th>
+                    <th class="text-end" style="width: 160px;">Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var log in logs)
+                {
+                    <tr>
+                        <td class="fw-bold">@log.Action</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(log.FieldName))
+                            {
+                                <span>@log.FieldName: <span class="text-muted">@Val(log.OldValue)</span> &rarr; <b class="text-dark">@Val(log.NewValue)</b></span>
+                            }
+                            else if (!string.IsNullOrEmpty(log.Notes))
+                            {
+                                <span>@log.Notes</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">@log.Timestamp.ToString("dd/MM/yyyy h:mm tt")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     };
 
     private async Task PrintReport()

@@ -86,6 +86,7 @@ public class WorkOrderReportDto
     public string VerifiedBy { get; set; } = string.Empty;
 
     // Variations (VWO)
+    public bool IsVariation { get; set; }
     public List<WorkOrderReportVariationDto> Variations { get; set; } = new();
     public decimal TotalVariationAmount => Variations.Sum(v => v.Amount);
 

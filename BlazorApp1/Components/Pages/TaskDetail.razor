@@ -4452,7 +4452,7 @@
 
     private async Task OpenReport()
     {
-        await JS.InvokeVoidAsync("window.open", $"/workorders/{task.Id}", "WorkOrderReport", "width=1000,height=800");
+        await JS.InvokeVoidAsync("window.open", $"/workorder-report/{task.Id}", "WorkOrderReport", "width=1000,height=800");
     }
 
     // Admin-only: Mark WO as Closed (final state, overrides LOC logic)
