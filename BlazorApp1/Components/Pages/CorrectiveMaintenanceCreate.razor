@@ -42,6 +42,13 @@
                             <ValidationSummary class="text-danger" />
 
                             <div class="row">
+                                <!-- Raised By (Auto-filled, Read-only) -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Raised By</label>
+                                    <input type="text" class="form-control" value="@raisedByDisplay" readonly />
+                                    <small class="text-muted">Automatically set from your login</small>
+                                </div>
+
                                 <!-- Asset Selection -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Asset <span class="text-danger">*</span></label>
@@ -142,12 +149,19 @@
     private CorrectiveMaintenanceCreateDto model = new();
     private List<Asset> assets = new();
     private string locationDisplay = "N/A";
+    private string raisedByDisplay = "N/A";
     private bool isSubmitting = false;
 
     protected override async Task OnInitializedAsync()
     {
         await AuthService.EnsureInitializedAsync();
         await LoadAssets();
+        
+        // Auto-populate Raised By from current logged-in user
+        if (AuthService.CurrentUser != null)
+        {
+            raisedByDisplay = AuthService.CurrentUser.FullName;
+        }
     }
 
     private async Task LoadAssets()
