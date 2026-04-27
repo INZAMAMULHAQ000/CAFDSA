@@ -2452,7 +2452,8 @@
                             Save Task
                         </button>
                         
-                        @if (IsNcWorkOrder && !task.IsVariation && AuthService.CanManageVariations)
+                        @* Show Create Variation WO button for both RM and CM when NC issue is detected *@
+                        @if ((IsRmWorkOrder || IsCmWorkOrder) && !task.IsVariation && IsNcWorkOrder && AuthService.CanManageVariations)
                         {
                             @if (variationWorkOrders.Any())
                             {
@@ -2479,6 +2480,14 @@
                                     Create Variation WO
                                 </button>
                             }
+                        }
+                        
+                        @* Debug info - remove after testing *@
+                        @if (isAdmin)
+                        {
+                            <small class="text-muted ms-2" style="font-size: 0.7rem;">
+                                [Debug: Type=@task.ServiceType, Problem=@task.Problem, IsNC=@IsNcWorkOrder, CanManage=@AuthService.CanManageVariations]
+                            </small>
                         }
                     </div>
                 }
@@ -3175,12 +3184,35 @@
     // PPM-specific variables
     private bool IsPpmWorkOrder => string.Equals((task.ServiceType ?? "").Trim(), "PPM", StringComparison.OrdinalIgnoreCase);
     private bool IsRmWorkOrder => string.Equals((task.ServiceType ?? "").Trim(), "RM", StringComparison.OrdinalIgnoreCase);
-    private bool IsNcWorkOrder => IsRmWorkOrder && (task.Problem?.Trim().StartsWith("NC", StringComparison.OrdinalIgnoreCase) ?? false);
+    private bool IsCmWorkOrder => string.Equals((task.ServiceType ?? "").Trim(), "CM", StringComparison.OrdinalIgnoreCase);
+    
+    // NC Work Order detection - works for both RM and CM
+    private bool IsNcWorkOrder
+    {
+        get
+        {
+            // For RM: Problem starts with "NC"
+            if (IsRmWorkOrder && (task.Problem?.Trim().StartsWith("NC", StringComparison.OrdinalIgnoreCase) ?? false))
+                return true;
+            
+            // For CM: Problem is "Non-Contract Work" OR starts with "NC"
+            if (IsCmWorkOrder)
+            {
+                var problem = task.Problem?.Trim() ?? "";
+                if (string.Equals(problem, "Non-Contract Work", StringComparison.OrdinalIgnoreCase))
+                    return true;
+                if (problem.StartsWith("NC", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            
+            return false;
+        }
+    }
 
     private bool ShouldShowVariations =>
         task.Id != 0 &&
         !task.IsVariation &&
-        IsRmWorkOrder &&
+        (IsRmWorkOrder || IsCmWorkOrder) &&
         !IsPpmWorkOrder;
 
     private int TotalVariations => variationWorkOrders.Count;

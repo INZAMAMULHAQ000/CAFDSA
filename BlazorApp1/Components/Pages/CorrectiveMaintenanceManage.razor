@@ -6,6 +6,8 @@
 @inject CorrectiveMaintenanceService CmService
 @inject AuthService AuthService
 @inject NotificationService NotificationService
+@inject NavigationManager NavManager
+@inject IJSRuntime JS
 
 <PageTitle>Manage CM Work Orders</PageTitle>
 
@@ -103,6 +105,7 @@
                                             <th>Task Number</th>
                                             <th>Raised By</th>
                                             <th>Asset</th>
+                                            <th>Work Type</th>
                                             <th>Priority</th>
                                             <th>Assigned To</th>
                                             <th>SLA Status</th>
@@ -112,6 +115,9 @@
                                     <tbody>
                                         @foreach (var wo in GetFilteredWorkOrders(currentFilter))
                                         {
+                                            var isNonContract = wo.Problem == "Non-Contract Work";
+                                            var hasVariation = variationWorkOrders.ContainsKey(wo.Id) && variationWorkOrders[wo.Id].Any();
+                                            
                                             <tr>
                                                 <td>
                                                     <strong>@wo.TaskNumber</strong><br />
@@ -123,6 +129,18 @@
                                                     {
                                                         <span>@wo.Asset.AssetCode</span><br />
                                                         <small class="text-muted">@wo.Asset.AssetName</small>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (isNonContract)
+                                                    {
+                                                        <span class="badge bg-warning text-dark">
+                                                            <i class="bi bi-exclamation-triangle me-1"></i>NC
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-success">Contract</span>
                                                     }
                                                 </td>
                                                 <td>
@@ -158,34 +176,56 @@
                                                     }
                                                 </td>
                                                 <td>
-                                                    @if (wo.Status == "Approved")
-                                                    {
-                                                        <button class="btn btn-sm btn-primary" 
-                                                                @onclick="() => ShowAssignModal(wo)"
-                                                                disabled="@isProcessing">
-                                                            <i class="bi bi-person-plus me-1"></i>Assign
-                                                        </button>
-                                                    }
-                                                    else if (wo.Status == "Pending Verification")
-                                                    {
-                                                        <button class="btn btn-sm btn-success" 
-                                                                @onclick="() => VerifyWorkOrder(wo)"
-                                                                disabled="@isProcessing">
-                                                            <i class="bi bi-check-circle me-1"></i>Verify
-                                                        </button>
-                                                    }
-                                                    else if (wo.Status == "Verified")
-                                                    {
-                                                        <button class="btn btn-sm btn-secondary" 
-                                                                @onclick="() => CloseWorkOrder(wo)"
-                                                                disabled="@isProcessing">
-                                                            <i class="bi bi-x-circle me-1"></i>Close
-                                                        </button>
-                                                    }
-                                                    else
-                                                    {
-                                                        <span class="text-muted">@wo.Status</span>
-                                                    }
+                                                    <div class="btn-group-vertical" role="group">
+                                                        @if (wo.Status == "Approved")
+                                                        {
+                                                            <button class="btn btn-sm btn-primary mb-1" 
+                                                                    @onclick="() => ShowAssignModal(wo)"
+                                                                    disabled="@isProcessing">
+                                                                <i class="bi bi-person-plus me-1"></i>Assign
+                                                            </button>
+                                                            
+                                                            @if (isNonContract && AuthService.CanManageVariations)
+                                                            {
+                                                                @if (hasVariation)
+                                                                {
+                                                                    <button class="btn btn-sm btn-outline-warning" 
+                                                                            @onclick="() => ViewVariationWorkOrders(wo)"
+                                                                            disabled="@isProcessing">
+                                                                        <i class="bi bi-diagram-2-fill me-1"></i>View VWO (@variationWorkOrders[wo.Id].Count)
+                                                                    </button>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <button class="btn btn-sm btn-warning text-dark" 
+                                                                            @onclick="() => CreateVariationWorkOrder(wo)"
+                                                                            disabled="@isProcessing">
+                                                                        <i class="bi bi-diagram-2-fill me-1"></i>Create Variation WO
+                                                                    </button>
+                                                                }
+                                                            }
+                                                        }
+                                                        else if (wo.Status == "Pending Verification")
+                                                        {
+                                                            <button class="btn btn-sm btn-success" 
+                                                                    @onclick="() => VerifyWorkOrder(wo)"
+                                                                    disabled="@isProcessing">
+                                                                <i class="bi bi-check-circle me-1"></i>Verify
+                                                            </button>
+                                                        }
+                                                        else if (wo.Status == "Verified")
+                                                        {
+                                                            <button class="btn btn-sm btn-secondary" 
+                                                                    @onclick="() => CloseWorkOrder(wo)"
+                                                                    disabled="@isProcessing">
+                                                                <i class="bi bi-x-circle me-1"></i>Close
+                                                            </button>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-muted">@wo.Status</span>
+                                                        }
+                                                    </div>
                                                 </td>
                                             </tr>
                                         }
@@ -258,6 +298,7 @@
     private bool isProcessing = false;
     private bool showAssignModal = false;
     private string currentFilter = "Approved";
+    private Dictionary<int, List<WorkOrder>> variationWorkOrders = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -293,6 +334,9 @@
                     && !u.LockedOut)
                 .OrderBy(u => u.FullName)
                 .ToListAsync();
+            
+            // Load variation work orders for NC CM work orders
+            await LoadVariationWorkOrders();
         }
         catch (Exception ex)
         {
@@ -301,6 +345,37 @@
         finally
         {
             isLoading = false;
+        }
+    }
+
+    private async Task LoadVariationWorkOrders()
+    {
+        try
+        {
+            using var context = await DbFactory.CreateDbContextAsync();
+            
+            // Get all NC CM work order IDs
+            var ncWorkOrderIds = allWorkOrders
+                .Where(w => w.Problem == "Non-Contract Work")
+                .Select(w => w.Id)
+                .ToList();
+            
+            if (ncWorkOrderIds.Any())
+            {
+                // Load variation work orders for these parent work orders
+                var vwos = await context.WorkOrders
+                    .Where(w => w.ParentWorkOrderId.HasValue && ncWorkOrderIds.Contains(w.ParentWorkOrderId.Value))
+                    .ToListAsync();
+                
+                // Group by parent work order ID
+                variationWorkOrders = vwos
+                    .GroupBy(w => w.ParentWorkOrderId!.Value)
+                    .ToDictionary(g => g.Key, g => g.ToList());
+            }
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError($"Failed to load variation work orders: {ex.Message}", "Error");
         }
     }
 
@@ -432,5 +507,74 @@
             "PENDING" => "bg-warning text-dark",
             _ => "bg-secondary"
         };
+    }
+
+    private async Task CreateVariationWorkOrder(WorkOrder parentWo)
+    {
+        if (isProcessing)
+            return;
+
+        isProcessing = true;
+        try
+        {
+            // Use the same API endpoint as RM work orders for consistency
+            int userId = AuthService.CurrentUser?.UserID ?? 0;
+            using var client = new HttpClient { BaseAddress = new Uri(NavManager.BaseUri) };
+            
+            var response = await client.PostAsJsonAsync(
+                $"/api/workorders/{parentWo.Id}/create-variation?userId={userId}",
+                new VariationWorkOrderCreateDto());
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+                if (result.TryGetProperty("variationWorkOrderId", out var idProp))
+                {
+                    int newId = idProp.GetInt32();
+                    
+                    // Show duplicate warning if present
+                    if (result.TryGetProperty("duplicateWarning", out var warnProp) &&
+                        warnProp.ValueKind != System.Text.Json.JsonValueKind.Null)
+                    {
+                        NotificationService.ShowWarning(warnProp.GetString() ?? "");
+                    }
+                    
+                    NotificationService.ShowSuccess(
+                        $"Variation Work Order created successfully for CM {parentWo.TaskNumber}.",
+                        "Success");
+                    
+                    // Reload data to show the new VWO
+                    await LoadData();
+                    
+                    // Open the VWO in a new window with proper window features
+                    var windowFeatures = "width=1200,height=900,menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes";
+                    await JS.InvokeVoidAsync("window.open", $"/workorders/{newId}", $"Variation_{newId}", windowFeatures);
+                }
+            }
+            else
+            {
+                var body = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+                string msg = body.TryGetProperty("message", out var mp) ? mp.GetString() ?? "" : "An error occurred.";
+                NotificationService.ShowError(msg, "Error");
+            }
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError($"Failed to create variation work order: {ex.Message}", "Error");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task ViewVariationWorkOrders(WorkOrder parentWo)
+    {
+        if (!variationWorkOrders.ContainsKey(parentWo.Id) || !variationWorkOrders[parentWo.Id].Any())
+            return;
+        
+        // Open the first VWO (or you could show a modal to select if multiple)
+        var firstVwo = variationWorkOrders[parentWo.Id].First();
+        await JS.InvokeVoidAsync("window.open", $"/task/edit/{firstVwo.Id}", "_blank");
     }
 }

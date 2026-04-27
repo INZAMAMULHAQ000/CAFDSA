@@ -259,9 +259,12 @@ app.MapPost("/api/workorders/{parentId}/create-variation", async (
         if (parentWo.IsVariation)
             return Results.BadRequest(new { message = "A variation cannot be raised against another variation. Please select the original work order." });
 
-        // Must be RM
-        if (!string.Equals((parentWo.ServiceType ?? "").Trim(), "RM", StringComparison.OrdinalIgnoreCase))
-            return Results.BadRequest(new { message = "Variations are only supported for Reactive Maintenance (RM) work orders." });
+        // Must be RM or CM
+        bool isRm = string.Equals((parentWo.ServiceType ?? "").Trim(), "RM", StringComparison.OrdinalIgnoreCase);
+        bool isCm = string.Equals((parentWo.ServiceType ?? "").Trim(), "CM", StringComparison.OrdinalIgnoreCase);
+        
+        if (!isRm && !isCm)
+            return Results.BadRequest(new { message = "Variations are only supported for Reactive Maintenance (RM) and Corrective Maintenance (CM) work orders." });
 
         // V7 Edge Case 2: Duplicate spam warning — count active variations
         int existingCount = await db.WorkOrders
@@ -309,7 +312,7 @@ app.MapPost("/api/workorders/{parentId}/create-variation", async (
             Description = parentWo.Description,
 
             // Required Defaults
-            ServiceType = "RM",
+            ServiceType = isCm ? "CM" : "RM", // Preserve parent service type
             Status = string.IsNullOrWhiteSpace(dto.Status) ? "Quote to be shared" : dto.Status,
             HistoryStatus = "New",
             TaskType = parentWo.TaskType,
