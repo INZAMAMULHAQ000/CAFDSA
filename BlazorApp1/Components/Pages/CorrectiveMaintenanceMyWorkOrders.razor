@@ -1,0 +1,199 @@
+@page "/cm/my-work-orders"
+@using BlazorApp1.Models
+@using BlazorApp1.Services
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<BlazorApp1.Data.CafmDbContext> DbFactory
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>My CM Work Orders</PageTitle>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="bi bi-wrench me-2"></i>
+                        My Corrective Maintenance Work Orders
+                    </h4>
+                    <button class="btn btn-light btn-sm" @onclick="OpenNewCMWorkOrder">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Raise New CM
+                    </button>
+                </div>
+                <div class="card-body">
+                    @if (!AuthService.IsAuthenticated)
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Please log in to view your work orders.
+                        </div>
+                    }
+                    else if (isLoading)
+                    {
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading your work orders...</p>
+                        </div>
+                    }
+                    else if (!myWorkOrders.Any())
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            You have no corrective maintenance work orders.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Task Number</th>
+                                        <th>Status</th>
+                                        <th>Priority</th>
+                                        <th>Asset</th>
+                                        <th>Location</th>
+                                        <th>Description</th>
+                                        <th>Reported Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var wo in myWorkOrders)
+                                    {
+                                        <tr style="cursor: pointer;" @onclick="() => OpenWorkOrder(wo.Id)">
+                                            <td>
+                                                <strong>@wo.TaskNumber</strong>
+                                            </td>
+                                            <td>
+                                                <span class="badge @GetStatusBadgeClass(wo.Status)">
+                                                    @wo.Status
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge @GetPriorityBadgeClass(wo.Priority)">
+                                                    @wo.Priority
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @if (wo.Asset != null)
+                                                {
+                                                    <span>@wo.Asset.AssetCode</span><br />
+                                                    <small class="text-muted">@wo.Asset.AssetName</small>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">@wo.AssetCode</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (wo.Building != null)
+                                                {
+                                                    <span>@wo.Building.Name</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div style="max-width: 300px;">
+                                                    @wo.Description
+                                                </div>
+                                            </td>
+                                            <td>
+                                                @wo.ReportedDate?.ToString("dd MMM yyyy HH:mm")
+                                            </td>
+                                            <td @onclick:stopPropagation="true">
+                                                <button class="btn btn-sm btn-primary" @onclick="() => OpenWorkOrder(wo.Id)">
+                                                    <i class="bi bi-pencil me-1"></i>Open
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<WorkOrder> myWorkOrders = new();
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await AuthService.EnsureInitializedAsync();
+        if (AuthService.IsAuthenticated)
+        {
+            await LoadMyWorkOrders();
+        }
+    }
+
+    private async Task LoadMyWorkOrders()
+    {
+        isLoading = true;
+        try
+        {
+            using var context = await DbFactory.CreateDbContextAsync();
+            
+            // Get all CM work orders where user is either the creator or assigned
+            myWorkOrders = await context.WorkOrders
+                .Include(w => w.Asset)
+                .Include(w => w.Building)
+                .Where(w => w.ServiceType == "CM" 
+                    && (w.LoggedBy == AuthService.CurrentUser!.FullName || w.AssignedUserId == AuthService.CurrentUser!.UserID)
+                    && !w.IsDeleted)
+                .OrderByDescending(w => w.ReportedDate)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            // Handle error silently or log
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task OpenNewCMWorkOrder()
+    {
+        await JS.InvokeVoidAsync("window.open", "/task/edit?serviceType=CM", "_blank", "width=1200,height=800,menubar=no,toolbar=no,location=no,status=no");
+    }
+
+    private async Task OpenWorkOrder(int id)
+    {
+        await JS.InvokeVoidAsync("window.open", $"/task/edit/{id}", "_blank", "width=1200,height=800,menubar=no,toolbar=no,location=no,status=no");
+    }
+
+    private string GetStatusBadgeClass(string status)
+    {
+        return status switch
+        {
+            "New" => "bg-info",
+            "Assigned" => "bg-info",
+            "In Progress" => "bg-primary",
+            "Completed" => "bg-success",
+            "Closed" => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetPriorityBadgeClass(string priority)
+    {
+        return priority switch
+        {
+            "P1" => "bg-danger",
+            "P2" => "bg-warning text-dark",
+            "P3" => "bg-info",
+            "P4" => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+}

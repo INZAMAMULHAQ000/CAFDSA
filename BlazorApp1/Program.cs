@@ -29,6 +29,7 @@ builder.Services.AddScoped<BlazorApp1.Services.HierarchyMaintenanceService>();
 builder.Services.AddScoped<BlazorApp1.Services.AssetExportService>();
 builder.Services.AddScoped<BlazorApp1.Services.PpmWorkOrderService>();
 builder.Services.AddScoped<BlazorApp1.Services.JobPlanningService>();
+builder.Services.AddScoped<BlazorApp1.Services.CorrectiveMaintenanceService>();
 builder.Services.AddHostedService<BlazorApp1.Services.PpmActivationService>();
 
 
@@ -652,6 +653,358 @@ app.MapGet("/api/variation/consistency-check", async (
         isHealthy = !orphaned.Any() && !chainedVariations.Any(),
         summary = $"{orphaned.Count} orphaned, {chainedVariations.Count} chained (variation-of-variation) records found."
     });
+});
+
+// ====================================================
+// CORRECTIVE MAINTENANCE (CM) API ENDPOINTS
+// ====================================================
+
+// POST /api/cm/create?userId=N
+// Technician creates a new CM Work Order
+app.MapPost("/api/cm/create", async (
+    BlazorApp1.Models.CorrectiveMaintenanceCreateDto dto,
+    IDbContextFactory<CafmDbContext> dbFactory,
+    BlazorApp1.Services.CorrectiveMaintenanceService cmService,
+    HttpContext httpContext) =>
+{
+    try
+    {
+        // Get caller
+        int.TryParse(httpContext.Request.Query["userId"], out int callerId);
+        if (callerId == 0)
+            return Results.Json(new { message = "User ID is required." }, statusCode: 400);
+
+        using var db = dbFactory.CreateDbContext();
+        var caller = await db.UserAccounts.AsNoTracking().FirstOrDefaultAsync(u => u.UserID == callerId);
+        if (caller == null)
+            return Results.Json(new { message = "User not found." }, statusCode: 404);
+
+        // Technicians, Resources, Admins, and Managers can create CM
+        bool canCreate = caller.AccountProfile is "Technician" or "Resource" or "Admin" or "Manager" ||
+                        caller.IntuitiveUserRole is "Technician" or "Resource" or "Admin" or "Manager";
+
+        if (!canCreate)
+            return Results.Json(new { message = "Only Technicians, Resources, Admins, and Managers can create CM Work Orders." }, statusCode: 403);
+
+        var workOrder = await cmService.CreateCorrectiveWorkOrder(
+            callerId,
+            dto.AssetId,
+            dto.Description,
+            dto.IsNonContract,
+            dto.Priority,
+            dto.Remarks);
+
+        return Results.Ok(new
+        {
+            workOrderId = workOrder.Id,
+            taskNumber = workOrder.TaskNumber,
+            message = "Corrective Work Order created successfully and is pending review."
+        });
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem("An error occurred while creating the CM Work Order: " + ex.Message);
+    }
+});
+
+// POST /api/cm/{id}/approve?userId=N
+// Admin approves a CM Work Order
+app.MapPost("/api/cm/{id}/approve", async (
+    int id,
+    IDbContextFactory<CafmDbContext> dbFactory,
+    BlazorApp1.Services.CorrectiveMaintenanceService cmService,
+    HttpContext httpContext) =>
+{
+    try
+    {
+        int.TryParse(httpContext.Request.Query["userId"], out int callerId);
+        if (callerId == 0)
+            return Results.Json(new { message = "User ID is required." }, statusCode: 400);
+
+        using var db = dbFactory.CreateDbContext();
+        var caller = await db.UserAccounts.AsNoTracking().FirstOrDefaultAsync(u => u.UserID == callerId);
+        if (caller == null)
+            return Results.Json(new { message = "User not found." }, statusCode: 404);
+
+        bool canApprove = caller.AccountProfile is "Admin" or "Manager" ||
+                         caller.IntuitiveUserRole is "Admin" or "Manager";
+
+        if (!canApprove)
+            return Results.Json(new { message = "Only Admins and Managers can approve CM Work Orders." }, statusCode: 403);
+
+        var success = await cmService.ApproveCorrectiveWorkOrder(id, callerId);
+        if (!success)
+            return Results.NotFound(new { message = "CM Work Order not found." });
+
+        return Results.Ok(new { message = "CM Work Order approved successfully." });
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem("An error occurred while approving the CM Work Order: " + ex.Message);
+    }
+});
+
+// POST /api/cm/{id}/reject?userId=N
+// Admin rejects a CM Work Order
+app.MapPost("/api/cm/{id}/reject", async (
+    int id,
+    BlazorApp1.Models.CorrectiveMaintenanceRejectDto dto,
+    IDbContextFactory<CafmDbContext> dbFactory,
+    BlazorApp1.Services.CorrectiveMaintenanceService cmService,
+    HttpContext httpContext) =>
+{
+    try
+    {
+        int.TryParse(httpContext.Request.Query["userId"], out int callerId);
+        if (callerId == 0)
+            return Results.Json(new { message = "User ID is required." }, statusCode: 400);
+
+        using var db = dbFactory.CreateDbContext();
+        var caller = await db.UserAccounts.AsNoTracking().FirstOrDefaultAsync(u => u.UserID == callerId);
+        if (caller == null)
+            return Results.Json(new { message = "User not found." }, statusCode: 404);
+
+        bool canReject = caller.AccountProfile is "Admin" or "Manager" ||
+                        caller.IntuitiveUserRole is "Admin" or "Manager";
+
+        if (!canReject)
+            return Results.Json(new { message = "Only Admins and Managers can reject CM Work Orders." }, statusCode: 403);
+
+        var success = await cmService.RejectCorrectiveWorkOrder(id, callerId, dto.RejectionReason);
+        if (!success)
+            return Results.NotFound(new { message = "CM Work Order not found." });
+
+        return Results.Ok(new { message = "CM Work Order rejected successfully." });
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem("An error occurred while rejecting the CM Work Order: " + ex.Message);
+    }
+});
+
+// POST /api/cm/{id}/assign?userId=N
+// Admin assigns a technician to an approved CM Work Order (SLA starts here)
+app.MapPost("/api/cm/{id}/assign", async (
+    int id,
+    BlazorApp1.Models.CorrectiveMaintenanceAssignDto dto,
+    IDbContextFactory<CafmDbContext> dbFactory,
+    BlazorApp1.Services.CorrectiveMaintenanceService cmService,
+    HttpContext httpContext) =>
+{
+    try
+    {
+        int.TryParse(httpContext.Request.Query["userId"], out int callerId);
+        if (callerId == 0)
+            return Results.Json(new { message = "User ID is required." }, statusCode: 400);
+
+        using var db = dbFactory.CreateDbContext();
+        var caller = await db.UserAccounts.AsNoTracking().FirstOrDefaultAsync(u => u.UserID == callerId);
+        if (caller == null)
+            return Results.Json(new { message = "User not found." }, statusCode: 404);
+
+        bool canAssign = caller.AccountProfile is "Admin" or "Manager" ||
+                        caller.IntuitiveUserRole is "Admin" or "Manager";
+
+        if (!canAssign)
+            return Results.Json(new { message = "Only Admins and Managers can assign CM Work Orders." }, statusCode: 403);
+
+        var success = await cmService.AssignCorrectiveWorkOrder(id, dto.AssignedUserId, callerId);
+        if (!success)
+            return Results.NotFound(new { message = "CM Work Order not found." });
+
+        return Results.Ok(new { message = "CM Work Order assigned successfully. SLA is now active." });
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem("An error occurred while assigning the CM Work Order: " + ex.Message);
+    }
+});
+
+// POST /api/cm/{id}/start?userId=N
+// Technician starts work on assigned CM
+app.MapPost("/api/cm/{id}/start", async (
+    int id,
+    IDbContextFactory<CafmDbContext> dbFactory,
+    BlazorApp1.Services.CorrectiveMaintenanceService cmService,
+    HttpContext httpContext) =>
+{
+    try
+    {
+        int.TryParse(httpContext.Request.Query["userId"], out int callerId);
+        if (callerId == 0)
+            return Results.Json(new { message = "User ID is required." }, statusCode: 400);
+
+        var success = await cmService.StartCorrectiveWorkOrder(id, callerId);
+        if (!success)
+            return Results.NotFound(new { message = "CM Work Order not found." });
+
+        return Results.Ok(new { message = "CM Work Order started successfully." });
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem("An error occurred while starting the CM Work Order: " + ex.Message);
+    }
+});
+
+// POST /api/cm/{id}/complete?userId=N
+// Technician marks CM as completed
+app.MapPost("/api/cm/{id}/complete", async (
+    int id,
+    BlazorApp1.Models.CorrectiveMaintenanceCompleteDto dto,
+    IDbContextFactory<CafmDbContext> dbFactory,
+    BlazorApp1.Services.CorrectiveMaintenanceService cmService,
+    HttpContext httpContext) =>
+{
+    try
+    {
+        int.TryParse(httpContext.Request.Query["userId"], out int callerId);
+        if (callerId == 0)
+            return Results.Json(new { message = "User ID is required." }, statusCode: 400);
+
+        var success = await cmService.CompleteCorrectiveWorkOrder(id, callerId, dto.CompletionNotes);
+        if (!success)
+            return Results.NotFound(new { message = "CM Work Order not found." });
+
+        return Results.Ok(new { message = "CM Work Order completed and is pending verification." });
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem("An error occurred while completing the CM Work Order: " + ex.Message);
+    }
+});
+
+// POST /api/cm/{id}/verify?userId=N
+// Admin verifies completed CM
+app.MapPost("/api/cm/{id}/verify", async (
+    int id,
+    IDbContextFactory<CafmDbContext> dbFactory,
+    BlazorApp1.Services.CorrectiveMaintenanceService cmService,
+    HttpContext httpContext) =>
+{
+    try
+    {
+        int.TryParse(httpContext.Request.Query["userId"], out int callerId);
+        if (callerId == 0)
+            return Results.Json(new { message = "User ID is required." }, statusCode: 400);
+
+        using var db = dbFactory.CreateDbContext();
+        var caller = await db.UserAccounts.AsNoTracking().FirstOrDefaultAsync(u => u.UserID == callerId);
+        if (caller == null)
+            return Results.Json(new { message = "User not found." }, statusCode: 404);
+
+        bool canVerify = caller.AccountProfile is "Admin" or "Manager" ||
+                        caller.IntuitiveUserRole is "Admin" or "Manager";
+
+        if (!canVerify)
+            return Results.Json(new { message = "Only Admins and Managers can verify CM Work Orders." }, statusCode: 403);
+
+        var success = await cmService.VerifyCorrectiveWorkOrder(id, callerId);
+        if (!success)
+            return Results.NotFound(new { message = "CM Work Order not found." });
+
+        return Results.Ok(new { message = "CM Work Order verified successfully." });
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem("An error occurred while verifying the CM Work Order: " + ex.Message);
+    }
+});
+
+// POST /api/cm/{id}/close?userId=N
+// Admin closes verified CM
+app.MapPost("/api/cm/{id}/close", async (
+    int id,
+    IDbContextFactory<CafmDbContext> dbFactory,
+    BlazorApp1.Services.CorrectiveMaintenanceService cmService,
+    HttpContext httpContext) =>
+{
+    try
+    {
+        int.TryParse(httpContext.Request.Query["userId"], out int callerId);
+        if (callerId == 0)
+            return Results.Json(new { message = "User ID is required." }, statusCode: 400);
+
+        using var db = dbFactory.CreateDbContext();
+        var caller = await db.UserAccounts.AsNoTracking().FirstOrDefaultAsync(u => u.UserID == callerId);
+        if (caller == null)
+            return Results.Json(new { message = "User not found." }, statusCode: 404);
+
+        bool canClose = caller.AccountProfile is "Admin" or "Manager" ||
+                       caller.IntuitiveUserRole is "Admin" or "Manager";
+
+        if (!canClose)
+            return Results.Json(new { message = "Only Admins and Managers can close CM Work Orders." }, statusCode: 403);
+
+        var success = await cmService.CloseCorrectiveWorkOrder(id, callerId);
+        if (!success)
+            return Results.NotFound(new { message = "CM Work Order not found." });
+
+        return Results.Ok(new { message = "CM Work Order closed successfully." });
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem("An error occurred while closing the CM Work Order: " + ex.Message);
+    }
+});
+
+// GET /api/cm/pending-review
+// Get all CM Work Orders pending admin review
+app.MapGet("/api/cm/pending-review", async (
+    IDbContextFactory<CafmDbContext> dbFactory,
+    BlazorApp1.Services.CorrectiveMaintenanceService cmService) =>
+{
+    try
+    {
+        var workOrders = await cmService.GetPendingReviewWorkOrders();
+        return Results.Ok(workOrders);
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem("An error occurred while fetching pending CM Work Orders: " + ex.Message);
+    }
+});
+
+// GET /api/cm/assigned?userId=N
+// Get CM Work Orders assigned to a technician
+app.MapGet("/api/cm/assigned", async (
+    IDbContextFactory<CafmDbContext> dbFactory,
+    BlazorApp1.Services.CorrectiveMaintenanceService cmService,
+    HttpContext httpContext) =>
+{
+    try
+    {
+        int.TryParse(httpContext.Request.Query["userId"], out int userId);
+        if (userId == 0)
+            return Results.Json(new { message = "User ID is required." }, statusCode: 400);
+
+        var workOrders = await cmService.GetAssignedWorkOrders(userId);
+        return Results.Ok(workOrders);
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem("An error occurred while fetching assigned CM Work Orders: " + ex.Message);
+    }
+});
+
+// GET /api/cm/{id}
+// Get CM Work Order details
+app.MapGet("/api/cm/{id}", async (
+    int id,
+    IDbContextFactory<CafmDbContext> dbFactory,
+    BlazorApp1.Services.CorrectiveMaintenanceService cmService) =>
+{
+    try
+    {
+        var workOrder = await cmService.GetWorkOrderDetails(id);
+        if (workOrder == null)
+            return Results.NotFound(new { message = "CM Work Order not found." });
+
+        return Results.Ok(workOrder);
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem("An error occurred while fetching CM Work Order details: " + ex.Message);
+    }
 });
 
 app.Run();

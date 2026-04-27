@@ -33,6 +33,12 @@ public class AuthService
     /// <summary>Technician can only view Variation WOs — no financial field edits.</summary>
     public bool IsTechnician => IsAuthenticated && (CurrentUser!.AccountProfile == "Technician" || CurrentUser!.IntuitiveUserRole == "Technician");
 
+    /// <summary>Can create CM Work Orders (Technician, Resource, Admin, or Manager).</summary>
+    public bool CanCreateCM => IsAuthenticated && (IsTechnician || IsResource || IsAdmin || IsManager);
+
+    /// <summary>Can manage CM Work Orders (Admin or Manager).</summary>
+    public bool CanManageCM => IsAdmin || IsManager;
+
     /// <summary>Can create or edit Variation WOs (Admin or Manager).</summary>
     public bool CanManageVariations => IsAdmin || IsManager;
 

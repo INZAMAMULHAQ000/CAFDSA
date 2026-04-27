@@ -1,0 +1,436 @@
+@page "/cm/manage"
+@using BlazorApp1.Models
+@using BlazorApp1.Services
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<BlazorApp1.Data.CafmDbContext> DbFactory
+@inject CorrectiveMaintenanceService CmService
+@inject AuthService AuthService
+@inject NotificationService NotificationService
+
+<PageTitle>Manage CM Work Orders</PageTitle>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-gear me-2"></i>
+                        Manage Corrective Maintenance Work Orders
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (!AuthService.IsAuthenticated)
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Please log in to manage work orders.
+                        </div>
+                    }
+                    else if (!AuthService.CanManageCM)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-shield-x me-2"></i>
+                            Only Admins and Managers can manage corrective work orders.
+                        </div>
+                    }
+                    else if (isLoading)
+                    {
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading work orders...</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Filter Tabs -->
+                        <ul class="nav nav-tabs mb-3">
+                            <li class="nav-item">
+                                <a class="nav-link @(currentFilter == "Approved" ? "active" : "")" 
+                                   @onclick='() => SetFilter("Approved")' style="cursor: pointer;">
+                                    Approved (Awaiting Assignment)
+                                    @if (GetFilteredWorkOrders("Approved").Any())
+                                    {
+                                        <span class="badge bg-warning text-dark ms-2">@GetFilteredWorkOrders("Approved").Count</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentFilter == "Assigned" ? "active" : "")" 
+                                   @onclick='() => SetFilter("Assigned")' style="cursor: pointer;">
+                                    Assigned
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentFilter == "In Progress" ? "active" : "")" 
+                                   @onclick='() => SetFilter("In Progress")' style="cursor: pointer;">
+                                    In Progress
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentFilter == "Pending Verification" ? "active" : "")" 
+                                   @onclick='() => SetFilter("Pending Verification")' style="cursor: pointer;">
+                                    Pending Verification
+                                    @if (GetFilteredWorkOrders("Pending Verification").Any())
+                                    {
+                                        <span class="badge bg-danger ms-2">@GetFilteredWorkOrders("Pending Verification").Count</span>
+                                    }
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @(currentFilter == "Verified" ? "active" : "")" 
+                                   @onclick='() => SetFilter("Verified")' style="cursor: pointer;">
+                                    Verified
+                                </a>
+                            </li>
+                        </ul>
+
+                        @if (!GetFilteredWorkOrders(currentFilter).Any())
+                        {
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>
+                                No work orders with status "@currentFilter".
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Task Number</th>
+                                            <th>Raised By</th>
+                                            <th>Asset</th>
+                                            <th>Priority</th>
+                                            <th>Assigned To</th>
+                                            <th>SLA Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var wo in GetFilteredWorkOrders(currentFilter))
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <strong>@wo.TaskNumber</strong><br />
+                                                    <small class="text-muted">@wo.ReportedDate?.ToString("dd MMM yyyy")</small>
+                                                </td>
+                                                <td>@wo.LoggedBy</td>
+                                                <td>
+                                                    @if (wo.Asset != null)
+                                                    {
+                                                        <span>@wo.Asset.AssetCode</span><br />
+                                                        <small class="text-muted">@wo.Asset.AssetName</small>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <span class="badge @GetPriorityBadgeClass(wo.Priority)">
+                                                        @wo.Priority
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    @if (wo.AssignedUser != null)
+                                                    {
+                                                        <span>@wo.AssignedUser.FullName</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted">Not assigned</span>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (wo.RespondStatus != null)
+                                                    {
+                                                        <div class="small">
+                                                            <span class="badge @GetSlaStatusBadgeClass(wo.RespondStatus)">R: @wo.RespondStatus</span>
+                                                            <span class="badge @GetSlaStatusBadgeClass(wo.AttendStatus)">A: @wo.AttendStatus</span>
+                                                            @if (wo.ResolveStatus != null)
+                                                            {
+                                                                <span class="badge @GetSlaStatusBadgeClass(wo.ResolveStatus)">Res: @wo.ResolveStatus</span>
+                                                            }
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted">N/A</span>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (wo.Status == "Approved")
+                                                    {
+                                                        <button class="btn btn-sm btn-primary" 
+                                                                @onclick="() => ShowAssignModal(wo)"
+                                                                disabled="@isProcessing">
+                                                            <i class="bi bi-person-plus me-1"></i>Assign
+                                                        </button>
+                                                    }
+                                                    else if (wo.Status == "Pending Verification")
+                                                    {
+                                                        <button class="btn btn-sm btn-success" 
+                                                                @onclick="() => VerifyWorkOrder(wo)"
+                                                                disabled="@isProcessing">
+                                                            <i class="bi bi-check-circle me-1"></i>Verify
+                                                        </button>
+                                                    }
+                                                    else if (wo.Status == "Verified")
+                                                    {
+                                                        <button class="btn btn-sm btn-secondary" 
+                                                                @onclick="() => CloseWorkOrder(wo)"
+                                                                disabled="@isProcessing">
+                                                            <i class="bi bi-x-circle me-1"></i>Close
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted">@wo.Status</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Assign Modal -->
+@if (showAssignModal && selectedWorkOrder != null)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Assign Technician</h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="CloseModal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <strong>Task Number:</strong> @selectedWorkOrder.TaskNumber<br />
+                        <strong>Asset:</strong> @selectedWorkOrder.Asset?.AssetCode - @selectedWorkOrder.Asset?.AssetName<br />
+                        <strong>Priority:</strong> @selectedWorkOrder.Priority
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Select Technician <span class="text-danger">*</span></label>
+                        <select class="form-select" @bind="selectedTechnicianId">
+                            <option value="0">-- Select Technician --</option>
+                            @foreach (var tech in technicians)
+                            {
+                                <option value="@tech.UserID">@tech.FullName (@tech.LoginName)</option>
+                            }
+                        </select>
+                    </div>
+                    <p class="text-warning">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        <strong>SLA will start immediately upon assignment.</strong>
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseModal" disabled="@isProcessing">
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary" @onclick="AssignWorkOrder" 
+                            disabled="@(isProcessing || selectedTechnicianId == 0)">
+                        @if (isProcessing)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                        }
+                        Assign
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<WorkOrder> allWorkOrders = new();
+    private List<UserAccount> technicians = new();
+    private WorkOrder? selectedWorkOrder;
+    private int selectedTechnicianId = 0;
+    private bool isLoading = true;
+    private bool isProcessing = false;
+    private bool showAssignModal = false;
+    private string currentFilter = "Approved";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await AuthService.EnsureInitializedAsync();
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        isLoading = true;
+        try
+        {
+            using var context = await DbFactory.CreateDbContextAsync();
+            
+            // Load all CM work orders (not closed or rejected)
+            allWorkOrders = await context.WorkOrders
+                .Include(w => w.Asset)
+                .Include(w => w.Building)
+                .Include(w => w.AssignedUser)
+                .Where(w => w.ServiceType == "CM" 
+                    && w.Status != "Closed" 
+                    && w.Status != "Rejected" 
+                    && w.Status != "Pending Review"
+                    && !w.IsDeleted)
+                .OrderBy(w => w.ReportedDate)
+                .ToListAsync();
+
+            // Load technicians and resources for assignment
+            technicians = await context.UserAccounts
+                .Where(u => (u.AccountProfile == "Technician" || u.AccountProfile == "Resource" 
+                    || u.IntuitiveUserRole == "Technician" || u.IntuitiveUserRole == "Resource")
+                    && !u.AccountDisabled
+                    && !u.LockedOut)
+                .OrderBy(u => u.FullName)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError($"Failed to load data: {ex.Message}", "Error");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private List<WorkOrder> GetFilteredWorkOrders(string status)
+    {
+        return allWorkOrders.Where(w => w.Status == status).ToList();
+    }
+
+    private void SetFilter(string filter)
+    {
+        currentFilter = filter;
+    }
+
+    private void ShowAssignModal(WorkOrder wo)
+    {
+        selectedWorkOrder = wo;
+        selectedTechnicianId = 0;
+        showAssignModal = true;
+    }
+
+    private void CloseModal()
+    {
+        showAssignModal = false;
+        selectedWorkOrder = null;
+        selectedTechnicianId = 0;
+    }
+
+    private async Task AssignWorkOrder()
+    {
+        if (selectedWorkOrder == null || selectedTechnicianId == 0 || isProcessing)
+            return;
+
+        isProcessing = true;
+        try
+        {
+            var success = await CmService.AssignCorrectiveWorkOrder(
+                selectedWorkOrder.Id,
+                selectedTechnicianId,
+                AuthService.CurrentUser!.UserID);
+
+            if (success)
+            {
+                NotificationService.ShowSuccess(
+                    $"Work Order {selectedWorkOrder.TaskNumber} assigned successfully. SLA is now active.",
+                    "Success");
+
+                CloseModal();
+                await LoadData();
+            }
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError($"Failed to assign work order: {ex.Message}", "Error");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task VerifyWorkOrder(WorkOrder wo)
+    {
+        if (isProcessing)
+            return;
+
+        isProcessing = true;
+        try
+        {
+            var success = await CmService.VerifyCorrectiveWorkOrder(wo.Id, AuthService.CurrentUser!.UserID);
+            if (success)
+            {
+                NotificationService.ShowSuccess($"Work Order {wo.TaskNumber} verified.", "Success");
+                await LoadData();
+            }
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError($"Failed to verify work order: {ex.Message}", "Error");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task CloseWorkOrder(WorkOrder wo)
+    {
+        if (isProcessing)
+            return;
+
+        isProcessing = true;
+        try
+        {
+            var success = await CmService.CloseCorrectiveWorkOrder(wo.Id, AuthService.CurrentUser!.UserID);
+            if (success)
+            {
+                NotificationService.ShowSuccess($"Work Order {wo.TaskNumber} closed.", "Success");
+                await LoadData();
+            }
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError($"Failed to close work order: {ex.Message}", "Error");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private string GetPriorityBadgeClass(string priority)
+    {
+        return priority switch
+        {
+            "P1" => "bg-danger",
+            "P2" => "bg-warning text-dark",
+            "P3" => "bg-info",
+            "P4" => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+
+    private string GetSlaStatusBadgeClass(string? status)
+    {
+        return status switch
+        {
+            "OK" => "bg-success",
+            "BREACHED" => "bg-danger",
+            "PENDING" => "bg-warning text-dark",
+            _ => "bg-secondary"
+        };
+    }
+}

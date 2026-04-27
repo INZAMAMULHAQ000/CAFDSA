@@ -1,0 +1,237 @@
+@page "/cm/create"
+@using BlazorApp1.Models
+@using BlazorApp1.Services
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<BlazorApp1.Data.CafmDbContext> DbFactory
+@inject CorrectiveMaintenanceService CmService
+@inject AuthService AuthService
+@inject NotificationService NotificationService
+@inject NavigationManager Navigation
+
+<PageTitle>Raise Corrective Work Order</PageTitle>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-tools me-2"></i>
+                        Raise Corrective Work Order
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (!AuthService.IsAuthenticated)
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Please log in to raise a corrective work order.
+                        </div>
+                    }
+                    else if (!AuthService.CanCreateCM)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-shield-x me-2"></i>
+                            Only Technicians, Resources, Admins, and Managers can raise corrective work orders.
+                        </div>
+                    }
+                    else
+                    {
+                        <EditForm Model="@model" OnValidSubmit="@HandleSubmit">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary class="text-danger" />
+
+                            <div class="row">
+                                <!-- Asset Selection -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Asset <span class="text-danger">*</span></label>
+                                    <select class="form-select" @bind="model.AssetId" @bind:after="OnAssetChanged">
+                                        <option value="0">-- Select Asset --</option>
+                                        @foreach (var asset in assets)
+                                        {
+                                            <option value="@asset.Id">@asset.AssetCode - @asset.AssetName</option>
+                                        }
+                                    </select>
+                                    @if (model.AssetId == 0)
+                                    {
+                                        <small class="text-danger">Asset is required</small>
+                                    }
+                                </div>
+
+                                <!-- Location (Auto-populated) -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Location</label>
+                                    <input type="text" class="form-control" value="@locationDisplay" readonly />
+                                    <small class="text-muted">Auto-populated from selected asset</small>
+                                </div>
+
+                                <!-- Issue Description -->
+                                <div class="col-12 mb-3">
+                                    <label class="form-label">Issue Description <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" rows="4" @bind="model.Description" 
+                                              placeholder="Describe the issue discovered..."></textarea>
+                                    @if (string.IsNullOrWhiteSpace(model.Description))
+                                    {
+                                        <small class="text-danger">Description is required</small>
+                                    }
+                                </div>
+
+                                <!-- Priority -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Priority <span class="text-danger">*</span></label>
+                                    <select class="form-select" @bind="model.Priority">
+                                        <option value="P1">P1 - Critical</option>
+                                        <option value="P2">P2 - High</option>
+                                        <option value="P3" selected>P3 - Medium</option>
+                                        <option value="P4">P4 - Low</option>
+                                    </select>
+                                </div>
+
+                                <!-- Non-Contract Toggle -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Work Type</label>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="ncToggle" @bind="model.IsNonContract">
+                                        <label class="form-check-label" for="ncToggle">
+                                            @(model.IsNonContract ? "Non-Contract (NC)" : "Contract Work")
+                                        </label>
+                                    </div>
+                                    @if (model.IsNonContract)
+                                    {
+                                        <small class="text-warning">
+                                            <i class="bi bi-info-circle me-1"></i>
+                                            This will be flagged for potential variation work order
+                                        </small>
+                                    }
+                                </div>
+
+                                <!-- Remarks -->
+                                <div class="col-12 mb-3">
+                                    <label class="form-label">Additional Remarks (Optional)</label>
+                                    <textarea class="form-control" rows="3" @bind="model.Remarks" 
+                                              placeholder="Any additional notes or context..."></textarea>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <button type="button" class="btn btn-secondary" @onclick="Cancel">
+                                    <i class="bi bi-x-circle me-2"></i>Cancel
+                                </button>
+                                <button type="submit" class="btn btn-primary" disabled="@(!IsFormValid() || isSubmitting)">
+                                    @if (isSubmitting)
+                                    {
+                                        <span class="spinner-border spinner-border-sm me-2"></span>
+                                        <span>Submitting...</span>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-check-circle me-2"></i>
+                                        <span>Raise Work Order</span>
+                                    }
+                                </button>
+                            </div>
+                        </EditForm>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private CorrectiveMaintenanceCreateDto model = new();
+    private List<Asset> assets = new();
+    private string locationDisplay = "N/A";
+    private bool isSubmitting = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await AuthService.EnsureInitializedAsync();
+        await LoadAssets();
+    }
+
+    private async Task LoadAssets()
+    {
+        using var context = await DbFactory.CreateDbContextAsync();
+        assets = await context.Assets
+            .OrderBy(a => a.AssetCode)
+            .ToListAsync();
+    }
+
+    private async Task OnAssetChanged()
+    {
+        if (model.AssetId > 0)
+        {
+            using var context = await DbFactory.CreateDbContextAsync();
+            var asset = await context.Assets
+                .Include(a => a.Room)
+                .ThenInclude(r => r!.Floor)
+                .ThenInclude(f => f!.Building)
+                .ThenInclude(b => b!.Location)
+                .FirstOrDefaultAsync(a => a.Id == model.AssetId);
+
+            if (asset != null)
+            {
+                var parts = new List<string>();
+                if (asset.Room?.Floor?.Building?.Location != null)
+                    parts.Add(asset.Room.Floor.Building.Location.Name);
+                if (asset.Room?.Floor?.Building != null)
+                    parts.Add(asset.Room.Floor.Building.Name);
+                if (asset.Room?.Floor != null)
+                    parts.Add(asset.Room.Floor.Name);
+                if (asset.Room != null)
+                    parts.Add(asset.Room.Name);
+
+                locationDisplay = parts.Any() ? string.Join(" > ", parts) : "N/A";
+            }
+        }
+        else
+        {
+            locationDisplay = "N/A";
+        }
+    }
+
+    private bool IsFormValid()
+    {
+        return model.AssetId > 0 && !string.IsNullOrWhiteSpace(model.Description);
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (!IsFormValid() || isSubmitting)
+            return;
+
+        isSubmitting = true;
+
+        try
+        {
+            var workOrder = await CmService.CreateCorrectiveWorkOrder(
+                AuthService.CurrentUser!.UserID,
+                model.AssetId,
+                model.Description,
+                model.IsNonContract,
+                model.Priority,
+                model.Remarks);
+
+            NotificationService.ShowSuccess(
+                $"Corrective Work Order {workOrder.TaskNumber} has been raised and is pending admin review.",
+                "Success");
+
+            // Navigate to technician dashboard or work order list
+            Navigation.NavigateTo("/cm/my-work-orders");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError($"Failed to create work order: {ex.Message}", "Error");
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo("/");
+    }
+}

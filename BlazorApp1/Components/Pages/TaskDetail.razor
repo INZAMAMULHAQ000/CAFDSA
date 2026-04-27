@@ -209,7 +209,7 @@
         <div class="flex-grow-1 overflow-auto p-0 bg-white">
             @if (activeMainTab == "General")
             {
-                @if (isAdmin && task.Status != "Closed")
+                @if ((isAdmin || (isResource && task.Id == 0)) && task.Status != "Closed")
                 {
                     <EditForm EditContext="editContext" OnValidSubmit="@(async () => await HandleSave(false))">
                         @if (task.IsVariation)
@@ -3379,7 +3379,7 @@
                     currentSLAConfig = await SlaService.GetSLAConfig(task.Priority);
                 }
 
-                if (AuthService.IsResource && (AuthService.CurrentUser == null || (task.AssignedUserId != AuthService.CurrentUser.UserID && !task.WorkOrderResources.Any(r => r.UserId == AuthService.CurrentUser.UserID))))
+                if (AuthService.IsResource && (AuthService.CurrentUser == null || (task.AssignedUserId != AuthService.CurrentUser.UserID && !task.WorkOrderResources.Any(r => r.UserId == AuthService.CurrentUser.UserID) && task.LoggedBy != AuthService.CurrentUser.FullName)))
                 {
                      NavManager.NavigateTo("/mytasks");
                      return;
@@ -3392,9 +3392,17 @@
         {
             if (AuthService.IsResource)
             {
-                 // Resources shouldn't create tasks based on instructions (only access /mytasks and /taskdetail)
-                 NavManager.NavigateTo("/mytasks");
-                 return;
+                // Resources can only create Corrective Maintenance (CM) work orders from the portal
+                var uri = new Uri(NavManager.Uri);
+                var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
+                var serviceTypeParam = query["serviceType"];
+                
+                if (serviceTypeParam != "CM")
+                {
+                    // Resources shouldn't create tasks based on instructions (only access /mytasks and /taskdetail)
+                    NavManager.NavigateTo("/mytasks");
+                    return;
+                }
             }
             AddNew();
         }
@@ -4214,6 +4222,12 @@
     private void AddNew()
     {
         var now = DateTime.Now;
+        
+        // Check for serviceType query parameter
+        var uri = new Uri(NavManager.Uri);
+        var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
+        var serviceTypeParam = query["serviceType"];
+        
         task = new WorkOrder {
             TaskNumber = $"WO-{DateTime.Now.Ticks.ToString().Substring(10)}",
             TaskId = Guid.NewGuid().ToString().Substring(0, 8).ToUpper(),
@@ -4223,8 +4237,9 @@
             DueDate = DateTime.Now.AddDays(1),
             Status = "New",
             LockStatus = "Not Applied",
-            ServiceType = "CM", // Default to Corrective Maintenance (matching lookup key)
-            LevelOfCompletion = "Assigned"  // STEP 1: Use standardized LoC value
+            ServiceType = !string.IsNullOrEmpty(serviceTypeParam) ? serviceTypeParam : "CM", // Use query param or default to CM
+            LevelOfCompletion = "Assigned",  // STEP 1: Use standardized LoC value
+            LoggedBy = AuthService.CurrentUser?.FullName ?? "System User"
         };
         
         // Re-initialize EditContext for the new task
@@ -4908,7 +4923,8 @@
             await SyncLeaderWithResources(context, task);
             await context.SaveChangesAsync();
 
-            if (!isResource) Id = task.Id; // Redirect only for admins
+            Id = task.Id; 
+            NavManager.NavigateTo($"/task/edit/{task.Id}", false);
             return;
         }
 

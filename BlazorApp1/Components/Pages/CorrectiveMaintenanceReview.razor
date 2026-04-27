@@ -1,0 +1,361 @@
+@page "/cm/review"
+@using BlazorApp1.Models
+@using BlazorApp1.Services
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<BlazorApp1.Data.CafmDbContext> DbFactory
+@inject CorrectiveMaintenanceService CmService
+@inject AuthService AuthService
+@inject NotificationService NotificationService
+@inject NavigationManager Navigation
+
+<PageTitle>CM Work Orders - Pending Review</PageTitle>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="bi bi-clipboard-check me-2"></i>
+                        Corrective Maintenance - Pending Review
+                        @if (pendingWorkOrders.Any())
+                        {
+                            <span class="badge bg-danger ms-2">@pendingWorkOrders.Count</span>
+                        }
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (!AuthService.IsAuthenticated)
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Please log in to review corrective work orders.
+                        </div>
+                    }
+                    else if (!AuthService.CanManageCM)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-shield-x me-2"></i>
+                            Only Admins and Managers can review corrective work orders.
+                        </div>
+                    }
+                    else if (isLoading)
+                    {
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading pending work orders...</p>
+                        </div>
+                    }
+                    else if (!pendingWorkOrders.Any())
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            No corrective work orders pending review.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Task Number</th>
+                                        <th>Raised By</th>
+                                        <th>Reported Date</th>
+                                        <th>Asset</th>
+                                        <th>Location</th>
+                                        <th>Priority</th>
+                                        <th>Work Type</th>
+                                        <th>Description</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var wo in pendingWorkOrders)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@wo.TaskNumber</strong>
+                                            </td>
+                                            <td>@wo.LoggedBy</td>
+                                            <td>@wo.ReportedDate?.ToString("dd MMM yyyy HH:mm")</td>
+                                            <td>
+                                                @if (wo.Asset != null)
+                                                {
+                                                    <span>@wo.Asset.AssetCode</span><br />
+                                                    <small class="text-muted">@wo.Asset.AssetName</small>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (wo.Building != null)
+                                                {
+                                                    <span>@wo.Building.Name</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <span class="badge @GetPriorityBadgeClass(wo.Priority)">
+                                                    @wo.Priority
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @if (wo.Problem == "Non-Contract Work")
+                                                {
+                                                    <span class="badge bg-warning text-dark">NC</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success">Contract</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div style="max-width: 300px;">
+                                                    @wo.Description
+                                                    @if (!string.IsNullOrEmpty(wo.CustomerReview))
+                                                    {
+                                                        <br />
+                                                        <small class="text-muted">
+                                                            <i class="bi bi-chat-left-text me-1"></i>
+                                                            @wo.CustomerReview
+                                                        </small>
+                                                    }
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button class="btn btn-sm btn-success" 
+                                                            @onclick="() => ShowApproveModal(wo)"
+                                                            disabled="@isProcessing">
+                                                        <i class="bi bi-check-circle me-1"></i>Approve
+                                                    </button>
+                                                    <button class="btn btn-sm btn-danger" 
+                                                            @onclick="() => ShowRejectModal(wo)"
+                                                            disabled="@isProcessing">
+                                                        <i class="bi bi-x-circle me-1"></i>Reject
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Approve Modal -->
+@if (showApproveModal && selectedWorkOrder != null)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Approve CM Work Order</h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="CloseModals"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to approve this corrective work order?</p>
+                    <div class="alert alert-info">
+                        <strong>Task Number:</strong> @selectedWorkOrder.TaskNumber<br />
+                        <strong>Raised By:</strong> @selectedWorkOrder.LoggedBy<br />
+                        <strong>Asset:</strong> @selectedWorkOrder.Asset?.AssetCode - @selectedWorkOrder.Asset?.AssetName<br />
+                        <strong>Description:</strong> @selectedWorkOrder.Description
+                    </div>
+                    <p class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        After approval, you can assign a technician. SLA will start upon assignment.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseModals" disabled="@isProcessing">
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-success" @onclick="ApproveWorkOrder" disabled="@isProcessing">
+                        @if (isProcessing)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                        }
+                        Approve
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Reject Modal -->
+@if (showRejectModal && selectedWorkOrder != null)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Reject CM Work Order</h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="CloseModals"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to reject this corrective work order?</p>
+                    <div class="alert alert-warning">
+                        <strong>Task Number:</strong> @selectedWorkOrder.TaskNumber<br />
+                        <strong>Raised By:</strong> @selectedWorkOrder.LoggedBy<br />
+                        <strong>Description:</strong> @selectedWorkOrder.Description
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rejection Reason <span class="text-danger">*</span></label>
+                        <textarea class="form-control" rows="3" @bind="rejectionReason" 
+                                  placeholder="Provide a reason for rejection..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseModals" disabled="@isProcessing">
+                        Cancel
+                    </button>
+                    <button type="button" class="btn btn-danger" @onclick="RejectWorkOrder" 
+                            disabled="@(isProcessing || string.IsNullOrWhiteSpace(rejectionReason))">
+                        @if (isProcessing)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                        }
+                        Reject
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<WorkOrder> pendingWorkOrders = new();
+    private WorkOrder? selectedWorkOrder;
+    private bool isLoading = true;
+    private bool isProcessing = false;
+    private bool showApproveModal = false;
+    private bool showRejectModal = false;
+    private string rejectionReason = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await AuthService.EnsureInitializedAsync();
+        await LoadPendingWorkOrders();
+    }
+
+    private async Task LoadPendingWorkOrders()
+    {
+        isLoading = true;
+        try
+        {
+            pendingWorkOrders = await CmService.GetPendingReviewWorkOrders();
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError($"Failed to load pending work orders: {ex.Message}", "Error");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ShowApproveModal(WorkOrder wo)
+    {
+        selectedWorkOrder = wo;
+        showApproveModal = true;
+    }
+
+    private void ShowRejectModal(WorkOrder wo)
+    {
+        selectedWorkOrder = wo;
+        rejectionReason = string.Empty;
+        showRejectModal = true;
+    }
+
+    private void CloseModals()
+    {
+        showApproveModal = false;
+        showRejectModal = false;
+        selectedWorkOrder = null;
+        rejectionReason = string.Empty;
+    }
+
+    private async Task ApproveWorkOrder()
+    {
+        if (selectedWorkOrder == null || isProcessing)
+            return;
+
+        isProcessing = true;
+        try
+        {
+            var success = await CmService.ApproveCorrectiveWorkOrder(
+                selectedWorkOrder.Id,
+                AuthService.CurrentUser!.UserID);
+
+            if (success)
+            {
+                NotificationService.ShowSuccess(
+                    $"Work Order {selectedWorkOrder.TaskNumber} has been approved.",
+                    "Success");
+
+                CloseModals();
+                await LoadPendingWorkOrders();
+            }
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError($"Failed to approve work order: {ex.Message}", "Error");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private async Task RejectWorkOrder()
+    {
+        if (selectedWorkOrder == null || isProcessing || string.IsNullOrWhiteSpace(rejectionReason))
+            return;
+
+        isProcessing = true;
+        try
+        {
+            var success = await CmService.RejectCorrectiveWorkOrder(
+                selectedWorkOrder.Id,
+                AuthService.CurrentUser!.UserID,
+                rejectionReason);
+
+            if (success)
+            {
+                NotificationService.ShowSuccess(
+                    $"Work Order {selectedWorkOrder.TaskNumber} has been rejected.",
+                    "Success");
+
+                CloseModals();
+                await LoadPendingWorkOrders();
+            }
+        }
+        catch (Exception ex)
+        {
+            NotificationService.ShowError($"Failed to reject work order: {ex.Message}", "Error");
+        }
+        finally
+        {
+            isProcessing = false;
+        }
+    }
+
+    private string GetPriorityBadgeClass(string priority)
+    {
+        return priority switch
+        {
+            "P1" => "bg-danger",
+            "P2" => "bg-warning text-dark",
+            "P3" => "bg-info",
+            "P4" => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+}
