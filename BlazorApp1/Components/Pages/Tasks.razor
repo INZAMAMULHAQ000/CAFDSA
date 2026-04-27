@@ -16,6 +16,14 @@
     <div class="d-flex justify-content-between align-items-center mb-2 flex-shrink-0">
         <h2 style="font-weight: 700; color: var(--text-main); margin: 0; font-size: 1.5rem;">Work Orders</h2>
         <div class="d-flex gap-2">
+            <div class="d-flex align-items-center gap-2 me-2">
+                <span class="small fw-bold text-muted d-none d-md-inline">Type:</span>
+                <select class="form-select form-select-sm" style="width: 130px; border-color: #e2e8f0; font-size: 0.75rem;" @bind="selectedTypeFilter" @bind:after="TriggerFilter">
+                    <option value="Regular">Regular WO</option>
+                    <option value="Variation">Variations</option>
+                    <option value="All">All Types</option>
+                </select>
+            </div>
             <div class="dropdown">
                 <button class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" type="button" @onclick="ToggleColumnPicker">
                     <i class="bi bi-funnel"></i> Columns
@@ -191,6 +199,7 @@
     private List<WorkOrder> allWorkOrders = new();
     private List<WorkOrder> filteredWorkOrders = new();
     private string _searchTerm = "";
+    private string selectedTypeFilter = "Regular";
     private Timer? _debounceTimer;
 
     private Dictionary<string, ColumnDef> allColumns = new();
@@ -239,7 +248,15 @@
         allColumns = new Dictionary<string, ColumnDef>
         {
             // --- Core identifiers ---
-            { "TaskNumber", new ColumnDef { Key = "TaskNumber", Label = "WO Number", Width = "150px", Visible = true, CellRenderer = t => __builder => { <td class="fw-bold text-primary">@t.TaskNumber</td>; } } },
+            { "TaskNumber", new ColumnDef { Key = "TaskNumber", Label = "WO Number", Width = "150px", Visible = true, CellRenderer = t => __builder => { 
+                <td class="fw-bold text-primary">
+                    @t.TaskNumber
+                    @if (t.IsVariation)
+                    {
+                        <span class="badge bg-warning text-dark border border-warning-subtle ms-1" style="font-size: 0.65rem; vertical-align: middle;">VAR</span>
+                    }
+                </td>; 
+            } } },
             { "ReportedDate", new ColumnDef { Key = "ReportedDate", Label = "Reported Date", Width = "170px", Visible = true, CellRenderer = t => __builder => { <td>@(t.ReportedDate?.ToString("dd/MM/yyyy h:mm tt") ?? "N/A")</td>; } } },
             { "Reporter", new ColumnDef { Key = "Reporter", Label = "Reporter", Width = "160px", Visible = true, CellRenderer = t => __builder => { <td class="fw-medium">@t.Reporter</td>; } } },
             { "Status", new ColumnDef { Key = "Status", Label = "Status", Width = "130px", Visible = true, CellRenderer = t => __builder => {
@@ -548,6 +565,16 @@
             .Include(w => w.Contract)
             .Include(w => w.VariationWorkOrders)
             .AsQueryable();
+
+        // Apply Variation Filter
+        if (selectedTypeFilter == "Regular")
+        {
+            query = query.Where(t => !t.IsVariation);
+        }
+        else if (selectedTypeFilter == "Variation")
+        {
+            query = query.Where(t => t.IsVariation);
+        }
 
         // Apply Global Search (Server-side for performance)
         if (!string.IsNullOrWhiteSpace(_searchTerm))

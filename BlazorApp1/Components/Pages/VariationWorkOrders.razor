@@ -556,9 +556,18 @@
         ws.Column(18).Width = 14;
         ws.Column(19).Width = 14;
 
-        using var stream = new MemoryStream();
-        workbook.SaveAs(stream);
-        var bytes = stream.ToArray();
+        workbook.Properties.Title = "Variation Work Orders Report";
+        workbook.Properties.Subject = "Variation Work Orders";
+        workbook.Properties.Author = "CAFM System";
+        workbook.Properties.Company = "CAFM";
+        workbook.Properties.Category = "Report";
+
+        var tempPath = Path.Combine(Path.GetTempPath(), $"VariationWorkOrders_{Guid.NewGuid()}.xlsx");
+        workbook.SaveAs(tempPath);
+        
+        var bytes = await File.ReadAllBytesAsync(tempPath);
+        File.Delete(tempPath);
+        
         var base64 = Convert.ToBase64String(bytes);
         var fileName = $"VariationWorkOrders_{DateTime.Now:yyyyMMdd_HHmm}.xlsx";
         await JS.InvokeVoidAsync("downloadFile", fileName, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", base64);
