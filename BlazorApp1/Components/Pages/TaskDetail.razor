@@ -705,46 +705,65 @@
                                                 }
                                                 else
                                                 {
-                                                    <!-- Regular Task: Show Raised by with dropdown -->
-                                                    <div class="row mb-2 align-items-center">
-                                                        <label class="col-md-3 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenReporterProfile">Raised by</label>
-                                                        <div class="col-md-8">
-                                                            <SearchableDropdown TItem="ReporterProfile" TValue="int?"
-                                                                Items="@reporterProfiles"
-                                                                Value="@task.ReporterProfileId"
-                                                                ValueChanged="@((int? val) => OnReporterChanged(val))"
-                                                                TextSelector="@(r => r.FullName)"
-                                                                ValueSelector="@(r => (int?)r.Id)"
-                                                                Placeholder="No selection" />
-                                                        </div>
-                                                        <div class="col-md-1">
-                                                            <button type="button" class="btn btn-sm btn-outline-primary" @onclick="OpenNewReporterProfile" title="Add Reporter">
-                                                                <i class="bi bi-plus-lg"></i>
-                                                            </button>
-                                                        </div>
-                                                    </div>
-
-                                                    <!-- Reported By Section (Only for non-PPM) -->
-                                                    <div class="detail-section-premium mb-4 border-top pt-3 px-1">
-                                                        <div class="d-flex align-items-center gap-2 mb-3">
-                                                            <div class="icon-orb bg-primary-subtle shadow-sm">
-                                                                <i class="bi bi-info-circle text-primary"></i>
+                                                    <!-- Regular Task: Show Raised by -->
+                                                    @if (isAdmin)
+                                                    {
+                                                        <!-- Admin: Show dropdown to select reporter -->
+                                                        <div class="row mb-2 align-items-center">
+                                                            <label class="col-md-3 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenReporterProfile">Raised by</label>
+                                                            <div class="col-md-8">
+                                                                <SearchableDropdown TItem="ReporterProfile" TValue="int?"
+                                                                    Items="@reporterProfiles"
+                                                                    Value="@task.ReporterProfileId"
+                                                                    ValueChanged="@((int? val) => OnReporterChanged(val))"
+                                                                    TextSelector="@(r => r.FullName)"
+                                                                    ValueSelector="@(r => (int?)r.Id)"
+                                                                    Placeholder="No selection" />
                                                             </div>
-                                                            <div class="header-label-premium">REPORTED BY</div>
+                                                            <div class="col-md-1">
+                                                                <button type="button" class="btn btn-sm btn-outline-primary" @onclick="OpenNewReporterProfile" title="Add Reporter">
+                                                                    <i class="bi bi-plus-lg"></i>
+                                                                </button>
+                                                            </div>
                                                         </div>
-                                                        <div class="row g-2 mb-2 align-items-center">
-                                                            <label class="col-4 small text-muted">Name</label>
-                                                            <div class="col-8"><InputText @bind-Value="task.ReportedByName" class="form-control form-control-sm border-secondary-subtle" placeholder="Full Name" /></div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <!-- Technician/Resource: Show current user as raised by (read-only) -->
+                                                        <div class="row mb-2 align-items-center">
+                                                            <label class="col-md-3 small text-primary fw-bold">Raised by</label>
+                                                            <div class="col-md-9">
+                                                                <div class="p-2 border rounded bg-light text-dark fw-bold" style="font-size: 0.85rem;">
+                                                                    <i class="bi bi-person-fill me-1 text-primary"></i> @AuthService.CurrentUser?.FullName
+                                                                </div>
+                                                            </div>
                                                         </div>
-                                                        <div class="row g-2 mb-2 align-items-center">
-                                                            <label class="col-4 small text-muted">Email</label>
-                                                            <div class="col-8"><InputText @bind-Value="task.ReportedByEmail" class="form-control form-control-sm border-secondary-subtle" placeholder="Email Address" /></div>
+                                                    }
+
+                                                    <!-- Reported By Section (Only for non-PPM and only for Admin/Manager) -->
+                                                    @if (isAdmin)
+                                                    {
+                                                        <div class="detail-section-premium mb-4 border-top pt-3 px-1">
+                                                            <div class="d-flex align-items-center gap-2 mb-3">
+                                                                <div class="icon-orb bg-primary-subtle shadow-sm">
+                                                                    <i class="bi bi-info-circle text-primary"></i>
+                                                                </div>
+                                                                <div class="header-label-premium">REPORTED BY</div>
+                                                            </div>
+                                                            <div class="row g-2 mb-2 align-items-center">
+                                                                <label class="col-4 small text-muted">Name</label>
+                                                                <div class="col-8"><InputText @bind-Value="task.ReportedByName" class="form-control form-control-sm border-secondary-subtle" placeholder="Full Name" /></div>
+                                                            </div>
+                                                            <div class="row g-2 mb-2 align-items-center">
+                                                                <label class="col-4 small text-muted">Email</label>
+                                                                <div class="col-8"><InputText @bind-Value="task.ReportedByEmail" class="form-control form-control-sm border-secondary-subtle" placeholder="Email Address" /></div>
+                                                            </div>
+                                                            <div class="row g-2 mb-2 align-items-center">
+                                                                <label class="col-4 small text-muted">Phone</label>
+                                                                <div class="col-8"><InputText @bind-Value="task.ReportedByPhone" class="form-control form-control-sm border-secondary-subtle" placeholder="Phone Number" /></div>
+                                                            </div>
                                                         </div>
-                                                        <div class="row g-2 mb-2 align-items-center">
-                                                            <label class="col-4 small text-muted">Phone</label>
-                                                            <div class="col-8"><InputText @bind-Value="task.ReportedByPhone" class="form-control form-control-sm border-secondary-subtle" placeholder="Phone Number" /></div>
-                                                        </div>
-                                                    </div>
+                                                    }
                                                 }
 
                                                  @*
@@ -875,49 +894,55 @@
                                                 </div>
                                             </div>
                                             <div class="col-md-6 ps-3">
-                                                <div class="row g-2 align-items-center mb-2">
-                                                    <label class="col-4 small text-muted">Email</label>
-                                                    <div class="col-8">
-                                                        <div class="p-2 border rounded bg-light text-muted fw-bold" style="font-size: 0.75rem;">
-                                                            <i class="bi bi-envelope me-1"></i> @(string.IsNullOrEmpty(task.Email) ? "—" : task.Email)
+                                                @if (isAdmin)
+                                                {
+                                                    <div class="row g-2 align-items-center mb-2">
+                                                        <label class="col-4 small text-muted">Email</label>
+                                                        <div class="col-8">
+                                                            <div class="p-2 border rounded bg-light text-muted fw-bold" style="font-size: 0.75rem;">
+                                                                <i class="bi bi-envelope me-1"></i> @(string.IsNullOrEmpty(task.Email) ? "—" : task.Email)
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                                <div class="row g-2 align-items-center mb-2">
-                                                    <label class="col-4 small text-muted">Phone</label>
-                                                    <div class="col-8">
-                                                        <div class="p-2 border rounded bg-light text-muted fw-bold" style="font-size: 0.75rem;">
-                                                            <i class="bi bi-telephone me-1"></i> @(string.IsNullOrEmpty(task.PhoneNo) ? "—" : task.PhoneNo)
+                                                    <div class="row g-2 align-items-center mb-2">
+                                                        <label class="col-4 small text-muted">Phone</label>
+                                                        <div class="col-8">
+                                                            <div class="p-2 border rounded bg-light text-muted fw-bold" style="font-size: 0.75rem;">
+                                                                <i class="bi bi-telephone me-1"></i> @(string.IsNullOrEmpty(task.PhoneNo) ? "—" : task.PhoneNo)
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                                <div class="row g-2 align-items-center mb-2">
-                                                    <label class="col-4 small">Department</label>
-                                                    <div class="col-8">
-                                                        <div class="input-group input-group-sm position-relative">
-                                                            <input type="text" class="form-control form-control-sm" 
-                                                                   @bind="task.Department" 
-                                                                   @oninput="OnDepartmentInput" 
-                                                                   @onfocusout="HideDepartmentSuggestionsDelayed"
-                                                                   placeholder="Type or search..." />
-                                                            <button type="button" class="btn btn-outline-secondary" @onclick="OpenDepartmentLookup">
-                                                                <i class="bi bi-search"></i>
-                                                            </button>
-                                                            
-                                                            @if (showDepartmentSuggestions && departmentSuggestions.Any())
-                                                            {
-                                                                <div class="autocomplete-suggestions shadow-sm border">
-                                                                    @foreach (var d in departmentSuggestions)
-                                                                    {
-                                                                        <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectDepartment(d)">
-                                                                            <strong>@d.Code</strong> - @d.Name
-                                                                        </div>
-                                                                    }
-                                                                </div>
-                                                            }
+                                                }
+                                                @if (isAdmin)
+                                                {
+                                                    <div class="row g-2 align-items-center mb-2">
+                                                        <label class="col-4 small">Department</label>
+                                                        <div class="col-8">
+                                                            <div class="input-group input-group-sm position-relative">
+                                                                <input type="text" class="form-control form-control-sm" 
+                                                                       @bind="task.Department" 
+                                                                       @oninput="OnDepartmentInput" 
+                                                                       @onfocusout="HideDepartmentSuggestionsDelayed"
+                                                                       placeholder="Type or search..." />
+                                                                <button type="button" class="btn btn-outline-secondary" @onclick="OpenDepartmentLookup">
+                                                                    <i class="bi bi-search"></i>
+                                                                </button>
+                                                                
+                                                                @if (showDepartmentSuggestions && departmentSuggestions.Any())
+                                                                {
+                                                                    <div class="autocomplete-suggestions shadow-sm border">
+                                                                        @foreach (var d in departmentSuggestions)
+                                                                        {
+                                                                            <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectDepartment(d)">
+                                                                                <strong>@d.Code</strong> - @d.Name
+                                                                            </div>
+                                                                        }
+                                                                    </div>
+                                                                }
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                </div>
+                                                }
                                                 <div class="row g-2 align-items-center mb-2">
                                                     <label class="col-4 small">Discipline</label>
                                                     <div class="col-8">
@@ -945,33 +970,36 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="row g-2 align-items-center mb-2">
-                                                    <label class="col-4 small">Resource</label>
-                                                    <div class="col-8">
-                                                        <div class="input-group input-group-sm position-relative">
-                                                            <input type="text" class="form-control form-control-sm" 
-                                                                   @bind="task.Discipline" 
-                                                                   @oninput="OnDisciplineInput" 
-                                                                   @onfocusout="HideDisciplineSuggestionsDelayed"
-                                                                   placeholder="Type or search..." />
-                                                            <button type="button" class="btn btn-outline-secondary" @onclick="OpenDisciplineLookup">
-                                                                <i class="bi bi-search"></i>
-                                                            </button>
-                                                            
-                                                            @if (showDisciplineSuggestions && disciplineSuggestions.Any())
-                                                            {
-                                                                <div class="autocomplete-suggestions shadow-sm border">
-                                                                    @foreach (var d in disciplineSuggestions)
-                                                                    {
-                                                                        <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectDiscipline(d)">
-                                                                            <strong>@d.Code</strong> - @d.Name
-                                                                        </div>
-                                                                    }
-                                                                </div>
-                                                            }
+                                                @if (isAdmin)
+                                                {
+                                                    <div class="row g-2 align-items-center mb-2">
+                                                        <label class="col-4 small">Resource</label>
+                                                        <div class="col-8">
+                                                            <div class="input-group input-group-sm position-relative">
+                                                                <input type="text" class="form-control form-control-sm" 
+                                                                       @bind="task.Discipline" 
+                                                                       @oninput="OnDisciplineInput" 
+                                                                       @onfocusout="HideDisciplineSuggestionsDelayed"
+                                                                       placeholder="Type or search..." />
+                                                                <button type="button" class="btn btn-outline-secondary" @onclick="OpenDisciplineLookup">
+                                                                    <i class="bi bi-search"></i>
+                                                                </button>
+                                                                
+                                                                @if (showDisciplineSuggestions && disciplineSuggestions.Any())
+                                                                {
+                                                                    <div class="autocomplete-suggestions shadow-sm border">
+                                                                        @foreach (var d in disciplineSuggestions)
+                                                                        {
+                                                                            <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectDiscipline(d)">
+                                                                                <strong>@d.Code</strong> - @d.Name
+                                                                            </div>
+                                                                        }
+                                                                    </div>
+                                                                }
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                </div>
+                                                }
                                                 <div class="row g-2 align-items-center mb-2">
                                                     <label class="col-4 small text-primary text-decoration-underline cursor-pointer" @onclick="OpenPriorityDetail">Priority</label>
                                                     <div class="col-8">
@@ -999,33 +1027,36 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="row g-2 align-items-center mb-2">
-                                                    <label class="col-4 small">Contract</label>
-                                                    <div class="col-8">
-                                                        <div class="input-group input-group-sm position-relative">
-                                                            <input type="text" class="form-control form-control-sm" 
-                                                                   @bind="contractSearchTerm" 
-                                                                   @oninput="OnContractInput" 
-                                                                   @onfocusout="HideContractSuggestionsDelayed"
-                                                                   placeholder="Search contract..." />
-                                                            <button type="button" class="btn btn-outline-secondary" @onclick="OpenContractLookup">
-                                                                <i class="bi bi-search"></i>
-                                                            </button>
-                                                            
-                                                            @if (showContractSuggestions && contractSuggestions.Any())
-                                                            {
-                                                                <div class="autocomplete-suggestions shadow-sm border">
-                                                                    @foreach (var c in contractSuggestions)
-                                                                    {
-                                                                        <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectContract(c)">
-                                                                            <strong>@c.Title</strong> <span class="text-muted small">(@c.Reference)</span>
-                                                                        </div>
-                                                                    }
-                                                                </div>
-                                                            }
+                                                @if (isAdmin)
+                                                {
+                                                    <div class="row g-2 align-items-center mb-2">
+                                                        <label class="col-4 small">Contract</label>
+                                                        <div class="col-8">
+                                                            <div class="input-group input-group-sm position-relative">
+                                                                <input type="text" class="form-control form-control-sm" 
+                                                                       @bind="contractSearchTerm" 
+                                                                       @oninput="OnContractInput" 
+                                                                       @onfocusout="HideContractSuggestionsDelayed"
+                                                                       placeholder="Search contract..." />
+                                                                <button type="button" class="btn btn-outline-secondary" @onclick="OpenContractLookup">
+                                                                    <i class="bi bi-search"></i>
+                                                                </button>
+                                                                
+                                                                @if (showContractSuggestions && contractSuggestions.Any())
+                                                                {
+                                                                    <div class="autocomplete-suggestions shadow-sm border">
+                                                                        @foreach (var c in contractSuggestions)
+                                                                        {
+                                                                            <div class="suggestion-item p-2 border-bottom" @onclick="() => SelectContract(c)">
+                                                                                <strong>@c.Title</strong> <span class="text-muted small">(@c.Reference)</span>
+                                                                            </div>
+                                                                        }
+                                                                    </div>
+                                                                }
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                </div>
+                                                }
                                                 <div class="row g-2 align-items-center mb-2">
                                                     <label class="col-4 small">Progress (% complete)</label>
                                                     <div class="col-8">
@@ -1086,10 +1117,13 @@
                                     <div class="mb-3">
                                         <InputTextArea @bind-Value="task.Description" class="form-control form-control-sm notes-textarea" rows="5" placeholder="NOTES" />
                                     </div>
-                                    <div class="mb-3">
-                                        <label class="small fw-semibold text-muted mb-1 d-block">Customer Special Request <span class="text-muted fw-normal">(optional)</span></label>
-                                        <InputTextArea @bind-Value="task.CustomerReview" class="form-control form-control-sm" rows="3" placeholder="Write additional info" />
-                                    </div>
+                                    @if (isAdmin)
+                                    {
+                                        <div class="mb-3">
+                                            <label class="small fw-semibold text-muted mb-1 d-block">Customer Special Request <span class="text-muted fw-normal">(optional)</span></label>
+                                            <InputTextArea @bind-Value="task.CustomerReview" class="form-control form-control-sm" rows="3" placeholder="Write additional info" />
+                                        </div>
+                                    }
                                 }
                                 else
                                 {
@@ -4219,7 +4253,7 @@
     private int _slaTimerId = 0;
     private System.Threading.Timer? _slaTimer;
 
-    private void AddNew()
+    private async void AddNew()
     {
         var now = DateTime.Now;
         
@@ -4241,6 +4275,37 @@
             LevelOfCompletion = "Assigned",  // STEP 1: Use standardized LoC value
             LoggedBy = AuthService.CurrentUser?.FullName ?? "System User"
         };
+        
+        // Auto-populate reporter for technicians/resources
+        if (!isAdmin && AuthService.CurrentUser != null)
+        {
+            using var ctx = DbFactory.CreateDbContext();
+            var existingProfile = await ctx.ReporterProfiles
+                .FirstOrDefaultAsync(r => r.Email1 == AuthService.CurrentUser.Email);
+            
+            if (existingProfile != null)
+            {
+                task.ReporterProfileId = existingProfile.Id;
+            }
+            else
+            {
+                // Create a reporter profile for the technician
+                var nameParts = AuthService.CurrentUser.FullName?.Split(' ', 2) ?? new[] { "User", "" };
+                var newProfile = new ReporterProfile
+                {
+                    FirstName = nameParts.Length > 0 ? nameParts[0] : "User",
+                    Surname = nameParts.Length > 1 ? nameParts[1] : "",
+                    Email1 = AuthService.CurrentUser.Email,
+                    IsProfileComplete = false
+                };
+                ctx.ReporterProfiles.Add(newProfile);
+                await ctx.SaveChangesAsync();
+                task.ReporterProfileId = newProfile.Id;
+                
+                // Add to the list so it's available in the UI
+                reporterProfiles.Add(newProfile);
+            }
+        }
         
         // Re-initialize EditContext for the new task
         editContext = new EditContext(task);
@@ -4757,6 +4822,35 @@
                 return;
             }
             showServiceTypeError = false;
+
+            // For technicians/resources, auto-set reporter to themselves if not set
+            if (!isAdmin && task.ReporterProfileId == null && AuthService.CurrentUser != null)
+            {
+                // Try to find or create a reporter profile for the current user
+                using var ctx = DbFactory.CreateDbContext();
+                var existingProfile = await ctx.ReporterProfiles
+                    .FirstOrDefaultAsync(r => r.Email1 == AuthService.CurrentUser.Email);
+                
+                if (existingProfile != null)
+                {
+                    task.ReporterProfileId = existingProfile.Id;
+                }
+                else
+                {
+                    // Create a reporter profile for the technician
+                    var nameParts = AuthService.CurrentUser.FullName?.Split(' ', 2) ?? new[] { "User", "" };
+                    var newProfile = new ReporterProfile
+                    {
+                        FirstName = nameParts.Length > 0 ? nameParts[0] : "User",
+                        Surname = nameParts.Length > 1 ? nameParts[1] : "",
+                        Email1 = AuthService.CurrentUser.Email,
+                        IsProfileComplete = false
+                    };
+                    ctx.ReporterProfiles.Add(newProfile);
+                    await ctx.SaveChangesAsync();
+                    task.ReporterProfileId = newProfile.Id;
+                }
+            }
 
             if (task.ReporterProfileId == null)
             {
