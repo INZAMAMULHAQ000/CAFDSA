@@ -99,6 +99,16 @@ public class CafmDbContext : DbContext
     /// <summary>Audit trail for Variation Work Order changes (V7.md).</summary>
     public DbSet<VariationAuditLog> VariationAuditLogs { get; set; }
 
+    // People Management System
+    public DbSet<Person> People { get; set; }
+    public DbSet<PersonRole> PersonRoles { get; set; }
+    public DbSet<EmployeeRole> EmployeeRoles { get; set; }
+    public DbSet<Trade> Trades { get; set; }
+    public DbSet<EmployeeDetails> EmployeeDetails { get; set; }
+    public DbSet<CustomerDetails> CustomerDetails { get; set; }
+    public DbSet<VendorDetails> VendorDetails { get; set; }
+    public DbSet<UserAccount> UserAccounts { get; set; }
+
 
 
 
@@ -1058,6 +1068,133 @@ public class CafmDbContext : DbContext
         modelBuilder.Entity<JobPlanStep>()
             .HasIndex(s => new { s.JobPlanId, s.StepNumber })
             .IsUnique();
+
+        // ══════════════════════════════════════════════════════════════════════
+        // PEOPLE MANAGEMENT SYSTEM CONFIGURATION
+        // ══════════════════════════════════════════════════════════════════════
+
+        // Person Configuration
+        modelBuilder.Entity<Person>().ToTable("People");
+        modelBuilder.Entity<Person>()
+            .HasIndex(p => p.PersonCode)
+            .IsUnique()
+            .HasDatabaseName("UX_People_PersonCode");
+        modelBuilder.Entity<Person>()
+            .HasIndex(p => p.Email)
+            .HasDatabaseName("IX_People_Email");
+
+        // PersonRole Configuration
+        modelBuilder.Entity<PersonRole>().ToTable("PersonRoles");
+        modelBuilder.Entity<PersonRole>()
+            .HasIndex(pr => new { pr.PersonId, pr.RoleType })
+            .IsUnique()
+            .HasDatabaseName("UX_PersonRoles_PersonId_RoleType");
+        modelBuilder.Entity<PersonRole>()
+            .HasOne(pr => pr.Person)
+            .WithMany(p => p.PersonRoles)
+            .HasForeignKey(pr => pr.PersonId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // EmployeeRole Configuration
+        modelBuilder.Entity<EmployeeRole>().ToTable("EmployeeRoles");
+        modelBuilder.Entity<EmployeeRole>()
+            .HasIndex(er => er.Name)
+            .IsUnique()
+            .HasDatabaseName("UX_EmployeeRoles_Name");
+
+        // Trade Configuration
+        modelBuilder.Entity<Trade>().ToTable("Trades");
+        modelBuilder.Entity<Trade>()
+            .HasIndex(t => t.Name)
+            .IsUnique()
+            .HasDatabaseName("UX_Trades_Name");
+
+        // EmployeeDetails Configuration
+        modelBuilder.Entity<EmployeeDetails>().ToTable("EmployeeDetails");
+        modelBuilder.Entity<EmployeeDetails>()
+            .HasIndex(ed => ed.PersonId)
+            .IsUnique()
+            .HasDatabaseName("UX_EmployeeDetails_PersonId");
+        modelBuilder.Entity<EmployeeDetails>()
+            .HasIndex(ed => ed.EmployeeCode)
+            .IsUnique()
+            .HasDatabaseName("UX_EmployeeDetails_EmployeeCode");
+        modelBuilder.Entity<EmployeeDetails>()
+            .HasOne(ed => ed.Person)
+            .WithOne(p => p.EmployeeDetails)
+            .HasForeignKey<EmployeeDetails>(ed => ed.PersonId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<EmployeeDetails>()
+            .HasOne(ed => ed.EmployeeRole)
+            .WithMany(er => er.EmployeeDetails)
+            .HasForeignKey(ed => ed.EmployeeRoleId)
+            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<EmployeeDetails>()
+            .HasOne(ed => ed.Trade)
+            .WithMany(t => t.EmployeeDetails)
+            .HasForeignKey(ed => ed.TradeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // CustomerDetails Configuration
+        modelBuilder.Entity<CustomerDetails>().ToTable("CustomerDetails");
+        modelBuilder.Entity<CustomerDetails>()
+            .HasIndex(cd => cd.PersonId)
+            .IsUnique()
+            .HasDatabaseName("UX_CustomerDetails_PersonId");
+        modelBuilder.Entity<CustomerDetails>()
+            .HasIndex(cd => cd.CustomerCode)
+            .IsUnique()
+            .HasDatabaseName("UX_CustomerDetails_CustomerCode");
+        modelBuilder.Entity<CustomerDetails>()
+            .HasOne(cd => cd.Person)
+            .WithOne(p => p.CustomerDetails)
+            .HasForeignKey<CustomerDetails>(cd => cd.PersonId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // VendorDetails Configuration
+        modelBuilder.Entity<VendorDetails>().ToTable("VendorDetails");
+        modelBuilder.Entity<VendorDetails>()
+            .HasIndex(vd => vd.PersonId)
+            .IsUnique()
+            .HasDatabaseName("UX_VendorDetails_PersonId");
+        modelBuilder.Entity<VendorDetails>()
+            .HasIndex(vd => vd.VendorCode)
+            .IsUnique()
+            .HasDatabaseName("UX_VendorDetails_VendorCode");
+        modelBuilder.Entity<VendorDetails>()
+            .HasOne(vd => vd.Person)
+            .WithOne(p => p.VendorDetails)
+            .HasForeignKey<VendorDetails>(vd => vd.PersonId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // UserAccount Configuration
+        modelBuilder.Entity<UserAccount>().ToTable("UserAccounts");
+        modelBuilder.Entity<UserAccount>()
+            .HasIndex(ua => ua.PersonId)
+            .IsUnique()
+            .HasDatabaseName("UX_UserAccounts_PersonId");
+        modelBuilder.Entity<UserAccount>()
+            .HasIndex(ua => ua.Username)
+            .IsUnique()
+            .HasDatabaseName("UX_UserAccounts_Username");
+        modelBuilder.Entity<UserAccount>()
+            .HasOne(ua => ua.Person)
+            .WithOne(p => p.UserAccount)
+            .HasForeignKey<UserAccount>(ua => ua.PersonId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Seed Master Data for People Management
+        modelBuilder.Entity<EmployeeRole>().HasData(
+            new EmployeeRole { EmployeeRoleId = 1, Name = "Admin" },
+            new EmployeeRole { EmployeeRoleId = 2, Name = "Technician" },
+            new EmployeeRole { EmployeeRoleId = 3, Name = "Manager" }
+        );
+
+        modelBuilder.Entity<Trade>().HasData(
+            new Trade { TradeId = 1, Name = "Plumber" },
+            new Trade { TradeId = 2, Name = "Electrician" },
+            new Trade { TradeId = 3, Name = "HVAC" }
+        );
     }
 }
 
