@@ -64,11 +64,11 @@ public static class DevDataSeeder
         // For development, we'll seed a few levels per building to verify UI hierarchy
         foreach (var building in buildings)
         {
-            // Seed 2 Floors per building
+            // Seed 2 Floors per building - MUST use F prefix
             var floors = context.Floors.Where(f => f.BuildingId == building.Id).ToList();
-            // Seed Floors if missing - FloorCode inherits full BuildingCode prefix
-            var f1Code = $"{building.BuildingCode}-G";   // e.g., SITE01-B01-G
-            var f2Code = $"{building.BuildingCode}-01";  // e.g., SITE01-B01-01
+            // FloorCode inherits full BuildingCode prefix - ALWAYS use F prefix
+            var f1Code = $"{building.BuildingCode}-FG";   // e.g., SITE01-B01-FG
+            var f2Code = $"{building.BuildingCode}-F01";  // e.g., SITE01-B01-F01
 
             if (!context.Floors.Any(f => f.FloorCode == f1Code))
             {

@@ -390,62 +390,72 @@
             
             var floors = await context.Floors.ToListAsync();
             var rooms = await context.Rooms.ToListAsync();
-            var assets = await context.Assets.ToListAsync();
-            int updatedFloors = 0;
-            int updatedRooms = 0;
-            int updatedAssets = 0;
             
-            foreach (var floor in floors)
+            var floorsWithoutF = floors.Where(f => {
+                var lastDash = f.FloorCode.LastIndexOf("-");
+                var lastPart = lastDash >= 0 ? f.FloorCode.Substring(lastDash + 1) : f.FloorCode;
+                return !lastPart.StartsWith("F");
+            }).ToList();
+            
+            var floorsWithF = floors.Where(f => {
+                var lastDash = f.FloorCode.LastIndexOf("-");
+                var lastPart = lastDash >= 0 ? f.FloorCode.Substring(lastDash + 1) : f.FloorCode;
+                return lastPart.StartsWith("F");
+            }).ToList();
+            
+            int duplicateFloorsDeleted = 0;
+            int floorsUpdated = 0;
+            
+            foreach (var floor in floorsWithoutF)
             {
+                var lastDash = floor.FloorCode.LastIndexOf("-");
+                var prefix = lastDash >= 0 ? floor.FloorCode.Substring(0, lastDash + 1) : "";
                 var oldCode = floor.FloorCode;
+                var newCode = prefix + "F" + floor.FloorCode.Substring(lastDash + 1);
                 
-                // Check if already has F prefix in the last segment
-                var lastDashIndex = oldCode.LastIndexOf("-");
-                var lastPart = oldCode.Substring(lastDashIndex + 1);
+                var matchingFloor = floorsWithF.FirstOrDefault(f => 
+                    f.BuildingId == floor.BuildingId && f.FloorCode == newCode);
                 
-                if (!lastPart.StartsWith("F"))
+                if (matchingFloor != null)
                 {
-                    // Replace in floor code: SITE01-01-01 -> SITE01-01-F01
-                    var newFloorCode = oldCode.Substring(0, lastDashIndex + 1) + "F" + lastPart;
-                    var oldFloorCode = floor.FloorCode;
-                    floor.FloorCode = newFloorCode;
-                    updatedFloors++;
-                    
-                    // Update rooms - replace old floor code with new floor code
-                    var childRooms = rooms.Where(r => r.FloorId == floor.Id).ToList();
-                    foreach (var rm in childRooms)
+                    var roomIds = rooms.Where(r => r.FloorId == floor.Id).Select(r => r.Id).ToList();
+                    if (roomIds.Any())
                     {
-                        var oldRmCode = rm.RoomCode;
-                        // Replace old floor code with new floor code in room code
-                        rm.RoomCode = oldRmCode.Replace(oldFloorCode, newFloorCode);
-                        updatedRooms++;
-                        
-                        // Update assets - replace old room code with new room code
-                        var childAssets = assets.Where(a => a.RoomId == rm.Id).ToList();
-                        foreach (var ast in childAssets)
-                        {
-                            ast.AssetCode = ast.AssetCode.Replace(oldRmCode, rm.RoomCode);
-                            updatedAssets++;
-                        }
+                        var assets = await context.Assets.Where(a => roomIds.Contains(a.RoomId)).ToListAsync();
+                        context.Assets.RemoveRange(assets);
                     }
+                    var roomList = rooms.Where(r => r.FloorId == floor.Id).ToList();
+                    context.Rooms.RemoveRange(roomList);
+                    context.Floors.Remove(floor);
+                    duplicateFloorsDeleted++;
+                }
+                else
+                {
+                    floor.FloorCode = newCode;
+                    foreach (var rm in rooms.Where(r => r.FloorId == floor.Id))
+                    {
+                        rm.RoomCode = rm.RoomCode.Replace(oldCode, newCode);
+                    }
+                    floorsUpdated++;
                 }
             }
             
             await context.SaveChangesAsync();
             
-            if (updatedFloors > 0)
+            if (duplicateFloorsDeleted > 0 || floorsUpdated > 0)
             {
-                successMessage = "Updated " + updatedFloors + " floor(s), " + updatedRooms + " room(s), " + updatedAssets + " asset(s)";
-                await LoadData();
+                successMessage = "Cleaned " + floorsUpdated + " floor(s) with F prefix. Removed " + duplicateFloorsDeleted + " duplicate floor(s).";
             }
             else
             {
                 successMessage = "All floor codes already have F prefix";
             }
+            
+            await LoadData();
         }
         catch (Exception ex)
         {
-            errorMessage = "Error adding F prefix: " + ex.Message;
+            errorMessage = "Error cleaning floors: " + ex.Message;
         }
     }
 
