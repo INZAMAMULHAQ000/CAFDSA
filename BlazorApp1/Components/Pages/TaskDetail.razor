@@ -487,14 +487,7 @@
                                                 </div>
                                                 <div class="vwo-card-content">
                                                     <div class="row g-3">
-                                                        <div class="col-6">
-                                                            <label class="vwo-label">Resource Type</label>
-                                                            <InputSelect @bind-Value="task.ResourceType" class="form-select form-select-sm vwo-input" disabled="@(vwoReadOnly || task.QuoteStatus != "Approved" || vwoPaid)">
-                                                                <option value="">-- Select --</option>
-                                                                <option value="InHouse">🏢 InHouse</option>
-                                                                <option value="SubCon">🔧 SubCon</option>
-                                                            </InputSelect>
-                                                        </div>
+                                                        <!-- Resource Type Hidden - No longer needed per client request -->
                                                         <div class="col-6">
                                                             <label class="vwo-label">Job Status</label>
                                                             <InputSelect @bind-Value="task.JobStatus" class="form-select form-select-sm vwo-input" disabled="@(vwoReadOnly || task.QuoteStatus != "Approved" || vwoPaid)">
@@ -972,7 +965,8 @@
                                                 </div>
                                                 @if (isAdmin)
                                                 {
-                                                    <div class="row g-2 align-items-center mb-2">
+                                                    <!-- Resource input hidden - no longer needed -->
+                                                    <div class="row g-2 align-items-center mb-2 d-none">
                                                         <label class="col-4 small">Resource</label>
                                                         <div class="col-8">
                                                             <div class="input-group input-group-sm position-relative">
