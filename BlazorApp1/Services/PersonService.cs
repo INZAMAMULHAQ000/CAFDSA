@@ -1,5 +1,6 @@
 using BlazorApp1.Data;
 using BlazorApp1.Models;
+using BlazorApp1.Models.DTOs;
 using Microsoft.EntityFrameworkCore;
 
 namespace BlazorApp1.Services;
@@ -15,6 +16,224 @@ public class PersonService
     {
         _context = context;
     }
+
+    #region Transaction-Safe Person Creation
+
+    /// <summary>
+    /// Create a Person with multiple roles, role-specific details, and optional login in ONE transaction.
+    /// </summary>
+    public async Task<PersonResponseDto> CreatePersonAsync(CreatePersonDto dto)
+    {
+        // ====================================================
+        // STEP 1: VALIDATIONS
+        // ====================================================
+        
+        // Validate at least one role
+        if (dto.Roles == null || dto.Roles.Count == 0)
+        {
+            throw new ArgumentException("At least one role is required");
+        }
+
+        // Validate role types
+        var validRoles = new[] { "Customer", "Employee", "Vendor" };
+        foreach (var role in dto.Roles)
+        {
+            if (!validRoles.Contains(role))
+            {
+                throw new ArgumentException($"Invalid role selection: {role}");
+            }
+        }
+
+        // Validate Employee role requirements
+        if (dto.Roles.Contains("Employee"))
+        {
+            if (!dto.EmployeeRoleId.HasValue)
+            {
+                throw new ArgumentException("Employee role data missing: EmployeeRoleId is required");
+            }
+        }
+
+        // Validate Login requirements
+        if (dto.EnableLogin)
+        {
+            if (string.IsNullOrWhiteSpace(dto.Username))
+            {
+                throw new ArgumentException("Username is required when EnableLogin is true");
+            }
+            if (string.IsNullOrWhiteSpace(dto.Password))
+            {
+                throw new ArgumentException("Password is required when EnableLogin is true");
+            }
+
+            // Check for duplicate username
+            var existingUser = await _context.UserAccounts
+                .FirstOrDefaultAsync(u => u.LoginName == dto.Username);
+            if (existingUser != null)
+            {
+                throw new ArgumentException("Username already exists");
+            }
+        }
+
+        // Check for duplicate email (optional but recommended)
+        if (!string.IsNullOrWhiteSpace(dto.Email))
+        {
+            var existingEmail = await _context.People
+                .FirstOrDefaultAsync(p => p.Email == dto.Email && p.Status);
+            if (existingEmail != null)
+            {
+                throw new ArgumentException("Email already exists");
+            }
+        }
+
+        // ====================================================
+        // STEP 2: BEGIN TRANSACTION
+        // ====================================================
+        
+        using var transaction = await _context.Database.BeginTransactionAsync();
+        
+        try
+        {
+            // ====================================================
+            // STEP 3: CREATE PERSON
+            // ====================================================
+            
+            var person = new Person
+            {
+                PersonCode = await GeneratePersonCodeAsync(),
+                Name = dto.Name,
+                Email = dto.Email,
+                Phone = dto.Phone,
+                Emirate = dto.Emirate,
+                Address = dto.Address,
+                Status = true,
+                CreatedAt = DateTime.Now
+            };
+
+            _context.People.Add(person);
+            await _context.SaveChangesAsync();
+
+            // ====================================================
+            // STEP 4: INSERT ROLES
+            // ====================================================
+            
+            foreach (var roleType in dto.Roles)
+            {
+                var personRole = new PersonRole
+                {
+                    PersonId = person.PersonId,
+                    RoleType = roleType
+                };
+                _context.PersonRoles.Add(personRole);
+            }
+            await _context.SaveChangesAsync();
+
+            // ====================================================
+            // STEP 5: INSERT ROLE-SPECIFIC DATA
+            // ====================================================
+            
+            // Employee Details
+            if (dto.Roles.Contains("Employee"))
+            {
+                var employeeDetails = new EmployeeDetails
+                {
+                    PersonId = person.PersonId,
+                    EmployeeCode = await GenerateEmployeeCodeAsync(),
+                    EmployeeRoleId = dto.EmployeeRoleId!.Value,
+                    TradeId = dto.TradeId,
+                    JoinDate = dto.JoinDate
+                };
+                _context.EmployeeDetails.Add(employeeDetails);
+            }
+
+            // Customer Details
+            if (dto.Roles.Contains("Customer"))
+            {
+                var customerDetails = new CustomerDetails
+                {
+                    PersonId = person.PersonId,
+                    CustomerCode = await GenerateCustomerCodeAsync(),
+                    CompanyName = dto.CompanyName,
+                    BillingAddress = dto.BillingAddress
+                };
+                _context.CustomerDetails.Add(customerDetails);
+            }
+
+            // Vendor Details
+            if (dto.Roles.Contains("Vendor"))
+            {
+                var vendorDetails = new VendorDetails
+                {
+                    PersonId = person.PersonId,
+                    VendorCode = await GenerateVendorCodeAsync(),
+                    CompanyName = dto.VendorCompanyName,
+                    TradeLicenseNo = dto.TradeLicenseNo,
+                    ServiceCategory = dto.ServiceCategory
+                };
+                _context.VendorDetails.Add(vendorDetails);
+            }
+
+            await _context.SaveChangesAsync();
+
+            // ====================================================
+            // STEP 6: CREATE LOGIN (OPTIONAL)
+            // ====================================================
+            
+            if (dto.EnableLogin)
+            {
+                // Hash password using BCrypt
+                var passwordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password);
+                
+                // Insert into EXISTING user_accounts table
+                var userAccount = new UserAccount
+                {
+                    PersonId = person.PersonId,
+                    LoginName = dto.Username!,
+                    Password = passwordHash, // Store in Password field for now
+                    FullName = person.Name,
+                    Email = person.Email,
+                    AccountDisabled = false,
+                    LockedOut = false,
+                    ForceChangePassword = true,
+                    UseWindowsAuth = false,
+                    GuestAccount = false,
+                    IntuitiveUser = false,
+                    CreatedDate = DateTime.Now,
+                    ModifiedDate = DateTime.Now
+                };
+                _context.UserAccounts.Add(userAccount);
+                await _context.SaveChangesAsync();
+            }
+
+            // ====================================================
+            // STEP 7: COMMIT TRANSACTION
+            // ====================================================
+            
+            await transaction.CommitAsync();
+
+            // ====================================================
+            // STEP 8: RETURN RESPONSE
+            // ====================================================
+            
+            return new PersonResponseDto
+            {
+                PersonId = person.PersonId,
+                PersonCode = person.PersonCode,
+                Name = person.Name,
+                Roles = dto.Roles,
+                HasLogin = dto.EnableLogin
+            };
+        }
+        catch (Exception)
+        {
+            // ====================================================
+            // ROLLBACK ON ANY FAILURE
+            // ====================================================
+            await transaction.RollbackAsync();
+            throw;
+        }
+    }
+
+    #endregion
 
     #region Person CRUD Operations
 

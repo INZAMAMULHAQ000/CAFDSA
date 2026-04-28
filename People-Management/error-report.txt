@@ -1,0 +1,170 @@
+=====================================================
+PEOPLE MANAGEMENT API TEST SUITE
+=====================================================
+
+This script will:
+1. Start the application
+2. Wait for it to be ready
+3. Run API tests
+4. Display results
+
+Press any key to continue . . .
+Starting BlazorApp1...
+Waiting for application to start (15 seconds)...
+
+Running API tests...
+
+=====================================================
+PEOPLE MANAGEMENT API TEST SUITE
+=====================================================
+
+[1] Create Employee with Login
+Request: {
+    "tradeId":  1,
+    "emirate":  "Dubai",
+    "password":  "TempPass123!",
+    "enableLogin":  true,
+    "employeeRoleId":  2,
+    "roles":  [
+                  "Employee"
+              ],
+    "name":  "Ahmed Ali",
+    "address":  "123 Business Bay, Dubai",
+    "joinDate":  "2024-01-15",
+    "username":  "ahmed.ali",
+    "phone":  "+971501234567",
+    "email":  "ahmed.ali@company.com"
+}
+[FAILED] Status:  (Expected: 200)
+Error:
+
+[2] Create Customer without Login
+Request: {
+    "billingAddress":  "PO Box 12345, Abu Dhabi, UAE",
+    "emirate":  "Abu Dhabi",
+    "companyName":  "ABC Trading LLC",
+    "roles":  [
+                  "Customer"
+              ],
+    "name":  "ABC Trading LLC",
+    "address":  "456 Corniche Road, Abu Dhabi",
+    "enableLogin":  false,
+    "phone":  "+971502345678",
+    "email":  "contact@abctrading.com"
+}
+[FAILED] Status:  (Expected: 200)
+Error:
+
+[3] Create Vendor with Login
+Request: {
+    "vendorCompanyName":  "XYZ Services LLC",
+    "serviceCategory":  "HVAC Maintenance",
+    "emirate":  "Sharjah",
+    "password":  "VendorPass123!",
+    "username":  "xyz.vendor",
+    "roles":  [
+                  "Vendor"
+              ],
+    "name":  "XYZ Services",
+    "address":  "789 Industrial Area, Sharjah",
+    "enableLogin":  true,
+    "tradeLicenseNo":  "TL-2024-001",
+    "phone":  "+971503456789",
+    "email":  "info@xyzservices.com"
+}
+[FAILED] Status:  (Expected: 200)
+Error:
+
+[4] Create Multi-Role Person (Employee + Customer)
+Request: {
+    "address":  "321 DIFC, Dubai",
+    "username":  "sarah.mohammed",
+    "joinDate":  "2023-06-01",
+    "billingAddress":  "DIFC, Dubai, UAE",
+    "enableLogin":  true,
+    "name":  "Sarah Mohammed",
+    "roles":  [
+                  "Employee",
+                  "Customer"
+              ],
+    "tradeId":  2,
+    "password":  "SecurePass456!",
+    "companyName":  "Sarah Consulting Services",
+    "phone":  "+971504567890",
+    "employeeRoleId":  3,
+    "emirate":  "Dubai",
+    "email":  "sarah.m@consulting.com"
+}
+[FAILED] Status:  (Expected: 200)
+Error:
+
+[5] Validation: Missing Role
+Request: {
+    "email":  "test@example.com",
+    "enableLogin":  false,
+    "name":  "Test User",
+    "roles":  [
+
+              ]
+}
+[FAILED] Status:  (Expected: 400)
+Error:
+
+[6] Validation: Duplicate Username
+Request: {
+    "roles":  [
+                  "Employee"
+              ],
+    "name":  "Another User",
+    "employeeRoleId":  2,
+    "enableLogin":  true,
+    "username":  "ahmed.ali",
+    "email":  "another@example.com",
+    "password":  "Password123!"
+}
+[FAILED] Status:  (Expected: 400)
+Error:
+
+[7] Validation: Employee Role Missing Data
+Request: {
+    "email":  "incomplete@example.com",
+    "enableLogin":  false,
+    "name":  "Incomplete Employee",
+    "roles":  [
+                  "Employee"
+              ]
+}
+[FAILED] Status:  (Expected: 400)
+Error:
+
+[8] Validation: Login Enabled but No Username
+Request: {
+    "email":  "nousername@example.com",
+    "enableLogin":  true,
+    "name":  "No Username",
+    "roles":  [
+                  "Customer"
+              ],
+    "companyName":  "Test Company"
+}
+[FAILED] Status:  (Expected: 400)
+Error:
+
+=====================================================
+DATABASE VERIFICATION
+=====================================================
+
+=====================================================
+TEST SUMMARY
+=====================================================
+Total Tests: 8
+Passed: 0
+Failed: 8
+
+[FAILED] Some tests failed. Please review the output above.
+
+=====================================================
+[FAILED] Some tests failed.
+=====================================================
+
+Press any key to stop the application and exit...

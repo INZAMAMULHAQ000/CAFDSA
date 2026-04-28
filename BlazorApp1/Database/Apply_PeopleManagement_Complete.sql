@@ -5,7 +5,7 @@
 -- and seeds master data for the People Management system
 -- ====================================================
 
-USE [CAFSD];
+USE [CafmDb];
 GO
 
 PRINT 'Starting People Management System Setup...';
@@ -209,34 +209,14 @@ ELSE
 GO
 
 -- ====================================================
--- STEP 8: CREATE TABLE UserAccounts
+-- STEP 7: REMOVED - UserAccounts table
 -- ====================================================
-PRINT 'Creating UserAccounts table...';
-GO
+-- UserAccounts table is NOT created here.
+-- We use the EXISTING user_accounts table instead.
+-- PersonId column will be added to user_accounts via separate migration.
+-- See: Database/Add_PersonId_To_UserAccounts.sql
 
-IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'UserAccounts')
-BEGIN
-    CREATE TABLE UserAccounts (
-        UserId INT PRIMARY KEY IDENTITY(1,1),
-        PersonId INT NOT NULL UNIQUE,
-        Username VARCHAR(100) UNIQUE NOT NULL,
-        PasswordHash VARCHAR(500) NOT NULL,
-        IsActive BIT DEFAULT 1,
-        MustChangePassword BIT DEFAULT 1,
-        LastLoginAt DATETIME NULL,
-        
-        CONSTRAINT FK_UserAccounts_People FOREIGN KEY (PersonId) 
-            REFERENCES People(PersonId) ON DELETE CASCADE
-    );
-
-    CREATE INDEX IX_UserAccounts_PersonId ON UserAccounts(PersonId);
-    CREATE INDEX IX_UserAccounts_Username ON UserAccounts(Username);
-    CREATE INDEX IX_UserAccounts_IsActive ON UserAccounts(IsActive);
-    
-    PRINT '✓ UserAccounts table created successfully';
-END
-ELSE
-    PRINT '⚠ UserAccounts table already exists';
+PRINT '⚠ UserAccounts table creation skipped - using existing user_accounts table';
 GO
 
 -- ====================================================
@@ -289,9 +269,8 @@ SELECT 'EmployeeDetails', COUNT(*) FROM EmployeeDetails
 UNION ALL
 SELECT 'CustomerDetails', COUNT(*) FROM CustomerDetails
 UNION ALL
-SELECT 'VendorDetails', COUNT(*) FROM VendorDetails
-UNION ALL
-SELECT 'UserAccounts', COUNT(*) FROM UserAccounts;
+SELECT 'VendorDetails', COUNT(*) FROM VendorDetails;
+-- UserAccounts count removed - using existing user_accounts table
 
 PRINT '';
 PRINT '====================================================';
@@ -299,9 +278,10 @@ PRINT '✓ People Management System Setup Complete!';
 PRINT '====================================================';
 PRINT '';
 PRINT 'NEXT STEPS:';
-PRINT '1. Review the entity models in BlazorApp1/Models/';
-PRINT '2. Run Entity Framework migrations if needed';
-PRINT '3. Start creating People records with roles';
-PRINT '4. Implement login functionality using UserAccounts';
+PRINT '1. Run Database/Add_PersonId_To_UserAccounts.sql';
+PRINT '2. Review the entity models in BlazorApp1/Models/';
+PRINT '3. Run Entity Framework migrations if needed';
+PRINT '4. Start creating People records with roles';
+PRINT '5. Use POST /api/people to create people with login';
 PRINT '====================================================';
 GO

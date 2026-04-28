@@ -30,6 +30,7 @@ builder.Services.AddScoped<BlazorApp1.Services.AssetExportService>();
 builder.Services.AddScoped<BlazorApp1.Services.PpmWorkOrderService>();
 builder.Services.AddScoped<BlazorApp1.Services.JobPlanningService>();
 builder.Services.AddScoped<BlazorApp1.Services.CorrectiveMaintenanceService>();
+builder.Services.AddScoped<BlazorApp1.Services.PersonService>();
 builder.Services.AddHostedService<BlazorApp1.Services.PpmActivationService>();
 
 
@@ -1007,6 +1008,31 @@ app.MapGet("/api/cm/{id}", async (
     catch (Exception ex)
     {
         return Results.Problem("An error occurred while fetching CM Work Order details: " + ex.Message);
+    }
+});
+
+// ====================================================
+// PEOPLE MANAGEMENT API ENDPOINTS
+// ====================================================
+
+// POST /api/people
+// Create a Person with multiple roles, role-specific details, and optional login
+app.MapPost("/api/people", async (
+    BlazorApp1.Models.DTOs.CreatePersonDto dto,
+    BlazorApp1.Services.PersonService personService) =>
+{
+    try
+    {
+        var result = await personService.CreatePersonAsync(dto);
+        return Results.Ok(result);
+    }
+    catch (ArgumentException ex)
+    {
+        return Results.BadRequest(new { message = ex.Message });
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem("An error occurred while creating the person: " + ex.Message);
     }
 });
 

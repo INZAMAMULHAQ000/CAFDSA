@@ -107,7 +107,6 @@ public class CafmDbContext : DbContext
     public DbSet<EmployeeDetails> EmployeeDetails { get; set; }
     public DbSet<CustomerDetails> CustomerDetails { get; set; }
     public DbSet<VendorDetails> VendorDetails { get; set; }
-    public DbSet<UserAccount> UserAccounts { get; set; }
 
 
 
@@ -1167,21 +1166,21 @@ public class CafmDbContext : DbContext
             .HasForeignKey<VendorDetails>(vd => vd.PersonId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // UserAccount Configuration
-        modelBuilder.Entity<UserAccount>().ToTable("UserAccounts");
-        modelBuilder.Entity<UserAccount>()
-            .HasIndex(ua => ua.PersonId)
-            .IsUnique()
-            .HasDatabaseName("UX_UserAccounts_PersonId");
-        modelBuilder.Entity<UserAccount>()
-            .HasIndex(ua => ua.Username)
-            .IsUnique()
-            .HasDatabaseName("UX_UserAccounts_Username");
+        // ====================================================
+        // PEOPLE MANAGEMENT INTEGRATION WITH EXISTING USER ACCOUNTS
+        // ====================================================
+        // UserAccount already configured at line 178 with .ToTable("user_accounts")
+        // Add PersonId relationship for People Management integration
         modelBuilder.Entity<UserAccount>()
             .HasOne(ua => ua.Person)
             .WithOne(p => p.UserAccount)
             .HasForeignKey<UserAccount>(ua => ua.PersonId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.SetNull); // Don't cascade delete - preserve user accounts
+
+        modelBuilder.Entity<UserAccount>()
+            .HasIndex(ua => ua.PersonId)
+            .IsUnique()
+            .HasDatabaseName("UX_user_accounts_PersonId");
 
         // Seed Master Data for People Management
         modelBuilder.Entity<EmployeeRole>().HasData(
@@ -1197,4 +1196,3 @@ public class CafmDbContext : DbContext
         );
     }
 }
-
